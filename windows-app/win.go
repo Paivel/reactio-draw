@@ -41,6 +41,8 @@ var (
 	pIsClipboardFormatAvailable = user32.NewProc("IsClipboardFormatAvailable")
 	pShowWindow                 = user32.NewProc("ShowWindow")
 	pIsIconic                   = user32.NewProc("IsIconic")
+	pIsZoomed                   = user32.NewProc("IsZoomed")
+	pGetWindowPlacement         = user32.NewProc("GetWindowPlacement")
 	pSetForegroundWindow        = user32.NewProc("SetForegroundWindow")
 	pIsWindowVisible            = user32.NewProc("IsWindowVisible")
 	pDestroyWindow              = user32.NewProc("DestroyWindow")

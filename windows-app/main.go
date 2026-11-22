@@ -138,8 +138,7 @@ func main() {
 			/* started again with nothing to open (a shortcut, a mouse button, the taskbar): the open window comes to
 			   the front as it was (maximized again when it was), not a second window */
 			if h, _ := mainWindow(); h != 0 {
-				logf("already open: its window brought to the front")
-				focusMain()
+				bringBackMain()
 				return
 			}
 		} else {

@@ -90,6 +90,56 @@ func focusMain() {
 	pSetForegroundWindow.Call(uintptr(h))
 }
 
+// Reactio Draw started again with nothing to open (a shortcut, a mouse button, the taskbar): the open window comes to
+// the front as it was. A window that was full screen comes back full screen; and when the program that started this one
+// (Logi Options+ is one) sets the window to its normal size right after, it is made full screen again.
+func bringBackMain() {
+	h, pid := mainWindow()
+	if h == 0 {
+		return
+	}
+	pAllowSetForegroundWindow.Call(uintptr(pid)) // this process was just started: it may pass the front on
+	iconic, _, _ := pIsIconic.Call(uintptr(h))
+	wasMax := false
+	if iconic != 0 {
+		var wp windowPlacement
+		wp.length = uint32(unsafe.Sizeof(wp))
+		if r, _, _ := pGetWindowPlacement.Call(uintptr(h), uintptr(unsafe.Pointer(&wp))); r != 0 {
+			wasMax = wp.flags&2 != 0 // WPF_RESTORETOMAXIMIZED
+		}
+	} else if r, _, _ := pIsZoomed.Call(uintptr(h)); r != 0 {
+		wasMax = true
+	}
+	switch {
+	case iconic != 0 && wasMax:
+		pShowWindow.Call(uintptr(h), 3) // SW_MAXIMIZE
+	case iconic != 0:
+		pShowWindow.Call(uintptr(h), 9) // SW_RESTORE
+	}
+	pSetForegroundWindow.Call(uintptr(h))
+	logf("already open: its window brought to the front (full screen: %v)", wasMax)
+	if !wasMax {
+		return
+	}
+	for i := 0; i < 12; i++ {
+		time.Sleep(100 * time.Millisecond)
+		ic, _, _ := pIsIconic.Call(uintptr(h))
+		zm, _, _ := pIsZoomed.Call(uintptr(h))
+		if ic == 0 && zm == 0 {
+			pShowWindow.Call(uintptr(h), 3)
+			logf("its window was set to its normal size by another program: full screen again")
+			return
+		}
+	}
+}
+
+// GetWindowPlacement's WINDOWPLACEMENT
+type windowPlacement struct {
+	length, flags, showCmd   uint32
+	minX, minY, maxX, maxY   int32
+	left, top, right, bottom int32
+}
+
 // one message file, written whole before it is seen (.part, then renamed); names sort in the order they were written
 func dropMessage(dir string, v interface{}) bool {
 	if dir == inboxDir() {
