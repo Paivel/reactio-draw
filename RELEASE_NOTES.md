@@ -1,3 +1,9 @@
+# Reactio Draw 1.15.4 (not released yet)
+
+## Fixed
+
+- **Windows: a full-screen window brought back by a mouse button of Logi Options+** (or another program that restores windows its own way) came back at its normal size; now it comes back full screen. Started again with nothing to open, Reactio Draw brings its window back full screen too, when it was.
+
 # Reactio Draw 1.15.3
 
 ## New
