@@ -198,6 +198,9 @@ func main() {
 	if app.owner {
 		saveMainWindow() // embedtab.go: a drawing opened from Word brings this window to the front
 		cleanEmbedDirs()
+		if !cliOn {
+			go keepFullScreen(app.hwnd) // embedtab.go
+		}
 	}
 	ch := webview2.ChromiumOf(w)
 	if s, err := ch.GetSettings(); err == nil {

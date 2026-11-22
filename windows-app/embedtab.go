@@ -133,6 +133,35 @@ func bringBackMain() {
 	}
 }
 
+// A full-screen window that was minimized comes back full screen. Windows does so itself (from the taskbar), but a
+// program that brings the window back by its own means can set it to its normal size instead (Logi Options+ does,
+// for a mouse button set to open Reactio Draw): it is made full screen again. A window brought back to its normal size
+// from full screen by the person (the Restore button) was not minimized, and stays as it is.
+func keepFullScreen(h uintptr) {
+	wasIconic, toMax := false, false
+	for range time.Tick(150 * time.Millisecond) {
+		if r, _, _ := pIsWindow.Call(h); r == 0 {
+			return
+		}
+		if ic, _, _ := pIsIconic.Call(h); ic != 0 {
+			var wp windowPlacement
+			wp.length = uint32(unsafe.Sizeof(wp))
+			if r, _, _ := pGetWindowPlacement.Call(h, uintptr(unsafe.Pointer(&wp))); r != 0 {
+				toMax = wp.flags&2 != 0 // WPF_RESTORETOMAXIMIZED
+			}
+			wasIconic = true
+			continue
+		}
+		if wasIconic {
+			wasIconic = false
+			if zm, _, _ := pIsZoomed.Call(h); toMax && zm == 0 {
+				pShowWindow.Call(h, 3) // SW_MAXIMIZE
+				logf("window brought back at its normal size by another program: full screen again")
+			}
+		}
+	}
+}
+
 // GetWindowPlacement's WINDOWPLACEMENT
 type windowPlacement struct {
 	length, flags, showCmd   uint32
