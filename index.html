@@ -3377,6 +3377,7 @@ html {
             <dt title="Topological polar surface area (OpenChemLib)">TPSA, Å²</dt><dd id="tpsa">—</dd>
             <dt title="Hydrogen-bond donors / acceptors (OpenChemLib)">H-bond donors / acceptors</dt><dd id="hbda">—</dd>
             <dt title="Rotatable bonds (OpenChemLib)">Rotatable bonds</dt><dd id="rotb">—</dd>
+            <dt title="Chiral or not, from the wedges and hashes drawn (OpenChemLib): meso when it has stereocentres and is the same as its mirror image">Chirality</dt><dd id="chir">—</dd>
             <dt title="Lipinski's rule of five: MW ≤ 500, cLogP ≤ 5, H-bond donors ≤ 5, acceptors ≤ 10; one violation is usually allowed">Rule of five</dt><dd id="ro5">—</dd>
             <dt title="pKa of each ionizable group, estimated: the group found with Dimorphite-DL's table (Apache-2.0), its value from Hammett σ of the ring's substituents (benzoic acids, phenols, anilines, pyridines), Taft σ* of nearby groups (aliphatic acids and amines) or the kind of ring (aromatic N). ± is the typical error for such a group. Bases: pKaH, the pKa of the conjugate acid, and pKb = 14 − pKaH (water, 25 °C)">pKa (estimate)</dt><dd id="pka">—</dd>
           </dl>
@@ -18601,6 +18602,30 @@ function kdOf(st) {
     }
     return [...groups.values()].sort((a, b) => a.pKa - b.pKa);
   }
+  /* chiral or not, as drawn: meso (stereocentres, but the same as its mirror image), one enantiomer, achiral, or
+     stereocentres with no configuration drawn (OpenChemLib's getChirality); stereo groups (&1, or1) say it themselves */
+  function chiralityOf(atoms, sm) {
+    if (atoms.some(a => esrOk(a.esr) && a.esr !== 'abs')) return 'see the stereo groups (&, or)';
+    try {
+      const O = oclLoad(),
+        M = O.Molecule,
+        m = M.fromSmiles(sm);
+      m.ensureHelperArrays(M.cHelperCIP);
+      const c = m.getChirality() & 0xff0000,
+        n = m.getStereoCenterCount(),
+        nc = n + ' stereocentre' + (n === 1 ? '' : 's');
+      if (c === M.cChiralityMeso) return 'meso (achiral), ' + nc;
+      if (c === M.cChiralityKnownEnantiomer) return 'chiral, ' + nc;
+      if (c === M.cChiralityNotChiral) return 'achiral';
+      if (c === M.cChiralityUnknown) return n ? 'configuration not drawn, ' + nc : 'achiral';
+      if (c === M.cChiralityRacemic) return 'racemic, ' + nc;
+      if (c === M.cChiralityUnknownEnantiomer) return 'chiral, one enantiomer (which not known), ' + nc;
+      return 'a mixture of stereoisomers, ' + nc;
+    } catch (e) {
+      return '';
+    }
+  }
+
   function drugProps(atoms, mw) {
     /* drug-likeness is for one compound (or a salt), not for a whole sheet of structures */
     if (!atoms || !atoms.length || atoms.length > 400) return null;
@@ -18620,7 +18645,7 @@ function kdOf(st) {
       return null;
     }
     if (!sm || sm.split('.').length > 6) return null;
-    if (DRUG_MEMO.has(sm)) return DRUG_MEMO.get(sm);
+    if (DRUG_MEMO.has(sm)) return { ...DRUG_MEMO.get(sm), chir: chiralityOf(atoms, sm.replace(/\s+\|[^|]*\|\s*$/, '')) };
     let r = null;
     try {
       const O = oclLoad(),
@@ -18644,7 +18669,7 @@ function kdOf(st) {
       }
     if (DRUG_MEMO.size > 200) DRUG_MEMO.clear();
     DRUG_MEMO.set(sm, r);
-    return r;
+    return r && { ...r, chir: chiralityOf(atoms, sm.replace(/\s+\|[^|]*\|\s*$/, '')) };
   }
   /* (R)/(S) of the stereocentres and (E)/(Z) of the double bonds, by the CIP rules (OpenChemLib), for the whole sheet:
      { atoms: Map(atom id → 'R' | 'S'), bonds: Map(bond id → 'E' | 'Z') }; computed again only when the drawing changes */
@@ -19174,6 +19199,9 @@ function kdOf(st) {
           $('tpsa').textContent = P ? fmt(P.tpsa, 1) : '—';
           $('hbda').textContent = P ? P.donors + ' / ' + P.acceptors : '—';
           $('rotb').textContent = P ? String(P.rot) : '—';
+          /* the panel's line short (the stereocentres counted in its tip) */
+          $('chir').textContent = P && P.chir ? P.chir.replace(/, \d+ stereocentres?$/, '') : '—';
+          $('chir').title = P && P.chir ? P.chir : '';
           $('ro5').textContent = P ? (P.viol ? P.viol + ' violation' + (P.viol > 1 ? 's' : '') : 'passes') : '—';
           /* the ionizable groups: acids with their pKa, bases with the pKa of their conjugate acid and pKb = 14 − pKaH */
           $('pka').innerHTML =
@@ -19201,7 +19229,7 @@ function kdOf(st) {
         } else if (target.length > 120) {
           const tok = drugTok,
             tg = target.slice();
-          ['clogp', 'tpsa', 'hbda', 'rotb', 'ro5', 'pka'].forEach(k => ($(k).textContent = '…'));
+          ['clogp', 'tpsa', 'hbda', 'rotb', 'chir', 'ro5', 'pka'].forEach(k => ($(k).textContent = '…'));
           setTimeout(() => {
             if (tok === updateInfo.drugTok) show(drugProps(tg, mw));
           }, 60);
@@ -73490,6 +73518,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             ? { cLogP: +D.logP.toFixed(2), tpsa: +D.tpsa.toFixed(1), hDonors: D.donors, hAcceptors: D.acceptors, rotatableBonds: D.rot, ruleOfFive: D.viol ? D.viol + ' violation' + (D.viol > 1 ? 's' : '') : 'passes', ...(D.pka ? { pKa: D.pka.map(x => ({ group: x.label, kind: x.kind === 'a' ? 'acid' : 'base (pKaH)', pKa: x.pKa, sd: x.sd, count: x.n })) } : {}) }
             : { drugLikeness: 'not computed (one compound up to 400 atoms)' }),
           stereo: st,
+          ...(D && D.chir ? { chirality: D.chir } : {}),
           methods: { cLogP: 'OpenChemLib (atom contributions)', tpsa: 'OpenChemLib (Ertl)', pKa: 'typical value of each group kind (Dimorphite-DL table, Apache-2.0); bases as pKaH', stereo: 'CIP rules (OpenChemLib), atoms numbered as in smiles' }
         };
       };

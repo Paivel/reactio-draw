@@ -101,7 +101,8 @@ Chemistry without drawing
                                                        {"reaction": {addReaction's arguments}}: a reaction scheme
   analyze         {"smiles": "..."} or {"index": 0}    formula, masses, [M+H]+, elemental analysis, isotope pattern, cLogP,
                                                        TPSA, H-bond donors and acceptors, rotatable bonds, rule of five,
-                                                       stereocentres and stereo double bonds (R/S, E/Z, specified or not)
+                                                       stereocentres and stereo double bonds (R/S, E/Z, specified or not),
+                                                       chirality (meso, chiral, achiral, configuration not drawn)
 
 Drawing
   addSmiles       {"smiles": "...", "x": 300, "y": 200, "alias": {"1": "MeO"}}   a SMILES (@/@@ become wedges; CXSMILES

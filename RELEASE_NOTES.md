@@ -1,5 +1,9 @@
 # Reactio Draw 1.15.4 (not released yet)
 
+## New
+
+- **Properties: Chirality.** A selected structure is told meso (stereocentres, but the same as its mirror image, as cis-1,3-dimethylcyclohexane or meso-tartaric acid), chiral, achiral, or with its configuration not drawn; the Local API's analyze gives it too.
+
 ## Fixed
 
 - **Windows: a full-screen window brought back by a mouse button of Logi Options+** (or another program that restores windows its own way) came back at its normal size; now it comes back full screen. Started again with nothing to open, Reactio Draw brings its window back full screen too, when it was.
