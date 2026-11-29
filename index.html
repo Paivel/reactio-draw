@@ -33285,6 +33285,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   ];
   const ATM_L = { air: 'Air', N2: 'N₂', Ar: 'Ar' };
 
+  /* each column's structure as it was last seen (its SMILES), kept beside the table and not saved with it: a file opens
+     and saves as before, and the first look after opening only remembers */
+  const TSIG = new WeakMap();
   function syncTable() {
     ensureStep();
     if (!NO_RENDER) renderSteps();
@@ -33339,6 +33342,26 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       used.add(id);
       fresh.push({ id, atoms: [...ids], f: ft });
       let m = S.memo[id];
+      /* the structure of a compound already in the table was changed (a group added, an isomer drawn): its density belonged
+         to the old compound and goes, and with it a volume worked out from that density (the moles stay, so MW and mass follow
+         the new structure); a molar solution keeps its volume, which comes from the molarity. A known solvent drawn instead
+         fills its own density in again */
+      let sig = null;
+      if (!x.txt && x.fr && !x.extra)
+        try {
+          sig = fragSmiles(x.fr);
+        } catch (e) {}
+      const was = m && TSIG.get(m);
+      if (m && sig && was && was !== sig && m.rho !== '' && m.rho != null) {
+        m.rho = '';
+        delete m.autoD;
+        const e = x.role === 'r' && solvOfDrawn(x.fr, ft);
+        if (e) {
+          m.rho = e.d;
+          m.auto = ft;
+          m.autoD = e.d;
+        }
+      }
       /* every compound starts as a reactant: solvent and catalyst are the user's choice. A known solvent fills name and density by itself; when the drawing then changes into something else (benzene drawn first,
        then turned into bromoaniline), what was filled in by itself goes again, and values typed by hand stay */
       if (m && m.auto && m.auto !== ft && !x.txt) {
@@ -33395,6 +33418,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       m.src = 's';
       m.role = x.role;
       m.formula = ft;
+      if (sig) TSIG.set(m, sig);
       m.mw = mwOf(f.c);
       m.exact = exactOf(f.c);
       return m;
