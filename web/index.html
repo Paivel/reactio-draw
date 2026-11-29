@@ -1533,6 +1533,28 @@ svg#mol.pan {
   z-index: 5;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
 }
+.ovlRz {
+  position: absolute;
+  z-index: 6;
+  background: var(--accent);
+  border-radius: 3px;
+  opacity: 0.55;
+  touch-action: none;
+}
+.ovlRz:hover,
+.ovlRz.on {
+  opacity: 1;
+}
+.ovlRz[data-rz='w'] {
+  width: 6px;
+  height: 22px;
+  cursor: ew-resize;
+}
+.ovlRz[data-rz='h'] {
+  width: 22px;
+  height: 6px;
+  cursor: ns-resize;
+}
 /* the text and label editor shows the styles themselves (bold, italic, underline, fonts, sub- and superscripts), not their marks */
 #ovl {
   width: auto;
@@ -3391,6 +3413,7 @@ html {
             <dt title="Topological polar surface area (OpenChemLib)">TPSA, Å²</dt><dd id="tpsa">—</dd>
             <dt title="Hydrogen-bond donors / acceptors (OpenChemLib)">H-bond donors / acceptors</dt><dd id="hbda">—</dd>
             <dt title="Rotatable bonds (OpenChemLib)">Rotatable bonds</dt><dd id="rotb">—</dd>
+            <dt title="Chiral or not, from the wedges and hashes drawn (OpenChemLib): meso when it has stereocentres and is the same as its mirror image">Chirality</dt><dd id="chir">—</dd>
             <dt title="Lipinski's rule of five: MW ≤ 500, cLogP ≤ 5, H-bond donors ≤ 5, acceptors ≤ 10; one violation is usually allowed">Rule of five</dt><dd id="ro5">—</dd>
             <dt title="pKa of each ionizable group, estimated: the group found with Dimorphite-DL's table (Apache-2.0), its value from Hammett σ of the ring's substituents (benzoic acids, phenols, anilines, pyridines), Taft σ* of nearby groups (aliphatic acids and amines) or the kind of ring (aromatic N). ± is the typical error for such a group. Bases: pKaH, the pKa of the conjugate acid, and pKb = 14 − pKaH (water, 25 °C)">pKa (estimate)</dt><dd id="pka">—</dd>
           </dl>
@@ -4490,7 +4513,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.15.3';
+  const RD_VERSION = '1.15.4';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -18615,6 +18638,30 @@ function kdOf(st) {
     }
     return [...groups.values()].sort((a, b) => a.pKa - b.pKa);
   }
+  /* chiral or not, as drawn: meso (stereocentres, but the same as its mirror image), one enantiomer, achiral, or
+     stereocentres with no configuration drawn (OpenChemLib's getChirality); stereo groups (&1, or1) say it themselves */
+  function chiralityOf(atoms, sm) {
+    if (atoms.some(a => esrOk(a.esr) && a.esr !== 'abs')) return 'see the stereo groups (&, or)';
+    try {
+      const O = oclLoad(),
+        M = O.Molecule,
+        m = M.fromSmiles(sm);
+      m.ensureHelperArrays(M.cHelperCIP);
+      const c = m.getChirality() & 0xff0000,
+        n = m.getStereoCenterCount(),
+        nc = n + ' stereocentre' + (n === 1 ? '' : 's');
+      if (c === M.cChiralityMeso) return 'meso (achiral), ' + nc;
+      if (c === M.cChiralityKnownEnantiomer) return 'chiral, ' + nc;
+      if (c === M.cChiralityNotChiral) return 'achiral';
+      if (c === M.cChiralityUnknown) return n ? 'configuration not drawn, ' + nc : 'achiral';
+      if (c === M.cChiralityRacemic) return 'racemic, ' + nc;
+      if (c === M.cChiralityUnknownEnantiomer) return 'chiral, one enantiomer (which not known), ' + nc;
+      return 'a mixture of stereoisomers, ' + nc;
+    } catch (e) {
+      return '';
+    }
+  }
+
   function drugProps(atoms, mw) {
     /* drug-likeness is for one compound (or a salt), not for a whole sheet of structures */
     if (!atoms || !atoms.length || atoms.length > 400) return null;
@@ -18634,7 +18681,7 @@ function kdOf(st) {
       return null;
     }
     if (!sm || sm.split('.').length > 6) return null;
-    if (DRUG_MEMO.has(sm)) return DRUG_MEMO.get(sm);
+    if (DRUG_MEMO.has(sm)) return { ...DRUG_MEMO.get(sm), chir: chiralityOf(atoms, sm.replace(/\s+\|[^|]*\|\s*$/, '')) };
     let r = null;
     try {
       const O = oclLoad(),
@@ -18658,7 +18705,7 @@ function kdOf(st) {
       }
     if (DRUG_MEMO.size > 200) DRUG_MEMO.clear();
     DRUG_MEMO.set(sm, r);
-    return r;
+    return r && { ...r, chir: chiralityOf(atoms, sm.replace(/\s+\|[^|]*\|\s*$/, '')) };
   }
   /* (R)/(S) of the stereocentres and (E)/(Z) of the double bonds, by the CIP rules (OpenChemLib), for the whole sheet:
      { atoms: Map(atom id → 'R' | 'S'), bonds: Map(bond id → 'E' | 'Z') }; computed again only when the drawing changes */
@@ -19188,6 +19235,9 @@ function kdOf(st) {
           $('tpsa').textContent = P ? fmt(P.tpsa, 1) : '—';
           $('hbda').textContent = P ? P.donors + ' / ' + P.acceptors : '—';
           $('rotb').textContent = P ? String(P.rot) : '—';
+          /* the panel's line short (the stereocentres counted in its tip) */
+          $('chir').textContent = P && P.chir ? P.chir.replace(/, \d+ stereocentres?$/, '') : '—';
+          $('chir').title = P && P.chir ? P.chir : '';
           $('ro5').textContent = P ? (P.viol ? P.viol + ' violation' + (P.viol > 1 ? 's' : '') : 'passes') : '—';
           /* the ionizable groups: acids with their pKa, bases with the pKa of their conjugate acid and pKb = 14 − pKaH */
           $('pka').innerHTML =
@@ -19215,7 +19265,7 @@ function kdOf(st) {
         } else if (target.length > 120) {
           const tok = drugTok,
             tg = target.slice();
-          ['clogp', 'tpsa', 'hbda', 'rotb', 'ro5', 'pka'].forEach(k => ($(k).textContent = '…'));
+          ['clogp', 'tpsa', 'hbda', 'rotb', 'chir', 'ro5', 'pka'].forEach(k => ($(k).textContent = '…'));
           setTimeout(() => {
             if (tok === updateInfo.drugTok) show(drugProps(tg, mw));
           }, 60);
@@ -22041,18 +22091,125 @@ function kdOf(st) {
 
   /* ===== overlay input ===== */
   let ovlDone = null;
-  function openOverlay(x, y, val, onDone) {
+  /* the text editor can be resized by hand: its right edge sets the width and the lines wrap to it (the text keeps that
+     width on the sheet); its bottom edge sets the height and the width follows, as narrow as lets the text fit in it */
+  const OVL_PAD = 15; // padding 6 + 6 and border 1.5 + 1.5 of the box (border-box)
+  let ovlK = 0,
+    ovlWW = null,
+    ovlLastWW = null,
+    ovlRz = null;
+  const ovlHandles = ['w', 'h'].map(k => {
+    const d = document.createElement('div');
+    d.className = 'ovlRz';
+    d.dataset.rz = k;
+    d.hidden = true;
+    d.title = k === 'w' ? 'Drag: the width of the text (its lines wrap to it)' : 'Drag: the height of the text (its width follows)';
+    $('cv').appendChild(d);
+    return d;
+  });
+  function placeOvlHandles() {
+    const on = !ovl.hidden && ovlK > 0;
+    for (const d of ovlHandles) d.hidden = !on;
+    if (!on) return;
+    const L0 = ovl.offsetLeft,
+      T0 = ovl.offsetTop,
+      W = ovl.offsetWidth,
+      H = ovl.offsetHeight;
+    Object.assign(ovlHandles[0].style, { left: L0 + W - 3 + 'px', top: T0 + H / 2 - 11 + 'px' });
+    Object.assign(ovlHandles[1].style, { left: L0 + W / 2 - 11 + 'px', top: T0 + H - 3 + 'px' });
+  }
+  try {
+    new ResizeObserver(placeOvlHandles).observe(ovl);
+  } catch (e) {}
+  const setOvlW = cw => {
+    ovl.style.width = cw + OVL_PAD + 'px';
+    ovl.style.minWidth = '0';
+    ovl.style.maxWidth = 'none';
+  };
+  for (const d of ovlHandles) {
+    d.addEventListener('mousedown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    d.addEventListener('pointerdown', e => {
+      e.preventDefault(); // the editor keeps its focus and stays open
+      e.stopPropagation();
+      ovlRz = { k: d.dataset.rz, x: e.clientX, y: e.clientY, w: ovl.offsetWidth - OVL_PAD, h: ovl.offsetHeight, d };
+      d.classList.add('on');
+      try {
+        d.setPointerCapture(e.pointerId);
+      } catch (er) {}
+    });
+    d.addEventListener('pointermove', e => {
+      if (!ovlRz || ovlRz.d !== d) return;
+      const cr = $('cv').getBoundingClientRect(),
+        maxW = Math.max(40, cr.width - ovl.offsetLeft - OVL_PAD - 8);
+      if (ovlRz.k === 'w') setOvlW(Math.max(20, Math.min(maxW, ovlRz.w + e.clientX - ovlRz.x)));
+      else {
+        /* the narrowest width at which the text fits into the height asked for */
+        const want = Math.max(ovl.offsetHeight - ovl.clientHeight + 10, ovlRz.h + e.clientY - ovlRz.y);
+        let lo = 20,
+          hi = maxW;
+        setOvlW(hi);
+        if (ovl.offsetHeight <= want)
+          for (let i = 0; i < 14 && hi - lo > 1; i++) {
+            const mid = (lo + hi) / 2;
+            setOvlW(mid);
+            if (ovl.offsetHeight <= want) hi = mid;
+            else lo = mid;
+          }
+        setOvlW(Math.ceil(hi));
+      }
+      ovlWW = (ovl.offsetWidth - OVL_PAD) / ovlK;
+      placeOvlHandles();
+    });
+    const up = () => {
+      if (!ovlRz) return;
+      ovlRz.d.classList.remove('on');
+      ovlRz = null;
+      ovl.focus();
+    };
+    d.addEventListener('pointerup', up);
+    d.addEventListener('pointercancel', up);
+  }
+  function openOverlay(x, y, val, onDone, look) {
     const r = svg.getBoundingClientRect(),
       cr = $('cv').getBoundingClientRect();
+    /* a text is edited at its own size, font and place on the sheet (x, y: the start of its first baseline); labels and cells as before */
+    for (const k of ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'lineHeight', 'maxWidth', 'minWidth', 'width']) ovl.style[k] = '';
+    ovlK = 0;
+    ovlWW = null;
+    if (look) {
+      const k = r.width / view.w,
+        px = Math.max(9, look.size * k);
+      ovl.style.fontSize = px + 'px';
+      ovl.style.fontFamily = look.font;
+      ovl.style.fontWeight = look.bold ? '700' : String(look.weight || 500);
+      ovl.style.fontStyle = look.italic ? 'italic' : 'normal';
+      ovl.style.lineHeight = '1.2';
+      /* as wide as the text on the sheet (a text with a width of its own wraps there too), so its lines break where they do on the sheet */
+      const w = (look.ww || look.w || 0) * k + 16;
+      ovl.style.maxWidth = Math.max(520, w + 24) + 'px';
+      /* the padding (4px 6px) and border (1.5px) of the box, and the baseline 0.8 em below the top of a 1.2 line;
+         a text running past the right edge of the view is edited a little to the left, on one line, rather than wrapped */
+      const lx = ((x - view.x) / view.w) * r.width + r.left - cr.left - 7.5;
+      ovl.style.left = Math.max(0, Math.min(lx, cr.width - Math.max(200, w) - 24)) + 'px';
+      ovl.style.top = ((y - view.y) / view.h) * r.height + r.top - cr.top - px * 0.9 - 5.5 + 'px';
+      ovlK = k;
+      /* a text with a width of its own opens at that width */
+      if (look.ww > 0) setOvlW(look.ww * k);
+    } else {
     ovl.style.left =
       Math.max(0, Math.min(cr.width - 205, ((x - view.x) / view.w) * r.width + r.left - cr.left - 8)) + 'px';
     ovl.style.top = ((y - view.y) / view.h) * r.height + r.top - cr.top - 16 + 'px';
+    }
     ovl.value = val || '';
     ovl.hidden = false;
     ovlDone = onDone;
     ovlRange = null;
     ovl.focus();
     ovlSelectAll();
+    placeOvlHandles();
   }
   function closeOverlay(apply) {
     if (ovl.hidden) return;
@@ -22062,6 +22219,9 @@ function kdOf(st) {
     ovlDone = null;
     ovlRange = null;
     ovl.hidden = true;
+    ovlLastWW = ovlWW;
+    ovlK = 0;
+    placeOvlHandles();
     if (apply && f) f(v);
   }
   /* the editor is rich: what it shows is the text with its styles, and it reads and writes the marks (\b{…}, \i{…}, \u{…}, \f[Font]{…}, _{…}, ^{…}) */
@@ -22871,7 +23031,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const isNew = !t;
     ovlFor = isNew ? { newText: true } : { text: t };
     /* a text numbered in a Word file shows its compound marks again while it is edited ([[key]] for 7) */
-    openOverlay(isNew ? p.x : t.x, isNew ? p.y : t.y - 12, isNew ? '' : t.ctpl || t.text, v => {
+    const look = isNew
+      ? { size: textDef.size || tSize({}), font: txtFont({ ...textDef }), bold: textDef.bold, italic: textDef.italic, weight: STYo({}).weight === 400 ? 400 : 500 }
+      : { size: tSize(t), font: txtFont(t), bold: t.bold, italic: t.italic, weight: STYo(t).weight === 400 ? 400 : 500, w: textW(t), ww: t.ww };
+    openOverlay(isNew ? p.x : t.x, isNew ? p.y + 12 : t.y, isNew ? '' : t.ctpl || t.text, v => {
       const s = v.replace(/^\s+|\s+$/g, '');
       /* a group typed with the Text tool just off a chain end (OEt beside the last carbon) goes on that atom as its label */
       if (isNew && s && !hint && knownLabel(s)) {
@@ -22899,6 +23062,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (textDef.ul) nt.ul = true;
         if (textDef.align) nt.align = textDef.align;
         if (hint) nt.kindHint = hint;
+        if (ovlLastWW > 0) nt.ww = ovlLastWW;
         if (p.cx !== undefined) nt.x = p.cx - textW(nt) / 2;
         mol.texts.push(nt);
         if (hint && !textCounts(nt))
@@ -22913,17 +23077,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             50
           );
       } else {
-        if (s === (t.ctpl || t.text)) return;
+        /* a width set by hand in the editor stays with the text on the sheet */
+        const wwNew = ovlLastWW > 0 && !(Math.abs((t.ww || 0) - ovlLastWW) < 0.5);
+        if (s === (t.ctpl || t.text) && !wwNew) return;
         snap();
         if (!s) mol.texts = mol.texts.filter(x => x !== t);
         else {
-          t.text = s;
-          delete t.ctpl;
-          delete t.ana;
+          if (s !== (t.ctpl || t.text)) {
+            t.text = s;
+            delete t.ctpl;
+            delete t.ana;
+          }
+          if (wwNew) t.ww = ovlLastWW;
         }
       }
       commit();
-    });
+    }, look);
   }
 
   /* ===== selection helpers ===== */
@@ -33248,6 +33417,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   ];
   const ATM_L = { air: 'Air', N2: 'N₂', Ar: 'Ar' };
 
+  /* each column's structure as it was last seen (its SMILES), kept beside the table and not saved with it: a file opens
+     and saves as before, and the first look after opening only remembers */
+  const TSIG = new WeakMap();
   function syncTable() {
     ensureStep();
     if (!NO_RENDER) renderSteps();
@@ -33302,6 +33474,26 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       used.add(id);
       fresh.push({ id, atoms: [...ids], f: ft });
       let m = S.memo[id];
+      /* the structure of a compound already in the table was changed (a group added, an isomer drawn): its density belonged
+         to the old compound and goes, and with it a volume worked out from that density (the moles stay, so MW and mass follow
+         the new structure); a molar solution keeps its volume, which comes from the molarity. A known solvent drawn instead
+         fills its own density in again */
+      let sig = null;
+      if (!x.txt && x.fr && !x.extra)
+        try {
+          sig = fragSmiles(x.fr);
+        } catch (e) {}
+      const was = m && TSIG.get(m);
+      if (m && sig && was && was !== sig && m.rho !== '' && m.rho != null) {
+        m.rho = '';
+        delete m.autoD;
+        const e = x.role === 'r' && solvOfDrawn(x.fr, ft);
+        if (e) {
+          m.rho = e.d;
+          m.auto = ft;
+          m.autoD = e.d;
+        }
+      }
       /* every compound starts as a reactant: solvent and catalyst are the user's choice. A known solvent fills name and density by itself; when the drawing then changes into something else (benzene drawn first,
        then turned into bromoaniline), what was filled in by itself goes again, and values typed by hand stay */
       if (m && m.auto && m.auto !== ft && !x.txt) {
@@ -33358,6 +33550,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       m.src = 's';
       m.role = x.role;
       m.formula = ft;
+      if (sig) TSIG.set(m, sig);
       m.mw = mwOf(f.c);
       m.exact = exactOf(f.c);
       return m;
@@ -73504,6 +73697,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             ? { cLogP: +D.logP.toFixed(2), tpsa: +D.tpsa.toFixed(1), hDonors: D.donors, hAcceptors: D.acceptors, rotatableBonds: D.rot, ruleOfFive: D.viol ? D.viol + ' violation' + (D.viol > 1 ? 's' : '') : 'passes', ...(D.pka ? { pKa: D.pka.map(x => ({ group: x.label, kind: x.kind === 'a' ? 'acid' : 'base (pKaH)', pKa: x.pKa, sd: x.sd, count: x.n })) } : {}) }
             : { drugLikeness: 'not computed (one compound up to 400 atoms)' }),
           stereo: st,
+          ...(D && D.chir ? { chirality: D.chir } : {}),
           methods: { cLogP: 'OpenChemLib (atom contributions)', tpsa: 'OpenChemLib (Ertl)', pKa: 'typical value of each group kind (Dimorphite-DL table, Apache-2.0); bases as pKaH', stereo: 'CIP rules (OpenChemLib), atoms numbered as in smiles' }
         };
       };

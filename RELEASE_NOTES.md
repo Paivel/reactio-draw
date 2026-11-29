@@ -1,8 +1,13 @@
-# Reactio Draw 1.15.4 (not released yet)
+# Reactio Draw 1.15.4
 
 ## New
 
+- **A text is edited as it stands on the sheet:** double-clicked, it opens at its own size, font and weight, in its own place, as wide as on the sheet. The editor's right edge sets the width by hand (the lines wrap to it, and the text keeps that width on the sheet); its bottom edge sets the height, and the width follows.
 - **Properties: Chirality.** A selected structure is told meso (stereocentres, but the same as its mirror image, as cis-1,3-dimethylcyclohexane or meso-tartaric acid), chiral, achiral, or with its configuration not drawn; the Local API's analyze gives it too.
+
+## Changed
+
+- **Reaction table: a compound whose structure is changed** (a group added, an isomer drawn) loses the density it had, and with it a volume worked out from that density; its moles stay, so MW and mass follow the new structure. A molar solution keeps its volume. A known liquid drawn instead fills its own density in.
 
 ## Fixed
 
