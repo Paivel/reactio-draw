@@ -1519,6 +1519,28 @@ svg#mol.pan {
   z-index: 5;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
 }
+.ovlRz {
+  position: absolute;
+  z-index: 6;
+  background: var(--accent);
+  border-radius: 3px;
+  opacity: 0.55;
+  touch-action: none;
+}
+.ovlRz:hover,
+.ovlRz.on {
+  opacity: 1;
+}
+.ovlRz[data-rz='w'] {
+  width: 6px;
+  height: 22px;
+  cursor: ew-resize;
+}
+.ovlRz[data-rz='h'] {
+  width: 22px;
+  height: 6px;
+  cursor: ns-resize;
+}
 /* the text and label editor shows the styles themselves (bold, italic, underline, fonts, sub- and superscripts), not their marks */
 #ovl {
   width: auto;
@@ -22055,11 +22077,94 @@ function kdOf(st) {
 
   /* ===== overlay input ===== */
   let ovlDone = null;
+  /* the text editor can be resized by hand: its right edge sets the width and the lines wrap to it (the text keeps that
+     width on the sheet); its bottom edge sets the height and the width follows, as narrow as lets the text fit in it */
+  const OVL_PAD = 15; // padding 6 + 6 and border 1.5 + 1.5 of the box (border-box)
+  let ovlK = 0,
+    ovlWW = null,
+    ovlLastWW = null,
+    ovlRz = null;
+  const ovlHandles = ['w', 'h'].map(k => {
+    const d = document.createElement('div');
+    d.className = 'ovlRz';
+    d.dataset.rz = k;
+    d.hidden = true;
+    d.title = k === 'w' ? 'Drag: the width of the text (its lines wrap to it)' : 'Drag: the height of the text (its width follows)';
+    $('cv').appendChild(d);
+    return d;
+  });
+  function placeOvlHandles() {
+    const on = !ovl.hidden && ovlK > 0;
+    for (const d of ovlHandles) d.hidden = !on;
+    if (!on) return;
+    const L0 = ovl.offsetLeft,
+      T0 = ovl.offsetTop,
+      W = ovl.offsetWidth,
+      H = ovl.offsetHeight;
+    Object.assign(ovlHandles[0].style, { left: L0 + W - 3 + 'px', top: T0 + H / 2 - 11 + 'px' });
+    Object.assign(ovlHandles[1].style, { left: L0 + W / 2 - 11 + 'px', top: T0 + H - 3 + 'px' });
+  }
+  try {
+    new ResizeObserver(placeOvlHandles).observe(ovl);
+  } catch (e) {}
+  const setOvlW = cw => {
+    ovl.style.width = cw + OVL_PAD + 'px';
+    ovl.style.minWidth = '0';
+    ovl.style.maxWidth = 'none';
+  };
+  for (const d of ovlHandles) {
+    d.addEventListener('mousedown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    d.addEventListener('pointerdown', e => {
+      e.preventDefault(); // the editor keeps its focus and stays open
+      e.stopPropagation();
+      ovlRz = { k: d.dataset.rz, x: e.clientX, y: e.clientY, w: ovl.offsetWidth - OVL_PAD, h: ovl.offsetHeight, d };
+      d.classList.add('on');
+      try {
+        d.setPointerCapture(e.pointerId);
+      } catch (er) {}
+    });
+    d.addEventListener('pointermove', e => {
+      if (!ovlRz || ovlRz.d !== d) return;
+      const cr = $('cv').getBoundingClientRect(),
+        maxW = Math.max(40, cr.width - ovl.offsetLeft - OVL_PAD - 8);
+      if (ovlRz.k === 'w') setOvlW(Math.max(20, Math.min(maxW, ovlRz.w + e.clientX - ovlRz.x)));
+      else {
+        /* the narrowest width at which the text fits into the height asked for */
+        const want = Math.max(ovl.offsetHeight - ovl.clientHeight + 10, ovlRz.h + e.clientY - ovlRz.y);
+        let lo = 20,
+          hi = maxW;
+        setOvlW(hi);
+        if (ovl.offsetHeight <= want)
+          for (let i = 0; i < 14 && hi - lo > 1; i++) {
+            const mid = (lo + hi) / 2;
+            setOvlW(mid);
+            if (ovl.offsetHeight <= want) hi = mid;
+            else lo = mid;
+          }
+        setOvlW(Math.ceil(hi));
+      }
+      ovlWW = (ovl.offsetWidth - OVL_PAD) / ovlK;
+      placeOvlHandles();
+    });
+    const up = () => {
+      if (!ovlRz) return;
+      ovlRz.d.classList.remove('on');
+      ovlRz = null;
+      ovl.focus();
+    };
+    d.addEventListener('pointerup', up);
+    d.addEventListener('pointercancel', up);
+  }
   function openOverlay(x, y, val, onDone, look) {
     const r = svg.getBoundingClientRect(),
       cr = $('cv').getBoundingClientRect();
     /* a text is edited at its own size, font and place on the sheet (x, y: the start of its first baseline); labels and cells as before */
-    for (const k of ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'lineHeight', 'maxWidth']) ovl.style[k] = '';
+    for (const k of ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'lineHeight', 'maxWidth', 'minWidth', 'width']) ovl.style[k] = '';
+    ovlK = 0;
+    ovlWW = null;
     if (look) {
       const k = r.width / view.w,
         px = Math.max(9, look.size * k);
@@ -22076,6 +22181,9 @@ function kdOf(st) {
       const lx = ((x - view.x) / view.w) * r.width + r.left - cr.left - 7.5;
       ovl.style.left = Math.max(0, Math.min(lx, cr.width - Math.max(200, w) - 24)) + 'px';
       ovl.style.top = ((y - view.y) / view.h) * r.height + r.top - cr.top - px * 0.9 - 5.5 + 'px';
+      ovlK = k;
+      /* a text with a width of its own opens at that width */
+      if (look.ww > 0) setOvlW(look.ww * k);
     } else {
     ovl.style.left =
       Math.max(0, Math.min(cr.width - 205, ((x - view.x) / view.w) * r.width + r.left - cr.left - 8)) + 'px';
@@ -22087,6 +22195,7 @@ function kdOf(st) {
     ovlRange = null;
     ovl.focus();
     ovlSelectAll();
+    placeOvlHandles();
   }
   function closeOverlay(apply) {
     if (ovl.hidden) return;
@@ -22096,6 +22205,9 @@ function kdOf(st) {
     ovlDone = null;
     ovlRange = null;
     ovl.hidden = true;
+    ovlLastWW = ovlWW;
+    ovlK = 0;
+    placeOvlHandles();
     if (apply && f) f(v);
   }
   /* the editor is rich: what it shows is the text with its styles, and it reads and writes the marks (\b{…}, \i{…}, \u{…}, \f[Font]{…}, _{…}, ^{…}) */
@@ -22936,6 +23048,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (textDef.ul) nt.ul = true;
         if (textDef.align) nt.align = textDef.align;
         if (hint) nt.kindHint = hint;
+        if (ovlLastWW > 0) nt.ww = ovlLastWW;
         if (p.cx !== undefined) nt.x = p.cx - textW(nt) / 2;
         mol.texts.push(nt);
         if (hint && !textCounts(nt))
@@ -22950,13 +23063,18 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             50
           );
       } else {
-        if (s === (t.ctpl || t.text)) return;
+        /* a width set by hand in the editor stays with the text on the sheet */
+        const wwNew = ovlLastWW > 0 && !(Math.abs((t.ww || 0) - ovlLastWW) < 0.5);
+        if (s === (t.ctpl || t.text) && !wwNew) return;
         snap();
         if (!s) mol.texts = mol.texts.filter(x => x !== t);
         else {
-          t.text = s;
-          delete t.ctpl;
-          delete t.ana;
+          if (s !== (t.ctpl || t.text)) {
+            t.text = s;
+            delete t.ctpl;
+            delete t.ana;
+          }
+          if (wwNew) t.ww = ovlLastWW;
         }
       }
       commit();
