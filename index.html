@@ -22055,12 +22055,32 @@ function kdOf(st) {
 
   /* ===== overlay input ===== */
   let ovlDone = null;
-  function openOverlay(x, y, val, onDone) {
+  function openOverlay(x, y, val, onDone, look) {
     const r = svg.getBoundingClientRect(),
       cr = $('cv').getBoundingClientRect();
+    /* a text is edited at its own size, font and place on the sheet (x, y: the start of its first baseline); labels and cells as before */
+    for (const k of ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'lineHeight', 'maxWidth']) ovl.style[k] = '';
+    if (look) {
+      const k = r.width / view.w,
+        px = Math.max(9, look.size * k);
+      ovl.style.fontSize = px + 'px';
+      ovl.style.fontFamily = look.font;
+      ovl.style.fontWeight = look.bold ? '700' : String(look.weight || 500);
+      ovl.style.fontStyle = look.italic ? 'italic' : 'normal';
+      ovl.style.lineHeight = '1.2';
+      /* as wide as the text on the sheet (a text with a width of its own wraps there too), so its lines break where they do on the sheet */
+      const w = (look.ww || look.w || 0) * k + 16;
+      ovl.style.maxWidth = Math.max(520, w + 24) + 'px';
+      /* the padding (4px 6px) and border (1.5px) of the box, and the baseline 0.8 em below the top of a 1.2 line;
+         a text running past the right edge of the view is edited a little to the left, on one line, rather than wrapped */
+      const lx = ((x - view.x) / view.w) * r.width + r.left - cr.left - 7.5;
+      ovl.style.left = Math.max(0, Math.min(lx, cr.width - Math.max(200, w) - 24)) + 'px';
+      ovl.style.top = ((y - view.y) / view.h) * r.height + r.top - cr.top - px * 0.9 - 5.5 + 'px';
+    } else {
     ovl.style.left =
       Math.max(0, Math.min(cr.width - 205, ((x - view.x) / view.w) * r.width + r.left - cr.left - 8)) + 'px';
     ovl.style.top = ((y - view.y) / view.h) * r.height + r.top - cr.top - 16 + 'px';
+    }
     ovl.value = val || '';
     ovl.hidden = false;
     ovlDone = onDone;
@@ -22885,7 +22905,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const isNew = !t;
     ovlFor = isNew ? { newText: true } : { text: t };
     /* a text numbered in a Word file shows its compound marks again while it is edited ([[key]] for 7) */
-    openOverlay(isNew ? p.x : t.x, isNew ? p.y : t.y - 12, isNew ? '' : t.ctpl || t.text, v => {
+    const look = isNew
+      ? { size: textDef.size || tSize({}), font: txtFont({ ...textDef }), bold: textDef.bold, italic: textDef.italic, weight: STYo({}).weight === 400 ? 400 : 500 }
+      : { size: tSize(t), font: txtFont(t), bold: t.bold, italic: t.italic, weight: STYo(t).weight === 400 ? 400 : 500, w: textW(t), ww: t.ww };
+    openOverlay(isNew ? p.x : t.x, isNew ? p.y + 12 : t.y, isNew ? '' : t.ctpl || t.text, v => {
       const s = v.replace(/^\s+|\s+$/g, '');
       /* a group typed with the Text tool just off a chain end (OEt beside the last carbon) goes on that atom as its label */
       if (isNew && s && !hint && knownLabel(s)) {
@@ -22937,7 +22960,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         }
       }
       commit();
-    });
+    }, look);
   }
 
   /* ===== selection helpers ===== */
