@@ -15625,7 +15625,19 @@ function kdOf(st) {
       r = free(-30) - (hs === 'r' ? 30 : 0);
     return l >= 40 || l >= r ? 'l' : 'r';
   }
-  const labeled = a => !!a.label || a.el !== 'C' || !!a.showC || !!a.iso || (bondsOf(a).length === 0 && a.wcut == null);
+  /* the carbon of an isocyanate, an isothiocyanate, a carbodiimide, CO2 or a ketene (two double bonds, one of them to an
+     atom other than carbon) is written out as C, the way chemists draw N=C=S; only an all-carbon allene keeps its dot */
+  function cumuleneC(a) {
+    if (a.el !== 'C' || a.label || a.chg || a.rad) return false;
+    const bs = bondsOf(a);
+    if (bs.length !== 2 || bs.some(b => b.order !== 2 || b.stereo || b.dx)) return false;
+    return bs.some(b => {
+      const o = atomById(b.a === a.id ? b.b : b.a);
+      return o && (o.el !== 'C' || !!o.label);
+    });
+  }
+  const labeled = a =>
+    !!a.label || a.el !== 'C' || !!a.showC || !!a.iso || (bondsOf(a).length === 0 && a.wcut == null) || cumuleneC(a);
   function ringCenterOf(b) {
     const A = atomById(b.a),
       B = atomById(b.b),
@@ -58046,6 +58058,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (bs.length !== 2 || bs.some(b => b.order !== 2 || b.stereo || b.dx)) return false;
     const [p, q] = bs.map(b => atomById(b.a === a.id ? b.b : b.a));
     if (!p || !q) return false;
+    if (p.el !== 'C' || q.el !== 'C' || p.label || q.label) return false; // N=C=S, O=C=O: the carbon is written out instead
     const u = Math.atan2(p.y - a.y, p.x - a.x),
       v = Math.atan2(q.y - a.y, q.x - a.x),
       d = Math.abs(Math.atan2(Math.sin(u - v), Math.cos(u - v)));
