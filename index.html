@@ -3496,7 +3496,7 @@ html {
         <div class="note">AI assistants (through MCP) read and write files only in these folders, and only drawings, pictures and their data (no hidden files, nothing in Library or AppData). Only you can change the list, here.</div>
         <div id="aiFolders" class="note" style="font-family:var(--mono);font-size:11.5px"></div>
         <div class="row"><button type="button" id="aiFolderAdd">Add a folder…</button></div></div>
-        <p class="note">Commands: list, scheme, properties, calc, nmr, inchi, addSmiles, addReaction, addText, addChart, addRadar, import, delete, clear, undo, redo, clean, export, table, setStyle, setRole, setAmount, prefixStyle, picture, set, image, selection, select, atoms, highlight, check, saved, markSaved, zoom, addPeptide, readOnly, smilesFromName, addName (common names everywhere, systematic names in the apps); in the Mac, Windows and Linux apps also name, and the same commands from scripts on this computer (local API, see the documentation). The documentation describes the format.</p>
+        <p class="note">Commands (help gives each one's arguments; the documentation describes the format): <b>basics</b> help, version, undo, redo, batch, saved, markSaved, readOnly, zoom, action, actions; <b>documents</b> newDocument, documents, openDocument, closeDocument, set, import, export, clear; <b>reading</b> list, objects, atoms, properties, scheme, table, check, picture, selection, select, highlight; <b>chemistry</b> calc, inchi, nmr, image, analyze, smilesFromName (systematic names in the apps), name (Mac, Windows and Linux apps); <b>drawing</b> addSmiles, addName, addPeptide, addReaction, addScheme, addText, addArrow, addBracket, addShape, addOrbital, addSymbol, addChart, addRadar, addImage, delete; <b>changing</b> move, flip, rotate, moveAtoms, flipBond, flipPart, stretch, rotateGroups, setAtom, setBond, setLabel, bondAtoms, duplicate, key, keys, clean, order, scale, setText, setArrow, setShape, setOrbital, setSymbol, setImage, setColor, setStyle, prefixStyle, mark, ring, uiTheme; <b>reagent table and Markush</b> setRole, setAmount, enumerate, decompose; <b>compound numbers</b> compoundMarks, showCompoundNumbers; <b>copying a figure</b> findStructures, recognizeText, recognizeStructures, calibrateReference, placeLike, fitToReference, compareReference, wedgesFromReference, history; <b>templates</b> saveTemplate, listTemplates, deleteTemplate. The same commands from scripts on this computer (local API), from AI assistants (MCP) and from a page that embeds Reactio Draw.</p>
         <p class="note" id="rdVerLine" style="margin-top:6px"></p>
         <div class="row"><button type="button" id="rdUpdBtn">Check for updates</button> <span class="note" id="rdUpdOut"></span></div>
         <div class="note">Reactio Draw asks GitHub for the newest release only when you press this button; it never looks by itself. In the app for Windows, Mac and Linux, a newer version is downloaded and installed only when you say Update.</div>
@@ -21159,6 +21159,752 @@ function kdOf(st) {
       return false;
     }
   }
+  /* A wedge or hash whose narrow end OpenChemLib does not take for a stereocentre may still say something: the end of
+     a chiral allene, a ring's cis/trans with no stereocentre (1,4-dimethylcyclohexane), a centre whose three ring
+     branches are the same but turn one way (a phenalene's C–H). It counts when turning it over (wedge into hash) gives
+     another molecule: OpenChemLib's ID code or, when the InChI library is loaded, the InChI changes. */
+  let wedgeInchiAsked = false;
+  function wedgeCounts(f, fb, w) {
+    const flip = fb.map(b => (b === w ? Object.assign({}, b, { stereo: b.stereo === 'wedge' ? 'hash' : 'wedge' }) : b));
+    let mb0, mb1;
+    try {
+      mb0 = molBlock(f, fb, '').replace(CHIRAL_RX, CHIRAL_ON);
+      mb1 = molBlock(f, flip, '').replace(CHIRAL_RX, CHIRAL_ON);
+    } catch (e) {
+      return false;
+    }
+    try {
+      const M = oclLoad().Molecule;
+      if (M.fromMolfile(mb0).getIDCode() !== M.fromMolfile(mb1).getIDCode()) return true;
+    } catch (e) {}
+    if (INCHI) {
+      try {
+        const p = INCHI(mb0, ''),
+          q = INCHI(mb1, '');
+        if (p && q && p.ok && q.ok && p.inchi !== q.inchi) return true;
+      } catch (e) {}
+    } else if (!wedgeInchiAsked) {
+      /* the library is loaded once, then the checks run again with it */
+      wedgeInchiAsked = true;
+      inchiLib()
+        .then(() => {
+          chkSig = '';
+          runChecks();
+        })
+        .catch(() => {});
+    }
+    return centreTurns(f, fb, w.a) || biarylWedge(f, fb, w) || stereoFlipMatters(f, fb, w);
+  }
+  /* a wedge or hash at a biaryl's axis, or on a group next to it (the usual way: the ortho COOH bold, the NO2 hashed):
+     the axis is held when three or four of the places next to it bear a group (or a fused ring) */
+  function biarylWedge(f, fb, w) {
+    const ix = new Map(f.map((a, i) => [a.id, i])),
+      nb = id => fb.filter(b => b.a === id || b.b === id).map(b => [b.a === id ? b.b : b.a, b]),
+      arom = id => {
+        /* in a six-ring of alternating or delocalised bonds */
+        const ring = nb(id).filter(([, b]) => b.order === 2 || b.stereo === 'deloc');
+        return ring.length >= 1 && nb(id).length >= 2;
+      },
+      heavy = id => ix.has(id) && (f[ix.get(id)].el || 'C') !== 'H';
+    const axes = [];
+    for (const b of fb) {
+      if (b.order !== 1 || b.stereo === 'deloc' || !arom(b.a) || !arom(b.b)) continue;
+      /* not inside one ring: the bond's ends reach each other only through it */
+      const seen = new Set([b.a]),
+        st = [b.a];
+      let ring = false;
+      while (st.length && !ring) {
+        const x = st.pop();
+        for (const [o, e] of nb(x)) {
+          if (e === b || seen.has(o)) continue;
+          if (o === b.b) ring = true;
+          seen.add(o);
+          st.push(o);
+        }
+      }
+      if (ring) continue;
+      let n = 0;
+      for (const [end, other] of [[b.a, b.b], [b.b, b.a]])
+        for (const [o] of nb(end)) if (o !== other && nb(o).filter(([q]) => heavy(q)).length >= 3) n++;
+      if (n >= 3) axes.push(b);
+    }
+    if (!axes.length) return false;
+    const on = id => axes.some(b => b.a === id || b.b === id),
+      nextTo = id => nb(id).some(([o]) => on(o));
+    return on(w.a) || nextTo(w.a);
+  }
+  /* A wedge counts when turning it over gives another molecule, all the drawing's wedges read together: no symmetry of
+     the structure carries the one configuration into the other. Each four-bonded atom at a wedge's narrow end gets a
+     handedness from the drawing; a symmetry carries a handedness over, turned when it swaps the atom's branches an odd
+     number of times. This sees what neither OpenChemLib nor InChI ranks: a spiran's two ends, ring centres that are
+     stereo only together. */
+  function stereoFlipMatters(f, fb, w) {
+    const n = f.length;
+    if (n > 120) return false;
+    const ix = new Map(f.map((a, i) => [a.id, i])),
+      adj = f.map(() => []);
+    for (const b of fb) {
+      const p = ix.get(b.a),
+        q = ix.get(b.b);
+      if (p == null || q == null) continue;
+      const o = b.stereo === 'deloc' ? 4 : b.order || 1;
+      adj[p].push([q, o]);
+      adj[q].push([p, o]);
+    }
+    let om;
+    try {
+      const M = oclLoad().Molecule;
+      om = M.fromMolfile(molBlock(f, fb, ''));
+      om.ensureHelperArrays(M.cHelperNeighbours);
+    } catch (e) {
+      return false;
+    }
+    /* the stereo atoms: narrow ends of wedges, four-bonded by single bonds (at most one H) */
+    const hOf = i => om.getImplicitHydrogens(i);
+    const S = [];
+    for (const b of fb) {
+      if (b.stereo !== 'wedge' && b.stereo !== 'hash') continue;
+      const i = ix.get(b.a);
+      if (i == null || S.includes(i)) continue;
+      const lp = (f[i].el || 'C') === 'N' && !f[i].chg && adj[i].length === 3 && hOf(i) === 0 && bridgeheadN(adj, i);
+      if (adj[i].some(x => x[1] !== 1) || hOf(i) > 1 || (adj[i].length + hOf(i) !== 4 && !lp)) continue;
+      S.push(i);
+    }
+    const c0 = ix.get(w.a);
+    if (!S.includes(c0)) return false;
+    /* handedness of atom i, its neighbours in index order (an H last), with the wedges given by st(bond) */
+    const hand = (i, st) => {
+      const c = f[i],
+        nbs = adj[i].map(x => x[0]).sort((p, q) => p - q),
+        V = nbs.map(j => {
+          const o = f[j],
+            b = fb.find(x => (x.a === c.id && x.b === o.id) || (x.b === c.id && x.a === o.id)),
+            t = st(b),
+            z = b && b.a === c.id ? (t === 'wedge' ? 1 : t === 'hash' ? -1 : 0) : 0,
+            dx = o.x - c.x,
+            dy = -(o.y - c.y),
+            l = Math.hypot(dx, dy) || 1;
+          return [dx / l, dy / l, z];
+        });
+      if (V.length === 3) V.push(V.reduce((p, v) => p.map((t, k) => t - v[k]), [0, 0, 0]));
+      const sub = (p, q) => p.map((t, k) => t - q[k]),
+        cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]],
+        d = cross(sub(V[2], V[1]), sub(V[3], V[1])).reduce((t, v, k) => t + v * V[0][k], 0);
+      return Math.abs(d) < 1e-6 ? 0 : Math.sign(d);
+    };
+    const stA = b => b && b.stereo,
+      stB = b => (b === w ? (w.stereo === 'wedge' ? 'hash' : 'wedge') : b && b.stereo);
+    const HA = new Map(S.map(i => [i, hand(i, stA)])),
+      HB = new Map(S.map(i => [i, hand(i, stB)]));
+    if ([...HA.values(), ...HB.values()].some(x => !x)) return false;
+    if (HA.get(c0) === HB.get(c0)) return false;
+    /* colours as in centreTurns, stereo atoms apart */
+    let col = f.map((a, i) => (a.el || 'C') + '|' + (a.chg || 0) + '|' + (a.iso || '') + '|' + adj[i].length + '|' + hOf(i) + '|' + (S.includes(i) ? 's' : ''));
+    for (let it = 0; it < n; it++) {
+      const nx = col.map((k, i) => k + '(' + adj[i].map(([j, o]) => col[j] + '~' + o).sort().join(',') + ')');
+      const ids = new Map();
+      [...new Set(nx)].sort().forEach((k, t) => ids.set(k, String(t)));
+      const nc = nx.map(k => ids.get(k));
+      const done = new Set(nc).size === new Set(col).size;
+      col = nc;
+      if (done) break;
+    }
+    const bondO = (p, q) => {
+      const x = adj[p].find(y => y[0] === q);
+      return x ? x[1] : 0;
+    };
+    /* all atoms in BFS order (every piece) */
+    const order = [],
+      seen = new Set();
+    for (let r = 0; r < n; r++) {
+      if (seen.has(r)) continue;
+      seen.add(r);
+      order.push(r);
+      for (let k = order.length - 1; k < order.length; k++)
+        for (const [j] of adj[order[k]])
+          if (!seen.has(j)) {
+            seen.add(j);
+            order.push(j);
+          }
+    }
+    const sorted = i => adj[i].map(x => x[0]).sort((p, q) => p - q);
+    const permSign = (i, map) => {
+      /* the neighbours of i carried to those of map[i]: sign of the permutation, in index order */
+      const from = sorted(i),
+        to = sorted(map[i]),
+        p = from.map(j => to.indexOf(map[j]));
+      let inv = 0;
+      for (let x = 0; x < p.length; x++) for (let y = x + 1; y < p.length; y++) if (p[x] > p[y]) inv++;
+      return inv % 2 ? -1 : 1;
+    };
+    const map = new Array(n).fill(null),
+      used = new Array(n).fill(false);
+    let steps = 0;
+    const okStereo = i => !S.includes(i) || HB.get(map[i]) === HA.get(i) * permSign(i, map);
+    const go = k => {
+      if (++steps > 200000) throw new Error('too many');
+      if (k === n) return S.every(okStereo);
+      const v = order[k];
+      for (let t = 0; t < n; t++) {
+        if (used[t] || col[t] !== col[v]) continue;
+        if (!adj[v].every(([j, o]) => map[j] == null || bondO(t, map[j]) === o)) continue;
+        map[v] = t;
+        used[t] = true;
+        /* a stereo atom whose neighbours are all placed is checked at once */
+        const early = [v, ...adj[v].map(x => x[0])].every(
+          i => !S.includes(i) || map[i] == null || adj[i].some(([j]) => map[j] == null) || okStereo(i)
+        );
+        if (early && go(k + 1)) return true;
+        map[v] = null;
+        used[t] = false;
+      }
+      return false;
+    };
+    try {
+      return !go(0);
+    } catch (e) {
+      return false;
+    }
+  }
+  /* ===== stereocentres OpenChemLib does not see (a C₃ pinwheel, a spiro centre between like rings), written into its
+     SMILES as @ or @@ from the drawing. The SMILES is read token by token to know each atom's neighbours in SMILES
+     order (OpenSMILES: the atom before it, its own H, its ring closures in order, then the atoms after it). ===== */
+  const SMI_TOK = /\[[^\]]*\]|Br|Cl|[BCNOPSFI*]|[bcnops]|%\d\d|\d|[-=#$:/\\.()]/g;
+  function smilesAtoms(sm) {
+    const toks = sm.match(SMI_TOK) || [];
+    if (toks.join('') !== sm) return null;
+    /* bonds: p written before q, c its bond symbol ('' when none), at the token index of that symbol or, with none, of
+       where one would go (q's token, or the ring digit's), ring for a ring closure */
+    const atoms = [],
+      bonds = [],
+      ring = new Map(),
+      stack = [];
+    let prev = -1,
+      bc = '',
+      bk = -1;
+    toks.forEach((t, k) => {
+      if (t === '(') stack.push(prev);
+      else if (t === ')') prev = stack.pop();
+      else if (/^(%\d\d|\d)$/.test(t)) {
+        const a = atoms[prev];
+        if (ring.has(t)) {
+          const { at, slot, c, k0 } = ring.get(t);
+          ring.delete(t);
+          atoms[at].nb[slot] = prev;
+          a.nb.push(at);
+          bonds.push({ p: at, q: prev, c: c || bc, at: bc ? bk : k0, ring: true });
+        } else {
+          ring.set(t, { at: prev, slot: a.nb.length, c: bc, k0: bc ? bk : k });
+          a.nb.push(null);
+        }
+        bc = '';
+      } else if (/^[-=#$:/\\.]$/.test(t)) {
+        if (t === '.') prev = -1;
+        else {
+          bc = t;
+          bk = k;
+        }
+      } else {
+        const br = t[0] === '[',
+          h = br ? /^\[\d*[A-Za-z][a-z]?[@]*H(\d?)/.exec(t.replace(/@+/, '')) : null;
+        const a = { tok: k, t, nb: [], h: h ? +(h[1] || 1) : 0, first: prev < 0 };
+        if (prev >= 0) {
+          atoms[prev].nb.push(atoms.length);
+          a.nb.push(prev);
+          bonds.push({ p: prev, q: atoms.length, c: bc, at: bc ? bk : k, ring: false });
+        }
+        atoms.push(a);
+        prev = atoms.length - 1;
+        bc = '';
+      }
+    });
+    return { toks, atoms, bonds };
+  }
+  /* the SMILES's atoms in OpenChemLib's atom order: the same SMILES written with atom maps, token for token */
+  function smilesOclOrder(om, sm) {
+    const mm = om.getCompactCopy();
+    for (let i = 0; i < mm.getAllAtoms(); i++) mm.setAtomMapNo(i, i + 1, false);
+    const mapped = mm.toIsomericSmiles({ includeMapping: true }),
+      P = smilesAtoms(sm),
+      Q = smilesAtoms(mapped);
+    if (!P || !Q || P.atoms.length !== Q.atoms.length) return null;
+    const skel = S => S.toks.map(t => (/^(\[|[A-Za-z*])/.test(t) ? 'A' : t)).join('');
+    if (skel(P) !== skel(Q)) return null;
+    const ocl = Q.atoms.map(a => {
+      const m = /:(\d+)\]$/.exec(a.t);
+      return m ? +m[1] - 1 : -1;
+    });
+    return ocl.some(x => x < 0) ? null : { P, ocl };
+  }
+  /* ===== E/Z of a cumulene with an odd number of double bonds (a butatriene): its ends lie in one plane, so it has
+     E and Z as a double bond has, which OpenChemLib neither reads nor writes in SMILES. The / and \ on the single bonds
+     at its two ends say it (OpenSMILES), read and written here. ===== */
+  /* the cumulenes of a structure: [end, …, end] atom ids, three or five… double bonds in a row */
+  function cumulenesOf(ids, bonds) {
+    const nb = new Map([...ids].map(id => [id, []]));
+    for (const b of bonds)
+      if (nb.has(b.a) && nb.has(b.b)) {
+        nb.get(b.a).push([b.b, b]);
+        nb.get(b.b).push([b.a, b]);
+      }
+    const inner = id => nb.get(id).length === 2 && nb.get(id).every(([, b]) => b.order === 2),
+      out = [],
+      done = new Set();
+    for (const id of ids) {
+      if (!inner(id) || done.has(id)) continue;
+      const chain = [id];
+      done.add(id);
+      for (const dir of [0, 1]) {
+        let prev = id,
+          cur = nb.get(id)[dir][0];
+        while (inner(cur) && !done.has(cur)) {
+          done.add(cur);
+          dir ? chain.push(cur) : chain.unshift(cur);
+          const nx = nb.get(cur).find(([o]) => o !== prev)[0];
+          prev = cur;
+          cur = nx;
+        }
+        dir ? chain.push(cur) : chain.unshift(cur);
+      }
+      if (chain.length % 2 === 0 && chain.length >= 4 && chain[0] !== chain[chain.length - 1]) out.push(chain);
+    }
+    return { out, nb };
+  }
+  /* +1 or -1 for a / or \ bond p→q (p written first) seen from its double-bond end d */
+  const dirFlag = (c, dIsQ) => ((c === '/') === dIsQ ? 1 : -1);
+  function smilesCumulenesIn(smi, map) {
+    const P = smilesAtoms(String(smi).replace(/\s+\|[^|]*\|\s*$/, ''));
+    if (!P || P.atoms.length !== map.length || !P.bonds.some(b => b.c === '/' || b.c === '\\')) return;
+    const ids = new Set(map.map(a => a.id)),
+      idx = new Map(map.map((a, i) => [a.id, i])),
+      { out, nb } = cumulenesOf(ids, mol.bonds);
+    for (const ch of out) {
+      const t1 = idx.get(ch[0]),
+        t2 = idx.get(ch[ch.length - 1]),
+        flagAt = t => {
+          const b = P.bonds.find(x => !x.ring && (x.c === '/' || x.c === '\\') && (x.p === t || x.q === t));
+          if (!b) return null;
+          return { o: b.p === t ? b.q : b.p, f: dirFlag(b.c, b.q === t) };
+        };
+      const A = flagAt(t1),
+        B = flagAt(t2);
+      if (!A || !B) continue;
+      const T1 = map[t1],
+        T2 = map[t2],
+        side = o => Math.sign((T2.x - T1.x) * (o.y - T1.y) - (T2.y - T1.y) * (o.x - T1.x));
+      const sa = side(map[A.o]),
+        sb = side(map[B.o]);
+      if (!sa || !sb) continue;
+      if (sa === sb === (A.f === B.f)) continue;
+      /* the wrong way round: the atoms beyond T2 turned over the axis (not when they reach back to T1: a ring) */
+      const into = ch[ch.length - 2],
+        part = new Set([T2.id]),
+        st = [T2.id];
+      let ring = false;
+      while (st.length) {
+        const x = st.pop();
+        for (const [o] of nb.get(x)) {
+          if ((x === T2.id && o === into) || part.has(o)) continue;
+          if (o === T1.id || ch.includes(o)) ring = true;
+          part.add(o);
+          st.push(o);
+        }
+      }
+      if (ring) continue;
+      const ux = T2.x - T1.x,
+        uy = T2.y - T1.y,
+        l2 = ux * ux + uy * uy || 1;
+      for (const id of part) {
+        if (id === T2.id) continue;
+        const a = atomById(id),
+          t = ((a.x - T1.x) * ux + (a.y - T1.y) * uy) / l2,
+          px = T1.x + t * ux,
+          py = T1.y + t * uy;
+        a.x = 2 * px - a.x;
+        a.y = 2 * py - a.y;
+      }
+    }
+  }
+  function smilesAddCumulenes(om, f, fb, sm) {
+    const ids = new Set(f.map(a => a.id)),
+      { out } = cumulenesOf(ids, fb);
+    if (!out.length) return sm;
+    const R = smilesOclOrder(om, sm);
+    if (!R) return sm;
+    const { P, ocl } = R,
+      ix = new Map(f.map((a, i) => [a.id, i])),
+      toks = P.toks.slice();
+    for (const ch of out) {
+      const k1 = ocl.indexOf(ix.get(ch[0])),
+        k2 = ocl.indexOf(ix.get(ch[ch.length - 1]));
+      if (k1 < 0 || k2 < 0) continue;
+      const pick = (k, inner) =>
+        P.bonds.find(b => !b.ring && (b.p === k || b.q === k) && ![k1, k2].includes(b.p === k ? b.q : b.p) && f[ocl[b.p === k ? b.q : b.p]] && f[ocl[b.p === k ? b.q : b.p]].id !== inner && (b.c === '' || b.c === '-'));
+      const b1 = pick(k1, ch[1]),
+        b2 = pick(k2, ch[ch.length - 2]);
+      if (!b1 || !b2) continue;
+      const T1 = f[ocl[k1]],
+        T2 = f[ocl[k2]],
+        o1 = f[ocl[b1.p === k1 ? b1.q : b1.p]],
+        o2 = f[ocl[b2.p === k2 ? b2.q : b2.p]],
+        side = o => Math.sign((T2.x - T1.x) * (o.y - T1.y) - (T2.y - T1.y) * (o.x - T1.x)),
+        s1 = side(o1),
+        s2 = side(o2);
+      if (!s1 || !s2 || ch.some(id => !ix.has(id))) continue;
+      /* an end with two like groups (a tetramethylbutatriene) has no E/Z */
+      try {
+        om.ensureHelperArrays(oclLoad().Molecule.cHelperSymmetrySimple);
+        const like = (t, inner) => {
+          const i = ix.get(t),
+            o = [];
+          for (let j = 0; j < om.getConnAtoms(i); j++) {
+            const n = om.getConnAtom(i, j);
+            if (f[n].id !== inner) o.push(om.getSymmetryRank(n));
+          }
+          return o.length === 2 && o[0] === o[1];
+        };
+        if (like(ch[0], ch[1]) || like(ch[ch.length - 1], ch[ch.length - 2])) continue;
+      } catch (e) {
+        continue;
+      }
+      const want2 = s1 === s2 ? 1 : -1,
+        ch1 = b1.q === k1 ? '/' : '\\',
+        ch2 = (b2.q === k2) === (want2 === 1) ? '/' : '\\';
+      for (const [b, c] of [[b1, ch1], [b2, ch2]]) {
+        if (b.c === '-') toks[b.at] = c;
+        else toks[b.at] = c + toks[b.at];
+      }
+    }
+    return toks.join('');
+  }
+  function smilesAddCentres(O, om, f, fb, sm, all) {
+    const M = O.Molecule;
+    om.ensureHelperArrays(M.cHelperParities);
+    const ix = new Map(f.map((a, i) => [a.id, i])),
+      want = [];
+    f.forEach((a, i) => {
+      if (om.isAtomStereoCenter(i) && !all) return;
+      const ws = fb.filter(b => (b.stereo === 'wedge' || b.stereo === 'hash') && b.a === a.id);
+      if (!ws.length) return;
+      if (fb.some(b => (b.a === a.id || b.b === a.id) && b.order !== 1)) return;
+      if (!all && !ws.some(w => centreTurns(f, fb, a.id) || wedgeCounts(f, fb, w))) return;
+      want.push(i);
+    });
+    if (!want.length) return sm;
+    const R = smilesOclOrder(om, sm);
+    if (!R) return sm;
+    const { P, ocl } = R;
+    const toks = P.toks.slice();
+    for (const i of want) {
+      const k = ocl.indexOf(i);
+      if (k < 0) continue;
+      /* OpenChemLib wrote it already (a ring's cis/trans it does not count as a stereocentre) */
+      if (!all && /@/.test(P.atoms[k].t)) continue;
+      const A = P.atoms[k],
+        c = f[i],
+        inNb = new Set(A.nb.map(x => ocl[x])),
+        /* a drawn H folded into the atom ([C@H]) keeps its own place and wedge */
+        hDrawn = fb
+          .map(b => (b.a === c.id ? b.b : b.b === c.id ? b.a : null))
+          .filter(id => id != null && ix.has(id) && om.getAtomicNo(ix.get(id)) === 1 && !inNb.has(ix.get(id))),
+        hn = om.getAllHydrogens(i) - A.nb.filter(x => om.getAtomicNo(ocl[x]) === 1).length;
+      /* a bridgehead N's lone pair stands where an H would (OpenSMILES) */
+      const lp = om.getAtomicNo(i) === 7 && !om.getAtomCharge(i) && A.nb.length === 3 && hn === 0;
+      if (hn > 1 || (A.nb.length + hn !== 4 && !lp) || A.nb.some(x => x == null)) continue;
+      /* each neighbour as a 3D vector from the centre: x right, y up, z out of the page for a wedge's wide end */
+      const vecOf = o => {
+        const b = fb.find(x => (x.a === c.id && x.b === o.id) || (x.b === c.id && x.a === o.id)),
+          z = b && b.a === c.id ? (b.stereo === 'wedge' ? 1 : b.stereo === 'hash' ? -1 : 0) : 0,
+          dx = o.x - c.x,
+          dy = -(o.y - c.y),
+          l = Math.hypot(dx, dy) || 1;
+        return [dx / l, dy / l, z];
+      };
+      const vec = sid => {
+        const o = f[ocl[sid]],
+          b = fb.find(x => (x.a === c.id && x.b === o.id) || (x.b === c.id && x.a === o.id)),
+          z = b && b.a === c.id ? (b.stereo === 'wedge' ? 1 : b.stereo === 'hash' ? -1 : 0) : 0,
+          dx = o.x - c.x,
+          dy = -(o.y - c.y),
+          l = Math.hypot(dx, dy) || 1;
+        return [dx / l, dy / l, z];
+      };
+      const V = A.nb.map(vec);
+      if (hn || lp) {
+        const s = V.reduce((p, v) => p.map((t, j) => t + v[j]), [0, 0, 0]);
+        const h = hDrawn.length ? vecOf(f[ix.get(hDrawn[0])]) : s.map(t => -t);
+        /* the H goes right after the atom before it, or first when the atom starts the SMILES */
+        if (A.first) V.unshift(h);
+        else V.splice(1, 0, h);
+      }
+      const sub = (p, q) => p.map((t, j) => t - q[j]),
+        cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]],
+        dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+      const s = dot(cross(sub(V[2], V[1]), sub(V[3], V[1])), V[0]);
+      if (Math.abs(s) < 1e-6) continue;
+      const tag = s > 0 ? '@' : '@@';
+      const t = all ? A.t.replace(/@+/, '') : A.t,
+        el = om.getAtomLabel(i),
+        iso = om.getAtomMass(i) ? String(om.getAtomMass(i)) : '';
+      if (t[0] === '[') toks[A.tok] = t.replace(/^\[(\d*)([A-Za-z][a-z]?)/, (x, d, e) => '[' + d + e + tag);
+      else toks[A.tok] = '[' + iso + (/^[a-z]/.test(t) ? t : el) + tag + (hn ? 'H' : '') + ']';
+    }
+    return toks.join('');
+  }
+  /* @ or @@ of an atom from its neighbours in SMILES order, each {x, y} on the sheet with z (1 the wedge's wide end,
+     -1 the hash's), 'H' for its own hydrogen (placed opposite the others) */
+  function smilesTagFrom(c, list) {
+    const V = list.map(o => {
+      if (o === 'H') return null;
+      const dx = o.x - c.x,
+        dy = -(o.y - c.y),
+        l = Math.hypot(dx, dy) || 1;
+      return [dx / l, dy / l, o.z3 || 0];
+    });
+    const s0 = V.filter(Boolean).reduce((p, v) => p.map((t, j) => t + v[j]), [0, 0, 0]);
+    for (let i = 0; i < V.length; i++) if (!V[i]) V[i] = s0.map(t => -t);
+    if (V.length !== 4) return null;
+    const sub = (p, q) => p.map((t, j) => t - q[j]),
+      cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]],
+      dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    const s = dot(cross(sub(V[2], V[1]), sub(V[3], V[1])), V[0]);
+    return Math.abs(s) < 1e-6 ? null : s > 0 ? '@' : '@@';
+  }
+  /* a SMILES read in: its @/@@ at a centre OpenChemLib does not take for one (a pinwheel, a spiro centre between like
+     rings) is drawn as a wedge or hash all the same, on a bond out of the centre (out of the rings first) */
+  function smilesCentresIn(smi, map, om) {
+    const P = smilesAtoms(String(smi).replace(/\s+\|[^|]*\|\s*$/, ''));
+    if (!P || P.atoms.length !== map.length) return;
+    const placed = [];
+    P.atoms.forEach((A, k) => {
+      const m = /^\[\d*[A-Za-z][a-z]?(@@?)/.exec(A.t);
+      /* OpenChemLib's own centres got their wedge from it; one it could not give one (all four bonds in rings: a
+         spiro centre) is drawn here too */
+      if (!m) return;
+      const c = map[k];
+      const lp = /^\[\d*N@/.test(A.t) && A.h === 0 && A.nb.length === 3;
+      if (!c || A.nb.some(x => x == null) || (A.nb.length + A.h !== 4 && !lp) || A.h > 1) return;
+      const nbA = A.nb.map(x => map[x]);
+      const bonds = nbA.map(o => mol.bonds.find(b => (b.a === c.id && b.b === o.id) || (b.b === c.id && b.a === o.id)));
+      if (bonds.some(b => !b || b.order !== 1)) return;
+      if (mol.bonds.some(b => b.a === c.id && (b.stereo === 'wedge' || b.stereo === 'hash'))) return;
+      /* the bond: one not between two centres, out of the rings if there is one, not already a stereo bond */
+      const inRing = b => {
+        const seen = new Set([b.a]),
+          st = [b.b];
+        while (st.length) {
+          const x = st.pop();
+          if (x === b.a) continue;
+          for (const y of mol.bonds) {
+            if (y === b) continue;
+            const o = y.a === x ? y.b : y.b === x ? y.a : null;
+            if (o == null) continue;
+            if (o === b.a) return true;
+            if (!seen.has(o)) {
+              seen.add(o);
+              st.push(o);
+            }
+          }
+        }
+        return false;
+      };
+      const cand = bonds
+        .map((b, i) => ({ b, i, ring: inRing(b), st: !!b.stereo }))
+        .filter(x => !x.st)
+        .sort((p, q) => p.ring - q.ring);
+      if (!cand.length) return;
+      const { b, i } = cand[0];
+      const list = [];
+      A.nb.forEach((x, j) => {
+        list.push(Object.assign({}, map[x], { z3: j === i ? 1 : 0 }));
+        if ((A.h || lp) && j === 0 && !A.first) list.push('H');
+      });
+      if ((A.h || lp) && A.first) list.unshift('H');
+      const tag = smilesTagFrom(c, list);
+      if (!tag) return;
+      placed.push([b, b.a, b.b, b.stereo]);
+      b.a = c.id;
+      b.b = nbA[i].id;
+      b.stereo = tag === m[1] ? 'wedge' : 'hash';
+    });
+    /* kept only when it says something, all of them read together (an @ on a centre with two like branches that swap,
+       or on a plain amine N, says nothing; a spiran's centres say something only together) */
+    const ids = new Set(map.map(x => x.id)),
+      fb = mol.bonds.filter(x => ids.has(x.a) && ids.has(x.b) && !isDative(x)),
+      idle = placed.filter(([b]) => !wedgeCounts(map, fb, b));
+    for (const [b, a0, b0, st] of idle) [b.a, b.b, b.stereo] = [a0, b0, st];
+  }
+  /* A four-bonded centre whose like branches only turn into one another, never swap two by two alone (a spiro centre
+     between two like rings, a C₃ pinwheel): its two configurations are two molecules, though neither OpenChemLib nor
+     InChI ranks its branches. True when no symmetry of the structure that keeps the centre exchanges its branches by an
+     odd permutation (two swapped). Only when the centre's wedges are the structure's only ones (other stereo would have to
+     be kept by the symmetry too). */
+  function centreTurns(f, fb, cid) {
+    const n = f.length;
+    if (n > 150) return false;
+    const ix = new Map(f.map((a, i) => [a.id, i])),
+      c = ix.get(cid);
+    if (c == null) return false;
+    if (fb.some(b => (b.stereo === 'wedge' || b.stereo === 'hash') && b.a !== cid)) return false;
+    const adj = f.map(() => []);
+    for (const b of fb) {
+      const p = ix.get(b.a),
+        q = ix.get(b.b);
+      if (p == null || q == null) continue;
+      const o = b.stereo === 'deloc' ? 4 : b.order || 1;
+      adj[p].push([q, o]);
+      adj[q].push([p, o]);
+    }
+    let hImp = 0;
+    try {
+      const M = oclLoad().Molecule,
+        om = M.fromMolfile(molBlock(f, fb, ''));
+      om.ensureHelperArrays(M.cHelperNeighbours);
+      hImp = om.getImplicitHydrogens(c);
+    } catch (e) {
+      return false;
+    }
+    const nb = adj[c].map(x => x[0]);
+    /* a bridgehead N: its lone pair is the fourth branch, held by the cage (Tröger's base); any other three-bonded N turns over */
+    const lp = (f[c].el || 'C') === 'N' && !f[c].chg && nb.length === 3 && hImp === 0 && bridgeheadN(adj, c);
+    if (adj[c].some(x => x[1] !== 1)) return false;
+    if (!lp && (hImp > 1 || nb.length + hImp !== 4)) return false;
+    /* colours: element, charge and isotope, refined by the neighbours' colours and bond orders until stable */
+    let col = f.map(a => (a.el || 'C') + '|' + (a.chg || 0) + '|' + (a.iso || '') + '|' + adj[f.indexOf(a)].length);
+    for (let it = 0; it < n; it++) {
+      const nx = col.map((k, i) =>
+        k +
+        '(' +
+        adj[i]
+          .map(([j, o]) => col[j] + '~' + o)
+          .sort()
+          .join(',') +
+        ')'
+      );
+      const ids = new Map();
+      [...new Set(nx)].sort().forEach((k, t) => ids.set(k, String(t)));
+      const nc = nx.map(k => ids.get(k));
+      if (new Set(nc).size === new Set(col).size) {
+        col = nc;
+        break;
+      }
+      col = nc;
+    }
+    const bondO = (p, q) => {
+      const x = adj[p].find(y => y[0] === q);
+      return x ? x[1] : 0;
+    };
+    /* extend a partial map to a whole automorphism (the centre fixed), atoms taken in BFS order from the centre */
+    const order = [c],
+      seenB = new Set([c]);
+    for (let k = 0; k < order.length; k++)
+      for (const [j] of adj[order[k]])
+        if (!seenB.has(j)) {
+          seenB.add(j);
+          order.push(j);
+        }
+    if (order.length !== n) return false;
+    let steps = 0;
+    const extend = (map, used, k) => {
+      if (++steps > 200000) throw new Error('too many');
+      if (k === order.length) return true;
+      const v = order[k];
+      if (map[v] != null) {
+        const ok = adj[v].every(([j, o]) => map[j] == null || bondO(map[v], map[j]) === o);
+        return ok && extend(map, used, k + 1);
+      }
+      for (let w = 0; w < n; w++) {
+        if (used[w] || col[w] !== col[v]) continue;
+        if (!adj[v].every(([j, o]) => map[j] == null || bondO(w, map[j]) === o)) continue;
+        map[v] = w;
+        used[w] = true;
+        if (extend(map, used, k + 1)) return true;
+        map[v] = null;
+        used[w] = false;
+      }
+      return false;
+    };
+    const perms = a =>
+      a.length <= 1
+        ? [a]
+        : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map(r => [x, ...r]));
+    const parityOdd = p => {
+      let s = 0;
+      for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (p[i] > p[j]) s++;
+      return s % 2 === 1;
+    };
+    try {
+      for (const p of perms(nb.map((_, i) => i))) {
+        if (!parityOdd(p) || p.some((t, i) => col[nb[t]] !== col[nb[i]])) continue;
+        const map = new Array(n).fill(null),
+          used = new Array(n).fill(false);
+        map[c] = c;
+        used[c] = true;
+        let ok = true;
+        nb.forEach((x, i) => {
+          if (used[nb[p[i]]]) ok = false;
+          map[x] = nb[p[i]];
+          used[nb[p[i]]] = true;
+        });
+        if (ok && extend(map, used, 1)) return false;
+      }
+    } catch (e) {
+      return false;
+    }
+    /* no odd symmetry: but a centre with all branches different is OpenChemLib's or InChI's, said already; here only
+       a centre with like branches (two or more of one colour) is meant */
+    return lp || new Set(nb.map(x => col[x])).size < nb.length;
+  }
+  /* atom c (index) a bridgehead of a bridged ring system: another atom, not next to it, reached from c by three paths
+     that share no atom (each of c's three branches leads there on its own) — not a fused ring's junction, which is next
+     to its partner, so its N can turn over */
+  function bridgeheadN(adj, c) {
+    const n = adj.length,
+      nbs = adj[c].map(x => x[0]);
+    if (nbs.length !== 3) return false;
+    for (let z = 0; z < n; z++) {
+      if (z === c || nbs.includes(z) || adj[z].length < 3) continue;
+      /* unit node capacities: each atom split in and out; three augmenting paths from c to z */
+      const cap = new Map(),
+        key = (u, v) => u + ',' + v,
+        add = (u, v, k) => cap.set(key(u, v), (cap.get(key(u, v)) || 0) + k),
+        out = x => x + n,
+        nodes = 2 * n,
+        G = Array.from({ length: nodes }, () => new Set());
+      const edge = (u, v, k) => {
+        add(u, v, k);
+        if (!cap.has(key(v, u))) cap.set(key(v, u), 0);
+        G[u].add(v);
+        G[v].add(u);
+      };
+      for (let v = 0; v < n; v++) edge(v, out(v), v === c || v === z ? 3 : 1);
+      for (let u = 0; u < n; u++) for (const [v] of adj[u]) edge(out(u), v, 1);
+      let flow = 0;
+      const s = out(c),
+        t = z;
+      while (flow < 3) {
+        const prev = new Map([[s, -1]]),
+          q = [s];
+        while (q.length && !prev.has(t)) {
+          const u = q.shift();
+          for (const v of G[u])
+            if (!prev.has(v) && (cap.get(key(u, v)) || 0) > 0) {
+              prev.set(v, u);
+              q.push(v);
+            }
+        }
+        if (!prev.has(t)) break;
+        for (let v = t; prev.get(v) !== -1; v = prev.get(v)) {
+          const u = prev.get(v);
+          add(u, v, -1);
+          add(v, u, 1);
+        }
+        flow++;
+      }
+      if (flow >= 3) return true;
+    }
+    return false;
+  }
   function structChecks() {
     const A = new Map(),
       B = new Map(),
@@ -21364,12 +22110,14 @@ function kdOf(st) {
           const sc = om.isAtomStereoCenter(i),
             par = om.getAtomParity(i);
           if (esrOk(a.esr) && (!sc || par === M.cAtomParityUnknown)) add('esrbad', [a.id]);
-          if (starts.length && !sc && !binap.has(i))
+          const idle = starts.length && !sc && !binap.has(i) ? starts.filter(w => !wedgeCounts(f, fb, w)) : [];
+          if (idle.length)
             add(
               'wedge',
               [a.id],
-              starts.filter(b => realB.has(b.id)).map(b => b.id)
+              idle.filter(b => realB.has(b.id)).map(b => b.id)
             );
+          else if (starts.length && !sc && !binap.has(i));
           else if (
             starts.length > 1 &&
             sc &&
@@ -27832,6 +28580,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     if (map && cxs.groups.length)
       for (const [lab, ix] of cxs.groups) for (const i of ix) if (map[i]) map[i].esr = lab;
+    /* a cumulene's E/Z (/ and \\ at its ends): its far end turned over if laid the other way */
+    if (map && map.length && /[/\\]/.test(smi) && !applySmilesStereo.inPiece)
+      try {
+        smilesCumulenesIn(smi, map);
+      } catch (e) {}
     if (!/@/.test(smi) || !map || !map.length) return;
     /* many molecules in one SMILES: each piece is read on its own (the library slows down a lot on one long line) */
     if (smi.includes('.')) {
@@ -27950,6 +28703,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         b.b = B.id;
         b.stereo = t === M.cBondTypeUp ? 'wedge' : 'hash';
       }
+      try {
+        smilesCentresIn(smi, map, om);
+      } catch (e) {}
       wedgeTidy(map.slice());
     } catch (e) {
       console.warn('stereo', e);
@@ -28105,14 +28861,32 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         m.ensureHelperArrays(M.cHelperParities);
         return { m, A };
       };
-      const idOf = () => molOf().m.getIDCode();
-      const want = idOf();
       const { m: m0, A: A0 } = molOf();
-      const centre = new Set();
+      const centre = new Set(),
+        known = new Set();
       A0.forEach((a, i) => {
         const p = m0.getAtomParity(i);
         if (p === M.cAtomParity1 || p === M.cAtomParity2 || p === M.cAtomParityUnknown) centre.add(a.id);
+        if (p === M.cAtomParity1 || p === M.cAtomParity2) known.add(a.id);
       });
+      /* a wedge OpenChemLib does not read (a spiran's centre): every move is checked against the InChI too */
+      const blind = bondsNow().some(b => (b.stereo === 'wedge' || b.stereo === 'hash') && !known.has(b.a));
+      /* with no InChI to check against yet, such wedges are left as they are */
+      if (blind && !INCHI) {
+        inchiLib().catch(() => {});
+        return 0;
+      }
+      const idOf = () => {
+        const id = molOf().m.getIDCode();
+        if (!blind || !INCHI) return id;
+        try {
+          const r = INCHI(molBlock(atomsNow(), bondsNow(), '').replace(CHIRAL_RX, CHIRAL_ON), '');
+          return id + '|' + (r && r.ok ? r.inchi : '');
+        } catch (e) {
+          return id;
+        }
+      };
+      const want = idOf();
       const ringBond = b => {
         /* in a ring: another path between its two atoms */
         const seen = new Set([b.a]),
@@ -28136,7 +28910,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         b =>
           (b.stereo === 'wedge' || b.stereo === 'hash') &&
           b.order === 1 &&
-          ((centre.has(b.a) && centre.has(b.b)) || (ringToo && centre.has(b.a) && ringBond(b)))
+          ((centre.has(b.a) && centre.has(b.b)) || (ringToo && centre.has(b.a) && ringBond(b))) &&
+          /* a wedge whose configuration OpenChemLib does not read (a spiran's centre) is not moved: the check could
+             not tell a move that changes the molecule */
+          known.has(b.a)
       );
       for (const b of bad) {
         const A = atomById(b.a),
@@ -35000,8 +35777,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             .forEach((b, k) => {
               if (b.order === 2 && b.dx) om.setBondType(k, O.Molecule.cBondTypeCross);
             });
-          const sm = om.toIsomericSmiles(),
-            c = cx ? cxPart(f, m) : '';
+          let sm = om.toIsomericSmiles();
+          try {
+            sm = smilesAddCentres(O, om, f, fragBonds(m, f).filter(b => !isDative(b)), sm);
+          } catch (e) {}
+          try {
+            sm = smilesAddCumulenes(om, f, fragBonds(m, f).filter(b => !isDative(b)), sm);
+          } catch (e) {}
+          const c = cx ? cxPart(f, m) : '';
           return c ? sm + ' |' + c + '|' : sm;
         } catch (e) {
           return fragSmiles(f);
@@ -57176,26 +57959,44 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const { X, byId } = F;
     if (!runs.length) return 0;
     runs.sort((p, q) => p.err - q.err);
-    const Z = runs[0].z,
-      z = (b, t) => Z.get(b.a) + (Z.get(b.b) - Z.get(b.a)) * t,
-      /* the drawing fits the shape and its mirror image about as well (a symmetric cage): then, as cages are drawn,
-         the bond running up the page is the one in front */
-      unsure = runs.length > 1 && runs[1].err < runs[0].err * 1.15,
-      /* the places when the shape was asked for (Clean Up may have moved atoms since, before the answer came) */
-      at = new Map(F.keep.map(([a, x, y]) => [a.id, { x, y }])),
+    /* the places when the shape was asked for (Clean Up may have moved atoms since, before the answer came) */
+    const at = new Map(F.keep.map(([a, x, y]) => [a.id, { x, y }])),
       upness = b => {
         const A = at.get(b.a) || byId.get(b.a),
           B = at.get(b.b) || byId.get(b.b);
         return Math.abs(B.y - A.y) / (Math.hypot(B.x - A.x, B.y - A.y) || 1);
+      },
+      zOf = (Z, b, t) => Z.get(b.a) + (Z.get(b.b) - Z.get(b.a)) * t;
+    /* the drawing fits the shape and its mirror image about as well (a symmetric cage): then one whole shape is taken,
+       so that every crossing comes from the same 3D view (a cube keeps one face in front), the one cages are usually
+       drawn in: seen from above, the lower bond at a crossing is the far one (a cube's hidden corner is its lowest);
+       where the two lie as low, the bond running up the page goes in front */
+    const midY = b => {
+      const A = at.get(b.a) || byId.get(b.a),
+        B = at.get(b.b) || byId.get(b.b);
+      return (A.y + B.y) / 2;
+    };
+    let best = runs[0];
+    if (runs.length > 1 && runs[1].err < runs[0].err * 1.15) {
+      const votes = r => {
+        let s = 0;
+        for (const [a, b, u, v] of X) {
+          const za = zOf(r.z, a, u),
+            zb = zOf(r.z, b, v);
+          if (Math.abs(za - zb) < L * 0.05) continue;
+          const front = za > zb ? a : b;
+          if (Math.abs(midY(a) - midY(b)) > L * 0.1) s += front === (midY(a) < midY(b) ? a : b) ? 1 : -1;
+          else if (Math.abs(upness(a) - upness(b)) > 0.2) s += front === (upness(a) > upness(b) ? a : b) ? 0.5 : -0.5;
+        }
+        return s;
       };
+      if (votes(runs[1]) > votes(runs[0])) best = runs[1];
+    }
+    const Z = best.z,
+      z = (b, t) => zOf(Z, b, t);
     let n = 0;
     for (const [a, b, u, v] of X) {
       if (a.front || b.front) continue;
-      if (unsure && Math.abs(upness(a) - upness(b)) > 0.2) {
-        (upness(a) > upness(b) ? a : b).front = true;
-        n++;
-        continue;
-      }
       const za = z(a, u),
         zb = z(b, v);
       if (Math.abs(za - zb) < L * 0.05) continue;
@@ -70039,9 +70840,30 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const out = [],
       N = id => num.get(id),
       put = (b, atom, issue) => out.push({ index, bond: [N(b.a), N(b.b)], style: b.stereo, atom: N(atom), issue });
+    /* a wedge that still says something (an allene's end, a ring's cis/trans, a turning centre): as the sheet's check */
+    let counts = () => false;
+    try {
+      const ex = expandedCopy();
+      let f = ex.atoms.filter(a => ids.has(a.id)),
+        fb;
+      [f, fb] = hLast(f, fragBonds(ex, f));
+      const binap = new Set();
+      try {
+        const M = oclLoad().Molecule,
+          om = M.fromMolfile(molBlock(f, fb, ''));
+        om.ensureHelperArrays(M.cHelperParities);
+        for (let j = 0; j < om.getAllBonds(); j++)
+          if (om.isBINAPChiralityBond(j)) [0, 1].forEach(k => binap.add(f[om.getBondAtom(k, j)].id));
+      } catch (e) {}
+      counts = b => {
+        if (binap.has(b.a)) return true;
+        const w = fb.find(x => x.id === b.id);
+        return !!w && wedgeCounts(f, fb, w);
+      };
+    } catch (e) {}
     for (const b of sb) {
       if (!C.has(b.a) && C.has(b.b)) put(b, b.b, 'the wide end is at the stereocentre (atom ' + N(b.b) + '): the narrow end belongs there');
-      else if (!C.has(b.a) && !C.has(b.b)) put(b, b.a, 'a ' + b.stereo + ' at an atom that is no stereocentre');
+      else if (!C.has(b.a) && !C.has(b.b) && !counts(b)) put(b, b.a, 'a ' + b.stereo + ' at an atom that is no stereocentre');
       const nx = sb.find(c => c !== b && c.a === b.b);
       if (nx) put(b, b.b, 'stereo bonds in a chain: this ' + b.stereo + ' ends where the ' + nx.stereo + ' ' + N(nx.a) + '–' + N(nx.b) + ' starts');
     }
@@ -81507,6 +82329,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
   }
   window.__rd = {
+    smilesAddCentres, smilesCentresIn, smilesTagFrom, smilesAtoms, wedgeCounts, stereoSmilesList, oclLoad, molBlock, fragBonds, expandedShared,
     eneFollow, eneBuild, openInTab, switchTab, closeTab,
     get TABS() {
       return TABS;
