@@ -108,6 +108,10 @@ Drawing
   addSmiles       {"smiles": "...", "x": 300, "y": 200, "alias": {"1": "MeO"}}   a SMILES (@/@@ become wedges; CXSMILES
                                                        |&1:…| sets stereo groups, |$MeO;;$| labels atoms; [*:1] with alias)
   addName         {"name": "...", "x": 300, "y": 200}  the structure of a name
+  addPeptide      {"sequence": "Ac-Ala-D-Phe-Gly-NH2", "x": 300, "y": 200}   a peptide from its sequence: one-letter
+                                                       (YGGFL; lower case = D) or three-letter (Aib, Sar, Nle, Orn, Hyp…);
+                                                       caps Ac, Boc, Fmoc, Cbz; ends OH, NH2, OMe, OtBu…; cyclo(…) head to
+                                                       tail; Cys bridges after it: "S-S 1-6"
   addReaction     {"smiles": "A.B>agents>C"} or reactants, products, above, below, "labels": [["1a", "(1.0 equiv.)"]],
                   arrowLength, gap, fontSize            a reaction: arrow as long as its texts, labels under the compounds
   addText         {"text": "\\b{1a}", "x": 120, "y": 340, "align": "center", "size": 25, "color": "#000"}   answers its

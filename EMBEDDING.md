@@ -97,6 +97,17 @@ function rd(op, args) {
 | `help` | — | the list of commands |
 | `version` | — | `{name, version}` of this Reactio Draw |
 
+Every other command of the local API works here too, with the same arguments (`help {op}` gives them; `Local API.txt`
+describes each):
+
+- **Basics and documents:** `batch` (several commands as one undo step), `action`, `actions`, `newDocument`, `documents`, `openDocument`, `closeDocument`
+- **Reading the sheet:** `objects` (every structure, text, arrow and shape with its id and box), `analyze`
+- **Drawing:** `addPeptide`, `addArrow`, `addBracket`, `addShape`, `addOrbital`, `addSymbol`, `addImage`, `addScheme` (a whole scheme in one step)
+- **Changing what is drawn:** `move`, `flip`, `rotate`, `moveAtoms`, `flipBond`, `flipPart`, `stretch`, `rotateGroups`, `setAtom`, `setBond`, `setLabel`, `bondAtoms`, `duplicate`, `key`, `keys`, `order`, `scale`, `setText`, `setArrow`, `setShape`, `setOrbital`, `setSymbol`, `setImage`, `setColor`, `mark`, `ring`, `uiTheme`
+- **Compound numbers:** `compoundMarks`, `showCompoundNumbers`
+- **Copying a figure:** `findStructures`, `recognizeText`, `recognizeStructures` (needs MolScribe: desktop apps only), `calibrateReference`, `placeLike`, `fitToReference`, `compareReference`, `wedgesFromReference`, `history`
+- **Templates:** `saveTemplate`, `listTemplates`, `deleteTemplate`
+
 ### 3D coordinates for quantum chemistry
 
 `export {format: "xyz"}` turns every structure on the sheet into 3D coordinates: hydrogens are added, conformers
