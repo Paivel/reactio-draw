@@ -1,3 +1,19 @@
+# Reactio Draw 1.15.6
+
+## New
+
+- **Stereo beyond the usual stereocentres is kept:** a centre whose like branches only turn into one another (the C–H in the middle of a phenalene, a spiro centre between two like rings), a spiran with its centres wedged together, the N atoms of Tröger's base, and the E/Z of a butatriene (/ and \ at its ends). A SMILES with them is drawn with its wedges, and the drawing's SMILES writes them back with @/@@.
+
+## Changed
+
+- **Info tab: every command of the API**, by group; Local API.txt and EMBEDDING.md list them all.
+
+## Fixed
+
+- **Wedges marked "not at a stereocentre" that do say something:** at an allene's end, on a ring's cis/trans (1,4-dimethylcyclohexane), at such a centre or spiran as above, or on a group next to a hindered biaryl axis (three or four groups beside it). A wedge counts when turning it over gives another molecule.
+- **Clean Up of a cube (cubane)** could break a front edge at one crossing and a back edge at the other, a cube that cannot be. A symmetric cage now takes one 3D view for all its crossings, with the hidden corner the lowest, as cages are drawn.
+- **The carbon of N=C=S, O=C=N, O=C=O, a carbodiimide or a ketene** is drawn as C, not as the dot of an allene (C=C=C keeps its dot). Files with such groups now show the C.
+
 # Reactio Draw 1.15.5
 
 ## Fixed
