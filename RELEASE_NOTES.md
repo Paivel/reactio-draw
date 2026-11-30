@@ -1,3 +1,9 @@
+# Reactio Draw 1.15.5
+
+## Fixed
+
+- **A ChemDraw file with a stoichiometry grid opened with its reactant grid empty** when the reagents stood well apart from the arrow (as ChemDraw often lays them out): only the product was taken into the reaction. The compounds a grid names now belong to its reaction however far from the arrow they stand, with their equivalents, amounts, molarities and volumes.
+
 # Reactio Draw 1.15.4
 
 ## New
