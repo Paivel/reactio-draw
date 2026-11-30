@@ -50688,6 +50688,27 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             }
           : null;
       };
+      /* the compounds the grid names belong to its step, however far from the arrow they stand (a file keeps its
+         reagents well apart): the step remembers them, with what already stood near its arrow */
+      {
+        const A = ar || (rxnArrows().length === 1 ? rxnArrows()[0] : null);
+        if (A) {
+          const at = new Set(A.mem ? A.mem.atoms : []),
+            tx = new Set(A.mem ? A.mem.texts : []);
+          if (!A.mem)
+            for (const it of withStep(A.id, () => schemeOrder().list)) {
+              if (it.fr) it.fr.forEach(a => at.add(a.id));
+              if (it.txt) tx.add(it.txt.id);
+            }
+          let more = false;
+          for (const ref of refs) {
+            for (const i of fragAtoms.get(ref) || []) if (!at.has(i)) at.add(i), (more = true);
+            const t = fragText.get(ref);
+            if (t != null && !tx.has(t)) tx.add(t), (more = true);
+          }
+          if (more || A.mem) A.mem = { atoms: [...at], texts: [...tx] };
+        }
+      }
       if (ar && ar.id !== S.cur && rxnArrows().length > 1) switchStep(ar.id);
       else syncTable();
       let lim = null;
