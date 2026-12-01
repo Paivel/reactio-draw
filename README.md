@@ -77,7 +77,7 @@ Works with pdfLaTeX, XeLaTeX, LuaLaTeX and Overleaf.
 
 The apps add naming of structures (openclatura), Word and PowerPoint objects (Windows), the Reactio Draw tab in Word (Windows and Mac) and the `reactio` command line; the add-on adds the local API for scripts and MCP for AI assistants, which read and write files only in the folders you allow in the app (the command line is not limited).
 
-**On your own site:** Reactio Draw can be embedded in any web page (an ELN, a course page, a search form) and driven from its JavaScript: see [EMBEDDING.md](EMBEDDING.md) and the working example in `examples/embed.html`.
+**On your own site:** Reactio Draw can be embedded in any web page (an ELN, a course page, a search form) and driven from its JavaScript: see [EMBEDDING.md](EMBEDDING.md) and the working example in `examples/embed.html`. An application that is one HTML file, with no server and no network, can carry the editor inside it: `tools/one_file.py` puts it in (EMBEDDING.md, "In a one-file application").
 
 **Tested on:** Windows 11 Enterprise 26H2, macOS Sequoia 15.7.4, Ubuntu 24.04.2 LTS. Other recent versions are likely to work but have not been checked; reports are welcome.
 
@@ -100,7 +100,7 @@ NMR prediction is an estimate from nmrshiftdb2 data, not a measured spectrum; th
 | `word-addin/` | the Reactio Draw tab for Word (`Reactio Draw.dotm`) and the script and macros it is built from |
 | `examples/` | `embed.html`: Reactio Draw embedded in another page (see EMBEDDING.md); `Reactio Draw - marks test.docx`: every kind of compound mark in a Word document, to try Number compounds; `Animation - 3D turns and a reaction.cdxml`: two 3D turns and a reaction, to try File → Export as → Animation (the example of cdxmorph, © 2026 Ryan Shenvi, MIT) |
 | `docs/` | the guide `Reactio Draw - Getting started.pdf` (its source, an HTML file with its pictures and build script, is in `docs/guide/`), the hotkey chart `Reactio Draw - Hotkeys.reactio` the README picture `overview-1.5.1.png` and the hotkey chart as a picture |
-| `tools/` | scripts that make the web version, the InChI WebAssembly build, the README picture, the hotkey chart and the Windows resources |
+| `tools/` | scripts that make the web version, the InChI WebAssembly build, the README picture, the hotkey chart and the Windows resources, and `one_file.py`, which puts Reactio Draw into a one-file HTML application |
 | `LICENSES/` | the licences of the third-party parts (see THIRD-PARTY-NOTICES.md) |
 
 ### How it was written

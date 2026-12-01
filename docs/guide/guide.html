@@ -491,7 +491,7 @@ table.layout p.caption { margin: 0 0 3pt; }
   </thead>
   <tr><td><b>Local API</b></td><td>scripts on your computer (Python, R, curl, an ELN tool)</td><td>Mac, Windows and Linux apps, with the AI assistants add-on; HTTP on 127.0.0.1</td></tr>
   <tr><td><b>Page API</b></td><td>code running in the page itself (the browser console, a userscript)</td><td>every version: <code>ReactioAPI.run(op, args)</code></td></tr>
-  <tr><td><b>Embedding</b></td><td>a web site that shows the editor in an iframe</td><td>web version with ?embed; postMessage</td></tr>
+  <tr><td><b>Embedding</b></td><td>a web site that shows the editor in an iframe</td><td>web version with ?embed, or inside a one-file HTML application; postMessage</td></tr>
   <tr><td><b>Command line</b></td><td>you or a script in a terminal, for files: pictures, conversion, checks</td><td>Mac, Windows and Linux apps: <code>reactio</code>; no window opens</td></tr>
 </table>
 <p class="gap-4">Every command has a name (<code>op</code>) and arguments (<code>args</code>, an object). The answer is a result object, or an error with a message. SMILES in answers are canonical and carry the drawn stereochemistry (@/@@ from wedges and hashes, / and \ for E/Z).</p>
@@ -580,6 +580,11 @@ function rd(op, args) {
 await rd('set', {text: 'CC(=O)Oc1ccccc1C(=O)O'});
 const molfile = (await rd('export', {format: 'mol'})).mol;</pre>
 <p class="gap-8">You can also host the editor yourself: copy the web/ folder (the page and its NMR tables file) to your server and point the iframe at that copy. The details are in EMBEDDING.md with the source code.</p>
+<h3>In a one-file application</h3>
+<p>An application that is one HTML file — opened from the disk, sent by e-mail, kept on a USB stick — can carry Reactio Draw inside it and work with no server and no network. The editor’s page goes into the application’s file as text and is shown in the iframe by srcdoc. Such a frame has no address to put ?embed in, so its <b>name</b> gives the parameters: <code>&lt;iframe name="reactio:embed"&gt;</code> (<code>reactio:embed&amp;readonly</code>, <code>reactio:embed&amp;theme=dark</code> and so on, as after the ? of an address).</p>
+<pre class="gap-4">python3 tools/one_file.py my-app.html "Reactio Draw.html" my-app-with-reactio.html
+python3 tools/one_file.py --starter "Reactio Draw.html" starter.html</pre>
+<p>The first puts the page into your application, which needs an <code>&lt;iframe name="reactio:embed"&gt;</code> where the editor goes; the second writes a small page with one editor and the rd() helper, to start from. Use “Reactio Draw.html” from ReactioDraw-Web.zip: it holds everything, NMR tables included, so nothing is downloaded; the file grows by about 13 MB. Commands go by postMessage as above; the page is opened from the disk, so leave origin= out. Reactio Draw’s page is copied unchanged and stays under the Mozilla Public License 2.0, whatever the licence of the application around it.</p>
 <h2>6.4 Command line</h2>
 <p><b>reactio</b> runs Reactio Draw without a window: it reads the files you name, does the job and quits. The app must be installed, but it need not be open, and your open documents are not touched. Where it is: on Windows <b>reactio.exe</b> in the folder Files of the program; on Mac inside the app (the installer links it as reactio when it can, or prints the command that does it); on Linux <b>./reactio</b> in the program folder (install.sh links it into ~/.local/bin). The input is a file (.reactio, .mol, .sdf, .rxn, .smi, .cdxml, .cdx, .json, .docx) or a SMILES in quotes.</p>
 <table class="grid flush-below">
@@ -608,7 +613,7 @@ reactio check scheme.cdxml</pre>
   <thead>
     <tr><th>Command</th><th>Arguments</th><th>Result</th></tr>
   </thead>
-  <tr><td class="code"><code>help</code></td><td>—</td><td>the names of all commands</td></tr>
+  <tr><td class="code"><code>help</code></td><td>— or <code>{op}</code></td><td>the names of all commands, or the arguments of one</td></tr>
   <tr><td class="code"><code>version</code></td><td>—</td><td>the name and version of Reactio Draw</td></tr>
   <tr><td class="code"><code>list</code></td><td>—</td><td>every structure on the sheet: index, canonical SMILES, formula, MW, exact mass, role</td></tr>
   <tr><td class="code"><code>properties</code></td><td class="code"><code>{index}</code></td><td>one structure in detail: formula, masses, m/z, elemental analysis, isotope pattern, SMILES</td></tr>
@@ -623,8 +628,8 @@ reactio check scheme.cdxml</pre>
   <tr><td class="code"><code>addText</code></td><td class="code"><code>{text, x, y, size}</code></td><td>a caption on the sheet</td></tr>
   <tr><td class="code"><code>addChart</code></td><td class="code"><code>{slices: [{label, value, color}], x, y, size, legend, hole}</code></td><td>a product-ratio chart</td></tr>
   <tr><td class="code"><code>addRadar</code></td><td class="code"><code>{axes: [{label, value}], x, y, size, min, max, step, shape, zones}</code></td><td>a sensitivity screen</td></tr>
-  <tr><td class="code"><code>import</code></td><td class="code"><code>{format: "smiles"|"mol"|"rxn"|"sdf"|"cdxml"|"cif", text}</code></td><td>adds the structures of the text</td></tr>
-  <tr><td class="code"><code>export</code></td><td class="code"><code>{format: "smiles"|"mol"|"sdf"|"rxn"|"cdxml"|"svg"|"json"}</code></td><td>the drawing in that format</td></tr>
+  <tr><td class="code"><code>import</code></td><td class="code"><code>{format: "smiles"|"mol"|"rxn"|"sdf"|"cdxml"|"cif"|"xyz", text}</code></td><td>adds the structures of the text (xyz: 3D coordinates)</td></tr>
+  <tr><td class="code"><code>export</code></td><td class="code"><code>{format: "smiles"|"mol"|"sdf"|"rxn"|"cdxml"|"xyz"|"svg"|"json"}</code></td><td>the drawing in that format; xyz gives 3D coordinates for quantum chemistry</td></tr>
   <tr><td class="code"><code>picture</code></td><td class="code"><code>{scale}</code></td><td>the drawing as a PNG picture (base64); scale 1 = screen size</td></tr>
   <tr><td class="code"><code>set</code></td><td class="code"><code>{text, format}</code></td><td>replaces the whole drawing; the format (smiles, mol, sdf, rxn, cdxml, json) is found from the text when left out</td></tr>
   <tr><td class="code"><code>image</code></td><td class="code"><code>{text, format, output: "svg"|"png", scale}</code></td><td>a picture of any structure or reaction, without touching the sheet</td></tr>
@@ -644,8 +649,20 @@ reactio check scheme.cdxml</pre>
   <tr><td class="code"><code>prefixStyle</code></td><td class="code"><code>{mode: "plain"|"italic"|"sup"}</code></td><td>t, i, s, n of tBu, iPr…</td></tr>
   <tr><td class="code"><code>clean</code></td><td class="code"><code>{what: "reaction"}, {flat: true} or —</code></td><td>Clean Up Reaction, Clean Up 2D, or Clean Up Structure</td></tr>
   <tr><td class="code"><code>delete</code></td><td class="code"><code>{index}</code></td><td>removes a structure</td></tr>
+  <tr><td class="code"><code>enumerate</code></td><td class="code"><code>{index}</code></td><td>draws every compound of a Markush structure; the lists are texts such as R1 = H, Me, OMe</td></tr>
+  <tr><td class="code"><code>decompose</code></td><td class="code"><code>{scaffold, compounds}</code></td><td>R-group decomposition: finds the scaffold (with R1, X…) in the compounds and writes the lists</td></tr>
   <tr><td><code>undo</code>, <code>redo</code>, <code>clear</code></td><td>—</td><td>editing</td></tr>
 </table>
+<p class="gap-8">The other commands work the same way; <code>help {op: "…"}</code> gives the arguments of each, and Local API.txt describes them all:</p>
+<ul>
+  <li><b>Basics and documents:</b> batch (several commands as one undo step), action, actions, newDocument, documents, openDocument, closeDocument</li>
+  <li><b>Reading the sheet:</b> objects (every structure, text, arrow and shape with its id and box), analyze</li>
+  <li><b>Drawing:</b> addPeptide, addArrow, addBracket, addShape, addOrbital, addSymbol, addImage, addScheme (a whole scheme in one step)</li>
+  <li><b>Changing what is drawn:</b> move, flip, rotate, moveAtoms, flipBond, flipPart, stretch, rotateGroups, setAtom, setBond, setLabel, bondAtoms, duplicate, key, keys, order, scale, setText, setArrow, setShape, setOrbital, setSymbol, setImage, setColor, mark, ring, uiTheme</li>
+  <li><b>Compound numbers:</b> compoundMarks, showCompoundNumbers</li>
+  <li><b>Copying a figure:</b> findStructures, recognizeText, recognizeStructures (needs MolScribe: apps only), calibrateReference, placeLike, fitToReference, compareReference, wedgesFromReference, history</li>
+  <li><b>Templates:</b> saveTemplate, listTemplates, deleteTemplate</li>
+</ul>
 <h2>6.6 Good to know</h2>
 <ul>
   <li>Structures are numbered from 0 in reading order, as <code>list</code> gives them.</li>

@@ -32,7 +32,8 @@ Never call them in parallel: one at a time; a long one answers "still working" (
 - **On the open sheet** (the user sees it and can undo):
   - draw_name, draw_smiles, draw_reaction, get_properties, list_structures, view_drawing ({"region"} or {"ids"} for
     details), export_drawing, undo;
-  - reactio_command for the rest: help {"op": "<command>"} gives the arguments (unknown ones are errors).
+  - reactio_command for the rest: help {} lists every command, help {"op": "<command>"} gives the arguments of one
+    (unknown ones are errors).
   - When the sheet holds the user's work, draw in a new tab: reactio_command newDocument.
 - If MCP stops answering, say so and ask the user to untick and tick Info → MCP (that writes the app's address again);
   do not retry in a loop. (Builds before 28 Oct 2026: the `reactio` command line took that address over; avoid it there

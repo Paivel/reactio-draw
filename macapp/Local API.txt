@@ -37,6 +37,11 @@ Basics
   saved, markSaved                                     unsaved changes? / mark the drawing as saved
   readOnly        {"on": true}                         view only (toolbars hidden, nothing can be changed)
   zoom            {"value": 1.5} or {"fit": true}      zoom (1 = 100 %) or fit the drawing in the window
+  action          {"id": "ring6"} / {"id": "clean"} / {"id": "cmd:undo"} / {"id": "element:N"} / {"id": "nameIt"} /
+                  {"id": "rotate", "angle": 15}         a command of the editor, as its button or hotkey runs it: a tool
+                                                       chosen, Clean Up, Undo, Copy, zoom in…; for a mouse button, a dial
+                                                       or a keypad (the Logi Actions plugin)
+  actions                                              the ids action takes, each with what it does
 
 Documents
   newDocument     {"name": "Compare"}                  a new empty document in its own tab, shown at once
@@ -46,9 +51,10 @@ Documents
                                                        newDocument gives an error when no tab more fits
   set             {"text": "...", "format": "mol"}     replace the whole sheet (format found from the text if left out)
   import          {"text": "...", "format": "cdxml"}   add a file's content to the sheet
-  export          {"format": "smiles|mol|sdf|rxn|cdxml|xyz|svg|json"}   the drawing as a file text; xyz: 3D for
+  export          {"format": "smiles|mol|sdf|rxn|cdxml|xyz|sdf3d|svg|json"}   the drawing as a file text; xyz: 3D for
                                                        quantum chemistry (hydrogens added, lowest MMFF94s+ conformer;
-                                                       maxConformers 20, maxSeconds 30)
+                                                       maxConformers 20, maxSeconds 30); sdf3d: the same 3D shape as
+                                                       an SDF with its bonds, charges and configuration
   clear           {"keepReference": true}              empty the sheet (keepReference: the figure laid last stays)
                   {"resetIds": true}                   … and the ids start again at 1 (a figure kept becomes 1)
 
@@ -95,12 +101,17 @@ Chemistry without drawing
                                                        {"reaction": {addReaction's arguments}}: a reaction scheme
   analyze         {"smiles": "..."} or {"index": 0}    formula, masses, [M+H]+, elemental analysis, isotope pattern, cLogP,
                                                        TPSA, H-bond donors and acceptors, rotatable bonds, rule of five,
-                                                       stereocentres and stereo double bonds (R/S, E/Z, specified or not)
+                                                       stereocentres and stereo double bonds (R/S, E/Z, specified or not),
+                                                       chirality (meso, chiral, achiral, configuration not drawn)
 
 Drawing
   addSmiles       {"smiles": "...", "x": 300, "y": 200, "alias": {"1": "MeO"}}   a SMILES (@/@@ become wedges; CXSMILES
                                                        |&1:…| sets stereo groups, |$MeO;;$| labels atoms; [*:1] with alias)
   addName         {"name": "...", "x": 300, "y": 200}  the structure of a name
+  addPeptide      {"sequence": "Ac-Ala-D-Phe-Gly-NH2", "x": 300, "y": 200}   a peptide from its sequence: one-letter
+                                                       (YGGFL; lower case = D) or three-letter (Aib, Sar, Nle, Orn, Hyp…);
+                                                       caps Ac, Boc, Fmoc, Cbz; ends OH, NH2, OMe, OtBu…; cyclo(…) head to
+                                                       tail; Cys bridges after it: "S-S 1-6"
   addReaction     {"smiles": "A.B>agents>C"} or reactants, products, above, below, "labels": [["1a", "(1.0 equiv.)"]],
                   arrowLength, gap, fontSize            a reaction: arrow as long as its texts, labels under the compounds
   addText         {"text": "\\b{1a}", "x": 120, "y": 340, "align": "center", "size": 25, "color": "#000"}   answers its
@@ -270,6 +281,15 @@ an id given as "index" is taken as the id when no structure has that number: giv
   scale           {"index": 2} or {"index": [2, 3], "bond": 40}   structures made to the document's bond length (or bond),
                                                        about their centres
   setText         {"ids": [12, 13], "size": 25.4, "color": "", "text": "…"}   change texts already drawn
+  uiTheme         {"theme": "dark"}                    the look of the editor itself (light, gray, dark, system, paper), as a
+                                                       page embedding it has it; the drawing is not changed; "keep": true
+                                                       saves it; embedded, a theme chosen in Settings → Theme wins (chosen)
+  compoundMarks                                        the compound marks of the drawing ([[key]], [[key.sub]], [[A:key]]) in
+                                                       the order a numbering takes them: mark, key, sub, format
+  showCompoundNumbers {"numbers": {"[[ketone]]": "1", "[[ketone.OMe]]": "1a"}, "bold": false}   numbers in place of
+                                                       the marks (the texts keep their marks, centred where they were;
+                                                       a mark not given stays); {"marks": true} shows the marks again;
+                                                       "strip": true keeps the numbers as plain text, the marks gone
   order           {"id": 12, "to": "back"}             front, back, forward, backward
 
 Look

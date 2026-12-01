@@ -1,5 +1,10 @@
 # Reactio Draw 1.7: local API, MCP and copying from figures
 
+> This page tells what was new in 1.7 and is kept as it was. For the commands as they are now see
+> [Local API.txt](../Local%20API.txt) (every command with its arguments), [MCP.txt](../MCP.txt),
+> [EMBEDDING.md](../EMBEDDING.md) (a web page or a one-file application) and chapter 6 of
+> "Reactio Draw - Getting started.pdf"; `help` in the API lists every command.
+
 What changed for scripts (the local API, see Local API.txt) and for AI assistants (MCP, see MCP.txt). Both come with the separate download "Reactio Draw — AI assistants". The changes in the editor itself are in the release notes.
 
 ## New
