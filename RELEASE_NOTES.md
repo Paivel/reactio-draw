@@ -1,3 +1,9 @@
+# Reactio Draw 1.15.7
+
+## New
+
+- **Reactio Draw inside a one-file HTML application**, with no server and no network (an electronic notebook, a form kept as one file): `tools/one_file.py` puts the editor's page into the application's file, shown in an `<iframe name="reactio:embed">`; the frame's name gives the parameters an address would (`reactio:embed&readonly`). The application talks to it by postMessage, as when embedded from a site. EMBEDDING.md says how.
+
 # Reactio Draw 1.15.6
 
 ## New

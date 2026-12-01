@@ -4513,7 +4513,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.15.6';
+  const RD_VERSION = '1.15.7';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -4785,7 +4785,10 @@ function kdOf(st) {
     }
     return o;
   }
-  const EMBED = new URLSearchParams(location.search).has('embed');
+  /* the page's parameters: from its address, or, when it has none (a page shown by srcdoc or from a blob, as a one-file app
+     does), from its frame's name: <iframe name="reactio:embed&readonly"> */
+  const RD_QUERY = location.search || (/^reactio:/.test(window.name || '') ? '?' + window.name.slice(8) : '');
+  const EMBED = new URLSearchParams(RD_QUERY).has('embed');
   let S;
   if (EMBED) S = blankDoc();
   else {
@@ -23332,7 +23335,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   var hostTheme = 'light',
     embedTheme = 'host';
   if (EMBED) {
-    const th = new URLSearchParams(location.search).get('theme');
+    const th = new URLSearchParams(RD_QUERY).get('theme');
     if (th === 'light' || th === 'gray' || th === 'dark' || th === 'system') hostTheme = th;
     try {
       embedTheme = localStorage.getItem('rd-uitheme-embed') || 'host';
@@ -77807,7 +77810,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
    Only the window that embeds this one is answered; ?embed&origin=https://a.org,https://b.org answers only those sites. See EMBEDDING.md */
   if (EMBED) {
     document.documentElement.classList.add('embedded');
-    const allow = (new URLSearchParams(location.search).get('origin') || '')
+    const allow = (new URLSearchParams(RD_QUERY).get('origin') || '')
         .split(',')
         .map(x => x.trim())
         .filter(Boolean),
@@ -77915,7 +77918,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     },
     true
   );
-  if (new URLSearchParams(location.search).has('readonly')) setTimeout(() => setReadOnly(true), 0);
+  if (new URLSearchParams(RD_QUERY).has('readonly')) setTimeout(() => setReadOnly(true), 0);
   /* the desktop apps pass commands from scripts on this computer (local API) to the page and send the answer back */
   /* the answers of the last commands by the caller's own id (the AI connector's __cid): a long answer that does not reach the
      caller is fetched again with op "__answer" */

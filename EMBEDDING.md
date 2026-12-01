@@ -25,6 +25,25 @@ the visitor can move and zoom the drawing and copy it, but not change it. The `r
 
 You can also host the editor yourself: copy the `web/` folder (the page and its NMR tables file) to your server and point the `src` at that copy. NMR prediction asks the visitor once before it downloads the tables.
 
+### In a one-file application (no server, no network)
+
+An application that is one HTML file (opened from the disk, sent by e-mail, kept on a USB stick) can carry Reactio Draw
+inside it. The editor's page is put into the application's file as text and shown in the iframe by `srcdoc`; as such a
+frame has no address to put `?embed` in, its **name** gives the parameters: `<iframe name="reactio:embed">`
+(`reactio:embed&readonly`, `reactio:embed&theme=dark` and so on, as after the `?` of an address).
+
+```
+python3 tools/one_file.py my-app.html "Reactio Draw.html" my-app-with-reactio.html
+python3 tools/one_file.py --starter "Reactio Draw.html" starter.html
+```
+
+The first puts the page into your application (it needs an `<iframe name="reactio:embed">` where the editor goes); the
+second writes a small page with one editor and the `rd()` helper below, to start from. Use `Reactio Draw.html` from
+`ReactioDraw-Web.zip` (or the repository's `index.html`): it holds everything, NMR tables included, so nothing is
+downloaded. The file grows by about 13 MB. Talking to the editor is as below; the page that embeds it is opened from the
+disk, so leave `origin` out. Reactio Draw's page is copied unchanged and stays under the Mozilla Public License 2.0,
+whatever the licence of the application around it.
+
 ## 2. Send commands
 
 Send `{reactio: 1, id, op, args}` to the iframe; the answer comes back as `{reactio: 1, id, ok, result}`,
