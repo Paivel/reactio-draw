@@ -172,6 +172,17 @@ Drawing
                   atoms it bows toward the atoms between, on the side of the chain away from them (a small ∩ under a
                   bent N–N–N, its ends beside the end letters, about a fifth of its chord high, clear of every atom;
                   "side" says which side of the chain, and is turned round when the middle atoms stand on it)
+  addShape        {"type": "catalyst", "arrow": 12, "at": 0.4, "text": "PC"}   a catalyst's small cycle (three arcs with
+                                                       their heads round its name, italic; *…* upright) on a reaction
+                                                       arrow (at: 0 to 1 along it) or at "centre": [x, y]; "direction":
+                                                       "anticlockwise", "radius" (0.7 bond); its inside hides the arrow
+                                                       under it. {"type": "lamp", "centre": [x, y], "angle": -30}: a lamp
+                                                       (light), "size" its width, "mirror": true. {"type": "led",
+                                                       "centre": [x, y], "color": "#3c8ff0"}: an LED of that colour (its
+                                                       shades made from it; red by default), "size", "angle", "mirror" as
+                                                       a lamp's. All in front; texts on the arrow stack clear of them,
+                                                       and they go with the arrow when it is moved or Clean Up Reaction
+                                                       lines it up
   addOrbital      {"index": 0, "atom": 2, "type": "lobe", "filled": false, "angle": -90}   s, p, lobe, sp3, dxy, dz2 on an
                   atom (it follows the atom and goes with it when the structure is deleted); on a labelled atom (N, O, N+)
                   the lobes start just off the letter (not the charge; setStyle "orbitalGap", 0.05 of the letter height),
@@ -277,7 +288,9 @@ an id given as "index" is taken as the id when no structure has that number: giv
                                                        hashes) from its bridgeheads when the molecule says so
   setShape        {"id": 9, "box": [x0, y0, x1, y1]}    a shape already drawn: box, a line's from/to, fill, stroke,
                                                        width, opacity; the lines, polylines and arcs of addScheme too
-                                                       (from/to). setArrow takes one end alone too
+                                                       (from/to); a catalyst's text, direction, radius, textSize; a
+                                                       lamp's or an LED's angle, mirror; an LED's color. setArrow takes
+                                                       one end alone too
   scale           {"index": 2} or {"index": [2, 3], "bond": 40}   structures made to the document's bond length (or bond),
                                                        about their centres
   setText         {"ids": [12, 13], "size": 25.4, "color": "", "text": "…"}   change texts already drawn

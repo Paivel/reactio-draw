@@ -1,3 +1,14 @@
+# Reactio Draw 1.15.8
+
+## New
+
+- **Marks of a reaction's conditions** (the last row of the shape menu): a catalyst's small cycle, three arrows round its name (PC, NHC, [Ir]), either way round, put on the reaction arrow with a click (a second one touching the first; double-click it to write the name); a lamp, turned with the round handle; and an LED of any colour (the Fill menu). Texts over and under the arrow stay clear of them, and they go with the arrow when it is moved or lined up by Clean Up Reaction. The API's addShape draws them (catalyst, lamp, led).
+
+## Fixed
+
+- **Cyrillic and other letters came out as "?"** in a PDF (File → Export as → Vector image (.pdf), printing in the Mac app), a CDX and a CDXML. A PDF now carries fonts for them (cut from the Liberation fonts, SIL Open Font License), and its text can be searched and copied; a CDXML keeps the letters themselves, and a CDX adds the text in UTF-8 (property 0x0709), which current readers of the format take. An EPS still has "?" for them.
+- **A carbon written out as C in a chain (an allene's middle) is taken back to a corner:** the eraser takes the letter off first (the allene's dot comes back) and the atom on a second click; a label typed away makes it a plain carbon again.
+
 # Reactio Draw 1.15.7
 
 ## New
