@@ -1,3 +1,28 @@
+# Reactio Draw 1.15.9
+
+## New
+
+- **Tables: a structure dragged into a cell.** A structure dragged over a table shows the cell under the pointer and goes into it when let go; one already there changes places with it; dragged off the table it leaves its cell.
+- **Tables: cells, rows and columns copied.** Ctrl+C, Ctrl+X and Ctrl+V copy the picked cells with their texts, looks and structures; Shift+Space picks the whole row, Ctrl+Space the whole column, and a copied row or column goes in as a new one. The texts go on the clipboard tab-separated, and text copied from Excel or Word goes into the cells. The whole table, with the structures in its cells, is copied with Esc then Ctrl+C, Ctrl+A or Copy the table in its menu.
+- **Table footnotes written in place** under the table (double-click there); they go with the table.
+- **A text turns with the rotate handle and Rotate**, its letters with it, about its middle; turned with a scheme, a label goes round with its structure.
+- **Raised and lowered letters in your own abbreviations** (^{1}Ad, CF_{3}), kept when a group is contracted.
+- **The reagent table of a reaction keeps its compounds:** one taken out of the scheme does not take the others with it, as long as they stand where they stood.
+
+## Changed
+
+- **The reagent table button** puts the table of the selected reaction on the sheet; with nothing selected it asks for a reaction (with Covers: the whole sheet, it makes the tables of every step). It no longer takes a table away: select the table and press Delete.
+- **A table is not turned or mirrored** with the rest of a selection, and a cell's fill lies under its structure.
+- **3D to 2D:** a structure drawn without wedges comes back from 3D without them (and without H drawn on its centres); one drawn with them keeps its configuration.
+
+## Fixed
+
+- **Configurations turned over between 2D and 3D:** cholesterol made 3D a second time turned its 3-OH over, and after a 3D rotation three ring-junction centres; morphine's 3D shape came with four of its five centres turned over. The 3D shape is now checked against the drawing, and Clean Up sets every centre back as drawn.
+- **The H on a cage's bridgeheads** (adamantane) point straight out of the cage after Clean Up.
+- **An expanded adamantyl group** is drawn without crossings, and Clean Up no longer contracts it again.
+- **A table copied with Ctrl+drag** pointed to the structures of the original; a table copied while drawn in part lost its structures.
+- **Footnotes and Letter size of a table** did nothing in the web version and some embedded windows: they are asked in the page now.
+
 # Reactio Draw 1.15.8
 
 ## New

@@ -3317,7 +3317,7 @@ html {
           <button class="tb" data-act="clean" title="Clean Up Structure (Ctrl+Shift+K)"><svg viewBox="0 0 22 22"><polygon points="11,1.5 16,4.4 16,10.2 11,13.1 6,10.2 6,4.4" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="11" y="20.5" text-anchor="middle" font-size="6.6" font-weight="700" font-family="Arial,sans-serif" fill="currentColor">CLEAN</text></svg></button>
           <button class="tb" data-act="cleanRxn" title="Clean Up Reaction (Ctrl+Shift+X)"><svg viewBox="0 0 22 22"><polygon points="4.5,7 8,9 8,13 4.5,15 1,13 1,9" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 11h6" stroke="currentColor" stroke-width="1.4"/><path d="M17 11l-2.5-2v4z" fill="currentColor"/><circle cx="19.5" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1 19h20" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1.5"/></svg></button>
           <button class="tb" data-act="expand" title="Expand Label (abbreviation to atoms)"><svg viewBox="0 0 22 22"><text x="1" y="10" font-size="8" font-weight="700" fill="currentColor">OMe</text><path d="M4 13l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 19l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
-          <button class="tb" data-act="tblIns" title="Put the reagent table on the sheet (click again to remove)"><svg viewBox="0 0 22 22"><path d="M5 4.5h11" stroke="currentColor" stroke-width="1.4"/><path d="M14 2.3l3 2.2-3 2.2z" fill="currentColor"/><rect x="2.7" y="9" width="16.6" height="3.6" fill="currentColor" opacity=".35"/><rect x="2.7" y="9" width="16.6" height="10.3" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8.2 9v10.3M2.7 15.9h16.6" stroke="currentColor" stroke-width="0.9"/></svg></button>
+          <button class="tb" data-act="tblIns" title="Put the reagent table of the selected reaction on the sheet (select it and press Delete to remove it)"><svg viewBox="0 0 22 22"><path d="M5 4.5h11" stroke="currentColor" stroke-width="1.4"/><path d="M14 2.3l3 2.2-3 2.2z" fill="currentColor"/><rect x="2.7" y="9" width="16.6" height="3.6" fill="currentColor" opacity=".35"/><rect x="2.7" y="9" width="16.6" height="10.3" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8.2 9v10.3M2.7 15.9h16.6" stroke="currentColor" stroke-width="0.9"/></svg></button>
           <button class="tb" data-act="contract" title="Contract Labels: groups drawn as atoms (Ph, OMe, OEt, CO2Et, Boc, TBS, Ts, CF3, NO2…, and your own labels) back to their abbreviations — the selection, or everything. The full list is in the Labels tab"><svg viewBox="0 0 22 22"><text x="1" y="20" font-size="8" font-weight="700" fill="currentColor">OMe</text><path d="M4 9l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 3l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
           <button class="tb" data-act="bondSel" title="Bond the two selected atoms and clean up the structure (Ctrl+Shift+L)"><svg viewBox="0 0 22 22"><circle cx="5" cy="15" r="2.6" fill="currentColor"/><circle cx="17" cy="7" r="2.6" fill="currentColor"/><path d="M7 13.5l8-5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.6"/></svg></button>
           <button class="tb" id="freeBond" aria-pressed="false" title="Free bonds: any length and angle (or hold Alt while dragging)"><svg viewBox="0 0 22 22"><line x1="3" y1="18" x2="17" y2="6" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M13 3.5l1 1.5M20 9l-1.6-.6M3 13h4M5 11v4" stroke="currentColor" stroke-width="1.2"/></svg></button>
@@ -3554,7 +3554,7 @@ html {
       <div class="pane" data-pane="lib" hidden>
         <div class="row" style="justify-content:flex-end"><button class="btn ghost sm" data-setx="1">Export labels and settings</button><button class="btn ghost sm" data-seti="1">Import…</button></div>
         <span class="tlabel">My abbreviations</span>
-        <div class="row" style="flex-wrap:nowrap"><input id="libNickName" placeholder="Label, e.g. Bn" style="min-width:0"><button class="btn sm" id="libNickFromSel">Save selection</button></div>
+        <div class="row" style="flex-wrap:nowrap"><input id="libNickName" placeholder="Label, e.g. Bn, ^{1}Ad (^{…} raised, _{…} lowered)" style="min-width:0"><button class="btn sm" id="libNickFromSel">Save selection</button></div>
         <div class="row" style="flex-wrap:nowrap"><input id="libNickSmi" placeholder="SMILES, e.g. [CH2]c1ccccc1 (empty for a known label: N3, OMe…)" style="min-width:0;font:13px var(--mono)"><button class="btn ghost sm" id="libNickSave">Save label</button></div>
         <div class="liblist" id="libNicks"></div>
         <details class="note" id="libContractBox"><summary>Groups that Contract Labels turns back into labels</summary><div id="libContract"></div></details>
@@ -4514,7 +4514,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.15.8';
+  const RD_VERSION = '1.15.9';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -10580,6 +10580,52 @@ function kdOf(st) {
     nbs.forEach((nb, k) => (pos[base + k] = { x: nb.x, y: nb.y }));
     const obs = mol.atoms.filter(a => a !== center && !nbs.includes(a)).map(a => ({ x: a.x, y: a.y }));
     layoutG(g, pos, 0, obs);
+    /* a cage or bridged ring system (adamantyl, norbornyl) is drawn as it is drawn on its own, then turned so that the
+       bond to the rest of the molecule leaves it on its open side: laid out round the bond, the cage folds over it */
+    if (!attach && nbs.length) {
+      const n0 = g0.nodes.length,
+        adj0 = Array.from({ length: n0 }, () => []);
+      g0.edges.forEach((e, i) => {
+        adj0[e.a].push([e.b, i]);
+        adj0[e.b].push([e.a, i]);
+      });
+      const R = findRingsG(n0, g0.edges, adj0),
+        bridged = R.some((r, i) => R.some((q, j) => j > i && r.filter(v => q.includes(v)).length >= 3));
+      if (bridged) {
+        const sg = { nodes: g0.nodes.slice(), edges: g0.edges.slice() },
+          sp = Array(n0).fill(null);
+        sp[0] = { x: 0, y: 0 };
+        layoutG(sg, sp, 0, []);
+        if (sp.every(Boolean)) {
+          /* the way out of the attaching atom: away from its own bonds in the cage */
+          let fx = 0,
+            fy = 0;
+          for (const [v] of adj0[0]) {
+            const l = Math.hypot(sp[v].x, sp[v].y) || 1;
+            fx -= sp[v].x / l;
+            fy -= sp[v].y / l;
+          }
+          if (Math.hypot(fx, fy) < 0.2) {
+            const cx = sp.reduce((t, p) => t + p.x, 0) / n0,
+              cy = sp.reduce((t, p) => t + p.y, 0) / n0;
+            fx = -cx;
+            fy = -cy;
+          }
+          /* towards the rest of the molecule */
+          let tx = 0,
+            ty = 0;
+          for (const nb of nbs) {
+            const l = Math.hypot(nb.x - center.x, nb.y - center.y) || 1;
+            tx += (nb.x - center.x) / l;
+            ty += (nb.y - center.y) / l;
+          }
+          const th = Math.atan2(ty, tx) - Math.atan2(fy, fx),
+            c = Math.cos(th),
+            sn = Math.sin(th);
+          for (let i = 1; i < n0; i++) pos[i] = { x: center.x + sp[i].x * c - sp[i].y * sn, y: center.y + sp[i].x * sn + sp[i].y * c };
+        }
+      }
+    }
     /* a label opened on a structure made larger or smaller: the new atoms at its size (bond length about the label,
        line width, label size), not the document's */
     let k = 1,
@@ -11444,6 +11490,28 @@ function kdOf(st) {
         }
       }
       if (t == null) t = 0;
+      /* an atom of a cage (adamantane, norbornane: its rings share three atoms or more, and are drawn crossing each other):
+         its H straight out from the middle of the cage, turned a little where that is crowded, as cages are drawn; the
+         rings' outlines, which cover each other there, say nothing of where is free */
+      const cage = rq.length >= 2 && rq.some((r, i) => rq.some((r2, j) => j > i && r.filter(v => r2.includes(v)).length >= 3));
+      if (cage) {
+        const C = [...new Set(rq.flat())],
+          cx = C.reduce((s2, a2) => s2 + a2.x, 0) / C.length,
+          cy = C.reduce((s2, a2) => s2 + a2.y, 0) / C.length,
+          t0 = Math.hypot(q.x - cx, q.y - cy) > 1 ? Math.atan2(q.y - cy, q.x - cx) : t;
+        let best = null;
+        for (let i = 0; i <= 12; i++) {
+          const a2 = t0 + ((i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI) / 18;
+          h.x = q.x + Math.cos(a2) * L;
+          h.y = q.y + Math.sin(a2) * L;
+          const sc = Math.min(hCrowd(h, q), L * 0.7) - Math.ceil(i / 2) * L * 0.03;
+          if (!best || sc > best.sc) best = { sc, x: h.x, y: h.y };
+        }
+        h.x = best.x;
+        h.y = best.y;
+        delete h.__par;
+        continue;
+      }
       h.x = q.x + Math.cos(t) * L;
       h.y = q.y + Math.sin(t) * L;
       /* that place crowded by atoms or bonds that are not its own (a congested ring system): the freest place near it, but
@@ -11922,7 +11990,29 @@ function kdOf(st) {
                 b.stereo = b.stereo === 'wedge' ? 'hash' : 'wedge';
               }
             }
-            /* one at a time did not do it: each, kept when it brings the SMILES nearer is too costly; all turned over */
+            /* one at a time did not do it (several centres at ring junctions turned at once): each turned over and kept when
+               fewer centres differ from before (the @/@@ of the SMILES compared place by place), until it is the same */
+            if (fragSmilesS(fr) !== smi0) {
+              const tok = x => x.replace(/@@/g, '2').replace(/@/g, '1'),
+                t0 = tok(smi0),
+                far = () => {
+                  const t = tok(fragSmilesS(fr));
+                  if (t.length !== t0.length) return Infinity;
+                  let n = 0;
+                  for (let i = 0; i < t.length; i++) if (t[i] !== t0[i]) n++;
+                  return n;
+                };
+              let d = far();
+              for (let pass = 0; pass < 2 && d > 0 && d < Infinity; pass++)
+                for (const b of st) {
+                  b.stereo = b.stereo === 'wedge' ? 'hash' : 'wedge';
+                  const d2 = far();
+                  if (d2 < d) d = d2;
+                  else b.stereo = b.stereo === 'wedge' ? 'hash' : 'wedge';
+                  if (!d) break;
+                }
+            }
+            /* still not: all turned over */
             if (fragSmilesS(fr) !== smi0) {
               for (const b of st) b.stereo = b.stereo === 'wedge' ? 'hash' : 'wedge';
               if (fragSmilesS(fr) !== smi0) for (const b of st) b.stereo = b.stereo === 'wedge' ? 'hash' : 'wedge';
@@ -12222,7 +12312,8 @@ function kdOf(st) {
              BArF−, not one) */
           contractGroups.names = new Set();
           const hadLab = new Set(fr.filter(a => a.label).map(a => a.id));
-          const did = contractGroups(scope, new Set(['Ph']));
+          /* not a cage (adamantyl, norbornyl): its bonds cross as it is drawn, which is no clash to write away */
+          const did = contractGroups(scope, new Set(['Ph', ...contractList().filter(x => bridgedSmiles(x[1])).map(x => x[0])]));
           const nm = contractGroups.names;
           contractGroups.names = null;
           if (did) {
@@ -14575,15 +14666,41 @@ function kdOf(st) {
     return a;
   }
   const flCounts = a => (a.fl ? textCounts({ text: a.label }) : null);
+  /* a text turned (t.rot, degrees clockwise) turns about the middle of its box */
+  const txtC = t => ({ x: t.x + textW(t) / 2, y: t.y + (3 + tExtra(t) - tSize(t)) / 2 });
+  const txtRot = t => (t.rot ? (c => ` transform="rotate(${+t.rot} ${+c.x.toFixed(2)} ${+c.y.toFixed(2)})"`)(txtC(t)) : '');
+  /* a point in a turned text's own (unturned) frame */
+  function txtLocal(t, p) {
+    if (!t.rot) return p;
+    const c = txtC(t),
+      a = (-t.rot * Math.PI) / 180,
+      dx = p.x - c.x,
+      dy = p.y - c.y;
+    return { x: c.x + dx * Math.cos(a) - dy * Math.sin(a), y: c.y + dx * Math.sin(a) + dy * Math.cos(a) };
+  }
+  /* the corners of a text's box as drawn (turned with it) */
+  function txtCorners(t, pad = 0) {
+    const x0 = t.x - pad,
+      x1 = t.x + textW(t) + pad,
+      y0 = t.y - tSize(t) - 2 - pad,
+      y1 = t.y + 5 + tExtra(t) + pad,
+      P = [
+        { x: x0, y: y0 },
+        { x: x1, y: y0 },
+        { x: x1, y: y1 },
+        { x: x0, y: y1 }
+      ];
+    if (!t.rot) return P;
+    const c = txtC(t),
+      a = (t.rot * Math.PI) / 180;
+    return P.map(q => ({ x: c.x + (q.x - c.x) * Math.cos(a) - (q.y - c.y) * Math.sin(a), y: c.y + (q.x - c.x) * Math.sin(a) + (q.y - c.y) * Math.cos(a) }));
+  }
   function findText(p) {
     return (
-      mol.texts.find(
-        t =>
-          p.x >= t.x - 3 &&
-          p.x <= t.x + textW(t) + 3 &&
-          p.y >= t.y - tSize(t) - 2 &&
-          p.y <= t.y + 5 + tExtra(t)
-      ) || null
+      mol.texts.find(t => {
+        const q = txtLocal(t, p);
+        return q.x >= t.x - 3 && q.x <= t.x + textW(t) + 3 && q.y >= t.y - tSize(t) - 2 && q.y <= t.y + 5 + tExtra(t);
+      }) || null
     );
   }
   function newAtom(x, y, el) {
@@ -14726,6 +14843,19 @@ function kdOf(st) {
       L0.splice(at < 0 ? L0.length : at, 0, [k, smi, true]);
     }
     return L0;
+  }
+  /* a group whose rings share three atoms or more: a cage or a bridged ring system */
+  function bridgedSmiles(smi) {
+    const g = smi && parseSmiles(smi);
+    if (!g) return false;
+    const n = g.nodes.length,
+      adj = Array.from({ length: n }, () => []);
+    g.edges.forEach((e, i) => {
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+    });
+    const R = findRingsG(n, g.edges, adj);
+    return R.some((r, i) => R.some((q, j) => j > i && r.filter(v => q.includes(v)).length >= 3));
   }
   function contractGroups(scope, skip) {
     let n = 0;
@@ -14876,6 +15006,11 @@ function kdOf(st) {
               delete r.cpos;
               delete r.cang;
               setLabel(r, name);
+              /* an abbreviation of yours keeps its superscripts and subscripts (¹Ad) */
+              {
+                const st = LIB && LIB.nicks[name] ? nickStyles(name) : null;
+                if (st) r.lsty = st;
+              }
               if (contractGroups.names) contractGroups.names.add(name);
               n++;
               again = true;
@@ -16593,6 +16728,8 @@ function kdOf(st) {
         u;
     for (const r of mol.arrows)
       if ((r.kind === 'shp' || r.kind === 'orb' || r.kind === 'img') && !r.top) u += arrowSVG(r);
+    /* a table's cell fills lie under everything (a structure in a filled cell is drawn over its fill) */
+    for (const r of mol.arrows) if (r.kind === 'grid') u = gridFillSVG(r) + u;
     under.innerHTML = u;
     for (const b of mol.bonds) {
       if (bondSel(b)) {
@@ -16644,7 +16781,7 @@ function kdOf(st) {
                       )}" fill="none" style="stroke:var(--accent-soft)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
     for (const t of mol.texts)
       if (selTxt.has(t.id))
-        s += `<rect x="${t.x - 3}" y="${t.y - tSize(t) - 2}" width="${textW(t) + 6}" height="${tSize(t) + 7 + tExtra(t)}" rx="3" style="fill:var(--accent-soft)"/>`;
+        s += `<rect x="${t.x - 3}" y="${t.y - tSize(t) - 2}" width="${textW(t) + 6}" height="${tSize(t) + 7 + tExtra(t)}" rx="3"${txtRot(t)} style="fill:var(--accent-soft)"/>`;
     /* a selected atom shown as letters (F, S, OMe, CO2Et): marked round its letters as Highlight marks them, a circle on
        each letter with a margin, joined into one even shape; a plain atom a dot */
     for (const id of sel) {
@@ -17008,10 +17145,15 @@ function kdOf(st) {
         /* a long mark shown as the number it would get, grey, in the middle of where the mark is; the mark on hover */
         const v = { ...t, text: MS.get(t.id), color: '#8a94a0' };
         v.x = t.x + (textW(t) - textW(v)) / 2;
-        s += `<text x="${v.x}" y="${v.y}" style="fill:${v.color};font:${v.italic ? 'italic ' : ''}${v.bold ? 700 : STYo(v).weight === 400 ? 400 : 500} ${tSize(v)}px ${txtFont(v)}${v.ul ? ';text-decoration:underline' : ''}"><title>${esc(t.text)}</title>${textHTML(v)}</text>`;
+        s += `<text x="${v.x}" y="${v.y}"${txtRot(t)} style="fill:${v.color};font:${v.italic ? 'italic ' : ''}${v.bold ? 700 : STYo(v).weight === 400 ? 400 : 500} ${tSize(v)}px ${txtFont(v)}${v.ul ? ';text-decoration:underline' : ''}"><title>${esc(t.text)}</title>${textHTML(v)}</text>`;
       } else {
-        s += `<text x="${t.x}" y="${t.y}" style="fill:${t.color || 'var(--ink)'};font:${t.italic ? 'italic ' : ''}${t.bold ? 700 : STYo(t).weight === 400 ? 400 : 500} ${tSize(t)}px ${txtFont(t)}${t.ul ? ';text-decoration:underline' : ''}">${textHTML(t)}</text>`;
-        if (t.attach) s += textAttachSVG(t);
+        /* a turned text: in a group of its own, so the picture's box takes it in as drawn */
+        const tr = txtRot(t);
+        s +=
+          (tr ? `<g><g${tr}>` : '') +
+          `<text x="${t.x}" y="${t.y}" style="fill:${t.color || 'var(--ink)'};font:${t.italic ? 'italic ' : ''}${t.bold ? 700 : STYo(t).weight === 400 ? 400 : 500} ${tSize(t)}px ${txtFont(t)}${t.ul ? ';text-decoration:underline' : ''}">${textHTML(t)}</text>` +
+          (t.attach ? textAttachSVG(t) : '') +
+          (tr ? '</g></g>' : '');
       }
     /* stereo group labels: each goes where it is clearest of bonds, atoms, labels and the labels already placed
      (so two neighbouring centres never put theirs on top of each other) */
@@ -23691,6 +23833,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   function applyLabel(a, t) {
     applyLabel0(a, t);
+    /* an abbreviation of yours saved with superscripts or subscripts (^{1}Ad) takes them on the atom */
+    if (a.label && !a.lsty && LIB && LIB.nicks[a.label]) {
+      const st = nickStyles(a.label);
+      if (st) a.lsty = st;
+    }
     labelAtSize(a);
     if (pfxMode() !== 'plain' && a.label && !a.lsty && pfxStyle(a, pfxMode())) commit();
   }
@@ -23954,7 +24101,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
               (t.cnum || t.ana).atoms.length &&
               (t.cnum || t.ana).atoms.every(i => sel.has(i)))
         )
-        .map(t => [t, t.x, t.y])
+        .map(t => [t, t.x, t.y, t.rot || 0])
     };
   }
   /* render() into a string instead of the sheet (for the layers of a fast drag or turn) */
@@ -24082,6 +24229,23 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
   }
   function applyXform(o, c, f) {
+    /* a table is not turned or mirrored (its cells keep reading across): it stays where it is, with the structures in its
+       cells; it is still moved and resized with the rest */
+    {
+      const a = f(1, 0),
+        b = f(0, 1);
+      if ((Math.abs(a.y) > 1e-9 || Math.abs(b.x) > 1e-9 || a.x * b.y - a.y * b.x < 0) && o.arrows.some(([r]) => r.kind === 'grid')) {
+        const keep = new Set();
+        for (const [r] of o.arrows)
+          if (r.kind === 'grid')
+            for (const row of r.cells)
+              for (const cl of row) {
+                const fr = gridFrag(cl);
+                if (fr) for (const q of fr) keep.add(q.id);
+              }
+        o = { ...o, arrows: o.arrows.filter(([r]) => r.kind !== 'grid'), atoms: o.atoms.filter(([q]) => !keep.has(q.id)) };
+      }
+    }
     {
       const a = f(1, 0),
         b = f(0, 1);
@@ -24231,11 +24395,34 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         r.y2 = p.y + c.y;
       }
     }
-    for (const [t, x, y] of o.texts) {
-      const w = textW(t) / 2,
-        p = f(x + w - c.x, y - 5 - c.y);
-      t.x = p.x + c.x - w;
-      t.y = p.y + c.y + 5;
+    {
+      const a = f(1, 0),
+        b = f(0, 1),
+        det = a.x * b.y - a.y * b.x,
+        th = det > 0 ? (Math.atan2(a.y, a.x) * 180) / Math.PI : 0,
+        turn = Math.abs(th) > 1e-6;
+      for (const [t, x, y, rot] of o.texts) {
+        const r0 = rot !== undefined ? rot : t.rot || 0;
+        if (!turn && !r0) {
+          const w = textW(t) / 2,
+            p = f(x + w - c.x, y - 5 - c.y);
+          t.x = p.x + c.x - w;
+          t.y = p.y + c.y + 5;
+          if (det < 0) delete t.rot;
+          continue;
+        }
+        /* a text turns with the rest, about the middle of its box (its letters turned too); mirrored, it is not written
+           backwards: it lies along the mirrored line, read the right way */
+        const w = textW(t) / 2,
+          dy0 = (3 + tExtra(t) - tSize(t)) / 2,
+          p = f(x + w - c.x, y + dy0 - c.y);
+        t.x = p.x + c.x - w;
+        t.y = p.y + c.y - dy0;
+        let rr = det > 0 ? r0 + th : -r0;
+        rr = (((rr % 360) + 540) % 360) - 180;
+        if (Math.abs(rr) < 0.01) delete t.rot;
+        else t.rot = +rr.toFixed(2);
+      }
     }
   }
   function targetSel() {
@@ -24243,7 +24430,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     return {
       atoms: mol.atoms.map(a => [a, a.x, a.y]),
       arrows: mol.arrows.map(r => [r, r.x1, r.y1, r.x2, r.y2, r.rot || 0, !!r.flip, r.sqa, r.curve, r.sq]),
-      texts: mol.texts.map(t => [t, t.x, t.y])
+      texts: mol.texts.map(t => [t, t.x, t.y, t.rot || 0])
     };
   }
   function selectionCenter(o) {
@@ -24259,8 +24446,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ys.push(b.y0, b.y1);
     });
     o.texts.forEach(([t]) => {
-      xs.push(t.x, t.x + textW(t));
-      ys.push(t.y);
+      /* a text by its box as drawn (a lone text turns about its own middle) */
+      for (const q of txtCorners(t)) {
+        xs.push(q.x);
+        ys.push(q.y);
+      }
     });
     return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
   }
@@ -24539,8 +24729,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
     });
     o.texts.forEach(([t]) => {
-      xs.push(t.x, t.x + textW(t));
-      ys.push(t.y - tSize(t), t.y + 4 + tExtra(t));
+      for (const q of txtCorners(t)) {
+        xs.push(q.x);
+        ys.push(q.y);
+      }
     });
     if (!xs.length) return null;
     const x0 = Math.min(...xs) - 16,
@@ -26288,6 +26480,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (eneAxisOnly(drag.orig)) dy = 0;
       /* a big drawing: what moves is drawn once into a layer of its own and that layer is shifted; the whole sheet is
          drawn again when the pointer is let go */
+      /* before the layers of a fast drag are drawn (drawn without it, its cell would let go of it) */
+      gridDropAt(drag, p);
       if (drag.fast === undefined) drag.fast = fastDragStart(drag.orig);
       if (!FSYM_DRAG) FSYM_DRAG = new Set(mol.texts.filter(t => (t.fsym || t.onArr || t.cornerOf != null) && selTxt.has(t.id)).map(t => t.id));
       applyMove(drag.orig, dx, dy);
@@ -26415,6 +26609,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     for (const el of [prev, prevc, prevn, prevt, marq, lassoEl, $('prevArr')])
       el.setAttribute('visibility', 'hidden');
+    gridDropEl.setAttribute('visibility', 'hidden');
+    if (d.mode === 'move' && d.moved && d.gd) gridDropEnd(d);
+    /* a box or a lasso selects tables as objects (Ctrl+C copies them whole), not their cells */
+    if (d.mode === 'lasso' || d.mode === 'marq') GRIDSEL = null;
     if (d.mode === 'lasso') {
       if (d.moved && d.pts.length > 2) {
         const P = d.pts,
@@ -28171,8 +28369,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   const cnumWith = (t, ids) =>
     !!(t.cnum && t.cnum.atoms && t.cnum.atoms.length && t.cnum.atoms.every(i => ids.has(i)));
   function copySel() {
-    const ids = new Set(sel),
+    /* a table is copied with the structures in its cells */
+    const ids = new Set([...sel, ...gridOwnAtoms()]),
       any = ids.size || selArr.size || selTxt.size;
+    GRIDCLIP = null;
     const pick = o => JSON.parse(JSON.stringify(o));
     const sub = any
       ? {
@@ -28203,7 +28403,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const steps = {};
     for (const id of stepIds)
       steps[id] = withStep(id, () => pick(Object.fromEntries(STEPF.filter(k => S[k] !== undefined).map(k => [k, S[k]]))));
+    /* the compounds a table made from a selection holds: they go with the reaction too */
+    const scopes = {};
+    for (const id of stepIds) if (S.scopes && S.scopes[id]) scopes[id] = pick(S.scopes[id]);
     clip = {
+      scopes,
       atoms: sub ? sub.atoms : pick(mol.atoms),
       bonds: sub ? sub.bonds : pick(mol.bonds),
       arrows: allA.filter(r => {
@@ -28454,6 +28658,32 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       mol.texts.push(o);
       selTxt.add(o.id);
+    }
+    /* the compounds a reaction holds (Clean Up Reaction on a selection, a table made from a selection): in the copy, the
+       copies of them; a reaction copied without them holds none and finds its compounds by where they stand */
+    const memCopy = m => {
+      if (!m) return null;
+      const atoms = (m.atoms || []).map(id => map[id] && map[id].id).filter(x => x != null),
+        texts = (m.texts || []).map(id => txtMap.get(id)).filter(x => x != null);
+      return atoms.length || texts.length ? { atoms, texts } : null;
+    };
+    for (const [oid, nid] of arrMap) {
+      const o = mol.arrows.find(x => x.id === nid);
+      /* the copy finds its compounds afresh, by where they stand (and remembers them from then on) */
+      if (o) delete o.auto;
+      if (o && o.mem) {
+        const m = memCopy(o.mem);
+        if (m) o.mem = m;
+        else delete o.mem;
+      }
+      const sc = clip.scopes && clip.scopes[oid];
+      if (sc) {
+        const m = memCopy(sc);
+        if (m) {
+          if (!S.scopes) S.scopes = {};
+          S.scopes[nid] = m;
+        }
+      }
     }
     /* the copy's arrows hold the copies of their texts, not the original's */
     for (const id of arrMap.values()) {
@@ -30960,8 +31190,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         B = atomById(b.b);
       if (A && B && B.el === 'H' && !B.label) onH.set(A.id, B.id);
     }
+    /* a structure drawn without wedges (no configuration given) gets none from its 3D shape either: the shape's R/S is
+       only one of those it could have (adamantane, butan-2-ol turned in 3D and laid flat again come back as drawn) */
+    const hadStereo = fb.some(b => b.stereo === 'wedge' || b.stereo === 'hash') || !fr.every(a => a.zFree);
     try {
-      if (!fr.some(a => a.multi || a.label)) {
+      if (hadStereo && !fr.some(a => a.multi || a.label)) {
         const O = oclLoad(),
           M = O.Molecule;
         const [f, b2] = hLast(fr, fb);
@@ -30998,6 +31231,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     for (const a of fr) {
       delete a.z;
+      delete a.zFree;
       delete a.v3;
       delete a.zx;
       delete a.zy;
@@ -34157,6 +34391,20 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             }
           });
         }
+        /* what was in the reaction stays in it while it stands where it stood (a reagent beside it taken out, the arrow
+           moved): only a compound moved away on its own leaves it. Remembered on the arrow (ar.auto: each compound's atoms
+           or text and its middle), in the file too */
+        const prev = (ar.auto && ar.auto.it) || [];
+        items.forEach((it, i) => {
+          if (inc.has(i)) return;
+          const p = prev.find(e => (it.fr ? e.a && it.fr.some(a => e.a.includes(a.id)) : e.t === it.txt.id));
+          if (p && Math.abs(p.x - it.cx) < 1 && Math.abs(p.y - it.cy) < 1) inc.add(i);
+        });
+        const auto = items
+          .filter((_, i) => inc.has(i))
+          .map(it => ({ ...(it.fr ? { a: it.fr.map(a => a.id) } : { t: it.txt.id }), x: +it.cx.toFixed(1), y: +it.cy.toFixed(1) }));
+        /* written when nothing is being dragged, so that a compound pulled away compares with where it stood before */
+        if (!drag && JSON.stringify(auto) !== JSON.stringify(prev)) ar.auto = { it: auto };
         if (inc.size < items.length) {
           const keep = items.filter((_, i) => inc.has(i));
           items.length = 0;
@@ -35407,6 +35655,28 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (EMBED) return true;
     return storeItem('rd-labels', JSON.stringify(LIB), quiet ? '' : 'your labels');
   }
+  /* the label typed for an abbreviation of yours, with superscripts and subscripts (^{1}Ad, CF_{3}): saved as the plain
+     label (1Ad) with its characters' styles beside it (LIB.nickSty), which the label takes on an atom */
+  function nickKey(raw) {
+    const k = plainText(raw),
+      st = markupStyles(raw);
+    return { k, st: st && st.length === k.length ? st : null };
+  }
+  function nickKeep(k, st) {
+    if (!LIB.nickSty) LIB.nickSty = {};
+    if (st) LIB.nickSty[k] = st;
+    else delete LIB.nickSty[k];
+  }
+  function nickStyles(k) {
+    const st = LIB.nickSty && LIB.nickSty[k];
+    return st && st.length === k.length ? JSON.parse(JSON.stringify(st)) : null;
+  }
+  /* an abbreviation's name as it looks on an atom, for the list */
+  function nickHTML(k) {
+    const st = nickStyles(k);
+    if (!st) return esc(k);
+    return [...k].map((ch, i) => (st[i] && st[i].sup ? '<sup>' + esc(ch) + '</sup>' : st[i] && st[i].sub ? '<sub>' + esc(ch) + '</sub>' : esc(ch))).join('');
+  }
   function libNick(t) {
     if (LIB.nicks[t]) return LIB.nicks[t];
     const k = Object.keys(LIB.nicks).find(x => x.toLowerCase() === t.toLowerCase());
@@ -35439,7 +35709,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ? ks
           .map(
             k =>
-              `<div><b>${esc(k)}</b><span title="${esc(LIB.nicks[k])}">${esc(LIB.nicks[k])}</span><button class="del" data-nickdel="${esc(k)}" aria-label="Delete ${esc(k)}">×</button></div>`
+              `<div><b>${nickHTML(k)}</b><span title="${esc(LIB.nicks[k])}">${esc(LIB.nicks[k])}</span><button class="del" data-nickdel="${esc(k)}" aria-label="Delete ${esc(k)}">×</button></div>`
           )
           .join('')
       : '<div class="empty">No abbreviations yet.</div>';
@@ -35451,7 +35721,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   $('libNickSave').onclick = () => {
     /* a label the program already knows (N3, OMe, Boc…) needs no SMILES: saved as it is, it gets its own key line in Settings */
-    const k = $('libNickName').value.trim();
+    const { k, st: kSt } = nickKey($('libNickName').value.trim());
     let smi = $('libNickSmi').value.trim();
     if (k && !smi) smi = resolveLabel(k) || '';
     if (!k || !smi) {
@@ -35475,6 +35745,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return;
     }
     LIB.nicks[k] = smi;
+    nickKeep(k, kSt);
     TOK = null;
     const kept = saveLib(true);
     renderLib();
@@ -35495,7 +35766,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     );
   };
   $('libNickFromSel').onclick = () => {
-    const k = $('libNickName').value.trim();
+    const { k, st: kSt } = nickKey($('libNickName').value.trim());
     if (!k) {
       toast('Type a label for the group first, e.g. Bn.', true);
       $('libNickName').focus();
@@ -35552,6 +35823,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return;
     }
     LIB.nicks[k] = smi;
+    nickKeep(k, kSt);
     TOK = null;
     GC_reset();
     const kept = saveLib(true);
@@ -35566,6 +35838,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const d = e.target.closest('[data-nickdel]');
     if (!d) return;
     delete LIB.nicks[d.dataset.nickdel];
+    if (LIB.nickSty) delete LIB.nickSty[d.dataset.nickdel];
     saveLib();
     renderLib();
   });
@@ -53732,7 +54005,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
            any other 2D edit its depths still stand; a new shape is computed only where there is none (3D shape does it
            on purpose) */
         if (!has3D(f) && !v3Follow(f) && !v3Keep(f) && !poseKeep(f) && !zKeep(f)) {
-          if (embedBest(f) === 'none') {
+          /* drawn flat without wedges: marked so, as by 3D shape (laid flat again it gets no configuration) */
+          const ids = new Set(f.map(a => a.id)),
+            free = !mol.bonds.some(b => ids.has(b.a) && ids.has(b.b) && (b.stereo === 'wedge' || b.stereo === 'hash'));
+          const r = embedBest(f);
+          if (free) for (const a of f) if (a.z !== undefined) a.zFree = 1;
+          if (r === 'none') {
             for (const a of f) a.z = 0;
             setTimeout(
               () =>
@@ -53791,6 +54069,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     'cmd:redo': () => redo(),
     'cmd:redo2': () => redo(),
     'cmd:selAll': () => {
+      /* everything, the tables whole (no cells picked: Ctrl+C copies the tables as objects) */
+      GRIDSEL = null;
       setTool('select', true);
       atomOnly.clear();
       mol.atoms.forEach(a => sel.add(a.id));
@@ -53800,8 +54080,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       updateInfo();
       syncStyle();
     },
-    'cmd:copy': () => (copySel() ? true : false),
+    'cmd:copy': () => (gridCopy(false) || copySel() ? true : false),
     'cmd:cut': () => {
+      if (gridCopy(true)) return;
       if (!copySel()) return false;
       deleteSel();
     },
@@ -58276,23 +58557,51 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const k = m.addBond(b.a, b.b);
       m.setBondType(k, O.Molecule['cBondType' + b.t]);
     }
+    /* the configuration drawn (R/S, E/Z) as an isomeric SMILES: the conformer must have it (one conformer of a cage such as
+       morphine's comes with its ring junctions turned over; the next ones of the conformer search are tried then) */
+    const iso = x => {
+      try {
+        const c = x.getCompactCopy();
+        c.ensureHelperArrays(O.Molecule.cHelperParities);
+        return c.toIsomericSmiles();
+      } catch (e) {
+        return '';
+      }
+    };
+    const src = m.getCompactCopy(),
+      want = iso(src);
+    let mm = m;
     const cg = new O.ConformerGenerator(7);
     if (!cg.getOneConformerAsMolecule(m)) return null;
+    if (/[@\/\\]/.test(want) && iso(m) !== want)
+      try {
+        const c = new O.ConformerGenerator(7);
+        c.initializeConformers(src);
+        let r,
+          n = 0;
+        while (n < 12 && (r = c.getNextConformerAsMolecule(null))) {
+          n++;
+          if (iso(r) === want) {
+            mm = r;
+            break;
+          }
+        }
+      } catch (e) {}
     try {
-      const ff = new O.ForceFieldMMFF94(m, 'MMFF94s+');
+      const ff = new O.ForceFieldMMFF94(mm, 'MMFF94s+');
       ff.minimise({ maxIts: 2000 });
     } catch (e) {
       /* keep the conformer as it is */
     }
     const byMap = new Map();
-    for (let k = 0; k < m.getAllAtoms(); k++) {
-      const mp = m.getAtomMapNo(k);
+    for (let k = 0; k < mm.getAllAtoms(); k++) {
+      const mp = mm.getAtomMapNo(k);
       if (mp) byMap.set(mp - 1, k);
     }
     if (byMap.size !== sp.atoms.length) return null;
     return sp.atoms.map((a, i) => {
       const k = byMap.get(i);
-      return [m.getAtomX(k), m.getAtomY(k), m.getAtomZ(k)];
+      return [mm.getAtomX(k), mm.getAtomY(k), mm.getAtomZ(k)];
     });
   }
   /* the 3D shape P (Å) turned to fit the drawing f as it is: each atom's new x, y and z on the sheet */
@@ -58645,9 +58954,39 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   /* a 3D shape for one structure: OpenChemLib (likely conformer + MMFF94s+); the built-in force field if that fails */
   function embedBest(f) {
+    /* the configuration as drawn: OpenChemLib's shape must say the same (for a cage like morphine's it can come back with
+       its ring junctions turned over); else its mirror image, else the built-in force field below */
+    let s0 = '';
+    try {
+      SSMI.clear();
+      s0 = fragSmilesS(f);
+    } catch (e) {}
+    const st = /[@\/\\]/.test(s0),
+      P0 = f.map(a => [a.x, a.y]);
     try {
       const O = oclLoad();
-      if (embedOCL(O, f)) return 'mmff';
+      if (embedOCL(O, f)) {
+        if (!st) return 'mmff';
+        const same = () => {
+          SSMI.clear();
+          try {
+            return fragSmilesS(f) === s0;
+          } catch (e) {
+            return false;
+          }
+        };
+        if (same()) return 'mmff';
+        for (const a of f) a.z = -a.z;
+        if (same()) return 'mmff';
+        f.forEach((a, i) => {
+          a.x = P0[i][0];
+          a.y = P0[i][1];
+          delete a.z;
+          delete a.zx;
+          delete a.zy;
+        });
+        SSMI.clear();
+      }
     } catch (e) {
       console.warn('OCL', e);
     }
@@ -59653,10 +59992,21 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           conf++;
           continue;
         }
+        /* drawn flat without wedges (no configuration given): marked so, laid flat again it gets none from its shape */
+        const ids = new Set(f.map(a => a.id)),
+          free = f.every(a => a.z === undefined || a.zFree) && !mol.bonds.some(b => ids.has(b.a) && ids.has(b.b) && (b.stereo === 'wedge' || b.stereo === 'hash'));
+        /* already in 3D (3D shape pressed again): laid flat first, its wedges read from the 3D places, so the new shape is
+           made from the configuration it has (the drawing as seen now, with its old wedges, can say another at a centre
+           seen edge-on: cholesterol's 3-OH came back turned over) */
+        if (f.some(a => a.z !== undefined))
+          try {
+            flatten3D(f);
+          } catch (e) {}
         const r = embedBest(f);
         if (r === 'none') none++;
         else if (r !== 'mmff') bad++;
         fixWedges(f);
+        for (const a of f) if (free && a.z !== undefined) a.zFree = 1; else delete a.zFree;
       }
       commit();
       if (kept && kept === pick.length) {
@@ -65240,6 +65590,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   function dupSelection() {
     const map = new Map();
+    /* a table is copied with the structures in its cells */
+    for (const id of gridOwnAtoms()) sel.add(id);
     const na = [],
       nb = [],
       nr = [],
@@ -65260,6 +65612,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           if (map.has(c.at)) c.at = map.get(c.at);
           else delete c.at;
         }
+        /* a table's copy holds the copies of the structures in its cells */
+        if (c.kind === 'grid')
+          for (const row of c.cells)
+            for (const cl of row)
+              if (cl.at != null) {
+                if (map.has(cl.at)) cl.at = map.get(cl.at);
+                else delete cl.at;
+              }
         nr.push(c);
       }
     for (const t of mol.texts)
@@ -77725,7 +78085,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             e = /^([A-Z][a-z]?)$/.exec(t);
           if (!t) setEl(q, 'C');
           else if (e && e[1] in AW) setEl(q, e[1]);
-          else setLabel(q, t);
+          else {
+            setLabel(q, t);
+            /* an abbreviation of yours with superscripts or subscripts takes them, as when typed */
+            const st = q.label && !q.lsty && LIB.nicks[q.label] ? nickStyles(q.label) : null;
+            if (st) q.lsty = st;
+          }
         }
         if (o.direction != null) {
           if (o.direction === 'keep') q.ldir = 'keep';
@@ -79988,10 +80353,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   function gridFrag(c) {
     if (c.at == null) return null;
     const a = atomById(c.at);
-    if (!a) {
-      delete c.at;
-      return null;
-    }
+    /* not on the sheet now: nothing in the cell (the cell keeps its note of it: a picture or a fast drag drawn from part
+       of the sheet would otherwise take the structure out of its cell for good) */
+    if (!a) return null;
     return fragmentOf(a);
   }
   /* sizes and places: the columns as wide as their widest cell (or as set), the rows as tall as their tallest; a cell's
@@ -80037,7 +80401,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     r.cells.forEach((row, i) =>
       row.forEach((c, j) => {
         const fb = FB[i][j];
-        if (!fb) return;
+        /* a structure being dragged (into another cell or out of the table) is not set back in its cell meanwhile */
+        if (!fb || (drag && drag.gd && drag.gd.ids.has(fb.f[0].id))) return;
         const cx = (X[j] + X[j + 1]) / 2,
           top = Y[i] + GRID_PAD * 0.6 + (c.t ? String(c.t).split('\n').length * gridLH(r, c) + 6 : 0),
           dx = cx - (fb.b.x0 + fb.b.x1) / 2,
@@ -80122,18 +80487,24 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     join(V, (j, [a, b]) => out.push([X[j], Y[a], X[j], Y[b]]));
     return out;
   }
-  function gridSVG(r) {
+  function gridFillSVG(r) {
     gridLayout(r);
-    const { X, Y } = GRIDL.get(r),
-      lw = Math.max(1, (STY().line || 1.6) * 0.9);
+    const { X, Y } = GRIDL.get(r);
     let s = '';
-    /* fills, then texts, then rules */
     r.cells.forEach((row, i) =>
       row.forEach((c, j) => {
         /* a hair wider and taller, so fills side by side show no seam */
         if (c.fill) s += `<rect x="${X[j] - 0.3}" y="${Y[i] - 0.3}" width="${X[j + 1] - X[j] + 0.6}" height="${Y[i + 1] - Y[i] + 0.6}" style="fill:${c.fill}"/>`;
       })
     );
+    return s;
+  }
+  function gridSVG(r) {
+    gridLayout(r);
+    const { X, Y } = GRIDL.get(r),
+      lw = Math.max(1, (STY().line || 1.6) * 0.9);
+    let s = '';
+    /* texts, then rules (the fills are drawn under everything: gridFillSVG) */
     r.cells.forEach((row, i) =>
       row.forEach((c, j) => {
         if (!c.t) return;
@@ -80150,6 +80521,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     for (const [x1, y1, x2, y2] of gridRules(r)) s += ln(x1, y1, x2, y2);
     const N = gridNotes(r);
     if (N) s += `<text x="${N.t.x}" y="${N.t.y}" style="fill:var(--ink);font:400 ${tSize(N.t)}px ${txtFont(N.t)}">${textHTML(N.t)}</text>`;
+    /* a selected table without footnotes shows where they go (on the screen only): a double click there writes them */
+    else if (!renderPlain && selArr.has(r.id) && !(GRIDEDIT && GRIDEDIT.notes === r.id))
+      s += `<text x="${r.x1}" y="${r.y2 + gridFz(r) * 1.1}" style="fill:var(--accent);font:italic 400 ${gridFz(r) * 0.8}px var(--sans)" opacity=".5">Footnotes: double-click to write</text>`;
     /* the picked cells, and the grid's lines faintly, on the screen only */
     if (!renderPlain && selArr.has(r.id)) {
       for (let j = 0; j <= X.length - 1; j++) s += `<line x1="${X[j]}" y1="${Y[0]}" x2="${X[j]}" y2="${Y[Y.length - 1]}" style="stroke:var(--accent)" stroke-width="0.6" opacity=".35"/>`;
@@ -80198,10 +80572,30 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       } catch (e) {}
     }
   }
+  /* the footnotes under a table, written in place as a text (Shift+Enter: a new line; Enter keeps them) */
+  function gridNotesEdit(r) {
+    gridLayout(r);
+    GRIDSEL = null;
+    clearSel();
+    selArr.add(r.id);
+    GRIDEDIT = { id: r.id, notes: r.id };
+    render();
+    const fz = gridFz(r) * 0.8,
+      t = { text: r.notes || '', size: fz, fs: true };
+    openOverlay(r.x1, r.y2 + gridFz(r) * 1.1, r.notes || '', v => {
+      GRIDEDIT = null;
+      const nv = String(v).replace(/\r/g, '').replace(/\s+$/, '');
+      if (nv !== (r.notes || '')) {
+        snap();
+        r.notes = nv;
+        commit();
+      } else render();
+    }, { size: fz, font: txtFont(t), weight: 400, w: Math.max(r.x2 - r.x1, r.notes ? textW(t) : 0) });
+  }
   ovl.addEventListener(
     'keydown',
     e => {
-      if (!GRIDEDIT) return;
+      if (!GRIDEDIT || GRIDEDIT.notes) return;
       const r = mol.arrows.find(x => x.id === GRIDEDIT.id);
       if (!r) return;
       const { i, j } = GRIDEDIT,
@@ -80249,7 +80643,20 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (!isSelTool() || findAtom(pt(e), 10)) return;
     const p = pt(e),
       r = mol.arrows.find(x => x.kind === 'grid' && gridCellAt(x, p));
-    if (!r) return;
+    if (!r) {
+      /* under a table: its footnotes, written in place (they stay under the table: they move and size with it only) */
+      const n = mol.arrows.find(x => {
+        if (x.kind !== 'grid') return false;
+        gridLayout(x);
+        const N = gridNotes(x);
+        return p.x >= x.x1 - 4 && p.x <= Math.max(x.x2, N ? N.x1 : x.x2) + 4 && p.y > x.y2 && p.y <= (N ? N.y1 : x.y2 + gridFz(x) * 1.5) + 4;
+      });
+      if (n) {
+        e.stopImmediatePropagation();
+        gridNotesEdit(n);
+      }
+      return;
+    }
     const q = gridCellAt(r, p);
     e.stopImmediatePropagation();
     gridEdit(r, q.i, q.j);
@@ -80275,6 +80682,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         GRIDSEL = e.shiftKey ? { ...g, r1: ni, c1: nj } : { id: r.id, r0: ni, c0: nj, r1: ni, c1: nj };
         render();
       };
+      /* Esc lets go of the cells: the table stays selected as a whole (Ctrl+C copies it, with its structures) */
+      if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !document.querySelector('.askbox') && gridPop.hidden) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        GRIDSEL = null;
+        render();
+        return;
+      }
+      /* Shift+Space picks the whole rows, Ctrl+Space the whole columns, of the picked cells (to copy them) */
+      if (e.key === ' ' && (e.shiftKey || e.ctrlKey || e.metaKey) && !e.altKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        GRIDSEL = e.shiftKey && !(e.ctrlKey || e.metaKey) ? { ...g, c0: 0, c1: nc - 1 } : { ...g, r0: 0, r1: nr - 1 };
+        render();
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'ArrowDown') return mv(1, 0);
       if (e.key === 'ArrowUp') return mv(-1, 0);
@@ -80318,10 +80741,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     gridPop.innerHTML =
       H('Rows') +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px">' +
-      B('rowAbove', 'Insert above') + B('rowBelow', 'Insert below') + B('rowUp', 'Move up') + B('rowDown', 'Move down') + B('rowDel', 'Delete row') +
+      B('rowAbove', 'Insert above') + B('rowBelow', 'Insert below') + B('rowUp', 'Move up') + B('rowDown', 'Move down') + B('rowDel', 'Delete row') + B('rowSel', 'Select row', 'The whole row picked (Shift+Space), to copy it with Ctrl+C') +
       '</div>' + H('Columns') +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px">' +
-      B('colLeft', 'Insert left') + B('colRight', 'Insert right') + B('colMoveL', 'Move left') + B('colMoveR', 'Move right') + B('colDel', 'Delete column') + B('colAuto', 'Width to fit') +
+      B('colLeft', 'Insert left') + B('colRight', 'Insert right') + B('colMoveL', 'Move left') + B('colMoveR', 'Move right') + B('colDel', 'Delete column') + B('colAuto', 'Width to fit') + B('colSel', 'Select column', 'The whole column picked (Ctrl+Space), to copy it with Ctrl+C') +
       '</div>' + H('Borders of the picked cells') +
       '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px">' +
       B('bT', 'Top') + B('bB', 'Bottom') + B('bL', 'Left') + B('bR', 'Right') + B('bOut', 'Outer box', 'One box round the picked cells, none inside it') + B('bAll', 'All', 'Every side of every picked cell') + B('bNone', 'None', 'No borders on the picked cells') + B('bJournal', 'Journal style', 'The whole table as journals rule it: a line above and under the head row and under the last row, nothing else') +
@@ -80335,7 +80758,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       B('fragIn', 'Put the selected structure in this cell') + B('fragOut', 'Take the structure out of the cell') +
       H('Table') +
       B('autoNum', (r.autoNum ? '✓ ' : '') + 'Number the first column (1, 2, 3…)', 'The rows under the head numbered by themselves, again when rows are added, moved or deleted') +
-      B('notes', 'Footnotes under the table…', 'One line each, e.g. ^{a} Isolated yield. Write ^{a} in a cell for the mark') + B('size', 'Letter size…') + B('del', 'Delete the table');
+      B('notes', 'Footnotes under the table…', 'One line each, e.g. ^{a} Isolated yield. Write ^{a} in a cell for the mark') + B('size', 'Letter size…') + B('del', 'Delete the table') + B('copyTable', 'Copy the table', 'The whole table with the structures in its cells (Ctrl+V puts the copy on the sheet); Esc, then Ctrl+C does the same');
     gridPop.hidden = false;
     const W = gridPop.offsetWidth,
       Hh = gridPop.offsetHeight;
@@ -80383,19 +80806,33 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const blankRow = () => r.cells[0].map(() => ({ t: '' })),
       setSel = (a, b, c, d) => (GRIDSEL = { id: r.id, r0: a, c0: b, r1: c, c1: d });
     if (k === 'notes') {
-      const v = prompt('Footnotes under the table, one line each (^{a} for a raised a):', r.notes || '');
-      if (v == null) return;
-      snap();
-      r.notes = v.replace(/\r/g, '').replace(/\s+$/, '');
-      commit();
+      gridNotesEdit(r);
       return;
     }
     if (k === 'size') {
-      const v = prompt('Letter size of the table (the texts of the sheet are ' + (textDef.size || 14) + '):', String(gridFz(r)));
-      if (v == null || !(+v > 4)) return;
-      snap();
-      r.fz = +v;
-      commit();
+      askValue('Letter size of the table', 'The texts of the sheet are ' + (textDef.size || 14) + ':', String(gridFz(r))).then(v => {
+        if (v == null) return;
+        if (!(+v > 4)) {
+          toast('A letter size above 4, please', true);
+          return;
+        }
+        snap();
+        r.fz = +v;
+        commit();
+      });
+      return;
+    }
+    if (k === 'copyTable') {
+      GRIDSEL = null;
+      clearSel();
+      selArr.add(r.id);
+      render();
+      copySel();
+      return;
+    }
+    if (k === 'rowSel' || k === 'colSel') {
+      GRIDSEL = k === 'rowSel' ? { id: r.id, r0: i0, c0: 0, r1: i1, c1: nc - 1 } : { id: r.id, r0: 0, c0: j0, r1: nr - 1, c1: j1 };
+      render();
       return;
     }
     if (k === 'fragIn') {
@@ -80527,6 +80964,310 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     commit();
   }
+  /* a structure dragged over a table: the cell under the pointer is shown; let go there, the structure goes into that cell
+     (one already in it takes the dragged one's place: its cell, or where the dragged one was); let go elsewhere, a
+     structure dragged out of its cell leaves it */
+  const gridDropEl = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  gridDropEl.setAttribute('visibility', 'hidden');
+  gridDropEl.setAttribute('fill-opacity', '.16');
+  gridDropEl.setAttribute('stroke-width', '2');
+  gridDropEl.style.cssText = 'fill:var(--accent);stroke:var(--accent);pointer-events:none';
+  marq.parentNode.appendChild(gridDropEl);
+  function gridDropAt(d, p) {
+    if (d.gd === undefined) {
+      d.gd = null;
+      const O = d.orig;
+      if (O && O.atoms && O.atoms.length && !(O.arrows && O.arrows.length) && !(O.texts && O.texts.length) && mol.arrows.some(r => r.kind === 'grid')) {
+        const ids = new Set(O.atoms.map(q => q[0].id)),
+          f = fragmentOf(O.atoms[0][0]);
+        if (f.length === ids.size && f.every(a => ids.has(a.id))) {
+          let from = null;
+          for (const r of mol.arrows)
+            if (r.kind === 'grid')
+              r.cells.forEach((row, i) =>
+                row.forEach((c, j) => {
+                  if (c.at != null && ids.has(c.at)) from = { r, i, j };
+                })
+              );
+          const xs = O.atoms.map(q => q[1]),
+            ys = O.atoms.map(q => q[2]);
+          d.gd = { f, ids, from, c0: { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 } };
+        }
+      }
+    }
+    if (!d.gd) return;
+    const r = mol.arrows.find(x => x.kind === 'grid' && gridCellAt(x, p)),
+      q = r && gridCellAt(r, p);
+    d.gd.to = q ? { r, i: q.i, j: q.j } : null;
+    if (!q) {
+      gridDropEl.setAttribute('visibility', 'hidden');
+      return;
+    }
+    const { X, Y } = GRIDL.get(r);
+    gridDropEl.setAttribute('x', X[q.j] + 1);
+    gridDropEl.setAttribute('y', Y[q.i] + 1);
+    gridDropEl.setAttribute('width', Math.max(1, X[q.j + 1] - X[q.j] - 2));
+    gridDropEl.setAttribute('height', Math.max(1, Y[q.i + 1] - Y[q.i] - 2));
+    gridDropEl.setAttribute('visibility', 'visible');
+  }
+  function gridDropEnd(d) {
+    const { f, ids, from, to, c0 } = d.gd;
+    if (to && from && to.r === from.r && to.i === from.i && to.j === from.j) {
+      to.r.cells[to.i][to.j].at = f[0].id;
+      return;
+    }
+    if (from) delete from.r.cells[from.i][from.j].at;
+    if (!to) return;
+    const tc = to.r.cells[to.i][to.j],
+      other = tc.at != null && !ids.has(tc.at) ? gridFrag(tc) : null;
+    if (other) {
+      if (from) from.r.cells[from.i][from.j].at = other[0].id;
+      else {
+        /* the one that was in the cell goes where the dragged one came from */
+        const b = fragBox(other),
+          dx = c0.x - (b.x0 + b.x1) / 2,
+          dy = c0.y - (b.y0 + b.y1) / 2;
+        for (const a of other) {
+          a.x += dx;
+          a.y += dy;
+          if (a.zx !== undefined) {
+            a.zx += dx;
+            a.zy += dy;
+          }
+        }
+      }
+    }
+    for (const row of to.r.cells) for (const c of row) if (c.at != null && ids.has(c.at)) delete c.at;
+    tc.at = f[0].id;
+  }
+  /* copying cells: Ctrl+C (Ctrl+X) with cells of a table picked copies them, their texts, looks and structures (a whole
+     row or column when the picked cells span the table); Ctrl+V puts them in from the picked cell on (the table grows as
+     needed), whole rows below the picked row and whole columns right of the picked column as new ones. The texts go on
+     the clipboard too, tab-separated, so a spreadsheet takes them; tab-separated text copied elsewhere (Excel, Word) is
+     pasted into the cells the same way. The whole table is copied as an object when everything is selected (Ctrl+A) */
+  let GRIDCLIP = null;
+  /* the atoms of the structures in the cells of the selected tables (they go with a table copied) */
+  function gridOwnAtoms() {
+    const out = [];
+    for (const r of mol.arrows)
+      if (r.kind === 'grid' && selArr.has(r.id))
+        for (const row of r.cells)
+          for (const c of row) {
+            const f = gridFrag(c);
+            if (f) for (const a of f) out.push(a.id);
+          }
+    return out;
+  }
+  /* the table whose cells are picked, when nothing else is selected (structures in its own cells aside); all its cells
+     picked: the table itself is copied */
+  function gridClipTable() {
+    if (!GRIDSEL || !ovl.hidden || selTxt.size || selArr.size !== 1) return null;
+    const r = mol.arrows.find(x => x.id === GRIDSEL.id && x.kind === 'grid');
+    if (!r || !selArr.has(r.id)) return null;
+    {
+      const g = GRIDSEL;
+      if (Math.min(g.r0, g.r1) === 0 && Math.min(g.c0, g.c1) === 0 && Math.max(g.r0, g.r1) === r.cells.length - 1 && Math.max(g.c0, g.c1) === r.cells[0].length - 1 && r.cells.length * r.cells[0].length > 1) return null;
+    }
+    if (sel.size) {
+      const own = new Set();
+      for (const row of r.cells)
+        for (const c of row) {
+          const f = gridFrag(c);
+          if (f) for (const a of f) own.add(a.id);
+        }
+      if ([...sel].some(id => !own.has(id))) return null;
+    }
+    return r;
+  }
+  const gridCellTSV = t =>
+    /[\t\n"]/.test(t) ? '"' + String(t).replace(/"/g, '""') + '"' : String(t);
+  function gridCopy(cut) {
+    const r = gridClipTable();
+    if (!r) return false;
+    const g = GRIDSEL,
+      i0 = Math.min(g.r0, g.r1),
+      i1 = Math.max(g.r0, g.r1),
+      j0 = Math.min(g.c0, g.c1),
+      j1 = Math.max(g.c0, g.c1),
+      nr = r.cells.length,
+      nc = r.cells[0].length;
+    const whole = j0 === 0 && j1 === nc - 1 && !(i0 === 0 && i1 === nr - 1) ? 'rows' : i0 === 0 && i1 === nr - 1 && !(j0 === 0 && j1 === nc - 1) ? 'cols' : null;
+    const rows = [];
+    for (let i = i0; i <= i1; i++) {
+      const row = [];
+      for (let j = j0; j <= j1; j++) {
+        const c = r.cells[i][j],
+          o = JSON.parse(JSON.stringify(c));
+        for (const k of ['at', 'bt', 'bb', 'bl', 'br']) delete o[k];
+        const f = gridFrag(c);
+        if (f && f.length) {
+          const ids = new Set(f.map(a => a.id));
+          o.frag = {
+            atoms: JSON.parse(JSON.stringify(f)),
+            bonds: JSON.parse(JSON.stringify(mol.bonds.filter(b => ids.has(b.a) && ids.has(b.b)))),
+            first: c.at
+          };
+        }
+        row.push(o);
+      }
+      rows.push(row);
+    }
+    const tsv = rows.map(row => row.map(c => gridCellTSV(c.t || '')).join('\t')).join('\n');
+    GRIDCLIP = { rows, whole, tsv };
+    copyText(tsv, (cut ? 'Cut ' : 'Copied ') + (whole === 'rows' ? (i1 - i0 + 1 > 1 ? 'rows' : 'the row') : whole === 'cols' ? (j1 - j0 + 1 > 1 ? 'columns' : 'the column') : rows.length * rows[0].length > 1 ? 'cells' : 'the cell'));
+    if (cut) {
+      if (whole) gridAct(r, whole === 'rows' ? 'rowDel' : 'colDel');
+      else {
+        snap();
+        for (const { c } of gridSelCells(r)) {
+          const f = gridFrag(c);
+          if (f) f.forEach(delAtom);
+          for (const k of Object.keys(c)) if (!/^b[tblr]$/.test(k)) delete c[k];
+          c.t = '';
+        }
+        commit();
+      }
+    }
+    return true;
+  }
+  /* a cell from the clipboard into a cell of the table: its text and looks (its rules stay the table's), its structure
+     drawn again as a new one */
+  function gridCellPut(r, i, j, o) {
+    const c = r.cells[i][j];
+    const f0 = gridFrag(c);
+    if (f0) f0.forEach(delAtom);
+    for (const k of Object.keys(c)) if (!/^b[tblr]$/.test(k)) delete c[k];
+    for (const [k, v] of Object.entries(o)) if (k !== 'frag') c[k] = JSON.parse(JSON.stringify(v));
+    if (c.t == null) c.t = '';
+    if (o.frag) {
+      const map = new Map();
+      for (const a of o.frag.atoms) {
+        const na = { ...JSON.parse(JSON.stringify(a)), id: mol.next++ };
+        delete na.multi;
+        map.set(a.id, na.id);
+        mol.atoms.push(na);
+      }
+      for (const b of o.frag.bonds) if (map.has(b.a) && map.has(b.b)) mol.bonds.push({ ...JSON.parse(JSON.stringify(b)), id: mol.next++, a: map.get(b.a), b: map.get(b.b) });
+      c.at = map.get(o.frag.first) || map.values().next().value;
+    }
+  }
+  function gridPasteRows(r, rows, whole) {
+    const g = GRIDSEL,
+      i0 = Math.min(g.r0, g.r1),
+      i1 = Math.max(g.r0, g.r1),
+      j0 = Math.min(g.c0, g.c1),
+      j1 = Math.max(g.c0, g.c1);
+    snap();
+    const nc0 = r.cells[0].length;
+    if (whole === 'rows') {
+      /* new rows below the picked ones, as wide as the table */
+      const at = i1 + 1,
+        old = at === r.cells.length ? r.cells[at - 1] : null;
+      r.cells.splice(at, 0, ...rows.map(() => r.cells[0].map(() => ({ t: '' }))));
+      /* added under the last row: the rule under the last row moves to the new last row */
+      if (old && at > 0)
+        old.forEach((c, j) => {
+          if (c.bb && !(at - 1 === 0 && c.bt)) {
+            delete c.bb;
+            r.cells[r.cells.length - 1][j].bb = 1;
+          } else if (c.bb && at - 1 === 0) r.cells[r.cells.length - 1][j].bb = 1;
+        });
+      rows.forEach((row, k) => row.forEach((o, j) => j < nc0 && gridCellPut(r, at + k, j, o)));
+      GRIDSEL = { id: r.id, r0: at, c0: 0, r1: at + rows.length - 1, c1: nc0 - 1 };
+    } else if (whole === 'cols') {
+      const at = j1 + 1,
+        w = rows[0].length;
+      r.cells.forEach(row => {
+        const ref = row[Math.min(at, row.length - 1)] || row[row.length - 1];
+        const add = [];
+        for (let k = 0; k < w; k++) {
+          const nb = { t: '' };
+          if (ref.bt) nb.bt = 1;
+          if (ref.bb) nb.bb = 1;
+          add.push(nb);
+        }
+        row.splice(at, 0, ...add);
+      });
+      (r.cw || (r.cw = [])).splice(at, 0, ...Array(w).fill(null));
+      rows.forEach((row, i) => i < r.cells.length && row.forEach((o, k) => gridCellPut(r, i, at + k, o)));
+      GRIDSEL = { id: r.id, r0: 0, c0: at, r1: r.cells.length - 1, c1: at + w - 1 };
+    } else {
+      /* from the picked cell on; the table grows to take them */
+      const h = rows.length,
+        w = Math.max(...rows.map(x => x.length));
+      while (r.cells.length < i0 + h) {
+        const last = r.cells[r.cells.length - 1],
+          nrw = last.map(() => ({ t: '' }));
+        last.forEach((c, j) => {
+          if (c.bb) {
+            nrw[j].bb = 1;
+            delete c.bb;
+          }
+        });
+        r.cells.push(nrw);
+      }
+      while (r.cells[0].length < j0 + w)
+        r.cells.forEach(row => {
+          const nb = { t: '' },
+            ref = row[row.length - 1];
+          if (ref.bt) nb.bt = 1;
+          if (ref.bb) nb.bb = 1;
+          row.push(nb);
+        });
+      rows.forEach((row, k) => row.forEach((o, l) => gridCellPut(r, i0 + k, j0 + l, o)));
+      GRIDSEL = { id: r.id, r0: i0, c0: j0, r1: i0 + h - 1, c1: j0 + w - 1 };
+    }
+    commit();
+  }
+  /* tab-separated text as cells (quoted cells may hold tabs and line breaks) */
+  function gridTSVRows(t) {
+    const rows = [[]];
+    let cur = '',
+      q = false;
+    t = String(t).replace(/\r\n?/g, '\n').replace(/\n$/, '');
+    for (let k = 0; k < t.length; k++) {
+      const ch = t[k];
+      if (q) {
+        if (ch === '"' && t[k + 1] === '"') {
+          cur += '"';
+          k++;
+        } else if (ch === '"') q = false;
+        else cur += ch;
+      } else if (ch === '"' && cur === '') q = true;
+      else if (ch === '\t') {
+        rows[rows.length - 1].push({ t: cur });
+        cur = '';
+      } else if (ch === '\n') {
+        rows[rows.length - 1].push({ t: cur });
+        cur = '';
+        rows.push([]);
+      } else cur += ch;
+    }
+    rows[rows.length - 1].push({ t: cur });
+    return rows;
+  }
+  window.addEventListener(
+    'paste',
+    e => {
+      const tg = e.target;
+      if (tg && tg !== document.body && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+      const r = gridClipTable();
+      if (!r) return;
+      const txt = (e.clipboardData && e.clipboardData.getData('text/plain')) || '';
+      let rows = null,
+        whole = null;
+      if (GRIDCLIP && (txt.replace(/\r/g, '') === GRIDCLIP.tsv || (!txt && GRIDCLIP))) {
+        rows = GRIDCLIP.rows;
+        whole = GRIDCLIP.whole;
+      } else if (/\t/.test(txt)) rows = gridTSVRows(txt);
+      if (!rows) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      gridPasteRows(r, rows, whole);
+      toast('Pasted into the table');
+    },
+    true
+  );
   /* the Table tool: a click puts a table there (a head row and four rows, four columns), ready to be written in */
   function gridPut(p) {
     snap();
@@ -80840,24 +81581,27 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     commit();
     toast('Reagent table for the selected reaction: only its compounds');
   }
+  /* the table button puts the reagent table of the selected reaction on the sheet; with nothing selected it says so (with
+     Covers: Whole sheet, the tables of every step go on the sheet). It never takes a table away: a table is deleted as
+     anything else is (selected, then Delete) */
   function toggleSheetTable() {
-    if (TBL_SCOPE === 'sel' && (sel.size || selTxt.size)) {
+    /* Covers: Whole sheet: the tables of every step, nothing to select */
+    if (!sel.size && !selTxt.size && !selArr.size && TBL_SCOPE !== 'all') {
+      ask('Select a reaction', 'Select the reaction (its compounds and arrow), then press the reagent table button.', [['ok', 'OK', true]]);
+      return;
+    }
+    /* everything selected (Ctrl+A): the tables of the whole sheet, as the Whole sheet setting makes them */
+    const all = mol.atoms.every(a => sel.has(a.id)) && mol.texts.every(t => selTxt.has(t.id));
+    if (TBL_SCOPE === 'sel' && (sel.size || selTxt.size) && !all) {
       scopedTable();
       return;
     }
     const ex = mol.arrows.filter(r => r.kind === 'tbl');
-    /* nothing selected: one reaction on the sheet gets its table anyway; with several, say which to pick */
-    if (TBL_SCOPE === 'sel' && !ex.length && rxnArrows().length > 1) {
-      toast('Select a reaction (its compounds and arrow), then press the table button', true);
+    if (ex.length) {
+      toast(ex.length > 1 ? 'The reagent tables are on the sheet already' : 'The reagent table is on the sheet already', true);
       return;
     }
     snap();
-    if (ex.length) {
-      mol.arrows = mol.arrows.filter(r => r.kind !== 'tbl');
-      commit();
-      toast(ex.length > 1 ? 'Reagent tables removed from the sheet' : 'Reagent table removed from the sheet');
-      return;
-    }
     const bb = contentBox(),
       A = rxnArrows().length ? orderedArrows() : [null];
     const x = bb ? bb.x0 : 40;
@@ -80876,6 +81620,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       y = r.y2 + 56;
     }
     zoom = null;
+    /* the selection let go (as for a selected reaction's table): a click on a cell edits it */
+    clearSel();
     commit();
     toast(
       A.length > 1
@@ -80920,7 +81666,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   ACTIONS.push({
     id: 'tool:act:tblIns',
     ctx: 'tool',
-    label: 'Reagent table on the sheet (insert / remove)',
+    label: 'Reagent table on the sheet (for the selected reaction)',
     def: ''
   });
 
@@ -82136,6 +82882,45 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }, 0);
     });
   }
+  /* a value asked for in the page (window.prompt does nothing in the apps): the text typed, or null for Cancel; a
+     multi-line one takes Enter as a new line (Ctrl+Enter keeps it) */
+  function askValue(title, text, value, multi) {
+    return new Promise(res => {
+      const box = document.createElement('div');
+      box.className = 'askbox';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.innerHTML = `<div class="card"><b></b><div class="tx"></div>${multi ? '<textarea rows="4" style="width:100%;box-sizing:border-box;margin-top:8px;font:13px var(--sans)"></textarea>' : '<input type="text" style="width:100%;box-sizing:border-box;margin-top:8px;font:13px var(--sans)">'}<div class="row"><button type="button" data-v="cancel">Cancel</button><button type="button" class="pri" data-v="ok">OK</button></div></div>`;
+      box.querySelector('b').textContent = title;
+      box.querySelector('.tx').textContent = text;
+      const inp = box.querySelector(multi ? 'textarea' : 'input');
+      inp.value = value == null ? '' : String(value);
+      const done = ok => {
+        document.removeEventListener('keydown', kd, true);
+        box.remove();
+        res(ok ? inp.value : null);
+      };
+      const kd = e => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          done(false);
+        } else if (e.key === 'Enter' && (!multi || e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          e.stopPropagation();
+          done(true);
+        } else e.stopPropagation();
+      };
+      box.querySelector('[data-v=ok]').onclick = () => done(true);
+      box.querySelector('[data-v=cancel]').onclick = () => done(false);
+      document.addEventListener('keydown', kd, true);
+      document.body.appendChild(box);
+      setTimeout(() => {
+        inp.focus();
+        inp.select();
+      }, 0);
+    });
+  }
   const SAVE_FMTS = [
     ['reactio', 'Reactio Draw document (.reactio)', 'everything: drawing, table, roles, conditions'],
     ['cdxml', 'CDXML (.cdxml)', 'everything; other chemistry editors open it too'],
@@ -83207,6 +83992,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     fragments: () => fragments(),
     setTool: t => setTool(t),
     render: () => render(),
+    findText: p => findText(p),
+    selectAll: () => CMD['cmd:selAll'](),
+    selBox: () => selBox(),
+    clearSel: () => clearSel(),
     get selN() {
       return sel.size;
     },
