@@ -4500,7 +4500,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.15.10';
+  const RD_VERSION = '1.15.11';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -5836,7 +5836,12 @@ function kdOf(st) {
       (m, q, p) => q + ({ sec: 's', tert: 't', iso: 'i' }[p] || p)
     );
     if (!/^[A-Z(]/.test(t) || /[^A-Za-z0-9()=≡]/.test(t)) return null;
-    const cap = a => (a.frag ? 1 : Math.max(...LAB_V[a.el]));
+    /* onium: the first atom with one bond more than its neutral valence, charged (PPh3, NMe3, SMe2 bonded out: Ph3P+–,
+       Me3N+–, Me2S+–), tried when no neutral reading fits */
+    let onium = false;
+    const ONIUM_V = { N: [4], P: [4], As: [4], S: [3], Se: [3] };
+    const vOf = (a, i) => (onium && i === 0 ? ONIUM_V[a.el] : LAB_V[a.el]);
+    const cap = (a, i) => (a.frag ? 1 : Math.max(...vOf(a, i)));
     let steps = 0,
       best = null,
       n = 0,
@@ -5852,7 +5857,7 @@ function kdOf(st) {
         ion = a.kids.filter(([j]) => ION.has(A[j].el) && 'ONS'.includes(a.el));
       ion.forEach(([j]) => salts.push('.[' + A[j].el + '+]'));
       let s =
-        '[' + a.el + (hs ? 'H' + (hs > 1 ? hs : '') : '') + (ion.length ? '-'.repeat(ion.length) : '') + ']';
+        '[' + a.el + (hs ? 'H' + (hs > 1 ? hs : '') : '') + (ion.length ? '-'.repeat(ion.length) : '') + (i === 0 && onium ? '+' : '') + ']';
       for (let k = 0; k < (a.d || 0); k++) s += '([2H])';
       const kids = a.kids
         .filter(k => !ion.includes(k))
@@ -5883,7 +5888,7 @@ function kdOf(st) {
     const go = (k, force) => {
       if (n >= 30 || ++steps > 60000) return;
       if (k === U.length) {
-        if (A.every(a => a.frag || LAB_V[a.el].includes(a.used))) {
+        if (A.every((a, i) => a.frag || vOf(a, i).includes(a.used))) {
           n++;
           const sc = score();
           if (!best || sc > best.sc) best = { sc, smi: write() };
@@ -5894,7 +5899,7 @@ function kdOf(st) {
       if (u.bond) return go(k + 1, u.bond);
       for (let hi = A.length - 1; hi >= 0; hi--) {
         const h = A[hi];
-        if (h.frag || LAB_END.has(h.el) || h.used >= cap(h)) continue;
+        if (h.frag || LAB_END.has(h.el) || h.used >= cap(h, hi)) continue;
         if (u.el === 'H' || u.el === 'D') {
           if (force) continue;
           h.used++;
@@ -5919,7 +5924,7 @@ function kdOf(st) {
         }
         if ((u.el === 'O' && h.el === 'O') || (LAB_END.has(u.el) && force)) continue;
         for (const o of force ? [force] : LAB_END.has(u.el) ? [1] : [1, 2, 3]) {
-          if (h.used + o > cap(h) || o > cap({ el: u.el })) continue;
+          if (h.used + o > cap(h, hi) || o > cap({ el: u.el })) continue;
           h.used += o;
           A.push({ el: u.el, used: o, h: 0, kids: [] });
           h.kids.push([A.length - 1, o]);
@@ -5935,6 +5940,17 @@ function kdOf(st) {
       A = [{ el: U[0].el, used: 1, h: 0, kids: [] }];
       go(1);
       if (best) break;
+    }
+    if (!best) {
+      onium = true;
+      for (U of labUnitsAll(t, true)) {
+        if (!U[0].el || !ONIUM_V[U[0].el]) continue;
+        A = [{ el: U[0].el, used: 1, h: 0, kids: [] }];
+        steps = 0;
+        n = 0;
+        go(1);
+        if (best) break;
+      }
     }
     if (!best) return null;
     const smi = best.smi,
@@ -21103,6 +21119,13 @@ function kdOf(st) {
       const full = resolveLabel(a.label);
       if (!full || !/[+-]\d*\]/.test(full) || full.includes('.'))
         continue; /* a salt label (CO2Na, CO2NEt4) keeps its ions */
+      /* an onium group (N-pyridinium, NMe3+): its + comes of the bond out, so bonded it is charged */
+      if (oniumGrp(full)) {
+        /* on a metal it is the neutral ligand (PPh3 on Pd), elsewhere the onium (Ph3P+–CH2R) */
+        const want = onMetal(a) ? neutralGrp(full) : full;
+        if (a.grp !== want && (a.grp === full || a.grp === neutralGrp(full))) a.grp = want;
+        continue;
+      }
       /* a group whose charges cancel (NO2 as [N+](=O)[O-], N3, N2+ pairs) is neutral already: its charges stay */
       let net = 0;
       for (const m of full.matchAll(/\[[^\]]*?([+-])(\d*)\]/g)) net += (m[1] === '+' ? 1 : -1) * (+m[2] || 1);
@@ -35637,9 +35660,104 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (!EMBED) LIB = JSON.parse(localStorage.getItem('rd-labels') || 'null');
   } catch (e) {}
   if (!LIB || !LIB.nicks) LIB = { nicks: {} };
+  /* an abbreviation that attaches at an atom which has its full valence already (the N of a pyridine, [n]1ccccc1, as for
+     N-pyridinium; a trialkylamine's N; an ether's O) is charged as attached: [n+]1ccccc1. Saved so, and set right in the
+     abbreviations saved before: drawn out it keeps its +, and the charged group drawn is contracted to its label */
+  function nickCharged(smi) {
+    try {
+      const info = grpInfo(smi);
+      if (!info) return smi;
+      const { g, used } = info,
+        s = info.slots[0] || 0,
+        n = g.nodes[s];
+      if (!n || n.chg || !/^(N|O)$/.test(n.el)) return smi;
+      const v = valenceOf(n.el, 0);
+      if (v === undefined || used[s] + 1 !== v + 1) return smi;
+      /* an aromatic N: charged in a six-membered ring (pyridine); in a five-membered one (pyrrole, N-pyrrolyl) its lone pair
+         is in the ring and it bonds out neutral */
+      if (n.arom) {
+        const adj = g.nodes.map(() => []);
+        g.edges.forEach(e => {
+          adj[e.a].push(e.b);
+          adj[e.b].push(e.a);
+        });
+        let best = Infinity;
+        for (const t of adj[s]) {
+          /* the shortest way back to s not over the bond s–t */
+          const d = new Map([[t, 1]]),
+            q = [t];
+          while (q.length) {
+            const u = q.shift();
+            for (const w of adj[u]) {
+              if (u === t && w === s) continue;
+              if (w === s) {
+                best = Math.min(best, d.get(u) + 1);
+                continue;
+              }
+              if (!d.has(w)) {
+                d.set(w, d.get(u) + 1);
+                q.push(w);
+              }
+            }
+          }
+        }
+        if (best !== 6) return smi;
+      }
+      /* the atom tokens in order, the s-th one charged */
+      const re = /\[[^\]]*\]|Br|Cl|[BCNOPSFI]|[bcnops]|\*/g;
+      let k = -1,
+        m,
+        out = null;
+      while ((m = re.exec(smi))) {
+        if (++k !== s) continue;
+        const t = m[0];
+        const nt = t[0] === '[' ? t.replace(/\]$/, '+]') : '[' + t + '+]';
+        out = smi.slice(0, m.index) + nt + smi.slice(m.index + t.length);
+        break;
+      }
+      if (!out || !parseSmiles(out) || grpSlots(out) !== 1) return smi;
+      return out;
+    } catch (e) {
+      return smi;
+    }
+  }
+  /* an onium group (N-pyridinium, Ph3P+, Me3N+, Me2S+): its one + on the atom it bonds out by, which has one bond more
+     than its neutral valence */
+  function oniumGrp(full) {
+    try {
+      if (!full || full.includes('.')) return false;
+      const gi = grpInfo(full);
+      if (!gi) return false;
+      const g = gi.g,
+        s = gi.slots[0] || 0,
+        q = g.nodes.reduce((t, n) => t + (n.chg || 0), 0),
+        n = g.nodes[s];
+      if (q !== 1 || !n || n.chg !== 1) return false;
+      const v = valenceOf(n.el, 0);
+      return v !== undefined && gi.used[s] + 1 === v + 1;
+    } catch (e) {
+      return false;
+    }
+  }
+  /* a label's atom bonded to a metal (PPh3 on Pd): a ligand, its bond a coordinate one */
+  const LIG_METAL = new Set(
+    'Li Na K Rb Cs Be Mg Ca Sr Ba Sc Ti V Cr Mn Fe Co Ni Cu Zn Y Zr Nb Mo Tc Ru Rh Pd Ag Cd Hf Ta W Re Os Ir Pt Au Hg Al Ga In Tl Sn Pb Bi La Ce Pr Nd Sm Eu Gd Tb Dy Ho Er Tm Yb Lu U'.split(' ')
+  );
+  const onMetal = a => neighbors(a).some(o => LIG_METAL.has(o.el) && !o.label);
   function saveLib(quiet) {
     if (EMBED) return true;
     return storeItem('rd-labels', JSON.stringify(LIB), quiet ? '' : 'your labels');
+  }
+  {
+    let ch = false;
+    for (const k of Object.keys(LIB.nicks)) {
+      const v = nickCharged(LIB.nicks[k]);
+      if (v !== LIB.nicks[k]) {
+        LIB.nicks[k] = v;
+        ch = true;
+      }
+    }
+    if (ch) saveLib(true);
   }
   /* the label typed for an abbreviation of yours, with superscripts and subscripts (^{1}Ad, CF_{3}): saved as the plain
      label (1Ad) with its characters' styles beside it (LIB.nickSty), which the label takes on an atom */
@@ -35730,6 +35848,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       );
       return;
     }
+    smi = nickCharged(smi);
     LIB.nicks[k] = smi;
     nickKeep(k, kSt);
     TOK = null;
@@ -35808,6 +35927,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       toast('Could not read the group. Check the attachment point marks.', true);
       return;
     }
+    smi = nickCharged(smi);
     LIB.nicks[k] = smi;
     nickKeep(k, kSt);
     TOK = null;
@@ -38368,7 +38488,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             x = a.x,
             y = a.y,
             full = resolveLabel(lab),
-            ionic = full && /[+-]\d*\]/.test(full);
+            /* an onium group (N-pyridinium, NMe3+) is charged by its bond out: it goes out bonded, with its + */
+            onium = oniumGrp(full),
+            ionic = full && /[+-]\d*\]/.test(full) && !onium;
+          if (onium) smi = onMetal(a) ? neutralGrp(full) : full;
           /* a salt label (CO2NEt4, CO2Na) always goes out as its ions, even if it was drawn when the label meant the neutral group */
           if (ionic && full.includes('.')) smi = full;
           /* ionBonds (CDXML): the ion stays on its bond, charged inside its label, as CDXML files keep N–PF6 */ else if (
@@ -66438,7 +66561,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     if (d.labels && d.labels.nicks) {
       /* merged: same names are replaced, everything else kept */
-      Object.assign(LIB.nicks, d.labels.nicks);
+      for (const [k, v] of Object.entries(d.labels.nicks)) LIB.nicks[k] = nickCharged(v);
       kept(saveLib(true));
       renderLib();
       n.push(Object.keys(d.labels.nicks).length + ' abbreviations');

@@ -1,3 +1,11 @@
+# Reactio Draw 1.15.11
+
+## Fixed
+
+- **Onium labels:** PPh3, NMe3, SMe2 (and the like) on a carbon are read as Ph₃P⁺–, Me₃N⁺–, Me₂S⁺–, with their + shown, instead of an unknown label in red; PPh3 on a metal stays the neutral ligand.
+- **Abbreviations of yours that bond out by an atom with its full valence** (the N of a pyridine, [n]1ccccc1, as N-pyridinium) are saved charged, [n+]1ccccc1 (those saved before are set right when the program opens): drawn out, the N keeps its +, with no radical and its ring turned away from the structure; the N-pyridinium drawn is contracted to the label.
+- **A charged group written as a label** (an onium) goes out in SMILES and files bonded to its structure, as one molecule, not as an ion pair.
+
 # Reactio Draw 1.15.10
 
 ## Fixed
