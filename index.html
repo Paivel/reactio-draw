@@ -4500,7 +4500,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.15.9';
+  const RD_VERSION = '1.15.10';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -81576,8 +81576,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ask('Select a reaction', 'Select the reaction (its compounds and arrow), then press the reagent table button.', [['ok', 'OK', true]]);
       return;
     }
-    /* everything selected (Ctrl+A): the tables of the whole sheet, as the Whole sheet setting makes them */
-    const all = mol.atoms.every(a => sel.has(a.id)) && mol.texts.every(t => selTxt.has(t.id));
+    /* the selection is the reaction: its table holds what is selected (a compound standing far from the arrow too); only
+       everything selected on a sheet of several steps (Ctrl+A) makes the tables of every step, as Whole sheet does */
+    const all = mol.atoms.every(a => sel.has(a.id)) && mol.texts.every(t => selTxt.has(t.id)) && rxnArrows().length > 1;
     if (TBL_SCOPE === 'sel' && (sel.size || selTxt.size) && !all) {
       scopedTable();
       return;

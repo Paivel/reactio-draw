@@ -1,3 +1,9 @@
+# Reactio Draw 1.15.10
+
+## Fixed
+
+- **The reagent table of a selected reaction** (Covers: the selected reaction) holds what is selected, compounds and reagents standing far from the arrow too; pressed again, the button makes the table anew from the selection. A reaction selected whole, on a sheet with its table already there, got only "the reagent table is on the sheet already" and its far reactant and reagent were left out.
+
 # Reactio Draw 1.15.9
 
 ## New
