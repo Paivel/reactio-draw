@@ -1,3 +1,33 @@
+# Reactio Draw 1.16
+
+## Added
+
+- **Turn label round** button, the last of the text toolbar: the selected group labels read the other way (OtBu ↔ tBuO, NDipp2 ↔ Dipp2N), the atom that bonds kept at its bond; a second click turns them back.
+- **Right-click on a group label:** Turn round, and the bond at the label's left end, its right end or its middle (Fe(CO)4 under a carbon); a second click on the chosen place lets the drawing choose again. Kept in CDXML.
+
+## Changed
+
+- **Labels turned round from a bond on their right, part by part:** generic groups too (BR2 → R2B, BAlk2 → Alk2B, B(HetAr)2 → (HetAr)2B, CO2R → RO2C, CO2R' → R'O2C), a group in brackets with its count (B(OH)2 → (HO)2B), and labels whose parts are not known groups (NDipp2 → Dipp2N). A label with a space or a sign stays as written. Alk, Het and HetAr are generic groups, as R and Ar are.
+- **The 3D shape of a small saturated ring with a substituent** (methylcyclohexane, a substituted THF or piperidine, a cyclobutane in either pucker) is the lowest of several conformers, the substituent equatorial; with boron or a metal, which the force field has no parameters for, the message says the shape is approximate.
+- **A quick double click on an atom writes on it with every drawing tool** (chain, rings, elements, charges…), not only the bond tool: what the two clicks drew is taken back first. Two slow clicks stay two clicks; the select tools still pick the whole structure, the text tool still writes on a single click.
+- **The drawing style button** has a sliders icon instead of the sun.
+- **Copying a big sheet is quicker:** a scheme of many steps (140 arrows) goes on the clipboard in about 2.5 s instead of 10.
+
+## Fixed
+
+- **Saving and copying a text with a mark running over a line break** (an italic "etc" with the new line inside it): "Could not save: Maximum call stack size exceeded", and the copy left the drawing behind.
+- **CDX and CDXML files keep their look:**
+  - A lone pair stands where it was drawn, under or over its atom, not beside it and tilted; lone pairs are written back the same way.
+  - A carbon written out (the C of a carbene, C≡ of an isonitrile, CH) shows its symbol.
+  - An element-list label ([Si]) is kept as its label, not left as a bare carbon; one written with its charge ([H] with a minus) is that element, a hydride, not a carbanion.
+  - H2O, HBr and H3O+ keep the H in front, and OH keeps its H after the O, as written in the file; the charge of H3O+ stands right after the O.
+  - A label keeps its raised and lowered letters (¹Ad).
+  - A mark running over a line break (an italic "etc" at the end of a line) is set on its line instead of showing its markup.
+  - In a caption in formula style, a charge ending a formula is raised (E⁺, H⁺, H3O⁺).
+  - A metal with its ligands written as one label (Fe(CO)4) stays that label.
+  - A 1.5 bond with both its lines dashed (a carbene ring) is drawn so and written back so.
+- **A primed group's count is a subscript:** R'3Si, SiR'3.
+
 # Reactio Draw 1.15.11
 
 ## Fixed
