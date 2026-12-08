@@ -1021,7 +1021,21 @@ input.tgl:focus-visible {
 }
 #nmrOut g.nmrhot rect,
 #nmrBig g.nmrhot rect {
-  fill: var(--accent-soft);
+  fill: var(--accent);
+  fill-opacity: 0.12;
+}
+#nmrOut g.nmrhot path.npk,
+#nmrBig g.nmrhot path.npk {
+  stroke: #e8590c;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  fill: #e8590c;
+  fill-opacity: 0.18;
+}
+#nmrOut g.nmrhot path.npkt,
+#nmrBig g.nmrhot path.npkt {
+  stroke-opacity: 0.5;
+  fill-opacity: 0.3;
 }
 #nmrOut g.nmrhot text,
 #nmrBig g.nmrhot text {
@@ -37536,7 +37550,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ys.push(v);
       ymax = Math.max(ymax, v);
     }
-    const Y = v => base - (v / (ymax || 1)) * (base - top),
+    /* NSPEC.yk: the height of the peaks as the wheel sets it (1: the tallest at the top); taller ones are cut below the title */
+    const yk = NSPEC.yk > 0 ? NSPEC.yk : 1,
+      Y = v => Math.max(20, base - (v / (ymax || 1)) * yk * (base - top)),
       xs = i => 10 + (i / N) * (W - 20),
       path = y => {
         let d = '';
@@ -37620,6 +37636,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     for (const l of labs) {
       const tip = Math.max(top - 4, Y(l.pk) - 4);
       s += `<g data-ng="${l.gi}" style="cursor:default"><rect x="${(Math.min(l.p - l.w / 2, l.x - 6)).toFixed(1)}" y="${ly - 12}" width="${(Math.abs(l.p - l.x) + l.w).toFixed(1)}" height="${(base - ly + 12).toFixed(1)}" fill="transparent"/>`;
+      /* the signal's own peak, drawn over the trace in orange while its row, label or atom is pointed at (hidden otherwise); see-through over a black trace */
+      if (!o.print && tr.get(l.gi)) s += `<path class="npk${l.c ? '' : ' npkt'}" d="${part(tr.get(l.gi))}" fill="none" stroke="none"/>`;
       s += `<path d="M${l.p.toFixed(1)},${ly + 13}L${l.p.toFixed(1)},${ly + 17}L${l.x.toFixed(1)},${(ly + 26).toFixed(1)}L${l.x.toFixed(1)},${tip.toFixed(1)}" fill="none" stroke="${mute}" stroke-width=".6"/>`;
       s += `<text x="${l.p.toFixed(1)}" y="${ly}" font-size="${(9.5 * fk).toFixed(1)}" text-anchor="middle" fill="${l.c || ink}">${l.t1}</text>`;
       if (l.t2) s += `<text x="${l.p.toFixed(1)}" y="${ly + 10}" font-size="${(8 * fk).toFixed(1)}" text-anchor="middle" fill="${mute}">${esc(l.t2)}</text>`;
@@ -37720,6 +37738,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           nspecDraw();
           return;
         }
+        /* the wheel alone: the peaks taller or lower (the intensity); with Ctrl (Cmd on a Mac), the ppm zoom about the pointer */
+        if (!e.ctrlKey && !e.metaKey) {
+          const k0 = NSPEC.yk > 0 ? NSPEC.yk : 1,
+            k1 = Math.min(200, Math.max(0.1, k0 * (e.deltaY < 0 ? 1.25 : 0.8)));
+          if (Math.abs(k1 - 1) < 0.02) delete NSPEC.yk;
+          else NSPEC.yk = k1;
+          nspecDraw();
+          return;
+        }
         const b = sv.getBoundingClientRect(),
           [lo, hi] = rangeAt(),
           f = Math.min(1, Math.max(0, (e.clientX - b.left - 10) / (b.width - 20))),
@@ -37760,7 +37787,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (!band) {
         band = document.createElement('div');
         band.id = 'nspecBand';
-        band.style.cssText = 'position:fixed;z-index:70;pointer-events:none;background:var(--accent-soft,rgba(80,130,220,.18));border-left:1px solid var(--accent,#3b6fd8);border-right:1px solid var(--accent,#3b6fd8)';
+        band.style.cssText = 'position:fixed;z-index:70;pointer-events:none;background:rgba(80,130,220,.15);border-left:1px solid var(--accent,#3b6fd8);border-right:1px solid var(--accent,#3b6fd8)';
+        /* see-through, so the peaks under it show while the stretch is marked */
+        band.style.background = 'color-mix(in srgb, var(--accent, #3b6fd8) 16%, transparent)';
         document.body.appendChild(band);
       }
       const b = dragX.b,
@@ -37787,6 +37816,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     host.addEventListener('dblclick', e => {
       if (!e.target.closest('#nmrSpec,#nmrBigSpec')) return;
       NSPEC.r = null;
+      delete NSPEC.yk;
       nspecDraw();
     });
   }
@@ -37805,7 +37835,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     nmrBig.innerHTML =
       `<div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:13px">Predicted spectrum</b><button class="btn ghost sm" data-nsact="close">Close</button></div>` +
       nspecControls(L0.nuc).replace('data-nsact="big" title="A bigger spectrum over the page">Bigger', 'data-nsact="close" title="Back to the panel">Smaller') +
-      `<div id="nmrBigSpec"></div><div class="note">Drag across: zoom to that stretch · Shift+drag or Shift+wheel: move · wheel: zoom · double-click: all of it · point at a peak to light its atoms</div>`;
+      `<div id="nmrBigSpec"></div><div class="note">Drag across: zoom to that stretch · wheel: peaks taller or lower · Shift+drag or Shift+wheel: move · Ctrl+wheel: zoom · double-click: all of it · point at a peak to light its atoms</div>`;
     nmrBig.hidden = false;
     nspecDraw();
   }
@@ -37999,6 +38029,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       hi = Math.max(...res.filter(g => g.shift != null).map(g => g.shift));
     /* the spectrum: drawn by nspecDraw once the block is in place */
     NSPEC.r = null;
+    delete NSPEC.yk;
     const svgS = nspecControls(nuc) + '<div id="nmrSpec" style="margin:2px 0 6px;touch-action:none"></div>';
     const rows = res
       .map(

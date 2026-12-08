@@ -5,7 +5,8 @@
 - **Right-click on a structure → Insert:** Properties ▸ molecular formula, exact mass, name or CAS number, written under the structure (formula and mass follow it when it changes; the CAS number from the dictionary of names, PubChem only from its own button); and the predicted spectrum, large, under it. Right-clicked among selected structures, each of them gets it.
 - **Typing a label on an atom:** with the pointer on an atom, the first key does what it does (B: boron) and the keys typed right after it open the label editor with what was typed (BPh2), what the keys drew taken back. A key pressed again (jj) or slowly stays a key.
 - **The width of a block or retro arrow,** in points, in its editor: the two lines further apart or closer, the head growing with them.
-- **The NMR spectrum:** drag across it to zoom to that stretch, Shift+drag or Shift+wheel to move along it, double-click for all of it.
+- **The NMR spectrum:** drag across it to zoom to that stretch (marked see-through), the wheel to make the peaks taller or lower, Ctrl+wheel to zoom the ppm scale, Shift+drag or Shift+wheel to move along it, double-click for all of it.
+- **A signal pointed at** in its table, its label or its atom shows its own peak in orange, in a see-through box (the peak see-through too when the spectrum is black).
 
 ## Fixed
 
