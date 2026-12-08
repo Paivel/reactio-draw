@@ -1,3 +1,21 @@
+# Reactio Draw 1.16.1
+
+## Added
+
+- **Right-click on a structure → Insert:** Properties ▸ molecular formula, exact mass, name or CAS number, written under the structure (formula and mass follow it when it changes; the CAS number from the dictionary of names, PubChem only from its own button); and the predicted spectrum, large, under it. Right-clicked among selected structures, each of them gets it.
+- **Typing a label on an atom:** with the pointer on an atom, the first key does what it does (B: boron) and the keys typed right after it open the label editor with what was typed (BPh2), what the keys drew taken back. A key pressed again (jj) or slowly stays a key.
+- **The width of a block or retro arrow,** in points, in its editor: the two lines further apart or closer, the head growing with them.
+- **The NMR spectrum:** drag across it to zoom to that stretch, Shift+drag or Shift+wheel to move along it, double-click for all of it.
+
+## Fixed
+
+- **A text made longer over a reaction arrow** moved the products of the reactions above and below too: now only its own row moves along. Made shorter again, the arrow comes back to the length it had, not shorter.
+- **Resizing with the selection box's handles:** the side or corner across from the handle stays put (it crept a few pixels, the box being drawn round the drawing).
+- **H2O, HBr, H2S, H3O+ typed on their own** keep the H in front (they became OH2, or a label), in the editor and in CDXML too, where they are written H first, as such a formula is written.
+- **CDXML: a carbene's two dots** are written as a lone pair (a singlet), and a carbon shown as C or CH is written with its letters, so other programs read them as drawn.
+- **CDXML and CDX: no empty fragments.** A label written as an ion pair (OLi, OMgX, OAlX2) left an empty piece beside its node, which other programs reported as objects they did not understand.
+- **A selected block arrow made wider** is boxed and highlighted whole.
+
 # Reactio Draw 1.16
 
 ## Added

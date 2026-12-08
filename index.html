@@ -4501,7 +4501,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.16';
+  const RD_VERSION = '1.16.1';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -13252,7 +13252,7 @@ function kdOf(st) {
   function findArrow(p) {
     return (
       mol.arrows.find(
-        r => arrowDist(p, r) < 7 + (r.shaft === 'eq' || r.shaft === 'retro' || r.shaft === 'hollow' ? 3 : 0)
+        r => arrowDist(p, r) < Math.max(7 + (r.shaft === 'eq' || r.shaft === 'retro' || r.shaft === 'hollow' ? 3 : 0), arrowHalfW(r) + 3)
       ) || null
     );
   }
@@ -16838,7 +16838,7 @@ function kdOf(st) {
                       .map(q => q.x + ',' + q.y)
                       .join(
                         ' '
-                      )}" fill="none" style="stroke:var(--accent-soft)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
+                      )}" fill="none" style="stroke:var(--accent-soft)" stroke-width="${r.bw ? 2 * arrowHalfW(r) + 8 : 14}" stroke-linecap="${r.bw ? 'butt' : 'round'}" stroke-linejoin="round"/>`;
     for (const t of mol.texts)
       if (selTxt.has(t.id))
         s += `<rect x="${t.x - 3}" y="${t.y - tSize(t) - 2}" width="${textW(t) + 6}" height="${tSize(t) + 7 + tExtra(t)}" rx="3"${txtRot(t)} style="fill:var(--accent-soft)"/>`;
@@ -22695,17 +22695,37 @@ function kdOf(st) {
            longer than its texts, keeps its length while other things are edited */
         sig = texts.map(t => t.id + ':' + Math.round(textW(t))).join(','),
         shrink = r.fitNow || (r.fitSig !== undefined && r.fitSig !== sig),
-        len = x1 - x0,
-        want = r.noFit ? len : len < need ? need : shrink ? Math.min(len, Math.max(need, 2.5 * L)) : len;
+        len = x1 - x0;
+      /* the length it had before its texts made it longer (r.fitBase): shorter texts bring it back to that, not shorter;
+         forgotten when the arrow's length is changed by hand (it is then not the length the texts made, r.fitLen) */
+      if (r.fitLen !== undefined && Math.abs(len - r.fitLen) > 0.5) {
+        delete r.fitBase;
+        delete r.fitLen;
+      }
+      const want = r.noFit ? len : len < need ? need : shrink ? Math.min(len, Math.max(need, (!r.fitNow && r.fitBase) || 2.5 * L)) : len;
+      if (want > len + 0.5 && r.fitBase === undefined) r.fitBase = len;
       r.fitSig = sig;
       delete r.fitNow;
       if (Math.abs(len - want) > 0.5) {
         const dx = want - (x1 - x0),
           right = x1;
-        mol.atoms.forEach(q => q.x > right && (q.x += dx));
-        mol.texts.forEach(t => !texts.includes(t) && t.x > right - 2 && (t.x += dx));
+        /* only this reaction's row moves along: the height of the arrow with its texts and of the structures on its line
+           (crossed by the arrow's level), so the reactions above and below stay where they are */
+        let by0 = Math.min(cy - L, ...texts.map(top)),
+          by1 = Math.max(cy + L, ...texts.map(bot));
+        const frs = fragments().map(f => ({ f, ys: f.map(q => q.y) })).map(o => ({ ...o, y0: Math.min(...o.ys) - 10, y1: Math.max(...o.ys) + 10 }));
+        for (const o of frs)
+          if (o.y0 <= cy && o.y1 >= cy) {
+            by0 = Math.min(by0, o.y0);
+            by1 = Math.max(by1, o.y1);
+          }
+        const inRow = (a0, a1) => a1 >= by0 && a0 <= by1;
+        const rowAtom = new Set();
+        for (const o of frs) if (inRow(o.y0, o.y1)) for (const q of o.f) rowAtom.add(q);
+        mol.atoms.forEach(q => q.x > right && rowAtom.has(q) && (q.x += dx));
+        mol.texts.forEach(t => !texts.includes(t) && t.x > right - 2 && inRow(top(t), bot(t)) && (t.x += dx));
         mol.arrows.forEach(o => {
-          if (o === r || o.x1 === undefined || Math.min(o.x1, o.x2) <= right) return;
+          if (o === r || o.x1 === undefined || Math.min(o.x1, o.x2) <= right || !inRow(Math.min(o.y1, o.y2), Math.max(o.y1, o.y2))) return;
           o.x1 += dx;
           o.x2 += dx;
           if (o.ga) {
@@ -22721,9 +22741,16 @@ function kdOf(st) {
         if (r.x2 >= r.x1) r.x2 += dx;
         else r.x1 += dx;
       }
+      if (r.fitBase !== undefined) {
+        const nl = Math.abs(r.x2 - r.x1);
+        if (nl <= r.fitBase + 0.5) {
+          delete r.fitBase;
+          delete r.fitLen;
+        } else r.fitLen = nl;
+      }
       /* stacked above and below, the same gap on both sides, centred on the arrow */
       const cx = (r.x1 + r.x2) / 2,
-        half = lwOf(r) / 2 + (r.shaft === 'eq' ? 4 : 0) + (r.shaft === 'hollow' || r.shaft === 'retro' ? 5 : 0),
+        half = lwOf(r) / 2 + (r.shaft === 'eq' ? 4 : 0) + (r.shaft === 'hollow' || r.shaft === 'retro' ? 5 * (r.bw > 0 ? r.bw : 1) : 0),
         gap = half + Math.max(4, (sz(texts[0]) || 12) * 0.35),
         A = r.gl.filter(g => g.s === 'a').map(g => tById(g.t)).sort((p, q) => p.y - q.y),
         B = r.gl.filter(g => g.s === 'b').map(g => tById(g.t)).sort((p, q) => p.y - q.y),
@@ -23752,6 +23779,28 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (to && (to.id === 'tFont' || (to.closest && to.closest('.numIn')))) return;
     closeOverlay(true);
   });
+  /* the label editor opened on an atom with what was typed already in it, the caret at its end */
+  let TYPE_AHEAD = null;
+  /* the pointer moved on: what comes next is keys again (typing a label keeps the pointer where it is) */
+  let TA_PTR = { x: 0, y: 0 };
+  addEventListener(
+    'pointermove',
+    e => {
+      if (TYPE_AHEAD && Math.hypot(e.clientX - TA_PTR.x, e.clientY - TA_PTR.y) > 4) TYPE_AHEAD = null;
+      if (!TYPE_AHEAD) TA_PTR = { x: e.clientX, y: e.clientY };
+    },
+    true
+  );
+  function labelAtomTyped(a, txt) {
+    labelAtom(a);
+    ovl.value = txt;
+    const r = document.createRange();
+    r.selectNodeContents(ovl);
+    r.collapse(false);
+    const s = getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+  }
   function labelAtom(a) {
     const h0 = implicitH(a),
       shown =
@@ -23760,7 +23809,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           ? 'CH4'
           : a.el === 'C' && !a.showC
             ? ''
-            : a.el + (h0 ? 'H' + (h0 > 1 ? h0 : '') : ''));
+            : a.hPos === 'l' && h0
+              ? 'H' + (h0 > 1 ? h0 : '') + a.el
+              : a.el + (h0 ? 'H' + (h0 > 1 ? h0 : '') : ''));
     const raw = a.label && a.lsty ? labelMarkup(a) : shown;
     labOpen = { a, t: Date.now(), shown: raw };
     ovlFor = { label: a };
@@ -23948,6 +23999,16 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* the mass number typed before an element (15N), set with it */
   let ISO_NEXT = 0;
   function applyLabel0(a, t) {
+    /* a molecule on its own written with its H first, as its formula is (H2O, H2S, HBr, HCl, H3O+): the element with its H,
+       the H kept in front where it was written so (on a bond, HO stays OH that turns with its side) */
+    let hFirst = false;
+    {
+      const hm = /^H(\d*)([A-Z][a-z]?)((?:[+\-−]\d*)?)$/.exec(t);
+      if (hm && hm[2] in AW && hm[2] !== 'H' && hm[2] !== 'D' && !neighbors(a).length) {
+        t = hm[2] + 'H' + hm[1] + hm[3];
+        hFirst = true;
+      }
+    }
     t = labelFrontFirst(t);
     lastLabel = t;
     /* an isotope typed with its mass number first (15N, ¹³C, 2H, 18O−): the element on its atom, where it was, and the
@@ -23985,6 +24046,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         }
         if (eh[1] === 'C' && t.includes('H')) a.showC = 1;
         else delete a.showC;
+        /* H written first: kept in front; written after the element: the drawing chooses its side again */
+        if (hFirst) a.hPos = 'l';
+        else if (a.hPos === 'l' || a.hPos === 'r') delete a.hPos;
         commit();
         return;
       }
@@ -24810,7 +24874,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         const B = imgBox(r);
         xs.push(B.x0, B.x1);
         ys.push(B.y0, B.y1);
-      } else if (!r.kind && r.curve) {
+      } else if (!r.kind && (r.curve || r.bw)) {
+        /* a curved arrow, or a block arrow made wider: boxed whole */
         const B = arrowBox(r);
         xs.push(B.x0, B.x1);
         ys.push(B.y0, B.y1);
@@ -24913,10 +24978,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   function startScale(h, sb, p) {
     const o = snapshotSel(),
       solo = o.atoms.length + o.arrows.length + o.texts.length === 1 && !o.arrows.length;
-    const anchor =
-      solo || (h.k.length === 1 && false)
-        ? { x: sb.cx, y: sb.cy }
-        : { x: sb.x0 + (sb.x1 - sb.x0) * (1 - h.u), y: sb.y0 + (sb.y1 - sb.y0) * (1 - h.v) };
+    /* the side or corner across from the handle stays where it is: the drawing's own edge there, not the box drawn 16 apart
+       round it (scaled about the box, the far edge of the drawing crept along by those 16) */
+    const pad = Math.min(16, (sb.x1 - sb.x0) / 2 - 0.5, (sb.y1 - sb.y0) / 2 - 0.5),
+      ce = { x0: sb.x0 + pad, x1: sb.x1 - pad, y0: sb.y0 + pad, y1: sb.y1 - pad },
+      hc = { x: ce.x0 + (ce.x1 - ce.x0) * h.u, y: ce.y0 + (ce.y1 - ce.y0) * h.v };
+    const anchor = solo ? { x: sb.cx, y: sb.cy } : { x: ce.x0 + (ce.x1 - ce.x0) * (1 - h.u), y: ce.y0 + (ce.y1 - ce.y0) * (1 - h.v) };
     const sz = {
       atoms: o.atoms.map(([a]) => [a, a.fs, a.ss, labeled(a) ? labPx(a) : null]),
       bonds: mol.bonds.filter(b => bondSel(b)).map(b => [b, b.w, lwOf(b)]),
@@ -24927,7 +24994,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       mode: 'scale',
       h,
       anchor,
-      h0: { x: h.x, y: h.y },
+      h0: solo ? { x: h.x, y: h.y } : hc,
+      off: solo ? { x: 0, y: 0 } : { x: hc.x - h.x, y: hc.y - h.y },
       orig: o,
       sz,
       p0: p,
@@ -24938,6 +25006,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     };
   }
   function dragScale(d, p, free) {
+    if (d.off) p = { x: p.x + d.off.x, y: p.y + d.off.y };
     const A = d.anchor,
       dx0 = d.h0.x - A.x,
       dy0 = d.h0.y - A.y;
@@ -30705,6 +30774,33 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         return;
       }
     }
+    /* typing on an atom: the first key does what it does (B: boron), and the keys typed right after it (Ph2) make it a label
+       as if the label editor had been opened: what the keys drew is taken back and the editor opens with BPh2 in it, the
+       caret at its end. A key pressed again (jj, kk) stays a key sequence; so do keys slower than a typist's. */
+    if (HOT && HOT.atom) {
+      const ch = e.key,
+        now = Date.now(),
+        pr = e.isTrusted && ch && ch.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && /[A-Za-z0-9()'′+\-]/.test(ch),
+        live = TYPE_AHEAD && now - TYPE_AHEAD.t < 600;
+      if (pr && live) {
+        const txt = TYPE_AHEAD.text + ch,
+          a0 = atomById(TYPE_AHEAD.id);
+        if (a0 && /^[a-z]{0,2}[A-Z]/.test(txt) && !/^(.)\1+$/.test(txt)) {
+          e.preventDefault();
+          const n0 = TYPE_AHEAD.n;
+          TYPE_AHEAD = null;
+          if (undoSt.length > n0) {
+            while (undoSt.length > n0) undo();
+            redoSt.length = 0;
+          }
+          const a1 = atomById(a0.id);
+          if (a1) labelAtomTyped(a1, txt);
+          return;
+        }
+        TYPE_AHEAD.text = txt;
+        TYPE_AHEAD.t = now;
+      } else TYPE_AHEAD = pr ? { id: HOT.atom.id, text: ch, n: undoSt.length, t: now } : null;
+    } else TYPE_AHEAD = null;
     if (HOT && HOT.atom) {
       const a = HOT.atom;
       const act = findAction('atom', e);
@@ -37612,6 +37708,18 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         e.preventDefault();
         const sv = e.target.closest('#nmrSpec,#nmrBigSpec').querySelector('svg');
         if (!sv) return;
+        /* Shift with the wheel, or a sideways swipe on a trackpad: the spectrum moves along (scrolled), not zoomed; down or
+           right moves toward lower ppm */
+        if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+          const [lo0, hi0] = rangeAt(),
+            dv = e.deltaX || e.deltaY,
+            px = e.deltaMode === 1 ? dv * 16 : e.deltaMode === 2 ? dv * 400 : dv,
+            d = (px / Math.max(40, sv.getBoundingClientRect().width - 20)) * (hi0 - lo0);
+          if (!d) return;
+          NSPEC.r = [lo0 - d, hi0 - d];
+          nspecDraw();
+          return;
+        }
         const b = sv.getBoundingClientRect(),
           [lo, hi] = rangeAt(),
           f = Math.min(1, Math.max(0, (e.clientX - b.left - 10) / (b.width - 20))),
@@ -37625,19 +37733,57 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       },
       { passive: false }
     );
+    /* a drag marks a stretch of the spectrum, shown as a band, and zooms to it on letting go; with Shift held it moves
+       the spectrum along instead */
+    let band = null;
+    const ppmAt = (b, r, cx) => {
+      const f = Math.min(1, Math.max(0, (cx - b.left - 10) / (b.width - 20)));
+      return r[1] - f * (r[1] - r[0]);
+    };
     host.addEventListener('pointerdown', e => {
       const box = e.target.closest('#nmrSpec,#nmrBigSpec');
       if (!box || !window.__nmrLast || e.button) return;
-      dragX = { x: e.clientX, r: rangeAt(), w: box.getBoundingClientRect().width - 20 };
+      const sv = box.querySelector('svg'),
+        b = (sv || box).getBoundingClientRect();
+      dragX = { x: e.clientX, r: rangeAt(), w: box.getBoundingClientRect().width - 20, b, pan: e.shiftKey };
+      if (!dragX.pan) e.preventDefault();
     });
     addEventListener('pointermove', e => {
       if (!dragX) return;
-      const d = ((e.clientX - dragX.x) / dragX.w) * (dragX.r[1] - dragX.r[0]);
       if (Math.abs(e.clientX - dragX.x) < 2) return;
-      NSPEC.r = [dragX.r[0] + d, dragX.r[1] + d];
+      if (dragX.pan) {
+        const d = ((e.clientX - dragX.x) / dragX.w) * (dragX.r[1] - dragX.r[0]);
+        NSPEC.r = [dragX.r[0] + d, dragX.r[1] + d];
+        nspecDraw();
+        return;
+      }
+      if (!band) {
+        band = document.createElement('div');
+        band.id = 'nspecBand';
+        band.style.cssText = 'position:fixed;z-index:70;pointer-events:none;background:var(--accent-soft,rgba(80,130,220,.18));border-left:1px solid var(--accent,#3b6fd8);border-right:1px solid var(--accent,#3b6fd8)';
+        document.body.appendChild(band);
+      }
+      const b = dragX.b,
+        x0 = Math.max(b.left, Math.min(dragX.x, e.clientX)),
+        x1 = Math.min(b.right, Math.max(dragX.x, e.clientX));
+      Object.assign(band.style, { left: x0 + 'px', top: b.top + 'px', width: Math.max(0, x1 - x0) + 'px', height: b.height + 'px' });
+    });
+    addEventListener('pointerup', e => {
+      const d = dragX;
+      dragX = null;
+      if (band) {
+        band.remove();
+        band = null;
+      }
+      if (!d || d.pan || Math.abs(e.clientX - d.x) < 4) return;
+      const p1 = ppmAt(d.b, d.r, d.x),
+        p2 = ppmAt(d.b, d.r, e.clientX),
+        lo = Math.min(p1, p2),
+        hi = Math.max(p1, p2);
+      if (hi - lo < 0.02) return;
+      NSPEC.r = [lo, hi];
       nspecDraw();
     });
-    addEventListener('pointerup', () => (dragX = null));
     host.addEventListener('dblclick', e => {
       if (!e.target.closest('#nmrSpec,#nmrBigSpec')) return;
       NSPEC.r = null;
@@ -37659,7 +37805,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     nmrBig.innerHTML =
       `<div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:13px">Predicted spectrum</b><button class="btn ghost sm" data-nsact="close">Close</button></div>` +
       nspecControls(L0.nuc).replace('data-nsact="big" title="A bigger spectrum over the page">Bigger', 'data-nsact="close" title="Back to the panel">Smaller') +
-      `<div id="nmrBigSpec"></div><div class="note">Wheel: zoom · drag: move · double-click: all of it · point at a peak to light its atoms</div>`;
+      `<div id="nmrBigSpec"></div><div class="note">Drag across: zoom to that stretch · Shift+drag or Shift+wheel: move · wheel: zoom · double-click: all of it · point at a peak to light its atoms</div>`;
     nmrBig.hidden = false;
     nspecDraw();
   }
@@ -37677,16 +37823,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     nspecDraw();
     render();
   }
-  function nspecToSheet(what) {
+  function nspecToSheet(what, fr) {
     const L0 = window.__nmrLast;
     if (!L0) return;
-    const svgText = what === 'tbl' ? nspecTableSVG(L0.nuc, L0.res) : nspecSVG(L0.nuc, L0.res, 520, 200, { print: true }),
+    /* 'big': drawn wide and tall, put on as wide as the structure's row allows (about twice the usual picture) */
+    const svgText =
+        what === 'tbl'
+          ? nspecTableSVG(L0.nuc, L0.res)
+          : what === 'big'
+            ? nspecSVG(L0.nuc, L0.res, 1000, 360, { print: true })
+            : nspecSVG(L0.nuc, L0.res, 520, 200, { print: true }),
       m = /width="(\d+(?:\.\d+)?)" height="(\d+(?:\.\d+)?)"/.exec(svgText),
       pw = m ? +m[1] : 400,
       ph = m ? +m[2] : 200,
-      w = Math.min(360, pw * 0.75),
+      w = what === 'big' ? Math.min(720, pw * 0.72) : Math.min(360, pw * 0.75),
       h = (w * ph) / pw,
-      at = nspecUnderSpot(),
+      at = nspecUnderSpot(fr),
       c0 = { x: at.x + w / 2, y: at.y + h / 2 };
     /* the picture goes on as it is (an SVG data URL, its size known): no decoding by the browser first, which some web
        views refuse for a picture made in the page */
@@ -39260,7 +39412,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     return out;
   }
   function cdxLabel(a, P, k) {
-    if (a.el === 'C' && !a.label) return '';
+    /* a carbon is written out only when it is shown (the C of a carbene, CH, CH3 typed): then with its letters */
+    if (a.el === 'C' && !a.label && !a.showC) return '';
     const h = a.label ? 0 : implicitH(a),
       t = a.label && !a.grp ? a.label : a.el === 'D' ? 'D' : a.el;
     const txt = t + (h ? 'H' + (h > 1 ? h : '') : ''),
@@ -39271,6 +39424,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     let pos = labPos(a, P);
     if (h && !a.label) {
       const sd = hSide(a, neighbors(a));
+      /* a molecule on its own with its H in front (H2O, HBr, H3O+): written as it reads, H first, as such a formula is
+         written by hand; on a bond the H goes left by the label's alignment */
+      if (sd === 'l' && !neighbors(a).length) {
+        const ht = 'H' + (h > 1 ? h : '') + t;
+        return `<t p="${P(a.x - 10, a.y + 10.8)}" LabelJustification="Left" LabelAlignment="Left"><s font="3" size="${cdxLabSize(a)}" color="0" face="${96 | f}">${xmlEsc(ht)}</s>${Math.abs(q) > 1 ? `<s font="3" size="${cdxLabSize(a)}" color="0" face="${64 | f}">${Math.abs(q)}${q > 0 ? '+' : '-'}</s>` : ''}</t>`;
+      }
       if (sd === 'l')
         pos = `p="${P(a.x + 8, a.y + 10.8)}" LabelJustification="Right" Justification="Right" LabelAlignment="Right"`;
       else if (sd === 'u' || sd === 'd')
@@ -39947,7 +40106,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       fragIds.push([fr, fid]);
       let s = `<fragment id="${fid}">`;
       const nodeX = (a, i, inner) =>
-        `<n id="${i}" p="${P(a.x, a.y)}"${a.d3 != null && isFinite(a.d3) ? ` xyz="${P(a.x, a.y)} ${(a.d3 * k).toFixed(2)}"` : ''}${colAt(a.col, 'color')}${colAt(a.hl && onWhite(a.hl, HL_A), 'highlightColor')}${a.el !== 'C' ? ` Element="${ZOF(a.el)}" NumHydrogens="${a.label ? 0 : implicitH(a)}"` : ''}${a.chg ? ` Charge="${a.chg}"` : ''}${a.rad ? ` Radical="${a.rad === 2 ? 'Triplet' : 'Doublet'}"` : ''}${a.el === 'D' ? ' Isotope="2"' : a.iso ? ` Isotope="${a.iso}"` : ''}${esrOk(a.esr) ? ` EnhancedStereoType="${a.esr === 'abs' ? 'Absolute' : a.esr[0] === '&' ? 'And' : 'Or'}"` + (a.esr === 'abs' ? '' : ` EnhancedStereoGroupNum="${esrNum(a.esr)}"`) : ''}${a.multi ? ` NodeType="MultiAttachment" Attachments="@@${a.id}@@"` : labNodeType(a)}${a.anum && a.anum.t != null && a.anum.t !== '' ? ` AtomNumber="${xmlEsc(String(a.anum.t))}" ShowAtomNumber="yes"` : ''}>${inner}</n>`;
+        `<n id="${i}" p="${P(a.x, a.y)}"${a.d3 != null && isFinite(a.d3) ? ` xyz="${P(a.x, a.y)} ${(a.d3 * k).toFixed(2)}"` : ''}${colAt(a.col, 'color')}${colAt(a.hl && onWhite(a.hl, HL_A), 'highlightColor')}${a.el !== 'C' ? ` Element="${ZOF(a.el)}" NumHydrogens="${a.label ? 0 : implicitH(a)}"` : a.showC && !a.label ? ` NumHydrogens="${implicitH(a)}"` : ''}${a.chg ? ` Charge="${a.chg}"` : ''}${a.rad ? ` Radical="${a.rad === 2 ? 'Singlet' : 'Doublet'}"` : ''}${a.el === 'D' ? ' Isotope="2"' : a.iso ? ` Isotope="${a.iso}"` : ''}${esrOk(a.esr) ? ` EnhancedStereoType="${a.esr === 'abs' ? 'Absolute' : a.esr[0] === '&' ? 'And' : 'Or'}"` + (a.esr === 'abs' ? '' : ` EnhancedStereoGroupNum="${esrNum(a.esr)}"`) : ''}${a.multi ? ` NodeType="MultiAttachment" Attachments="@@${a.id}@@"` : labNodeType(a)}${a.anum && a.anum.t != null && a.anum.t !== '' ? ` AtomNumber="${xmlEsc(String(a.anum.t))}" ShowAtomNumber="yes"` : ''}>${inner}</n>`;
       const bondX = (b, B, E) => {
         const d =
           b.stereo === 'wedge'
@@ -40069,6 +40228,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
               .join(' ')
           : '';
       });
+      /* a piece with nothing of its own to write (the Li⁺ of an OLi label, written inside the label's own node): no
+         empty fragment, which other programs report as an object they do not understand */
+      if (!/<n /.test(s)) {
+        fragIds.pop();
+        continue;
+      }
       out.push(s + '</fragment>');
     }
     for (const a of m.atoms)
@@ -40323,7 +40488,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (h) at += ` ArrowheadHead="${h}"`;
       if (t) at += ` ArrowheadTail="${t}"`;
       if (r.shaft === 'eq') at += ' ArrowShaftSpacing="4"';
-      if (r.shaft === 'retro') at += ' ArrowShaftSpacing="4" ArrowheadCenterSize="0"';
+      if (r.shaft === 'retro') at += ` ArrowShaftSpacing="${+(4 * (r.bw > 0 ? r.bw : 1)).toFixed(2)}" ArrowheadCenterSize="0"`;
+      if (r.shaft === 'hollow' && r.bw > 0 && r.bw !== 1) at += ` ArrowShaftSpacing="${+(4 * r.bw).toFixed(2)}"`;
       if (r.shaft === 'dashed') at += ' LineType="Dashed"';
       if (r.shaft === 'wavy') at += ' LineType="Wavy"';
       if (r.cross) at += ` NoGo="${r.cross === 'x' ? 'Cross' : 'Hash'}"`;
@@ -51986,6 +52152,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (r.getAttribute('ArrowShaftSpacing')) o.shaft = 'retro';
         else o.head = 'open';
       }
+      /* the gap of a retro or block arrow's two lines, written as its shaft spacing (4 as drawn by default) */
+      {
+        const sp = parseFloat(r.getAttribute('ArrowShaftSpacing'));
+        if ((o.shaft === 'retro' || o.shaft === 'hollow') && sp > 0 && Math.abs(sp - 4) > 0.01) o.bw = +(sp / 4).toFixed(3);
+      }
       if (r.getAttribute('LineType') === 'Dashed') o.shaft = 'dashed';
       if (r.getAttribute('LineType') === 'Wavy') o.shaft = 'wavy';
       /* a head of its own size (anything but the usual 1000 / 875 / 250) is kept */
@@ -56043,6 +56214,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       k = inv ? 1 / r.sq - 1 : r.sq - 1;
     return { x: q.x + k * s * ax, y: q.y + k * s * ay };
   }
+  /* how far a block or retro arrow reaches to each side of its line (its head's half width), 0 for an arrow of one line */
+  function arrowHalfW(r) {
+    if (r.kind || (r.shaft !== 'hollow' && r.shaft !== 'retro')) return 0;
+    const hs = r.hs || 1,
+      bw = r.bw > 0 ? r.bw : 1;
+    return r.shaft === 'hollow' ? Math.max(8 * hs * bw, 3.2 * hs * bw + 1.5 * hs) : Math.max(7 * hs * bw, 2.6 * hs * bw + 1.5 * hs);
+  }
   function arrowBox(r) {
     if (r.kind === 'tbl') return { x0: r.x1, y0: r.y1, x1: r.x2, y1: r.y2 };
     if (r.kind === 'grid') return gridBox(r);
@@ -56060,6 +56238,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const P = arrowPts(r, 24);
     const xs = P.map(p => p.x),
       ys = P.map(p => p.y);
+    /* a block or retro arrow made wider (r.bw): as wide as its head (one as drawn by default keeps the box of its line) */
+    const hw = r.bw ? arrowHalfW(r) : 0;
+    if (hw) {
+      const l = Math.hypot(r.x2 - r.x1, r.y2 - r.y1) || 1,
+        ex = Math.abs((r.y2 - r.y1) / l) * hw,
+        ey = Math.abs((r.x2 - r.x1) / l) * hw;
+      return { x0: Math.min(...xs) - ex, x1: Math.max(...xs) + ex, y0: Math.min(...ys) - ey, y1: Math.max(...ys) + ey };
+    }
     return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
   }
   function arrowDist(p, r) {
@@ -56328,19 +56514,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     let s = '';
     const line = (P, extra) =>
       `<polyline points="${P.map(p => p.x + ',' + p.y).join(' ')}" fill="none" style="stroke:${col}" stroke-width="${aw}" stroke-linecap="butt" ${extra || ''}/>`;
+    /* r.bw: how far apart the two lines of a block or retro arrow are (1 as drawn by default); the head grows with them in
+       proportion (as wide again and as long, as a block arrow is drawn), no longer than most of the arrow */
+    const bw = r.bw > 0 ? r.bw : 1;
     if (r.shaft === 'hollow') {
-      const sw = 3.2 * hs,
-        H = 11 * hs,
-        W = 8 * hs,
+      const sw = 3.2 * hs * bw,
+        H = Math.min(11 * hs * bw, 0.6 * l),
+        W = Math.max(8 * hs * bw, sw + 1.5 * hs),
         bx = r.x2 - ux * H,
         by = r.y2 - uy * H,
         q = (x, y) => `${x},${y}`;
       return `<polygon points="${[q(r.x1 + nx * sw, r.y1 + ny * sw), q(bx + nx * sw, by + ny * sw), q(bx + nx * W, by + ny * W), q(r.x2, r.y2), q(bx - nx * W, by - ny * W), q(bx - nx * sw, by - ny * sw), q(r.x1 - nx * sw, r.y1 - ny * sw)].join(' ')}" style="fill:var(--panel);stroke:${col}" stroke-width="${aw * 0.8}" stroke-linejoin="miter"/>`;
     }
     if (r.shaft === 'retro') {
-      const g = 2.6 * hs,
-        H = 9 * hs,
-        W = 7 * hs,
+      const g = 2.6 * hs * bw,
+        H = Math.min(9 * hs * bw, 0.6 * l),
+        W = Math.max(7 * hs * bw, g + 1.5 * hs),
         e = l - H * (1 - g / W) - 0.5;
       for (const k of [-1, 1])
         s += `<line x1="${r.x1 + nx * g * k}" y1="${r.y1 + ny * g * k}" x2="${r.x1 + ux * e + nx * g * k}" y2="${r.y1 + uy * e + ny * g * k}" style="stroke:${col}" stroke-width="${aw}"/>`;
@@ -60136,8 +60325,135 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       .join('') +
     '<span class="ttl">Depth</span><button data-v3fade>✓ Fade with depth</button>' +
     '<span class="ttl">Legend</span><button data-v3legend>Add atom color legend</button>' +
-    '<span class="ttl" data-v3hh>Hydrogens</span><button data-v3h>Show all H</button>';
+    '<span class="ttl" data-v3hh>Hydrogens</span><button data-v3h>Show all H</button>' +
+    '<span class="ttl" data-v3ins>Insert</span>' +
+    '<div data-v3ins style="position:relative"><button data-v3props aria-haspopup="true" style="width:100%;display:flex;justify-content:space-between">Properties<span aria-hidden="true">▸</span></button>' +
+    '<div class="pop filepop" data-v3sub hidden style="position:absolute;left:100%;top:-6px;min-width:170px;margin-left:2px">' +
+    '<button data-v3p="formula">Molecular formula</button><button data-v3p="exact">Exact mass</button><button data-v3p="name">Name</button><button data-v3p="cas">CAS number</button></div></div>' +
+    '<button data-v3ins data-v3spec title="The predicted spectrum of the nucleus chosen in the NMR panel (¹H unless another is chosen), large, under the structure">Predicted spectrum (large)</button>';
   document.body.appendChild(v3Pop);
+  /* Insert ▸ Properties: the submenu opens beside the menu, on pointing at it or a click */
+  {
+    const wrap = v3Pop.querySelector('div[data-v3ins]'),
+      sub = v3Pop.querySelector('[data-v3sub]');
+    const place = () => {
+      sub.hidden = false;
+      sub.style.left = '100%';
+      sub.style.right = '';
+      const R = sub.getBoundingClientRect();
+      if (R.right > innerWidth - 4) {
+        sub.style.left = 'auto';
+        sub.style.right = '100%';
+      }
+    };
+    wrap.addEventListener('pointerenter', place);
+    wrap.addEventListener('pointerleave', () => (sub.hidden = true));
+    v3Pop.querySelector('[data-v3props]').addEventListener('click', e => {
+      e.stopPropagation();
+      if (sub.hidden) place();
+      else sub.hidden = true;
+    });
+  }
+  /* the structures an Insert item is for: the one right-clicked, or all the selected ones when it is among them */
+  function insFrags(a) {
+    if (!a || !atomById(a.id)) return [];
+    const f = fragmentOf(a);
+    if (sel.size && f.some(q => sel.has(q.id))) return fragments().filter(g => g.some(q => sel.has(q.id)));
+    return [f];
+  }
+  /* a line under a structure, centred, below what is under it already (formula, mass, NMR data, a spectrum) */
+  function insTextUnder(fr, text, extra) {
+    const at = nspecUnderSpot(fr),
+      xs = fr.map(q => q.x),
+      t = { id: mol.next++, x: 0, y: at.y, text, size: textDef.size, fs: false, nochem: true, align: 'center', ...(extra || {}) };
+    t.x = (Math.min(...xs) + Math.max(...xs)) / 2 - textW(t) / 2;
+    mol.texts.push(t);
+    return t;
+  }
+  function insName(fr) {
+    const only = new Set(fr.map(q => q.id));
+    let parts = [];
+    try {
+      parts = stereoSmilesList(only);
+    } catch (e) {}
+    if (!parts.length) return null;
+    const N = octetNamerLoad(),
+      out = [];
+    for (const p of parts) {
+      let nm = null;
+      try {
+        const r = N.iupacNameWhy(octetGraph(p));
+        nm = r && r.name;
+      } catch (e) {}
+      if (!nm) return null;
+      out.push(nm);
+    }
+    return out.join('; ');
+  }
+  async function insCas(fr) {
+    const r = await inchiOf(new Set(fr.map(q => q.id)));
+    if (!r || !r.ok || !r.key) return { err: (r && r.message) || 'No InChIKey for this structure' };
+    if (!(await namesEnsure(true))) return { err: 'The dictionary of names is not here' };
+    const D = NREAD.dict,
+      i = D && D.key.get(r.key),
+      cs = i != null ? String(D.casOf[i] || '').split('|').filter(Boolean) : [];
+    return cs.length ? { cas: cs.join(', ') } : { err: 'Not in the dictionary of names: Search PubChem in the Analysis panel can look it up' };
+  }
+  async function insProp(a, k) {
+    const F = insFrags(a);
+    if (!F.length) return;
+    if (k === 'formula' || k === 'exact') {
+      snap();
+      for (const fr of F) insTextUnder(fr, anaTextOf(fr, [k], 4), { ana: { atoms: fr.map(q => q.id), keys: [k], dec: 4 } });
+      commit();
+      return;
+    }
+    if (k === 'name') {
+      const got = F.map(fr => [fr, insName(fr)]);
+      if (!got.some(x => x[1])) return toast('No name for this structure (the namer could not name it)', true);
+      snap();
+      for (const [fr, nm] of got) if (nm) insTextUnder(fr, nm);
+      commit();
+      if (got.some(x => !x[1])) toast('Some structures could not be named', true);
+      return;
+    }
+    if (k === 'cas') {
+      toast('Looking up the CAS number…');
+      const got = [];
+      for (const fr of F) {
+        let r;
+        try {
+          r = await insCas(fr);
+        } catch (e) {
+          r = { err: e.message };
+        }
+        got.push([fr, r]);
+      }
+      const ok = got.filter(x => x[1].cas);
+      if (!ok.length) return toast(got[0][1].err, true);
+      snap();
+      for (const [fr, r] of ok) if (fr.every(q => atomById(q.id))) insTextUnder(fr, 'CAS ' + r.cas);
+      commit();
+      if (ok.length < got.length) toast('No CAS number for some structures', true);
+    }
+  }
+  /* the predicted spectrum of a structure, large, under it (the nucleus chosen in the NMR panel) */
+  async function insSpectrum(a) {
+    const F = insFrags(a);
+    if (!F.length) return;
+    const keep = new Set(sel);
+    sel.clear();
+    for (const q of F[0]) sel.add(q.id);
+    try {
+      await nmrRun();
+    } finally {
+      sel.clear();
+      for (const id of keep) if (atomById(id)) sel.add(id);
+    }
+    const L0 = window.__nmrLast;
+    if (!L0 || !L0.res.some(g => g.shift != null && g.ids.some(id => F[0].some(q => q.id === id)))) return;
+    nspecToSheet('big', F[0]);
+  }
   /* a 3D shape with all its H written as atoms where its geometry has them (each a C–H bond long, 0.71 of a C–C bond), or
      those taken away again; the H written so are marked (a.h3d) */
   function v3Hs(F) {
@@ -60217,6 +60533,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     return true;
   }
   v3Pop.addEventListener('click', e => {
+    {
+      const pb = e.target.closest('[data-v3p]'),
+        sb = e.target.closest('[data-v3spec]');
+      if (pb || sb) {
+        const a = v3Target;
+        v3Target = null;
+        v3Pop.hidden = true;
+        v3Pop.querySelector('[data-v3sub]').hidden = true;
+        if (pb) insProp(a, pb.dataset.v3p);
+        else insSpectrum(a);
+        return;
+      }
+    }
     if (e.target.closest('[data-v3legend]')) {
       const F = v3Frags();
       v3Target = null;
@@ -60280,6 +60609,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     v3Show(r.left, r.bottom + 4, null);
   });
   function v3Show(x, y, a) {
+    /* Insert (properties, a spectrum) is for the structure right-clicked: not from the toolbar */
+    v3Pop.querySelectorAll('[data-v3ins]').forEach(el => (el.hidden = !a));
+    v3Pop.querySelector('[data-v3sub]').hidden = true;
     const cur = a && a.v3 && v3Valid(fragmentOf(a)) ? a.v3 : a ? '' : null;
     v3Pop
       .querySelectorAll('[data-v3]')
@@ -63617,6 +63949,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         ['hs', '1.35', 'L']
       ]
     ],
+
     [
       '',
       [
@@ -63627,6 +63960,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ]
     ]
   ];
+  /* the distance between a block or retro arrow's two lines, in points (as the sheet's 40 units are 14.4 pt) */
+  const aeGapBase = r => (r.shaft === 'hollow' ? 6.4 : 5.2) * (r.hs || 1) * (14.4 / 40);
+  const aeGapPt = r => aeGapBase(r) * (r.bw > 0 ? r.bw : 1);
   function aeState(r) {
     const st = {
       he: r.head === 'half' ? ((r.hside || 1) > 0 ? 'half+' : 'half-') : r.head || 'full',
@@ -63666,7 +64002,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       '<span class="ttl">Arrow</span>' +
       AE_ROWS.map(
         ([lab, btns]) =>
-          `<div class="aer">${lab ? `<span>${lab}</span>` : ''}<div>${btns.map(([k, v, t]) => `<button type="button" data-ae="${k}" data-v="${v}" aria-pressed="${st[k] === v}">${t}</button>`).join('')}</div></div>`
+          `<div class="aer">${lab ? `<span>${lab}</span>` : ''}<div>${btns.map(([k, v, t]) => `<button type="button" data-ae="${k}" data-v="${v}" aria-pressed="${st[k] === v}">${t}</button>`).join('')}</div></div>` +
+          /* a block or retro arrow: how far apart its two lines are, in points, after Size */
+          (lab === 'Size' && (r.shaft === 'hollow' || r.shaft === 'retro')
+            ? `<div class="aer"><span>Width</span><div style="align-items:center;gap:4px"><input type="number" data-aebw min="0.3" max="30" step="0.1" value="${aeGapPt(r).toFixed(1)}" style="width:64px;height:24px" aria-label="Distance between the two lines, pt" title="How far apart the arrow's two lines are, in points"><span style="font-size:12px;color:var(--muted)">pt</span></div></div>`
+            : '')
       ).join('') +
       (!r.kind && !r.curve && !r.bz && !r.pen
         ? `<div class="aer"><span>Texts</span><div><button type="button" data-ae="glue" data-v="1" aria-pressed="${!r.noGlue}" title="Texts above and below stay with the arrow, the same gap on both sides, and the arrow grows with them">stick to the arrow</button><button type="button" data-ae="glue" data-v="0" aria-pressed="${!!r.noGlue}" title="Texts stay where they are put">free</button></div></div>` +
@@ -63689,6 +64029,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     arrEd.style.top = Math.max(8, q.y - ed.top - 20) + 'px';
     arrEd.hidden = false;
   }
+  arrEd.addEventListener('change', e => {
+    const inp = e.target.closest('[data-aebw]');
+    if (!inp || !arrEdR) return;
+    const v = parseFloat(inp.value);
+    if (!(v > 0)) return;
+    const r = arrEdR,
+      bw = +(Math.min(30, Math.max(0.3, v)) / aeGapBase(r)).toFixed(3);
+    snap();
+    if (Math.abs(bw - 1) < 0.005) delete r.bw;
+    else r.bw = bw;
+    commit();
+    renderArrEd();
+  });
   arrEd.addEventListener('click', e => {
     const b = e.target.closest('[data-ae]');
     if (!b || !arrEdR) return;
@@ -63758,6 +64111,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     } else if (k === 'hs') {
       if (v === '1') delete r.hs;
       else r.hs = +v;
+
     } else if (k === 'do') {
       if (v === 'rev') {
         [r.x1, r.y1, r.x2, r.y2] = [r.x2, r.y2, r.x1, r.y1];
