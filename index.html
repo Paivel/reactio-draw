@@ -3608,7 +3608,7 @@ html {
         <div class="setg"><label class="row" style="font-size:12.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="chkNoWedge" style="width:auto;flex:none;margin-top:3px"> Mark stereocentres drawn without a wedge or hash</label>
           <p class="note">Off by default, because racemic and unspecified centres are often drawn that way on purpose. The other kinds are switched on and off below.</p></div>
         <div class="setg"><span class="tlabel">Warnings on the sheet</span><div id="warnBoxes" style="display:grid;gap:3px"></div>
-          <p class="note">Untick a kind to stop marking it. The red text of a label that is not understood stays; only its dashed frame goes. Nothing here is ever drawn in copies or exports.</p></div>
+          <p class="note">Untick a kind to stop marking it. A label that is not understood then loses both its red colour and its dashed frame. Nothing here is ever drawn in copies or exports.</p></div>
         <h3 class="shead">New documents</h3>
         <div class="setg"><span class="tlabel">Style of new documents</span>
           <p class="note" id="docDefSum" style="margin:2px 0 6px"></p>
@@ -4515,7 +4515,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.16.1';
+  const RD_VERSION = '1.16.2';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -17362,8 +17362,9 @@ function kdOf(st) {
             !renderPlain &&
             (a.grp
               ? grpBonds(a) > grpSlots(a.grp) && !labMetalF(a.label) && !flCounts(a)
-              : !labCountsOK(a) && !flCounts(a));
-          if (bad && warnOn('lab'))
+              : !labCountsOK(a) && !flCounts(a)) &&
+            warnOn('lab'); /* unticked in Settings → Warnings: neither the frame nor the red text */
+          if (bad)
             s += `<rect x="${x0 - 2}" y="${a.y - 11 * K}" width="${w + 4}" height="${21 * K}" rx="3" style="fill:var(--panel);stroke:var(--err)" stroke-width="1.3" stroke-dasharray="3 2"><title>${a.grp ? 'Too many bonds for this group: not counted' : 'Unrecognized label: not counted in formula or mass'}</title></rect>`;
           /* a one-letter label (X, R, M) stands centred on its atom like an element symbol, whatever its font size */
           const one = a.label.length === 1 && !gq,
@@ -67611,7 +67612,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ...Object.keys(CHK_MSG)
         .filter(k => k !== 'nowedge')
         .map(k => [k, CHK_MSG[k]]),
-      ['lab', 'label not understood (dashed frame)'],
+      ['lab', 'label not understood (red, dashed frame)'],
       ['chg', 'charge that belongs to no atom']
     ];
     el.innerHTML = kinds

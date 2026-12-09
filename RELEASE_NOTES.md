@@ -1,3 +1,9 @@
+# Reactio Draw 1.16.2
+
+## Fixed
+
+- **Settings → Warnings → label not understood:** unticked, such a label is no longer drawn in red either, not only without its dashed frame.
+
 # Reactio Draw 1.16.1
 
 ## Added
