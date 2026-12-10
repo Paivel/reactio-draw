@@ -1,3 +1,22 @@
+# Reactio Draw 1.16.3
+
+## Added
+
+- **η bonds drawn by hand** (issue #11). The bond tool dragged from a metal into the middle of a ring ends on the ring's centre (η5 Cp, η6 arene), and dragged out of a ring's middle it starts there. For an η2 alkene, an η3 allyl or a part of a ring: select the metal and the ligand atoms, right-click → *η bond: the metal to the centre of the others*, or drag a bond from the metal to the centre of the selected atoms. Formula and mass count the ligand as it is; MOL and CDXML keep the bond.
+- **File → Export as → Figure for LaTeX:** the Copy for LaTeX figure as files, for Overleaf, VS Code and any other LaTeX editor: one .zip with the PDF, the .tex that places it with the compound numbers, and the drawing.
+
+## Changed
+
+- **Settings → Warnings:** a label that is not understood has two boxes, one for its dashed frame and one for its red text, so either can be turned off alone.
+- **Benzene with a circle:** Ctrl/Cmd+click with the benzene tool places the ring with a circle inside instead of its three double bonds (O over a ring still switches between the two). The button now shows the Kekulé ring it places by a plain click.
+- **Copy for LaTeX with something selected:** the drawing that goes with the figure to Lattice is that part only, like the figure itself, so editing it there changes only that figure.
+- **Clean Up keeps what is drawn in perspective:** a cyclohexane chair, a boat or twist-boat, and Newman, sawhorse, Fischer and Haworth projections stay as drawn, and a note says so; end groups drawn on one another (two OH over each other) are turned apart about their ring atoms. Clean Up 2D still lays them flat.
+
+## Fixed
+
+- **The dashed frame of a one-letter label** that is not understood (M, X) is centred on the letter.
+- **A Cp ring with a bond out of its centre** (η5 on a metal) no longer writes its − in the circle, under the bond; the charge still counts.
+
 # Reactio Draw 1.16.2
 
 ## Fixed
