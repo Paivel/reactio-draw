@@ -1,7 +1,8 @@
-# Reactio Draw 1.16.4
+# Reactio Draw 1.17.0
 
 ## Changed
 
+- **The style box reads Custom** when the selection was changed by hand from its style (a font size, a line width, a font): picking the style again takes it back.
 - **η bonds from any atom, to any multiple bond:** the bond tool dragged from an atom or a label to the middle of a multiple bond (double, triple, quadruple, delocalized or aromatic) ends there as an η2 bond. *η bond* in the right-click menu also takes the generic M, a label holding a metal (Fe(CO)3), a metal written as a text with the Text tool (it becomes a label atom; a right-click on the text opens the menu too), or any one atom bonded to none of the other selected atoms.
 - **η bonds drawn as you would on paper:** a multiple bond pressed in its middle with the bond tool and let go on a metal makes the η2 bond the other way round; a bond dragged from a metal to the centre of an alkene and the carbon next to it is η3.
 - **η3 allyl** is drawn as in print, its two bonds single with an arc inside and a gap before the metal's bond; right-click switches it to two dashed (delocalized) bonds and back. Each carbon keeps its H, so the formula stays as drawn.
@@ -23,6 +24,9 @@
 - **Clean Up of a chelate on M** (the letter M for any metal) lays M out as a metal: its bonds may be longer than the others, so the chelate rings are no longer squeezed.
 - **M (any metal)** is a placeholder like R: no longer drawn red with a dashed frame as an unrecognized label.
 - **Copy for LaTeX in the Linux app** puts the figure on the clipboard (through GTK, so under X11 and Wayland alike): it always answered that the clipboard could not be written.
+- **The font size box** shows the size of the selected structure's atom labels when no text is selected: it showed the drawing's default, so it kept its number after a change, and picking that number again did nothing.
+- **A font size given to a structure** changes its letters and their charges, not its bonds: the inner lines of its double bonds moved, and going back to the first size did not bring them back.
+- **Tabs that do not fit** (the side panel's and the documents') scroll under a thin bar in the Linux and Mac apps too: in the Linux app at 200 % display scale the bar was as tall as the tabs.
 
 # Reactio Draw 1.16.3
 

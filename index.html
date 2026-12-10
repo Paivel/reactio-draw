@@ -1628,6 +1628,23 @@ svg#mol.pan {
   background: var(--line);
   border-radius: 2px;
 }
+/* the document tabs' bar the same; and where the 4-px bar can be drawn (WebKit: the Linux and Mac apps, Safari; Chrome)
+   it is used instead of scrollbar-width, which in WebKitGTK gives the system's own bar, at 200 % display scale on Linux as
+   tall as the tabs themselves (scrollbar-color is reset too: inherited, it would switch Chrome to its own bar) */
+.doctabs::-webkit-scrollbar {
+  height: 4px;
+}
+.doctabs::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 2px;
+}
+@supports selector(::-webkit-scrollbar) {
+  .tabs,
+  .doctabs {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
 .tab {
   border: 1px solid var(--line);
   border-bottom: 0;
@@ -4515,7 +4532,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.16.4';
+  const RD_VERSION = '1.17.0';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -10742,7 +10759,10 @@ function kdOf(st) {
       const a = newAtom(pos[i].x, pos[i].y, nd.el);
       a.chg = nd.chg || 0;
       if (nd.iso) a.iso = nd.iso;
-      if (!attach && ss0) a.ss = ss0;
+      if (!attach && ss0) {
+        a.ss = ss0;
+        if (center.ssF) a.ssF = 1;
+      }
       map[i] = a;
       created.push(a);
     });
@@ -17089,7 +17109,7 @@ function kdOf(st) {
         const A = atomById(b.a),
           B = atomById(b.b);
         /* as wide as the structure is large (a structure made larger has a wider band) */
-        const z = ((A.ss || 1) + (B.ss || 1)) / 2;
+        const z = ((A.ssF ? 1 : A.ss || 1) + (B.ssF ? 1 : B.ss || 1)) / 2;
         s += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" style="stroke:var(--accent-soft)" stroke-width="${+(12 * z).toFixed(1)}" stroke-linecap="round"/>`;
       }
     }
@@ -17192,7 +17212,7 @@ function kdOf(st) {
         let st = STYo(b);
         /* a structure made larger or smaller (both atoms carry its size): the lines of a double bond stay as far apart
            against the bond as before, not a fixed distance */
-        if (A.ss && B.ss) {
+        if (A.ss && B.ss && !A.ssF && !B.ssF) {
           const zf = (A.ss + B.ss) / 2;
           if (Math.abs(zf - 1) > 0.01) st = { ...st, dbl: st.dbl * zf };
         }
@@ -23171,7 +23191,7 @@ function kdOf(st) {
         f.push(byId.get(id));
         for (const n of adj.get(id)) if (!seen.has(n)) (seen.add(n), st.push(n));
       }
-      const old = f.filter(a => !fresh(a) && a.ss != null && !a.multi),
+      const old = f.filter(a => !fresh(a) && a.ss != null && !a.ssF && !a.multi),
         nw = f.filter(fresh);
       if (!old.length) continue;
       const k = med(old.map(a => a.ss));
@@ -25364,7 +25384,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       hc = { x: ce.x0 + (ce.x1 - ce.x0) * h.u, y: ce.y0 + (ce.y1 - ce.y0) * h.v };
     const anchor = solo ? { x: sb.cx, y: sb.cy } : { x: ce.x0 + (ce.x1 - ce.x0) * (1 - h.u), y: ce.y0 + (ce.y1 - ce.y0) * (1 - h.v) };
     const sz = {
-      atoms: o.atoms.map(([a]) => [a, a.fs, a.ss, labeled(a) ? labPx(a) : null]),
+      atoms: o.atoms.map(([a]) => [a, a.fs, a.ss, labeled(a) ? labPx(a) : null, a.ssF]),
       bonds: mol.bonds.filter(b => bondSel(b)).map(b => [b, b.w, lwOf(b)]),
       arrows: o.arrows.map(([r]) => [r, r.w, r.kind === 'img' ? null : lwOf(r)]),
       texts: o.texts.map(([t]) => [t, t.size, tSize(t)])
@@ -25445,16 +25465,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ZT = v => +(v * kt).toFixed(3);
     d.kl = k;
     d.kt = kt;
-    for (const [a, fs, ss, px] of d.sz.atoms) {
+    for (const [a, fs, ss, px, ssF] of d.sz.atoms) {
       if (kt === 1) {
         if (fs === undefined) delete a.fs;
         else a.fs = fs;
         if (ss === undefined) delete a.ss;
         else a.ss = ss;
+        if (ssF) a.ssF = ssF;
+        else delete a.ssF;
         continue;
       }
       if (px) a.fs = ZT(px);
       a.ss = ZT(ss || 1);
+      delete a.ssF;
     }
     for (const [b, w, lw] of d.sz.bonds) {
       if (k === 1) {
@@ -29207,6 +29230,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         'col',
         'fs',
         'ss',
+        'ssF',
         'showC',
         'sty',
         'font',
@@ -32794,8 +32818,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         ][0],
         k = o0 && o0.sty;
       $('docStyle').value = k ? (typeof k === 'object' ? 'custom' : k) : (S.doc && S.doc.style) || 'screen';
+      /* changed by hand from its style (a font size, a line width, a font, a size): Custom, so that picking the style
+         again takes it back */
+      if ($('docStyle').value !== 'custom' && selOffStyle()) $('docStyle').value = 'custom';
     }
-    let tsz = String(+(+(src.size || (S.doc && S.doc.text) || STY().text)).toFixed(1));
+    /* with no text selected, the size of the first selected atom label: the box shows what the selection has, so picking
+       the size it had before changes it back */
+    const la0 = !ts.length && atomTargets()[0];
+    let tsz = String(+(+((la0 && (la0.fs || labPx(la0))) || src.size || (S.doc && S.doc.text) || STY().text)).toFixed(1));
     if (selDec.size && !sel.size && !selTxt.size) {
       const [id, k] = [...selDec][0].split(':'),
         a = atomById(+id);
@@ -32856,6 +32886,43 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     commit();
     return true;
   }
+  /* something selected differs from its style: an atom label's size or font, a structure made larger or smaller, a
+     bond's line width, a text's size or font */
+  function selOffStyle() {
+    const nf = (v, w) => v != null && w != null && Math.abs(+v - +w) > 0.05,
+      fam = f => String(f).split(',')[0].replace(/['"]/g, '').trim(),
+      ff = (o, st) => o.font && o.font !== '=style' && fam(o.font) !== fam(st.font);
+    for (const a of mol.atoms)
+      if (sel.has(a.id)) {
+        const st = STYo(a);
+        if (a.ss != null || ff(a, st) || (labeled(a) && nf(a.fs, st.label))) return true;
+      }
+    for (const b of mol.bonds)
+      if (bondSel(b)) {
+        const st = STYo(b);
+        if (nf(b.w, st.lw) || ff(b, st)) return true;
+      }
+    for (const t of mol.texts)
+      if (selTxt.has(t.id) && !t.plus) {
+        const st = STYo(t);
+        if (nf(t.size, st.text) || ff(t, st)) return true;
+      }
+    return false;
+  }
+  /* a font size given to atoms: their charge and radical symbols follow, at the size against the drawing's label size (so
+     the drawing's own size takes it back to as before); marked (ssF) so that it does not count as the structure made larger
+     or smaller: its bonds, double bonds and new atoms stay as they are */
+  function fontSS(a, v) {
+    const base = (a.sty ? STYo(a).label : (S.doc && S.doc.label) || STY().label) || 13;
+    if (a.ss != null && !a.ssF) return;
+    if (Math.abs(v - base) < 0.01) {
+      delete a.ss;
+      delete a.ssF;
+    } else {
+      a.ss = +(v / base).toFixed(3);
+      a.ssF = 1;
+    }
+  }
   $('tSize').addEventListener('change', e => {
     const v = +e.target.value;
     if (selDec.size) {
@@ -32870,8 +32937,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       for (const a of mol.atoms)
         if (sel.has(a.id)) {
           a.fs = v;
-          if (Math.abs(v - 13) < 0.01) delete a.ss;
-          else a.ss = +(v / 13).toFixed(3);
+          fontSS(a, v);
           delete a.dsz;
         }
       for (const t of mol.texts) if (selTxt.has(t.id)) t.size = v;
@@ -32885,8 +32951,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (t === 'text') o.size = v;
         else if (t === 'atom') {
           o.fs = v;
-          if (Math.abs(v - 13) < 0.01) delete o.ss;
-          else o.ss = +(v / 13).toFixed(3);
+          fontSS(o, v);
           delete o.dsz;
         } else if (t === 'doc') {
           o.label = v;
@@ -32924,6 +32989,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           put(a);
           delete a.fs;
           delete a.ss;
+          delete a.ssF;
         }
       for (const b of mol.bonds) if (bondSel(b)) put(b);
       for (const r of mol.arrows) if (selArr.has(r.id) && (!r.kind || r.kind === 'brk')) put(r);
