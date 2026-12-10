@@ -134,6 +134,7 @@ func loadGTK() error {
 		r(&webkit_javascript_result_get_js_value, wk, "webkit_javascript_result_get_js_value")
 	}
 	r(&jsc_value_to_string, jsc, "jsc_value_to_string")
+	loadClip(gtk)
 	return nil
 }
 

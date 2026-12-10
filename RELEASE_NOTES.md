@@ -1,3 +1,29 @@
+# Reactio Draw 1.16.4
+
+## Changed
+
+- **η bonds from any atom, to any multiple bond:** the bond tool dragged from an atom or a label to the middle of a multiple bond (double, triple, quadruple, delocalized or aromatic) ends there as an η2 bond. *η bond* in the right-click menu also takes the generic M, a label holding a metal (Fe(CO)3), a metal written as a text with the Text tool (it becomes a label atom; a right-click on the text opens the menu too), or any one atom bonded to none of the other selected atoms.
+- **η bonds drawn as you would on paper:** a multiple bond pressed in its middle with the bond tool and let go on a metal makes the η2 bond the other way round; a bond dragged from a metal to the centre of an alkene and the carbon next to it is η3.
+- **η3 allyl** is drawn as in print, its two bonds single with an arc inside and a gap before the metal's bond; right-click switches it to two dashed (delocalized) bonds and back. Each carbon keeps its H, so the formula stays as drawn.
+- **η4 dienes:** a bond dragged from a metal to the centre of a cis diene is η4, drawn with an arc inside its three bonds at one distance from each; the right-click menu shows it as two η2 bonds instead and back.
+- **Bridges and agostic bonds:** a halide or an H already bonded once, bonded to a metal (μ-Cl, μ-H, a halocarbon), and a dashed bond from a metal to a C–H (agostic) count as dative, so no charge or valence mark appears.
+- **Any text takes a bond:** a bond started or ended on a one-line text (M, a ligand's name) turns it into a label atom.
+- **Dative arrows to a metal:** the Dative tool on a metal's bond draws the arrow to the metal, from the donor or from an η ligand's centre.
+- **Ligands bound through a lone pair:** a bond from a metal to the N of pyridine, the O of THF, the S of Me2S or the P of a phosphine counts as dative (drawn as a plain line), so the donor keeps its H and gets no charge or valence mark.
+- **A text that is an element** (Rh, Fe, Li+) becomes that element's atom when a bond starts on it, as if placed from the periodic table; Pr, Ac, Ts and other abbreviations stay labels.
+- **File → Export as → Figure for LaTeX** saves the .pdf, the .tex and the drawing straight into a folder you pick, no unzipping (in the apps and in Chrome and Edge; other browsers still get one .zip).
+- **Settings → Hotkeys** lists every command, the new ones too: η bond, allyl style, quadruple and dative bonds, element up, electron pair, equals sign, subscript and superscript, and the template commands.
+
+## Fixed
+
+- **An η2 bond to the middle of a C=C** is no longer marked as an atom lying on a bond it does not belong to.
+- **A Cp ring drawn with single bonds and a circle (the J key's ferrocene) saved as CDXML or CDX** keeps its five H: it opened as C5H9 before.
+- **A Ctrl-drag copy of an η complex** (an allyl, a Cp, an alkene on its metal) keeps its own η point: the copied metal's bond ran back to the first complex.
+- **Bonds to a two-letter element** (Pd, Fe, Cl) keep their gap when they run off to the side: they touched the second letter.
+- **Clean Up of a chelate on M** (the letter M for any metal) lays M out as a metal: its bonds may be longer than the others, so the chelate rings are no longer squeezed.
+- **M (any metal)** is a placeholder like R: no longer drawn red with a dashed frame as an unrecognized label.
+- **Copy for LaTeX in the Linux app** puts the figure on the clipboard (through GTK, so under X11 and Wayland alike): it always answered that the clipboard could not be written.
+
 # Reactio Draw 1.16.3
 
 ## Added

@@ -19,6 +19,8 @@ type request struct {
 	Msg  string `json:"msg"`
 	Path string `json:"path"`
 	URL  string `json:"url"`
+	HTML string `json:"html"`
+	Text string `json:"text"`
 }
 
 func reply(id string, v interface{}) {
@@ -219,6 +221,9 @@ func handle(s string) {
 	case "log":
 		logf("page: %s", r.Msg)
 		reply(r.ID, map[string]interface{}{"ok": true})
+	case "cliphtml":
+		/* Copy for LaTeX: the editable-figure manifest as HTML and the line that includes the figure as plain text */
+		reply(r.ID, map[string]interface{}{"ok": clipSet(r.HTML, r.Text)})
 	case "clipown":
 		/* no Word objects on the Linux clipboard: the page pastes from its own clipboard data */
 		reply(r.ID, map[string]interface{}{})

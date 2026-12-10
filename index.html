@@ -4515,7 +4515,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.16.3';
+  const RD_VERSION = '1.16.4';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -5217,6 +5217,16 @@ function kdOf(st) {
   /* a dative bond: drawn as an arrow (stereo 'dative'), or one drawn as a wedge or hash that a file marks as dative (dat) */
   const isDative = b => b.stereo === 'dative' || !!b.dat;
   const usedVal = a => bondsOf(a).reduce((s, b) => s + (isDative(b) ? 0 : b.stereo === 'deloc' || b.ar ? 1.5 : b.order), 0);
+  /* the hydrogens an atom's bonds alone give it (what a program reading the file counts), its own count set aside */
+  function hFromBonds(a) {
+    const k = a.hExp;
+    delete a.hExp;
+    try {
+      return implicitH(a);
+    } finally {
+      if (k !== undefined) a.hExp = k;
+    }
+  }
   function implicitH(a) {
     if (a.multi) return 0;
     if (a.label) return 0;
@@ -5759,6 +5769,8 @@ function kdOf(st) {
   }
   /* the metal of such a label (Co for Co(CO)3), so Clean Up lays its atom out as a metal */
   function labMetalEl(a) {
+    /* M, a metal of any kind: laid out as a metal too (its bonds spread round it, chelate rings not squeezed) */
+    if (a.label === 'M') return 'Pd';
     const c = a.label && labMetalF(a.label);
     return c ? Object.keys(c).find(e => !NONMET.has(e)) : null;
   }
@@ -5777,7 +5789,8 @@ function kdOf(st) {
       .reduce((s, b) => s + (b.stereo === 'deloc' || b.ar ? 1.5 : b.order), 0);
   }
   function labCountsOK(a) {
-    return (labFormula(a.label) && bondsOf(a).length <= 1) || !!labMetalF(a.label) || genericLab(a.label);
+    /* M (M1, M'): a metal of any kind, a placeholder like R, not an unrecognized label */
+    return (labFormula(a.label) && bondsOf(a).length <= 1) || !!labMetalF(a.label) || genericLab(a.label) || /^M\d*['′]*$/.test(a.label || '');
   }
   /* a generic group (R, R1, R', Ar, Alk, X, OR2, CO2R, BAlk2…): a placeholder, not an error, though it has no formula or mass */
   function genericLab(t) {
@@ -13167,6 +13180,42 @@ function kdOf(st) {
         best = { x: cx, y: cy, ring: S, d, whole: !!ring };
       }
     }
+    /* the middle of a multiple bond: double, triple, quadruple, 1.5, delocalized or aromatic (an alkene, an alkyne, an
+       arene's C=C): η2, from any atom or label */
+    for (const b of mol.bonds) {
+      const multiple = b.order >= 1.5 || b.stereo === 'deloc' || b.ar;
+      if (!multiple || b.a === (from && from.id) || b.b === (from && from.id)) continue;
+      const A = atomById(b.a),
+        B = atomById(b.b);
+      if (!A || !B || A.multi || B.multi) continue;
+      const cx = (A.x + B.x) / 2,
+        cy = (A.y + B.y) / 2,
+        d = Math.hypot(p.x - cx, p.y - cy);
+      if (d < L * 0.22 && (!best || d < best.d)) best = { x: cx, y: cy, ring: [A, B], d, whole: false };
+      /* the centre of a diene: this double bond, the single bond next to it and another double bond (η4) */
+      for (const [X, Y] of [[A, B], [B, A]])
+        for (const Z of neighbors(Y)) {
+          if (Z === X || Z.multi) continue;
+          for (const W of neighbors(Z)) {
+            const bw = bondBetween(Z, W);
+            if (W === Y || W === X || W.multi || !bw || !(bw.order >= 2) || bondBetween(X, W) || bondBetween(X, Z) || bondBetween(Y, W)) continue;
+            if ([X, Y, Z, W].includes(from)) continue;
+            const qx = (X.x + Y.x + Z.x + W.x) / 4,
+              qy = (X.y + Y.y + Z.y + W.y) / 4,
+              dq = Math.hypot(p.x - qx, p.y - qy);
+            if (dq < L * 0.2 && (!best || dq < best.d)) best = { x: qx, y: qy, ring: [X, Y, Z, W], d: dq, whole: false };
+          }
+        }
+      /* the centre of an allyl: the double bond and an atom next to it (η3) */
+      for (const [X, Y] of [[A, B], [B, A]])
+        for (const Z of neighbors(Y)) {
+          if (Z === X || Z.multi || Z === from || bondBetween(Z, X)) continue;
+          const zx = (X.x + Y.x + Z.x) / 3,
+            zy = (X.y + Y.y + Z.y) / 3,
+            dz = Math.hypot(p.x - zx, p.y - zy);
+          if (dz < L * 0.18 && (!best || dz < best.d)) best = { x: zx, y: zy, ring: [X, Y, Z], d: dz, whole: false };
+        }
+    }
     return best;
   }
   /* the centre point of an η ligand (made once, then found again): a ring (η5, η6…) or any set of atoms (an alkene η2,
@@ -13176,6 +13225,35 @@ function kdOf(st) {
       key = [...ids].sort((x, y) => x - y).join(',');
     let m = mol.atoms.find(q => q.multi && [...q.multi].sort((x, y) => x - y).join(',') === key);
     if (!m) {
+      /* an η3 allyl is drawn with single bonds and an arc: a double bond among its atoms becomes single, each atom keeping
+         the H it had, so the formula stays as drawn */
+      const al = rc.whole === false && allylMiddle(rc.ring);
+      if (al) {
+        const AB = al.chain.slice(1).map((q, i) => bondBetween(al.chain[i], q)),
+          H = rc.ring.map(q => [q, implicitH(q)]);
+        for (const b of AB)
+          if (b && b.order > 1) {
+            b.order = 1;
+            b.stereo = null;
+          }
+        /* a radical drawn on an end carbon (the allyl radical) is the electron the metal takes: no dot is left */
+        for (const [q, h] of H)
+          if (!q.label) {
+            delete q.rad;
+            q.hExp = h;
+            q.hUsed = usedVal(q);
+          }
+      }
+      /* a whole ring drawn with double bonds (a cyclopentadiene, a Kekulé benzene) bound η5 or η6: its bonds single and its
+         own circle drawn, as in print */
+      if (rc.whole !== false && molRings(rc.ring).some(r => r.length === rc.ring.length)) {
+        const inR = new Set(ids);
+        for (const b of mol.bonds)
+          if (inR.has(b.a) && inR.has(b.b) && (b.order > 1 || b.stereo === 'deloc')) {
+            b.order = 1;
+            b.stereo = null;
+          }
+      }
       m = newAtom(rc.x, rc.y, 'C');
       m.multi = ids;
       const inRing = new Set(ids);
@@ -14358,6 +14436,19 @@ function kdOf(st) {
     return Math.abs(k - 1) < 0.15 ? 1 : k;
   };
   const trimOf = a => labPx(a) * 0.45 + STYo(a).margin;
+  /* a two-letter element (Pd, Fe, Cl) is wider than the circle of trimOf: a bond toward its side stops at its letters' box
+     (as wide as the letters, as tall as a capital), so it keeps its gap; one letter, a label or a group: trimOf as before */
+  const trimBox = (a, ux, uy) => {
+    const t = trimOf(a);
+    if (a.label || !a.el || a.el.length !== 2 || a.esr) return t;
+    const K = labK(a),
+      hw = (measureW(atomFont(a, 15 * K), a.el) || a.el.length * 9.4 * K) / 2,
+      hh = 5.5 * K,
+      ax = Math.abs(ux),
+      ay = Math.abs(uy),
+      b = Math.min(ax > 1e-6 ? hw / ax : 1e9, ay > 1e-6 ? hh / ay : 1e9) + STYo(a).margin;
+    return Math.max(t, b);
+  };
   /* rich text: _{…} subscript, ^{…} superscript, \b{…} bold, \i{…} italic, \u{…} underline, \f[Font]{…} a font, for any characters
    (marks nest); new lines. plainText drops the marks, richRuns splits a line into runs with their styles */
   /* \c[#e8251f]{…} (or \c{#e8251f}{…}) colours the characters */
@@ -14666,6 +14757,9 @@ function kdOf(st) {
   };
   /* a text that counts as a compound, and the label it becomes when a bond is drawn to it (its styles kept); such a label (a.fl) is counted by its formula */
   const chemTxt = t => !!t && !t.nochem && !!textCounts(t);
+  /* a text a bond may start or end on: any text of one line (the metal M, PF6−, Pd(PPh3)4, a group written by hand); it
+     becomes an atom with that label */
+  const bondTxt = t => !!t && !!plainText(t.text).trim() && !/\n/.test(plainText(t.text).trim());
   /* a reagent written as text, as a SMILES: a known name first (nBuLi, TMSCl, AIBN, K2CO3, the Beilstein reagent list), then an
    organometallic written as groups + metal + halide or H (MeMgBr, iPrMgCl, PhLi, Me2CuLi, Et2Zn, Bu3B): every group and halide
    bonded to the metal, a number after a group meaning that many of it, a second metal bonded to the first */
@@ -14745,9 +14839,26 @@ function kdOf(st) {
       (br.length ? br[br.length - 1] : '')
     );
   }
+  /* a text that is one element, with a charge or none (Rh, Fe, Li+, Cl−): its match [all, symbol, sign, number]; null for
+     anything else, an abbreviation that is also an element's symbol (Pr, Ac, Ts) or Th (2-thienyl) */
+  function elementText(plain) {
+    const em = /^([A-Z][a-z]?)(?:([+\-−])(\d*))?$/.exec(plain);
+    return em && em[1] in AW && em[1] !== 'Th' && !(em[1] in NICK) ? em : null;
+  }
   function textToAtom(t) {
     const a = newAtom(t.x + 6, t.y, 'C'),
-      plain = plainText(t.text).trim();
+      plain = plainText(t.text).trim(),
+      /* an element written as text (Rh, Fe, Li+, Cl−): the element itself, as from the periodic table, not a label (Th
+         stays a label: chemists write it for 2-thienyl) */
+      em = elementText(plain);
+    if (em) {
+      setEl(a, em[1]);
+      if (em[2]) a.chg = (em[2] === '+' ? 1 : -1) * (em[3] ? +em[3] : 1);
+      a.y = t.y - 5.3 * labK(a);
+      mol.texts.splice(mol.texts.indexOf(t), 1);
+      if (typeof selTxt !== 'undefined') selTxt.delete(t.id);
+      return a;
+    }
     setLabel(a, plain);
     a.fl = 1;
     const st = markupStyles(t.text);
@@ -14865,12 +14976,30 @@ function kdOf(st) {
   function addBond(a, b) {
     if (a === b) return null;
     let bd = bondBetween(a, b);
+    const dn = bd ? null : donorTo(a, b);
     if (!bd) {
       bd = { id: mol.next++, a: a.id, b: b.id, order: 1, stereo: null };
       mol.bonds.push(bd);
     }
     applyBondType(bd, a);
+    /* a ligand bound through a lone pair (pyridine's N, THF's O, Me2S, PPh3), a bridge (μ-Cl, μ-H: its second metal) or
+       an agostic C–H (often drawn dashed): drawn as it is but counted as dative, so the donor keeps its H and draws no
+       valence warning; the donor is its first atom, as for a dative arrow */
+    if (dn && bd.order === 1 && (!bd.stereo || bd.stereo === 'dash')) {
+      bd.dat = 1;
+      if (bd.a !== dn.id) [bd.a, bd.b] = [bd.b, bd.a];
+    }
     return bd;
+  }
+  /* the donor of a bond about to be drawn between a metal (an element, M or a metal label) and an N, O, S, P, As, Se, Sb,
+     Te, halogen or H that has no free valence left (a lone pair, or a bond's pair, is what it gives); null otherwise */
+  const DONOR_EL = new Set(['N', 'O', 'S', 'P', 'As', 'Se', 'Sb', 'Te', 'F', 'Cl', 'Br', 'I', 'H']);
+  const NONMETAL_EL = new Set(['H', 'He', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Si', 'P', 'S', 'Cl', 'Ar', 'As', 'Se', 'Br', 'Kr', 'Te', 'I', 'Xe', 'At', 'Rn']);
+  const isMetalAtom = q => !!q && !q.multi && (q.label ? q.label === 'M' || !!labMetalF(q.label) : !NONMETAL_EL.has(q.el));
+  function donorTo(a, b) {
+    for (const [d, m] of [[a, b], [b, a]])
+      if (d && !d.label && !d.multi && DONOR_EL.has(d.el) && isMetalAtom(m) && bondsOf(d).length && freeVal(d) <= 0) return d;
+    return null;
   }
   /* Contract Labels, the way back from Expand Label: a group hanging off one single bond whose atoms are exactly a known
    abbreviation becomes that label on its first atom (the bigger groups first, so CO2Et wins over OEt). Ring bonds match
@@ -16167,6 +16296,137 @@ function kdOf(st) {
     if ((mol.rings || []).some(r => r.ids.every(id => ids.has(id)))) return false;
     return !mol.bonds.some(b => ids.has(b.a) && ids.has(b.b) && (b.order > 1 || b.stereo === 'deloc'));
   }
+  /* a metal's bond to an η4 diene shown as two η2 bonds (drawn as those two, not as itself) */
+  const eta2Pair = b => {
+    const A = atomById(b.a),
+      B = atomById(b.b);
+    return !!((A && A.multi && A.allylSty === 'eta2') || (B && B.multi && B.allylSty === 'eta2'));
+  };
+  /* an η point on a whole ring (η5 Cp, η6 arene, a 3-membered ring included): its bond runs into the ring, no gap */
+  function hapWholeRing(m) {
+    const R = m.multi.map(atomById).filter(Boolean);
+    return R.length >= 3 && molRings(R).some(r => r.length === R.length);
+  }
+  /* an open chain of η ligand atoms: an η3 allyl (three) or an η4 diene (four), each bonded to the next and to no other of
+     them; { chain, A (one end), C (the other end), B (the middle: the allyl's middle atom, the point between a diene's
+     inner atoms) }, null otherwise */
+  function allylMiddle(R) {
+    if (R.length !== 3 && R.length !== 4) return null;
+    const bd = (p, q) => !!bondBetween(p, q);
+    const ends = R.filter(q => R.filter(o => o !== q && bd(q, o)).length === 1);
+    if (ends.length !== 2) return null;
+    const chain = [ends[0]];
+    while (chain.length < R.length) {
+      const nx = R.filter(o => !chain.includes(o) && bd(chain[chain.length - 1], o));
+      if (nx.length !== 1) return null;
+      chain.push(nx[0]);
+    }
+    /* no bond across the chain (a ring) */
+    for (let i = 0; i < chain.length; i++) for (let j = i + 2; j < chain.length; j++) if (bd(chain[i], chain[j])) return null;
+    const B =
+      chain.length === 3 ? chain[1] : { x: (chain[1].x + chain[2].x) / 2, y: (chain[1].y + chain[2].y) / 2, z: chain[1].z };
+    return { chain, A: chain[0], B, C: chain[chain.length - 1] };
+  }
+  /* the η point of the η3 allyl an atom belongs to: one of its three atoms, the point itself, or the metal bonded to it */
+  function allylOf(a) {
+    return (
+      mol.atoms.find(
+        m =>
+          m.multi &&
+          (m === a || m.multi.includes(a.id) || bondBetween(a, m)) &&
+          allylMiddle(m.multi.map(atomById).filter(Boolean))
+      ) || null
+    );
+  }
+  /* an η3 allyl drawn with an arc ('arc', the default) or with its two bonds dashed on the inside ('dash'); the atoms keep
+     their H */
+  function allylStyle(m, sty) {
+    const R = m.multi.map(atomById).filter(Boolean),
+      k = allylMiddle(R);
+    if (!k) return;
+    const H = R.map(q => [q, implicitH(q)]),
+      bs = k.chain.slice(1).map((q, i) => bondBetween(k.chain[i], q));
+    bs.forEach((b, i) => {
+      if (!b) return;
+      /* an η4 diene shown as two η2 bonds: its two outer bonds double again */
+      b.order = sty === 'eta2' && i !== 1 ? 2 : 1;
+      if (sty === 'dash') b.stereo = 'deloc';
+      else if (b.stereo === 'deloc') b.stereo = null;
+    });
+    if (sty === 'dash' || sty === 'eta2') m.allylSty = sty;
+    else delete m.allylSty;
+    for (const [q, h] of H)
+      if (!q.label) {
+        q.hExp = h;
+        q.hUsed = usedVal(q);
+      }
+  }
+  /* the arc of an η3 allyl, as an SVG path: from near one end carbon to near the other, through the η point (where the
+     metal's bond ends), on the inner side of the zigzag; null for anything else or a drawing in 3D */
+  function hapAllylArc(m, R) {
+    const k = allylMiddle(R);
+    if (!k || m.allylSty || R.some(q => q.z !== undefined)) return null;
+    /* as in print: the arc well inside the zigzag, its ends a little in from the end carbons and a little beyond the
+       line joining them, its top at the η point (the allyl's centre), where the metal's bond stops short of it (hapGap) */
+    if (k.chain.length === 4) return hapDieneArc(m, k.chain);
+    const { A, B, C } = k,
+      mx = (A.x + C.x) / 2,
+      my = (A.y + C.y) / 2,
+      h = Math.hypot(mx - B.x, my - B.y) || 1,
+      nx = (mx - B.x) / h,
+      ny = (my - B.y) / h,
+      end = (X, Y) => ({ x: X.x + (Y.x - X.x) * 0.155 + nx * h * 0.16, y: X.y + (Y.y - X.y) * 0.155 + ny * h * 0.16 }),
+      P = end(A, C),
+      Q = end(C, A),
+      c = { x: 2 * m.x - (P.x + Q.x) / 2, y: 2 * m.y - (P.y + Q.y) / 2 },
+      f = v => v.toFixed(2);
+    return `M${f(P.x)} ${f(P.y)}Q${f(c.x)} ${f(c.y)} ${f(Q.x)} ${f(Q.y)}`;
+  }
+  /* the arc of an η4 diene: inside its three bonds, at one distance from each, as in print: parallel to the first bond,
+     round the corner, parallel to the middle bond, round the other corner and parallel to the last bond */
+  function hapDieneArc(m, ch) {
+    const [A, B, C, D] = ch,
+      cx = (A.x + B.x + C.x + D.x) / 4,
+      cy = (A.y + B.y + C.y + D.y) / 4,
+      unit = (x, y) => {
+        const l = Math.hypot(x, y) || 1;
+        return [x / l, y / l];
+      },
+      /* the normal of a bond pointing into the diene (toward its centre) */
+      inward = (P, Q) => {
+        let [nx, ny] = unit(-(Q.y - P.y), Q.x - P.x);
+        if ((cx - P.x) * nx + (cy - P.y) * ny < 0) [nx, ny] = [-nx, -ny];
+        return [nx, ny];
+      },
+      Lb = Math.hypot(C.x - B.x, C.y - B.y) || 1,
+      d = Lb * 0.22,
+      n1 = inward(A, B),
+      n2 = inward(B, C),
+      n3 = inward(C, D),
+      /* a corner of the line drawn at distance d inside two bonds that meet at X */
+      corner = (X, a, b) => {
+        const k = d / (1 + a[0] * b[0] + a[1] * b[1] || 1);
+        return { x: X.x + (a[0] + b[0]) * k, y: X.y + (a[1] + b[1]) * k };
+      },
+      Bp = corner(B, n1, n2),
+      Cp = corner(C, n2, n3),
+      P = { x: A.x + (B.x - A.x) * 0.06 + n1[0] * d, y: A.y + (B.y - A.y) * 0.06 + n1[1] * d },
+      Q = { x: D.x + (C.x - D.x) * 0.06 + n3[0] * d, y: D.y + (C.y - D.y) * 0.06 + n3[1] * d },
+      mid = Math.hypot(Cp.x - Bp.x, Cp.y - Bp.y),
+      rr = Math.min(mid * 0.5, Math.hypot(Bp.x - P.x, Bp.y - P.y) * 0.6, Math.hypot(Cp.x - Q.x, Cp.y - Q.y) * 0.6),
+      toward = (X, Y, r) => {
+        const [ux, uy] = unit(Y.x - X.x, Y.y - X.y);
+        return { x: X.x + ux * r, y: X.y + uy * r };
+      },
+      b1 = toward(Bp, P, rr),
+      b2 = toward(Bp, Cp, rr),
+      c1 = toward(Cp, Bp, rr),
+      c2 = toward(Cp, Q, rr),
+      f = v => v.toFixed(2),
+      pt = p => f(p.x) + ' ' + f(p.y);
+    if (!(mid > 1)) return null;
+    return `M${pt(P)}L${pt(b1)}Q${pt(Bp)} ${pt(b2)}L${pt(c1)}Q${pt(Cp)} ${pt(c2)}L${pt(Q)}`;
+  }
   /* the ellipse drawn inside an η-ring, in the ring's own plane (a circle when the ring lies flat): 48 points on the page */
   function hapEllipse(m, R) {
     const z = q => (q.z === undefined ? 0 : q.z),
@@ -16908,6 +17168,8 @@ function kdOf(st) {
     if (NWBACK.size) s += newmanCircles();
     for (const b1 of bOrder) {
       if (V3S && V3S.ids.has(b1.a) && V3S.ids.has(b1.b)) continue;
+      /* an η4 diene shown as two η2 bonds: the metal's bond to its centre is drawn as two bonds (below), not itself */
+      if (eta2Pair(b1)) continue;
       if (NWAX.size && NWAX.has(b1.id)) continue;
       /* a horizontal bond of a Fischer cross: a plain line (its wedge, toward the viewer, is what the cross means) */
       /* and a bond up or down from a Haworth ring: a plain line too (its wedge or hash, toward or away from the viewer) */
@@ -16951,8 +17213,48 @@ function kdOf(st) {
         }
         /* the allene's dot sits in a small break: both double bonds stop short of it */
         const dotGap = o => (!o.noDot && !labeled(o) && isAlleneC(o) ? bw * 4.2 : 0);
-        let t1 = labeled(A) ? trimOf(A) : dotGap(A),
-          t2 = labeled(B) ? trimOf(B) : dotGap(B);
+        /* an η2 or η3 point (the middle of a C=C, the centre of an allyl): the metal's bond stops short of it, a gap before
+           the double bond or the allyl's arc, as in print */
+        const hapGap = (o, q) => {
+          if (!o.multi || o.multi.length > 4 || hapWholeRing(o)) return 0;
+          const g = Math.min(l * 0.3, 7 * (o.ss || 1));
+          /* an η4 diene drawn with its arc: the arc lies between the diene's centre and its middle bond, so a bond from the
+             metal on the open side runs on past the centre and stops the same gap short of the arc */
+          if (o.multi.length === 4 && !o.allylSty) {
+            const k4 = allylMiddle(o.multi.map(atomById).filter(Boolean));
+            if (k4) {
+              const [, B4, C4] = k4.chain,
+                ex = C4.x - B4.x,
+                ey = C4.y - B4.y,
+                el = Math.hypot(ex, ey) || 1;
+              let nx = -ey / el,
+                ny = ex / el;
+              if ((o.x - B4.x) * nx + (o.y - B4.y) * ny < 0) [nx, ny] = [-nx, -ny];
+              const hm = (o.x - B4.x) * nx + (o.y - B4.y) * ny,
+                ql = Math.hypot(q.x - o.x, q.y - o.y) || 1,
+                cs = ((q.x - o.x) * nx + (q.y - o.y) * ny) / ql;
+              if (cs > 0.3) return g - (hm - el * 0.22) / cs;
+            }
+            return g;
+          }
+          if (o.multi.length !== 2) return g;
+          /* η2 to a double or triple bond: the gap is counted from its outer line on the metal's side, which lies off the
+             bond's middle (a triple bond's outer line at a full spacing) */
+          const P1 = atomById(o.multi[0]),
+            P2 = atomById(o.multi[1]),
+            bd = P1 && P2 && bondBetween(P1, P2);
+          if (!bd) return g;
+          const k = bd.order >= 4 ? 1.5 : bd.order >= 2 || bd.stereo === 'deloc' || bd.ar ? 1 : 0;
+          if (!k) return g;
+          const ex = P2.x - P1.x,
+            ey = P2.y - P1.y,
+            el = Math.hypot(ex, ey) || 1,
+            ql = Math.hypot(q.x - o.x, q.y - o.y) || 1,
+            sn = Math.abs(((q.x - o.x) * -ey + (q.y - o.y) * ex) / (el * ql));
+          return Math.min(l * 0.45, (k * st.dbl) / Math.max(sn, 0.35) + g * 0.8);
+        };
+        let t1 = labeled(A) ? trimBox(A, ux, uy) : A.multi ? hapGap(A, B) : dotGap(A),
+          t2 = labeled(B) ? trimBox(B, ux, uy) : B.multi ? hapGap(B, A) : dotGap(B);
         if (NWBACK.size) {
           const qa = NWBACK.get(A.id),
             qb = NWBACK.get(B.id);
@@ -17479,6 +17781,37 @@ function kdOf(st) {
     for (const m of mol.atoms) {
       if (!m.multi || m.noRing || (V3S && V3S.ids.has(m.id))) continue;
       const R = m.multi.map(id => atomById(id)).filter(Boolean);
+      /* an η3 allyl (three atoms in a chain, flat): the zigzag with an arc inside it through the bond's end, as it is drawn
+         in print */
+      /* an η4 diene shown as two η2 bonds: a bond from the metal to the middle of each double bond, stopping short of it */
+      if (m.allylSty === 'eta2') {
+        const k = allylMiddle(R);
+        if (k)
+          for (const f of mol.bonds) {
+            if (f.a !== m.id && f.b !== m.id) continue;
+            const Q = atomById(f.a === m.id ? f.b : f.a);
+            if (!Q) continue;
+            for (const [X, Y] of [[k.chain[0], k.chain[1]], [k.chain[2], k.chain[3]]]) {
+              const mx = (X.x + Y.x) / 2,
+                my = (X.y + Y.y) / 2,
+                l = Math.hypot(mx - Q.x, my - Q.y) || 1,
+                ux = (mx - Q.x) / l,
+                uy = (my - Q.y) / l,
+                ex = Y.x - X.x,
+                ey = Y.y - X.y,
+                sn = Math.abs((ux * -ey + uy * ex) / (Math.hypot(ex, ey) || 1)),
+                t0 = labeled(Q) ? trimOf(Q) : 0,
+                t1 = Math.min(l * 0.45, STY().dbl / Math.max(sn, 0.35) + 5);
+              s += `<line x1="${(Q.x + ux * t0).toFixed(2)}" y1="${(Q.y + uy * t0).toFixed(2)}" x2="${(mx - ux * t1).toFixed(2)}" y2="${(my - uy * t1).toFixed(2)}" style="stroke:${Q.col || 'var(--ink)'}" stroke-width="${lwOf(f)}" stroke-linecap="round"/>`;
+            }
+          }
+        continue;
+      }
+      const arc = hapAllylArc(m, R);
+      if (arc) {
+        s += `<path d="${arc}" fill="none" style="stroke:${R[0].col || 'var(--ink)'}" stroke-width="${docLW()}" stroke-linecap="round"/>`;
+        continue;
+      }
       if (R.length < 3 || !hapOwnCircle(m, R)) continue;
       const pts = hapEllipse(m, R).map(q => `${q.x.toFixed(2)},${q.y.toFixed(2)}`);
       s += hapCircle(m, `<polygon points="${pts.join(' ')}" fill="none" style="stroke:${R[0].col || 'var(--ink)'}" stroke-width="${docLW()}"/>`);
@@ -22229,11 +22562,12 @@ function kdOf(st) {
             }
       }
     }
-    /* 2 an atom lying on a bond it does not belong to */
+    /* 2 an atom lying on a bond it does not belong to (an η bond, to the centre of its ligand atoms, runs close to them by
+       design and is left out) */
     for (const b of mol.bonds) {
       const p = atomById(b.a),
         q = atomById(b.b);
-      if (!p || !q || p.z !== undefined || q.z !== undefined) continue;
+      if (!p || !q || p.z !== undefined || q.z !== undefined || p.multi || q.multi) continue;
       const dx = q.x - p.x,
         dy = q.y - p.y,
         l2 = dx * dx + dy * dy;
@@ -24222,6 +24556,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (ovlLastWW > 0) nt.ww = ovlLastWW;
         if (p.cx !== undefined) nt.x = p.cx - textW(nt) / 2;
         mol.texts.push(nt);
+        /* an element typed on its own (Fe, Rh, Li+) is that element's atom, as from the periodic table (over an arrow the
+           scheme's grid reads it as a reagent all the same) */
+        if (!hint && (elementText(plainText(s)) || plainText(s) === 'M')) {
+          textToAtom(nt);
+          commit();
+          return;
+        }
         if (hint && !textCounts(nt))
           setTimeout(
             () =>
@@ -26192,7 +26533,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
     }
     /* a text counted as a compound (PF6−, Pd(PPh3)4, a reagent written as text) becomes a label when a bond starts on it: it takes bonds like any substituent */
-    if ((tool === 'bond' || tool === 'chain') && h && h.text && chemTxt(h.text)) {
+    if ((tool === 'bond' || tool === 'chain') && h && h.text && bondTxt(h.text)) {
       e.preventDefault();
       snap();
       const a = textToAtom(h.text);
@@ -26455,6 +26796,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       if (drag.mode === 'press') {
         const h = drag.h;
+        if (h.bond && tool === 'bond') drag.fromBond = h.bond;
         drag.orig = h.bond
           ? { atoms: [atomById(h.bond.a), atomById(h.bond.b)].map(a => [a, a.x, a.y]), arrows: [], texts: [] }
           : h.arrow
@@ -26723,11 +27065,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         drag.hapP0 = drag.p0;
         drag.p0 = { x: drag.hapFrom.x, y: drag.hapFrom.y };
       }
-      const t = drag.orbTip ? null : findAtom(p, 14, drag.start);
+      let t = drag.orbTip ? null : findAtom(p, 14, drag.start);
       let end;
-      drag.ringC = !drag.orbTip && !t && drag.start ? ringCentreNear(p, drag.start) : null;
+      /* an η centre near the pointer wins over an atom when the pointer is clearly nearer to it (an allyl's centre lies
+         close to its middle carbon) */
+      const rc = !drag.orbTip && drag.start ? ringCentreNear(p, drag.start) : null;
+      if (t && rc && rc.d < 0.6 * Math.hypot(p.x - t.x, p.y - t.y)) t = null;
+      drag.ringC = !t ? rc : null;
+      /* over a text that takes bonds (the metal M, PF6−): the bond ends on it, and it becomes an atom when let go */
+      const tt = !drag.orbTip && !t && !drag.ringC ? findText(p) : null;
+      drag.endTxt = tt && bondTxt(tt) ? tt : null;
       if (drag.orbTip) end = orbTipNear(p, 12, drag.orbTip) || { x: p.x, y: p.y };
       else if (t) end = t;
+      else if (drag.endTxt) end = { x: drag.endTxt.x + 6, y: drag.endTxt.y - tSize(drag.endTxt) / 3 };
       else if (drag.ringC) end = { x: drag.ringC.x, y: drag.ringC.y };
       else if (freeBond || e.altKey) end = { x: p.x, y: p.y };
       else {
@@ -26995,6 +27345,36 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       syncStyle();
       return;
     }
+    /* a multiple bond pressed in its middle with the bond tool and let go on an atom (a metal) or a metal written as text:
+       not a move, an η2 bond from that atom to the middle of the bond */
+    if (d.mode === 'move' && d.moved && d.fromBond && d.orig) {
+      const fb = d.fromBond,
+        A = atomById(fb.a),
+        B = atomById(fb.b),
+        O = new Map(d.orig.atoms.map(([a, x, y]) => [a, [x, y]])),
+        oa = O.get(A),
+        ob = O.get(B);
+      if (A && B && oa && ob && (fb.order >= 1.5 || fb.stereo === 'deloc' || fb.ar)) {
+        const mx = (oa[0] + ob[0]) / 2,
+          my = (oa[1] + ob[1]) / 2,
+          q = pt(ev);
+        if (Math.hypot(d.p0.x - mx, d.p0.y - my) < L * 0.3) {
+          let t = mol.atoms.find(a => a !== A && a !== B && !a.multi && Math.hypot(a.x - q.x, a.y - q.y) < 12);
+          const tx = !t && findText(q);
+          if (t || (tx && bondTxt(tx))) {
+            for (const [a, [x, y]] of O) {
+              a.x = x;
+              a.y = y;
+            }
+            if (!t) t = textToAtom(tx);
+            hapBondTo(t, { x: mx, y: my, ring: [A, B], whole: false });
+            commit();
+            toast('η2 bond: ' + (t.label || t.el) + ' to the middle of the bond');
+            return;
+          }
+        }
+      }
+    }
     if (d.mode === 'move' || d.mode === 'rot') {
       drawGuides(null);
       /* a dragged lone pair or electron let go in a lobe goes into it (and along it, where it was let go); elsewhere, or
@@ -27058,6 +27438,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           } else {
             b.order = 1;
             b.stereo = curBond;
+            /* an arrow to a metal: from the ligand (its donor atom, or the centre of an η ligand) to the metal */
+            if (curBond === 'dative') {
+              const P = atomById(b.a),
+                Q = atomById(b.b),
+                toB = Q.multi ? false : P.multi ? true : isMetalAtom(Q) && !isMetalAtom(P) ? true : isMetalAtom(P) && !isMetalAtom(Q) ? false : true;
+              if (!toB) [b.a, b.b] = [b.b, b.a];
+            }
           }
         } else {
           const o = +curBond;
@@ -27243,7 +27630,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           t =
             d.target ||
             findAtom(d.end, 10, st) ||
-            (tx && chemTxt(tx) && textToAtom(tx)) ||
+            (d.endTxt && mol.texts.includes(d.endTxt) && textToAtom(d.endTxt)) ||
+            (tx && bondTxt(tx) && textToAtom(tx)) ||
             newAtom(d.end.x, d.end.y, 'C');
         const ex = bondBetween(st, t);
         /* joining two atoms that are already bonded raises the bond order (1 → 2 → 3 → 1) */
@@ -27690,7 +28078,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ['cmd:saveAs', 'Save as…', 'Ctrl+Shift+KeyS'],
       ['cmd:delSel', 'Delete selection', ''],
       ['rplus', 'Reaction plus', ''],
-      ['cmd:palette', 'Find a command (command palette)', 'Ctrl+KeyK']
+      ['cmd:palette', 'Find a command (command palette)', 'Ctrl+KeyK'],
+      ['cmd:etaBond', 'η bond: the selected metal to the centre of the other selected atoms', ''],
+      ['cmd:allylSty', 'η3 allyl or η4 diene: switch between the arc and dashed bonds (two η2 bonds)', ''],
+      ['bondQuad', 'Quadruple bond tool', ''],
+      ['bondDative', 'Dative bond tool', ''],
+      ['elUp', 'Electron with its spin ↿', ''],
+      ['elPair', 'Paired electrons ↿⇂', ''],
+      ['eqSign', 'Equivalence sign ≡', ''],
+      ['richSub', 'Subscript (while editing a text)', ''],
+      ['richSup', 'Superscript (while editing a text)', ''],
+      ['tplAdd', 'My templates: add the selection', ''],
+      ['tplExp', 'My templates: export…', ''],
+      ['tplImp', 'My templates: import…', '']
     ].map(([id, l, d]) => ({ id: 'tool:' + id, ctx: 'tool', label: l, def: d }))
   ];
   /* one name per command: the Hotkeys list and the button tooltip use the same words */
@@ -40290,7 +40690,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       fragIds.push([fr, fid]);
       let s = `<fragment id="${fid}">`;
       const nodeX = (a, i, inner) =>
-        `<n id="${i}" p="${P(a.x, a.y)}"${a.d3 != null && isFinite(a.d3) ? ` xyz="${P(a.x, a.y)} ${(a.d3 * k).toFixed(2)}"` : ''}${colAt(a.col, 'color')}${colAt(a.hl && onWhite(a.hl, HL_A), 'highlightColor')}${a.el !== 'C' ? ` Element="${ZOF(a.el)}" NumHydrogens="${a.label ? 0 : implicitH(a)}"` : a.showC && !a.label ? ` NumHydrogens="${implicitH(a)}"` : ''}${a.chg ? ` Charge="${a.chg}"` : ''}${a.rad ? ` Radical="${a.rad === 2 ? 'Singlet' : 'Doublet'}"` : ''}${a.el === 'D' ? ' Isotope="2"' : a.iso ? ` Isotope="${a.iso}"` : ''}${esrOk(a.esr) ? ` EnhancedStereoType="${a.esr === 'abs' ? 'Absolute' : a.esr[0] === '&' ? 'And' : 'Or'}"` + (a.esr === 'abs' ? '' : ` EnhancedStereoGroupNum="${esrNum(a.esr)}"`) : ''}${a.multi ? ` NodeType="MultiAttachment" Attachments="@@${a.id}@@"` : labNodeType(a)}${a.anum && a.anum.t != null && a.anum.t !== '' ? ` AtomNumber="${xmlEsc(String(a.anum.t))}" ShowAtomNumber="yes"` : ''}>${inner}</n>`;
+        `<n id="${i}" p="${P(a.x, a.y)}"${a.d3 != null && isFinite(a.d3) ? ` xyz="${P(a.x, a.y)} ${(a.d3 * k).toFixed(2)}"` : ''}${colAt(a.col, 'color')}${colAt(a.hl && onWhite(a.hl, HL_A), 'highlightColor')}${a.el !== 'C' ? ` Element="${ZOF(a.el)}" NumHydrogens="${a.label ? 0 : implicitH(a)}"` : (a.showC || (a.hap && a.hExp !== undefined && implicitH(a) !== hFromBonds(a))) && !a.label ? ` NumHydrogens="${implicitH(a)}"` : ''}${a.chg ? ` Charge="${a.chg}"` : ''}${a.rad ? ` Radical="${a.rad === 2 ? 'Singlet' : 'Doublet'}"` : ''}${a.el === 'D' ? ' Isotope="2"' : a.iso ? ` Isotope="${a.iso}"` : ''}${esrOk(a.esr) ? ` EnhancedStereoType="${a.esr === 'abs' ? 'Absolute' : a.esr[0] === '&' ? 'And' : 'Or'}"` + (a.esr === 'abs' ? '' : ` EnhancedStereoGroupNum="${esrNum(a.esr)}"`) : ''}${a.multi ? ` NodeType="MultiAttachment" Attachments="@@${a.id}@@"` : labNodeType(a)}${a.anum && a.anum.t != null && a.anum.t !== '' ? ` AtomNumber="${xmlEsc(String(a.anum.t))}" ShowAtomNumber="yes"` : ''}>${inner}</n>`;
       const bondX = (b, B, E) => {
         const d =
           b.stereo === 'wedge'
@@ -43173,39 +43573,94 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* the drawing a figure is edited in: with something selected only that part (with its reaction's table data), so the
      figure and its .reactio hold the same; the whole document otherwise */
   const figSourceBody = only => (only ? JSON.stringify({ rd: 1, state: subState(only) }, null, 1) : fileBody('reactio'));
-  /* File → Export as → Figure for LaTeX: the same figure as Copy for LaTeX, as files for any LaTeX editor (Overleaf,
-     VS Code…): one .zip with the PDF, the .tex that places it with the compound numbers, and the drawing */
+  /* File → Export as → Figure for LaTeX: the same figure as Copy for LaTeX, as files for any LaTeX editor (TeXworks,
+     TeXstudio, Overleaf, VS Code…): the PDF, the .tex that places it with the compound numbers, and the drawing, saved
+     straight into a folder the user picks (the project's figures folder). The apps ask where the .reactio goes and write
+     the .pdf and .tex beside it (as Copy for LaTeX does beside a saved drawing); Chrome and Edge ask for the folder; a
+     browser that cannot write into a folder saves one .zip */
   async function exportLatexFigure() {
     if (!mol.atoms.length && !mol.arrows.length && !mol.texts.length) {
       toast('Nothing to export', true);
       return;
     }
+    const howTo = (stem, f) =>
+      ' Include it with \\input{figures/' +
+      stem +
+      '}; the preamble needs \\usepackage{graphicx} and \\graphicspath{{figures/}}' +
+      (f.preamble ? ', and the lines listed at the top of ' + stem + '.tex' : '') +
+      '.';
     try {
       const only = selectionMol(),
         t = curTab(),
-        stem = texStem((t && t.file && t.file.name) || (t && t.name) || docName()),
-        f = await latexFigureOf(stem, stem + '.reactio', only);
-      const ok = await offerFile(
-        stem + '_LaTeX.zip',
-        zipOf([
+        stem0 = texStem((t && t.file && t.file.name) || (t && t.name) || docName());
+      if (NATIVE_FILES()) {
+        const r = await window.rdNative.call('saveAs', { name: stem0 + '.reactio' });
+        if (!r || !r.path) return;
+        const path = /\.reactio$/i.test(r.path) ? r.path : r.path + '.reactio',
+          name = path.split(/[\\/]/).pop(),
+          dir = path.slice(0, path.length - name.length),
+          stem = texStem(name);
+        /* a .tex or .pdf of that name that is another drawing's figure (or no figure) is left alone */
+        const head = await window.rdNative.call('texHead', { path: dir + stem + '.tex' }),
+          pdfHead = await window.rdNative.call('texHead', { path: dir + stem + '.pdf' });
+        if (!figureFilesFree(head, pdfHead, name))
+          throw new Error(stem + '.tex or .pdf already exists there and is not this drawing\'s figure: choose another name or folder');
+        const f = await latexFigureOf(stem, name, only);
+        for (const [p, body] of [
+          [path, figSourceBody(only)],
+          [dir + stem + '.pdf', f.pdf],
+          [dir + stem + '.tex', f.tex]
+        ]) {
+          const w = await window.rdNative.call('write', { path: p, b64: b64of(body) });
+          if (!w || !w.ok) throw new Error('Could not write ' + p.split(/[\\/]/).pop() + (w && w.err ? ': ' + w.err : ''));
+        }
+        toast('Saved ' + stem + '.pdf, ' + stem + '.tex and ' + name + '.' + howTo(stem, f), false, 12000);
+        return;
+      }
+      if (window.showDirectoryPicker && !window.claude && !window.rdDesktop) {
+        let dirH;
+        try {
+          dirH = await window.showDirectoryPicker({ id: 'reactio-latex', mode: 'readwrite' });
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+          throw e;
+        }
+        const stem = stem0,
+          name = stem + '.reactio',
+          has = async n => {
+            try {
+              return await (await (await dirH.getFileHandle(n)).getFile()).text();
+            } catch (e) {
+              return null;
+            }
+          },
+          texNow = await has(stem + '.tex'),
+          pdfNow = await has(stem + '.pdf');
+        if (!figureFilesFree({ line: (texNow || '').split('\n')[0], exists: texNow != null }, { exists: pdfNow != null }, name))
+          throw new Error(stem + '.tex or .pdf already exists in that folder and is not this drawing\'s figure');
+        const f = await latexFigureOf(stem, name, only);
+        for (const [n, body] of [
+          [name, figSourceBody(only)],
           [stem + '.pdf', f.pdf],
-          [stem + '.tex', f.tex],
-          [stem + '.reactio', figSourceBody(only)]
+          [stem + '.tex', f.tex]
+        ]) {
+          const w = await (await dirH.getFileHandle(n, { create: true })).createWritable();
+          await w.write(typeof body === 'string' ? body : new Blob([body]));
+          await w.close();
+        }
+        toast('Saved ' + stem + '.pdf, ' + stem + '.tex and ' + name + ' in ' + dirH.name + '.' + howTo(stem, f), false, 12000);
+        return;
+      }
+      const f = await latexFigureOf(stem0, stem0 + '.reactio', only);
+      const ok = await offerFile(
+        stem0 + '_LaTeX.zip',
+        zipOf([
+          [stem0 + '.pdf', f.pdf],
+          [stem0 + '.tex', f.tex],
+          [stem0 + '.reactio', figSourceBody(only)]
         ])
       );
-      /* the .tex places the PDF by its bare name, so the document looks in figures/ (as Lattice sets up on a paste) */
-      if (ok)
-        toast(
-          'Saved ' +
-            stem +
-            '_LaTeX.zip. Unzip it into the figures folder of the LaTeX project and include it with \\input{figures/' +
-            stem +
-            '}; the preamble needs \\usepackage{graphicx} and \\graphicspath{{figures/}}' +
-            (f.preamble ? ', and the lines listed at the top of ' + stem + '.tex' : '') +
-            '.',
-          false,
-          12000
-        );
+      if (ok) toast('Saved ' + stem0 + '_LaTeX.zip. Unzip it into the figures folder of the LaTeX project.' + howTo(stem0, f), false, 12000);
     } catch (e) {
       toast((e && e.message) || 'Could not export the LaTeX figure', true);
     }
@@ -47757,7 +48212,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     ['f-xyz', 'XYZ, 3D coordinates for quantum chemistry (.xyz): conformer search, charge and multiplicity'],
     ['f-sdf3', 'SDF with the 3D shape and its bonds (.sdf): for 3D and modelling programs'],
     ['anim', 'Animation, each structure turning into the next (.gif, video, frames)…'],
-    ['tex', 'Figure for LaTeX: PDF + .tex with the compound numbers, and the drawing (.zip)'],
+    ['tex', 'Figure for LaTeX: PDF + .tex with the compound numbers, and the drawing, into a folder…'],
     ['h', 'Copy to clipboard'],
     ['c-cdxml', 'CDXML'],
     ['c-mol', 'Molfile'],
@@ -51908,6 +52363,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       const ct = el === 'C' ? ((n.querySelector(':scope > t') || {}).textContent || '').trim() : '';
       if (nh != null && (el !== 'C' || /^(C|CH\d?|H\d?C)$/.test(ct))) hPend.push([a, +nh]);
+      /* a carbon of an η ligand written with its hydrogens (a Cp drawn with single bonds and a circle): taken below, once the
+         η bonds are known */
+      else if (nh != null && el === 'C') a.__nhC = +nh;
       /* a carbon the file writes out (the C of a carbene, C≡ of an isonitrile, CH): shown as its symbol here too */
       if (/^(C|CH\d?|H\d?C)$/.test(ct) && !n.getAttribute('NodeType')) a.showC = 1;
       /* where the H stands, as the label is written: H2O, HBr with the H first; OH, NH2 after (where the drawing would put it
@@ -52492,6 +52950,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       a.multi = R.map(q => q.id);
       R.forEach(q => (q.hap = 1));
     }
+    /* the carbons of an η ligand written with their hydrogens (a Cp drawn with single bonds and a circle) */
+    for (const a of mol.atoms)
+      if (a.__nhC !== undefined) {
+        if (a.hap && a.__nhC !== implicitH(a)) {
+          a.hExp = a.__nhC;
+          a.hUsed = usedVal(a);
+        }
+        delete a.__nhC;
+      }
     /* CDXML charge symbols: circled or plain, and where they were drawn */
     for (const g of doc.querySelectorAll('graphic[GraphicType="Symbol"]')) {
       const r = g.querySelector('represent[attribute="Charge"]'),
@@ -54827,6 +55294,18 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
 
   /* ===== every button can take a hotkey ===== */
   const CMD = {
+    'cmd:etaBond': () => etaBond(),
+    'cmd:allylSty': () => {
+      const a = [...sel, ...(hotNow() && hotNow().atom ? [hotNow().atom.id] : [])].map(atomById).find(x => x && allylOf(x)),
+        m = a && allylOf(a);
+      if (!m) {
+        toast('Select or point at an η3 allyl (one of its atoms or its metal)', true);
+        return;
+      }
+      snap();
+      allylStyle(m, m.allylSty ? 'arc' : m.multi.length === 4 ? 'eta2' : 'dash');
+      commit();
+    },
     'cmd:undo': () => undo(),
     'cmd:redo': () => redo(),
     'cmd:redo2': () => redo(),
@@ -55066,6 +55545,16 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     bondDash: '[data-bond=dash]',
     bondWavy: '[data-bond=wavy]',
     bondHashPlain: '[data-bond=hashplain]',
+    bondQuad: '[data-bond="4"]',
+    bondDative: '[data-bond=dative]',
+    elUp: '[data-chg=up]',
+    elPair: '[data-chg=ud]',
+    eqSign: '[data-chg=eq]',
+    richSub: '[data-rich="_"]',
+    richSup: '[data-rich="^"]',
+    tplAdd: '[data-tplact=add]',
+    tplExp: '[data-tplact=exp]',
+    tplImp: '[data-tplact=imp]',
     benzene: '[data-ring="6a"]',
     cpd: '[data-ring="5a"]',
     ring6: '[data-ring="6"]',
@@ -60560,18 +61049,35 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     '<div class="pop filepop" data-v3sub hidden style="position:absolute;left:100%;top:-6px;min-width:170px;margin-left:2px">' +
     '<button data-v3p="formula">Molecular formula</button><button data-v3p="exact">Exact mass</button><button data-v3p="name">Name</button><button data-v3p="cas">CAS number</button></div></div>' +
     '<button data-v3ins data-v3spec title="The predicted spectrum of the nucleus chosen in the NMR panel (¹H unless another is chosen), large, under the structure">Predicted spectrum (large)</button>' +
-    '<span class="ttl" data-v3eta>Bond</span><button data-v3eta data-v3etab title="The selected metal bonded to the centre of the other selected atoms: an η2 alkene, an η3 allyl, an η5 Cp, an η6 arene">η bond: the metal to the centre of the others</button>';
+    '<span class="ttl" data-v3bondttl>Bond</span><button data-v3eta data-v3etab title="The selected metal (or any one atom or label bonded to none of the others) bonded to the centre of the other selected atoms: an η2 alkene or alkyne, an η3 allyl, an η5 Cp, an η6 arene">η bond: the metal to the centre of the others</button><button data-v3al title="An η3 allyl drawn with an arc inside its zigzag, or with its two bonds dashed on the inside (delocalized)">η3 allyl: dashed bonds</button>';
   document.body.appendChild(v3Pop);
   /* the selection for an η bond: one metal and two or more other atoms (the ligand's atoms that bind to it) */
   const NONMETAL = new Set(['H', 'He', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Si', 'P', 'S', 'Cl', 'Ar', 'As', 'Se', 'Br', 'Kr', 'Te', 'I', 'Xe', 'At', 'Rn']);
   function etaPick() {
-    if (sel.size < 3) return null;
+    /* a text written with the Text tool (M, Fe(CO)3, one line) selected with the ligand atoms is the metal too: it becomes a
+       label atom when the bond is made */
+    const T = selTxt.size === 1 ? mol.texts.find(t => selTxt.has(t.id) && !/\n/.test(plainText(t.text)) && plainText(t.text).trim()) : null;
+    if ((selTxt.size && !T) || sel.size < (T ? 2 : 3)) return null;
     const S = [...sel].map(atomById).filter(a => a && !a.multi);
     if (S.length !== sel.size) return null;
-    const M = S.filter(a => !a.label && !NONMETAL.has(a.el));
-    if (M.length !== 1) return null;
+    let M = [];
+    if (!T) {
+      /* a metal atom, the generic M, or a label holding a metal (Fe(CO)3, PdCl); else any one atom or label bonded to
+         none of the others (H, Li+, a group), the others joined to each other (a C=C, an allyl, a ring) */
+      M = S.filter(a => (a.label ? a.label === 'M' || !!labMetalF(a.label) : !NONMETAL.has(a.el)));
+      if (M.length !== 1) {
+        const ids = new Set(S.map(a => a.id)),
+          lone = S.filter(a => !neighbors(a).some(n => ids.has(n.id)));
+        if (lone.length !== 1) return null;
+        M = lone;
+      }
+    }
     const rest = S.filter(a => a !== M[0]);
-    return rest.length >= 2 && rest.length <= 8 ? { m: M[0], rest } : null;
+    if (rest.length < 2 || rest.length > 8) return null;
+    /* the others one piece: each joined to another of them */
+    const rid = new Set(rest.map(a => a.id));
+    if (!rest.every(a => neighbors(a).some(n => rid.has(n.id)))) return null;
+    return { m: M[0] || null, t: T, rest };
   }
   function etaBond() {
     const k = etaPick();
@@ -60580,6 +61086,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return;
     }
     snap();
+    if (!k.m) k.m = textToAtom(k.t);
     const cx = k.rest.reduce((t, a) => t + a.x, 0) / k.rest.length,
       cy = k.rest.reduce((t, a) => t + a.y, 0) / k.rest.length,
       whole = molRings(k.rest).some(R => R.length === k.rest.length);
@@ -60794,6 +61301,17 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       etaBond();
       return;
     }
+    if (e.target.closest('[data-v3al]')) {
+      const m = v3Target && allylOf(v3Target);
+      v3Target = null;
+      v3Pop.hidden = true;
+      if (m) {
+        snap();
+        allylStyle(m, m.allylSty ? 'arc' : m.multi.length === 4 ? 'eta2' : 'dash');
+        commit();
+      }
+      return;
+    }
     {
       const pb = e.target.closest('[data-v3p]'),
         sb = e.target.closest('[data-v3spec]');
@@ -60874,6 +61392,21 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     v3Pop.querySelectorAll('[data-v3ins]').forEach(el => (el.hidden = !a));
     /* η bond: with a metal and its ligand's atoms selected */
     v3Pop.querySelectorAll('[data-v3eta]').forEach(el => (el.hidden = !a || !etaPick()));
+    /* an η3 allyl right-clicked (one of its atoms, its η point or the metal on it): arc or dashed bonds */
+    const al = a && allylOf(a);
+    v3Pop.querySelectorAll('[data-v3al]').forEach(el => {
+      el.hidden = !al;
+      if (al)
+        el.textContent =
+          al.multi.length === 4
+            ? al.allylSty === 'eta2'
+              ? 'η4 diene: an arc'
+              : 'η4 diene: as two η2 bonds'
+            : al.allylSty === 'dash'
+              ? 'η3 allyl: an arc'
+              : 'η3 allyl: dashed bonds';
+    });
+    v3Pop.querySelectorAll('[data-v3bondttl]').forEach(el => (el.hidden = !(a && etaPick()) && !al));
     v3Pop.querySelector('[data-v3sub]').hidden = true;
     const cur = a && a.v3 && v3Valid(fragmentOf(a)) ? a.v3 : a ? '' : null;
     v3Pop
@@ -61067,8 +61600,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* right-click on a structure: the same choice of 3D styles, for that structure */
   svg.addEventListener('contextmenu', e => {
     if (e.defaultPrevented || lastPtrType === 'touch' || lastPtrType === 'pen' || tool === 'erase') return;
-    const p = pt(e),
-      a = findAtom(p, 10) || (b => b && atomById(b.a))(findBond(p));
+    const p = pt(e);
+    let a = findAtom(p, 10) || (b => b && atomById(b.a))(findBond(p));
+    /* a selected text (a metal written with the Text tool) right-clicked with its ligand's atoms selected: the η bond menu */
+    if (!a) {
+      const t = findText(p),
+        k = t && selTxt.has(t.id) && etaPick();
+      if (k) a = k.rest[0];
+    }
     if (!a || (fragmentOf(a).length < 2 && !(sel.has(a.id) && etaPick()))) return;
     e.preventDefault();
     v3Target = a;
@@ -66738,6 +67277,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const map = new Map();
     /* a table is copied with the structures in its cells */
     for (const id of gridOwnAtoms()) sel.add(id);
+    /* an η point goes with its ring or chain when all of that is picked (the point itself is not drawn, so not picked) */
+    for (const a of mol.atoms) if (a.multi && a.multi.length && a.multi.every(id => sel.has(id))) sel.add(a.id);
     const na = [],
       nb = [],
       nr = [],
@@ -66748,6 +67289,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         map.set(a.id, c.id);
         na.push(c);
       }
+    /* the copy of an η point stands on the copies of its atoms */
+    for (const c of na) if (c.multi) c.multi = c.multi.map(id => (map.has(id) ? map.get(id) : id));
     for (const b of mol.bonds)
       if (map.has(b.a) && map.has(b.b))
         nb.push({ ...JSON.parse(JSON.stringify(b)), id: mol.next++, a: map.get(b.a), b: map.get(b.b) });
