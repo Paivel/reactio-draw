@@ -31816,9 +31816,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       own = mol.bonds.filter(b => ids.has(b.a) && ids.has(b.b)),
       lens = own.map(b => Math.hypot(atomById(b.a).x - atomById(b.b).x, atomById(b.a).y - atomById(b.b).y)).sort((x, y) => x - y),
       L = lens.length ? lens[lens.length >> 1] : 30;
-    /* how much room a drawn atom takes: a label (OH, Me, Br) about half a bond, a bare carbon a little */
-    const room = a => (a.label || a.el !== 'C' ? 0.42 : 0.16) * L,
-      clash = (p, a) => f.some(o => o !== a && Math.hypot(p.x - o.x, p.y - o.y) < room(a) + room(o));
+    /* how much room a drawn atom takes, a label (OH, Me, Br) more than a bare carbon; lying on another: labels within
+       about 0.6 of a bond; the new place is clear by more where it can be (k 1.4), so
+       the two labels do not touch */
+    const room = a => (a.label || a.el !== 'C' ? 0.3 : 0.12) * L,
+      clash = (p, a, k = 1) => f.some(o => o !== a && Math.hypot(p.x - o.x, p.y - o.y) < k * (room(a) + room(o)));
     let moved = 0;
     for (const a of f) {
       const bs = bondsOf(a);
@@ -31827,20 +31829,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (!an || an.multi) continue;
       const r = Math.hypot(a.x - an.x, a.y - an.y),
         t0 = Math.atan2(a.y - an.y, a.x - an.x);
-      for (let k = 1; k <= 12; k++)
-        for (const sgn of [1, -1]) {
-          if (a.x === undefined) break;
-          const t = t0 + (sgn * k * 15 * Math.PI) / 180,
-            p = { x: an.x + r * Math.cos(t), y: an.y + r * Math.sin(t) };
-          if (clash(p, a)) continue;
-          if (own.some(b => b !== bs[0] && b.a !== an.id && b.b !== an.id && segCross(an, p, atomById(b.a), atomById(b.b))))
-            continue;
-          a.x = p.x;
-          a.y = p.y;
-          moved++;
-          k = 99;
-          break;
-        }
+      search: for (const need of [1.4, 1])
+        for (let k = 1; k <= 12; k++)
+          for (const sgn of [1, -1]) {
+            const t = t0 + (sgn * k * 15 * Math.PI) / 180,
+              p = { x: an.x + r * Math.cos(t), y: an.y + r * Math.sin(t) };
+            if (clash(p, a, need)) continue;
+            if (own.some(b => b !== bs[0] && b.a !== an.id && b.b !== an.id && segCross(an, p, atomById(b.a), atomById(b.b))))
+              continue;
+            a.x = p.x;
+            a.y = p.y;
+            moved++;
+            break search;
+          }
     }
     return moved;
   }
@@ -31881,7 +31882,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (!flat) {
       const k = t.map(perspectiveKind);
       kept = [...new Set(k.filter(Boolean))];
-      keptF = t.filter((f, i) => k[i]);
+      /* only a chair or a boat has its end groups spread: in a Newman, sawhorse, Fischer or Haworth projection where
+         each group stands is what the drawing says */
+      keptF = t.filter((f, i) => k[i] === 'chair' || k[i] === 'boat');
       t = t.filter((f, i) => !k[i]);
       const spread = n => (n ? '; ' + n + (n > 1 ? ' groups' : ' group') + ' lying on another moved apart' : '');
       if (!t.length) {
