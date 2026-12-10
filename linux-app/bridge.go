@@ -224,6 +224,13 @@ func handle(s string) {
 	case "cliphtml":
 		/* Copy for LaTeX: the editable-figure manifest as HTML and the line that includes the figure as plain text */
 		reply(r.ID, map[string]interface{}{"ok": clipSet(r.HTML, r.Text)})
+	case "print":
+		/* the drawing as a PDF (the page makes it): shown in the system's PDF viewer, whose Print opens the printer
+		   dialog (GTK's own print dialog cannot be given a PDF without a C compiler) */
+		reply(r.ID, map[string]interface{}{"ok": printPDF(r.Name, b64(r.B64))})
+	case "ocr", "ocsr":
+		/* text and structure recognition use the system's own (Mac, Windows): none here */
+		reply(r.ID, map[string]interface{}{"ok": false, "error": "recognition from pictures runs in the Reactio Draw apps for Mac and Windows"})
 	case "clipown":
 		/* no Word objects on the Linux clipboard: the page pastes from its own clipboard data */
 		reply(r.ID, map[string]interface{}{})
