@@ -680,8 +680,16 @@ html.maxi aside.info {
 #docTheme {
   max-width: 124px;
 }
-#tSize {
-  max-width: 80px;
+#tSize,
+#lineW {
+  max-width: 72px;
+}
+/* the unit after the size and line-width boxes */
+.tbunit {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 4px 0 -2px;
+  align-self: center;
 }
 .zoomv {
   font: 500 12px var(--mono);
@@ -795,6 +803,24 @@ html.maxi aside.info {
 }
 .fillpop {
   grid-template-columns: repeat(5, 24px);
+}
+/* the colour menus' further rows (your colours, the colour-blind safe ones, the eyedropper) */
+.pop .colrow {
+  grid-column: 1 / -1;
+}
+.pop .mcr {
+  display: grid;
+  grid-template-columns: repeat(5, 24px);
+  gap: 5px;
+}
+.pop .ttl.colrow {
+  font: 11px var(--sans);
+  color: var(--muted);
+  margin-top: 4px;
+}
+body.colpicking #mol,
+body.colpicking #mol * {
+  cursor: crosshair !important;
 }
 .arred {
   display: grid;
@@ -3364,7 +3390,7 @@ html {
         <div class="tbg" aria-label="Colors">
           <button class="tb" data-act="hlPop" title="Highlight colors (atoms and bonds)"><svg viewBox="0 0 22 22"><path d="M2.5 14.5l5.5-6 6 6 5.5-6" fill="none" stroke="#ffc53d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/><path d="M2.5 14.5l5.5-6 6 6 5.5-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
           <button class="tb" data-act="colPop" title="Color of lines, labels, arrows and text (selection, or everything)"><svg viewBox="0 0 22 22"><path d="M4 18l9-12 3 2-9 12z" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="19" width="18" height="2.5" rx="1" fill="#e5484d"/></svg></button>
-          <select id="lineW" title="Line width of bonds (wedges and bold bonds scale with it) and arrows: the selection, or what you draw next" aria-label="Line width"><option value="0.5">0.5</option><option value="0.8">0.8</option><option value="1">1</option><option value="1.2">1.2</option><option value="1.5">1.5</option><option value="1.8" selected>1.8</option><option value="2.4">2.4</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="custom">Custom…</option></select>
+          <select id="lineW" title="Line width of bonds (wedges and bold bonds scale with it) and arrows: the selection, or what you draw next" aria-label="Line width, pt"><option value="0.2">0.2</option><option value="0.3">0.3</option><option value="0.4">0.4</option><option value="0.5">0.5</option><option value="0.6" selected>0.6</option><option value="0.8">0.8</option><option value="1">1</option><option value="1.2">1.2</option><option value="1.5">1.5</option><option value="2">2</option><option value="3">3</option><option value="custom">Custom…</option></select><span class="tbunit" aria-hidden="true">pt</span>
           <button class="tb" data-act="rfPop" title="Ring fill colors"><svg viewBox="0 0 22 22"><polygon points="11,2 19,6.5 19,15.5 11,20 3,15.5 3,6.5" fill="#0090ff" fill-opacity=".35" stroke="currentColor" stroke-width="1.5"/></svg></button>
           <button class="tb" data-act="fillPop" title="Fill and outline of the selected shapes (circles, rectangles…) and mark balls: colour, opacity, outline style, width and colour"><svg viewBox="0 0 22 22"><path d="M5 10l6-6 7 7-6 6z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 10h13" stroke="currentColor" stroke-width="1"/><path d="M18 13c1.3 2 2 3 2 4a2 2 0 01-4 0c0-1 .7-2 2-4z" fill="#3b82f6"/></svg></button>
           <button class="tb" data-act="monoAtoms" aria-pressed="true" title="Atom colors: heteroatoms colored, or all black (atoms you colored by hand keep their color)"><svg viewBox="0 0 40 22" style="width:40px" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="10"><text x="1" y="15" style="fill:var(--el-n)">N</text><text x="9.5" y="15" style="fill:var(--el-o)">O</text><text x="18.5" y="15" style="fill:var(--el-s)">S</text><text x="26" y="15" style="fill:var(--el-hal)">Cl</text></svg></button>
@@ -3375,7 +3401,7 @@ html {
         </div>
         <div class="tbg" aria-label="Text style">
           <select id="docStyle" title="Drawing style: the selection, or what you draw next" aria-label="Drawing style"><option value="journal">ACS</option><option value="screen">Large (screen)</option><option value="nature">Nature</option><option value="rsc">RSC</option><option value="angew">Angewandte</option><option value="synth">Synthesis / Synlett</option><option value="acsslides">ACS for slides</option><option value="custom">Custom…</option></select><button class="tb" data-act="styleEd" title="Edit the drawing style: font, sizes and widths in pt or mm"><svg viewBox="0 0 22 22"><path d="M3 5.5h2.3M9.7 5.5H19M3 11h9.3M16.7 11H19M3 16.5h4.3M11.7 16.5H19" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="7.5" cy="5.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="14.5" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9.5" cy="16.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><select id="docTheme" title="Color theme for the drawing" aria-label="Color theme"><option value="">Reactio colors</option><option value="publication">Publication</option><option value="presentation">Presentation</option><option value="pastel">Pastel</option><option value="jmol">Jmol</option></select><button class="tb" data-act="paper" title="Paper color: white, grey, dark grey, night blue, black or blueprint" aria-pressed="false"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 4a7 7 0 010 14z" fill="currentColor"/></svg></button>
-          <select id="tSize" title="Font size of text, atom labels and their charge/radical symbols: the selection, or what you draw next" aria-label="Font size"><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option selected>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option value="custom">Custom…</option></select><select id="tFont" title="Font of text and atom labels: the selection, or what you draw next. Custom… lets you type any installed font" aria-label="Font"><option value="">Style font</option><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Calibri</option><option>Cambria</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option value="custom">Custom…</option></select>
+          <select id="tSize" title="Font size of text, atom labels and their charge/radical symbols: the selection, or what you draw next" aria-label="Font size, pt"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option>48</option><option value="custom">Custom…</option></select><span class="tbunit" aria-hidden="true">pt</span><select id="tFont" title="Font of text and atom labels: the selection, or what you draw next. Custom… lets you type any installed font" aria-label="Font"><option value="">Style font</option><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Calibri</option><option>Cambria</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option value="custom">Custom…</option></select>
         </div>
         <div class="tbg" aria-label="Text">
           <button class="tb" data-style="bold" title="Bold: the selected text and atom labels (with nothing selected: the next text you type)" style="font-weight:800">B</button>
@@ -4546,7 +4572,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.17.0';
+  const RD_VERSION = '1.18.0';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -5737,7 +5763,10 @@ function kdOf(st) {
       .map(x => {
         const m = /^\((.+)\)(\d*)$/.exec(x);
         if (!m) return x;
-        const inner = revLabel(m[1]);
+        /* inside the brackets only a group made of elements and known groups turns (OH → HO, NMe2 → Me2N); a name that
+           is not one (THF, dme, a ligand's short name) is kept as written, never read backwards letter by letter */
+        const ki = labTokens(m[1]),
+          inner = ki && ki.length > 1 ? revLabel(m[1]) : m[1];
         return '(' + inner + ')' + m[2];
       })
       .join('');
@@ -6097,6 +6126,13 @@ function kdOf(st) {
   }
   /* a different element starts without the old charge (N+ turned into O is plain O) */
   function setEl(a, el) {
+    /* an isotope given as its formula key (15N, 13C: the keys of the mass table): the element, with its mass number */
+    const ik = /^(\d{1,3})([A-Z][a-z]?)$/.exec(String(el));
+    if (ik && ik[2] !== 'D' && SYMS.includes(ik[2])) {
+      setEl(a, ik[2]);
+      a.iso = +ik[1];
+      return;
+    }
     if (a.el !== el || a.label) {
       a.chg = 0;
       delete a.cs;
@@ -8308,7 +8344,12 @@ function kdOf(st) {
         const w = ang[0],
           oe = g.edges[nb[0][1]],
           ne = g.edges[ei];
-        const lin = ne.order === 3 || oe.order === 3 || (ne.order === 2 && oe.order === 2);
+        /* collinear: an sp atom, and an atom whose two bonds are truly in line (F–Xe–F, Cl–Hg–Cl, H3N–Ag–NH3; IUPAC GR-4.1) */
+        const lin =
+          ne.order === 3 ||
+          oe.order === 3 ||
+          (ne.order === 2 && oe.order === 2) ||
+          (deg === 2 && /^(Xe|Kr|Rn|Be|Hg|Ag|Au)$/.test(g.nodes[u].el));
         if (lin) cands = [w + Math.PI];
         else if (deg >= 4) cands = [w + Math.PI / 2, w - Math.PI / 2, w + Math.PI];
         else cands = [w + (2 * Math.PI) / 3, w - (2 * Math.PI) / 3];
@@ -8327,9 +8368,41 @@ function kdOf(st) {
         cands =
           deg >= 4 && ang.length === 2 && bg > Math.PI * 1.2 ? [mid - Math.PI / 4, mid + Math.PI / 4] : [mid];
       }
+      /* a sulfonyl (and the like): its two S=O at 180° to each other, the chain through it straight (IUPAC GR-4.1.3) */
+      if (deg === 4 && /^(S|Se|Te)$/.test(g.nodes[u].el)) {
+        const dO = adj[u].filter(([x, k]) => g.edges[k].order === 2 && adj[x].length === 1).map(([x]) => x);
+        const inn = nb.filter(([x]) => !dO.includes(x));
+        if (dO.length === 2 && inn.length) {
+          const w = Math.atan2(pos[inn[0][0]].y - U.y, pos[inn[0][0]].x - U.x),
+            used = t => ang.some(a => Math.abs(Math.atan2(Math.sin(a - t), Math.cos(a - t))) < 0.3);
+          const want = dO.includes(v) ? [w + Math.PI / 2, w - Math.PI / 2] : [w + Math.PI];
+          const ok = want.filter(t => !used(t));
+          if (ok.length) cands = ok;
+        }
+      }
       const pts = allPts();
+      /* a chain goes on as a zigzag (IUPAC GR-4.1: a trans-like zigzag, no arbitrary bends): of two places about as free
+         as each other, the one that turns the other way than the bond before */
+      let zz = 0;
+      if (cands.length === 2 && nb.length === 1 && !ringsOf[u].length) {
+        const w = nb[0][0],
+          W = pos[w],
+          /* the chain atom before w (not a terminal =O or other end group on it): the zigzag goes on from that bond */
+          pp = adj[w]
+            .map(([x]) => x)
+            .filter(x => x !== u && pos[x])
+            .sort((x, y) => adj[y].length - adj[x].length)[0];
+        if (pp !== undefined && !ringsOf[w].length) {
+          const P = pos[pp];
+          zz = Math.sign((W.x - P.x) * (U.y - W.y) - (W.y - P.y) * (U.x - W.x));
+          /* an end atom (the O of C=O) placed before the chain going on from u: it takes the other place, the chain the
+             zigzag one */
+          if (adj[v].length === 1 && adj[u].some(([x, k]) => x === v && g.edges[k].order === 2) && adj[u].some(([x]) => x !== v && !pos[x] && adj[x].length > 1)) zz = -zz;
+        }
+      }
       let best = null,
-        score = -1;
+        score = -1,
+        bestZ = false;
       for (const g2 of cands) {
         const p = { x: U.x + L * Math.cos(g2), y: U.y + L * Math.sin(g2) };
         let md = 1e9;
@@ -8337,9 +8410,17 @@ function kdOf(st) {
           if (q === U) continue;
           md = Math.min(md, Math.hypot(p.x - q.x, p.y - q.y));
         }
-        if (md > score + 0.5) {
+        const W = nb.length ? pos[nb[0][0]] : null,
+          isZ = !!zz && W && Math.sign((U.x - W.x) * (p.y - U.y) - (U.y - W.y) * (p.x - U.x)) === -zz;
+        /* the zigzag wins unless the other place is clearly freer (by a fifth of a bond) */
+        if (zz && best && (isZ ? md > score - 0.2 * L : md > score + 0.2 * L || (!bestZ && md > score + 0.5))) {
           score = md;
           best = p;
+          bestZ = isZ;
+        } else if (!best || (!zz && md > score + 0.5)) {
+          score = md;
+          best = p;
+          bestZ = isZ;
         }
       }
       return best;
@@ -9302,7 +9383,8 @@ function kdOf(st) {
     });
     for (const r of findRingsG(n, g.edges, adj)) {
       if (!r.every(v => inC.has(v))) continue;
-      if (r.length >= 12) macro = true;
+      /* a large ring (ten atoms or more) is drawn with re-entrant 120° angles, as IUPAC recommends (GR-3.4) */
+      if (r.length >= 10) macro = true;
       if (r.length !== 5 && r.length !== 6) continue;
       const want = Math.PI - (2 * Math.PI) / r.length;
       for (let i = 0; i < r.length; i++) {
@@ -9320,7 +9402,7 @@ function kdOf(st) {
     return { dev, close, irr, macro, score, bad: dev > 0.2 || close < 0.45 || irr > 0.35 };
   }
   function oclLayoutIfBetter(g, pos, comp) {
-    if (comp.length < 12 || comp.length > 600) return false;
+    if (comp.length < 10 || comp.length > 600) return false;
     const q0 = layoutQuality(g, pos, comp);
     if (!q0.bad && !q0.macro) return false;
     /* a bridged ring system (norbornane, camphor, a cage) is drawn from its template in perspective, where its rings are
@@ -9362,9 +9444,379 @@ function kdOf(st) {
     const q1 = layoutQuality(g, p2, comp);
     /* never trade a stretched bond for atoms nearly on top of each other (bridged rings drawn flat) */
     if (q1.close < 0.6 && q1.close < q0.close) return false;
-    if (!(q1.score < q0.score * 0.7)) return false;
+    /* a large ring: its zigzag outline with 120° angles is taken unless OpenChemLib's drawing is poor */
+    if (!(q1.score < q0.score * 0.7) && !(q0.macro && !q1.bad && q1.close >= 0.6)) return false;
     for (const v of comp) pos[v] = p2[v];
     return true;
+  }
+  /* a large ring of an odd number of atoms (eleven or more; muscone, a 13-membered lactone): no outline has every angle 120°,
+     so it is drawn as the even rings are, two zigzag rows, with the one irregular corner at an end (GR-3.4), not as a round
+     polygon. Only a ring on its own (no atom shared with another ring); what hangs on it is turned with its atom */
+  function oddMacroG(g, P, lo = 11, hi = Infinity) {
+    const n = g.nodes.length;
+    if (P.some(p => !p) || P.tplCage || P.cages) return false;
+    const adj = Array.from({ length: n }, () => []);
+    g.edges.forEach((e, i) => {
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+    });
+    const rings = findRingsG(n, g.edges, adj),
+      cnt = Array(n).fill(0);
+    for (const r of rings) for (const v of r) cnt[v]++;
+    let done = false;
+    for (const r of rings) {
+      const N = r.length;
+      if (N < lo || N > hi || N % 2 === 0 || r.some(v => cnt[v] !== 1)) continue;
+      /* the outline: the perimeter of hexagons fused in a row with a regular pentagon or heptagon at the right end, the
+         fusion bonds left out (muscone: 6 + 6 + 7, a 13-membered ring: 6 + 6 + 5), so every angle is a ring's own */
+      const d = L * Math.cos(Math.PI / 6),
+        ne = N % 4 === 1 ? 5 : 7,
+        k = (N - ne) / 4,
+        xr = 2 * d * (k - 1) + d,
+        top = [{ x: -d, y: -L / 2 }],
+        bot = [{ x: -d, y: L / 2 }];
+      for (let i = 0; i < k; i++) {
+        top.push({ x: 2 * d * i, y: -L }, { x: 2 * d * i + d, y: -L / 2 });
+        bot.push({ x: 2 * d * i, y: L }, { x: 2 * d * i + d, y: L / 2 });
+      }
+      const ap = L / (2 * Math.tan(Math.PI / ne)),
+        R0 = L / (2 * Math.sin(Math.PI / ne)),
+        C = { x: xr + ap, y: 0 },
+        tA = Math.atan2(-L / 2, -ap),
+        tB = Math.atan2(L / 2, -ap),
+        step = (2 * Math.PI) / ne,
+        sg = Math.abs(((tA - step - tB + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) < 1e-6 ? 1 : -1,
+        end = [];
+      for (let j = 1; j <= ne - 2; j++) end.push({ x: C.x + R0 * Math.cos(tA + sg * j * step), y: C.y + R0 * Math.sin(tA + sg * j * step) });
+      const Q = [...top, ...end, ...bot.reverse()];
+      if (Q.length !== N) continue;
+      /* what hangs on each ring atom */
+      const inR = new Set(r),
+        hang = r.map(v => {
+          const out = [],
+            seen = new Set([v]);
+          for (const [w] of adj[v]) {
+            if (inR.has(w)) continue;
+            const st = [w];
+            seen.add(w);
+            while (st.length) {
+              const x = st.pop();
+              out.push(x);
+              for (const [y] of adj[x])
+                if (!seen.has(y)) {
+                  if (inR.has(y)) return null;
+                  seen.add(y);
+                  st.push(y);
+                }
+            }
+          }
+          return out;
+        });
+      if (hang.some(h => h === null)) continue;
+      const outward = (A, i) => {
+        const a = A[(i + N - 1) % N],
+          b = A[i],
+          c = A[(i + 1) % N];
+        const u1 = Math.atan2(a.y - b.y, a.x - b.x),
+          u2 = Math.atan2(c.y - b.y, c.x - b.x);
+        return Math.atan2(-(Math.sin(u1) + Math.sin(u2)), -(Math.cos(u1) + Math.cos(u2)));
+      };
+      /* the ring's atoms put on the outline from each start and both ways round; the placing with the most room kept */
+      const old = r.map(v => ({ x: P[v].x, y: P[v].y })),
+        oldAll = P.map(p => ({ x: p.x, y: p.y }));
+      let best = null,
+        bestSc = -Infinity,
+        bestClose = 0;
+      for (let s = 0; s < N; s++)
+        for (const dir of [1, -1]) {
+          const T = P.map(p => ({ x: p.x, y: p.y })),
+            at = i => Q[(((s + dir * i) % N) + N) % N];
+          r.forEach((v, i) => (T[v] = { x: at(i).x, y: at(i).y }));
+          const R = r.map((v, i) => at(i));
+          r.forEach((v, i) => {
+            if (!hang[i].length) return;
+            const turn = outward(R, i) - outward(old, i),
+              c = Math.cos(turn),
+              sn = Math.sin(turn);
+            for (const w of hang[i]) {
+              const x = oldAll[w].x - old[i].x,
+                y = oldAll[w].y - old[i].y;
+              T[w] = { x: R[i].x + x * c - y * sn, y: R[i].y + x * sn + y * c };
+            }
+          });
+          let close = 1e9;
+          for (let i = 0; i < n; i++)
+            for (let j = i + 1; j < n; j++) {
+              if (adj[i].some(([w]) => w === j)) continue;
+              close = Math.min(close, Math.hypot(T[i].x - T[j].x, T[i].y - T[j].y));
+            }
+          /* with room enough, the placing with what hangs on the ring on its outward-pointing atoms (GR-4.2.7) and its
+             unsubstituted heteroatoms on inward-pointing ones (GR-3.3.2) */
+          let good = 0;
+          const area = R.reduce((t, p, i) => t + p.x * R[(i + 1) % N].y - R[(i + 1) % N].x * p.y, 0);
+          r.forEach((v, i) => {
+            const a = R[(i + N - 1) % N],
+              b = R[i],
+              c = R[(i + 1) % N],
+              out = ((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)) * area > 0;
+            if (hang[i].length) good += out ? 1 : -1;
+            else if (g.nodes[v].el !== 'C' && !out) good += 0.5;
+          });
+          const sc = (close >= 0.9 * L ? 10 : (10 * close) / L) + good - 0.001 * s;
+          if (sc > bestSc + 1e-9) {
+            bestSc = sc;
+            best = T;
+            bestClose = close;
+          }
+        }
+      if (best && bestClose > 0.5 * L) {
+        for (let i = 0; i < n; i++) P[i] = { ...P[i], x: best[i].x, y: best[i].y };
+        done = true;
+      }
+    }
+    return done;
+  }
+  /* Laid-out structure touched up after IUPAC (GR-4): an atom with four end atoms (NMe4+, CCl4, neopentane) as a cross at 90°
+     (GR-4.1.3); a ring atom of a six-membered ring with a small and a large substituent: the large one on the bisector, the
+     small one 60° from it (GR-4.2.3); a cis double bond inside a long chain with 150° angles, so the chain runs on straight
+     (GR-4.1.6). Each change is kept only if no two atoms come closer than they were (or than 0.6 of a bond). g: a graph, P:
+     its positions, changed in place */
+  function iupacTouchG(g, P) {
+    const n = g.nodes.length;
+    if (n < 3 || P.some(p => !p) || P.tplCage || P.cages) return;
+    const adj = Array.from({ length: n }, () => []);
+    g.edges.forEach((e, i) => {
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+    });
+    const bonded = (i, j) => adj[i].some(([x]) => x === j);
+    const closest = Q => {
+      let m = 1e9;
+      for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++) if (!bonded(i, j)) m = Math.min(m, Math.hypot(Q[i].x - Q[j].x, Q[i].y - Q[j].y));
+      return m;
+    };
+    const tryIt = f => {
+      const Q = P.map(p => ({ x: p.x, y: p.y })),
+        c0 = closest(Q);
+      if (f(Q) === false) return;
+      const c1 = closest(Q);
+      if (c1 < Math.min(c0, 0.6 * L) - 1e-6) return;
+      Q.forEach((q, i) => (P[i] = { ...P[i], x: q.x, y: q.y }));
+    };
+    /* the atoms hanging on u through v (not back through u); null if they come back to u (a ring) */
+    const branch = (u, v) => {
+      const seen = new Set([u, v]),
+        out = [v],
+        st = [v];
+      while (st.length) {
+        const x = st.pop();
+        for (const [y] of adj[x]) {
+          if (y === u && x !== v) return null;
+          if (seen.has(y)) continue;
+          seen.add(y);
+          out.push(y);
+          st.push(y);
+        }
+      }
+      return out;
+    };
+    const turn = (Q, ids, c, t) => {
+      const cs = Math.cos(t),
+        sn = Math.sin(t);
+      for (const i of ids) {
+        const x = Q[i].x - c.x,
+          y = Q[i].y - c.y;
+        Q[i] = { x: c.x + x * cs - y * sn, y: c.y + x * sn + y * cs };
+      }
+    };
+    const stereoAt = u => adj[u].some(([, k]) => g.edges[k].stereo);
+    /* three end atoms and one more (a tBu on a ring or a chain): one in line with the fourth bond, the other two 60° from
+       it on either side (unless the cross was asked for: Clean Up again) */
+    for (let u = 0; u < n && !P.tbuCross; u++) {
+      if (adj[u].length !== 4 || stereoAt(u)) continue;
+      const ends = adj[u].filter(([x]) => adj[x].length === 1).map(([x]) => x);
+      /* (a group written as a label, CF3 of a C2F5, carries the chain on: see the CF2 below) */
+      if (ends.length !== 3 || ends.some(x => g.nodes[x].grp)) continue;
+      const w = adj[u].find(([x]) => !ends.includes(x))[0];
+      tryIt(Q => {
+        const U = Q[u],
+          t0 = Math.atan2(Q[w].y - U.y, Q[w].x - U.x),
+          ts = [t0 + (2 * Math.PI) / 3, t0 + Math.PI, t0 - (2 * Math.PI) / 3];
+        ends.forEach((x, i) => (Q[x] = { x: U.x + L * Math.cos(ts[i]), y: U.y + L * Math.sin(ts[i]) }));
+      });
+    }
+    /* in a chain, an atom with two end atoms (a CF2, a CMe2) and its two chain bonds 120° apart: the two 30° either side of
+       the line opposite the chain bonds, as on a ring (GR-4.2.3); a group written as a label (CF3) counts as chain */
+    for (let u = 0; u < n; u++) {
+      if (adj[u].length !== 4 || stereoAt(u)) continue;
+      const ends = adj[u].filter(([x, k]) => adj[x].length === 1 && !g.nodes[x].grp && (g.edges[k].order || 1) === 1).map(([x]) => x),
+        ch = adj[u].map(([x]) => x).filter(x => !ends.includes(x));
+      if (ends.length !== 2 || ch.length !== 2 || ch.some(x => !branch(u, x))) continue;
+      tryIt(Q => {
+        const U = Q[u],
+          m = ch.map(x => Math.atan2(Q[x].y - U.y, Q[x].x - U.x)),
+          d = Math.abs(Math.atan2(Math.sin(m[0] - m[1]), Math.cos(m[0] - m[1])));
+        if (Math.abs(d - (2 * Math.PI) / 3) > Math.PI / 9) return false;
+        const bis = Math.atan2(-(Math.sin(m[0]) + Math.sin(m[1])), -(Math.cos(m[0]) + Math.cos(m[1]))),
+          ts = [bis - Math.PI / 6, bis + Math.PI / 6],
+          cur = Math.atan2(Q[ends[0]].y - U.y, Q[ends[0]].x - U.x),
+          dd = t => Math.abs(Math.atan2(Math.sin(t - cur), Math.cos(t - cur)));
+        if (dd(ts[1]) < dd(ts[0])) ts.reverse();
+        ends.forEach((x, i) => (Q[x] = { x: U.x + L * Math.cos(ts[i]), y: U.y + L * Math.sin(ts[i]) }));
+      });
+    }
+    /* four end atoms: a cross */
+    for (let u = 0; u < n; u++) {
+      if (adj[u].length !== 4 || stereoAt(u) || !adj[u].every(([x]) => adj[x].length === 1)) continue;
+      tryIt(Q => {
+        const U = Q[u],
+          nb = adj[u].map(([x]) => x).sort((a, b) => Math.atan2(Q[a].y - U.y, Q[a].x - U.x) - Math.atan2(Q[b].y - U.y, Q[b].x - U.x));
+        const base = Math.round(Math.atan2(Q[nb[0]].y - U.y, Q[nb[0]].x - U.x) / (Math.PI / 2)) * (Math.PI / 2);
+        nb.forEach((x, i) => (Q[x] = { x: U.x + L * Math.cos(base + (i * Math.PI) / 2), y: U.y + L * Math.sin(base + (i * Math.PI) / 2) }));
+      });
+    }
+    /* rings */
+    const rings = findRingsG(n, g.edges, adj),
+      ringOf = Array.from({ length: n }, () => []);
+    rings.forEach((r, k) => r.forEach(v => ringOf[v].push(k)));
+    for (const r of rings) {
+      if (r.length !== 6) continue;
+      for (let i = 0; i < 6; i++) {
+        const u = r[i],
+          inR = [r[(i + 5) % 6], r[(i + 1) % 6]];
+        const ex = adj[u].map(([x]) => x).filter(x => !ringOf[x].some(k => ringOf[u].includes(k)));
+        if (ex.length !== 2 || stereoAt(u) || ringOf[u].length !== 1) continue;
+        const sm = ex.find(x => adj[x].length === 1),
+          lg = ex.find(x => x !== sm);
+        /* two end atoms (gem-dimethyl): 30° either side of the bisector (GR-4.2.3) */
+        if (sm !== undefined && lg !== undefined && adj[lg].length === 1) {
+          tryIt(Q => {
+            const U = Q[u],
+              m = inR.map(x => Math.atan2(Q[x].y - U.y, Q[x].x - U.x)),
+              bis = Math.atan2(-(Math.sin(m[0]) + Math.sin(m[1])), -(Math.cos(m[0]) + Math.cos(m[1])));
+            const ts = [bis - Math.PI / 6, bis + Math.PI / 6],
+              cur = Math.atan2(Q[sm].y - U.y, Q[sm].x - U.x),
+              d = t => Math.abs(Math.atan2(Math.sin(t - cur), Math.cos(t - cur)));
+            if (d(ts[1]) < d(ts[0])) ts.reverse();
+            Q[sm] = { x: U.x + L * Math.cos(ts[0]), y: U.y + L * Math.sin(ts[0]) };
+            Q[lg] = { x: U.x + L * Math.cos(ts[1]), y: U.y + L * Math.sin(ts[1]) };
+          });
+          continue;
+        }
+        if (sm === undefined || lg === undefined || adj[lg].length === 1) continue;
+        const B = branch(u, lg);
+        if (!B) continue;
+        tryIt(Q => {
+          const U = Q[u],
+            m = inR.map(x => Math.atan2(Q[x].y - U.y, Q[x].x - U.x)),
+            bis = Math.atan2(-(Math.sin(m[0]) + Math.sin(m[1])), -(Math.cos(m[0]) + Math.cos(m[1])));
+          turn(Q, B, U, bis - Math.atan2(Q[lg].y - U.y, Q[lg].x - U.x));
+          /* the small one 60° to the side with more room */
+          let best = null,
+            bd = -1;
+          for (const t of [bis + Math.PI / 3, bis - Math.PI / 3]) {
+            const p = { x: U.x + L * Math.cos(t), y: U.y + L * Math.sin(t) };
+            let d = 1e9;
+            for (let j = 0; j < n; j++) if (j !== sm && j !== u) d = Math.min(d, Math.hypot(Q[j].x - p.x, Q[j].y - p.y));
+            if (d > bd) {
+              bd = d;
+              best = p;
+            }
+          }
+          Q[sm] = best;
+        });
+      }
+    }
+    /* a cis double bond in a long chain: 150° */
+    g.edges.forEach(e => {
+      if (e.order !== 2 || ringOf[e.a].length || ringOf[e.b].length) return;
+      const A = e.a,
+        Bn = e.b;
+      if (adj[A].length !== 2 || adj[Bn].length !== 2) return;
+      const X = adj[A].find(([x]) => x !== Bn)[0],
+        Y = adj[Bn].find(([x]) => x !== A)[0],
+        bx = branch(A, X),
+        by = branch(Bn, Y);
+      if (!bx || !by || bx.length < 3 || by.length < 3) return;
+      tryIt(Q => {
+        const dx = Q[Bn].x - Q[A].x,
+          dy = Q[Bn].y - Q[A].y,
+          side = q => Math.sign(dx * (q.y - Q[A].y) - dy * (q.x - Q[A].x));
+        const s1 = side(Q[X]),
+          s2 = side(Q[Y]);
+        if (!s1 || s1 !== s2) return false;
+        const t0 = Math.atan2(dy, dx);
+        /* A→X at 150° from A→B, toward the chain's side; B→Y likewise */
+        const pick = (c, base) => [base + Math.PI / 6, base - Math.PI / 6].find(t => side({ x: c.x + Math.cos(t), y: c.y + Math.sin(t) }) === s1 || Math.sign(dx * Math.sin(t) - dy * Math.cos(t)) === s1);
+        const tx = pick(Q[A], t0 + Math.PI),
+          ty = pick(Q[Bn], t0);
+        turn(Q, bx, Q[A], tx - Math.atan2(Q[X].y - Q[A].y, Q[X].x - Q[A].x));
+        turn(Q, by, Q[Bn], ty - Math.atan2(Q[Y].y - Q[Bn].y, Q[Y].x - Q[Bn].x));
+        /* each chain's zigzag the way round that runs the whole chain straightest (a branch with no wedge may be turned
+           over about its first bond): the ends farthest apart */
+        const flip = (ids, c, t) => {
+          const ux = Math.cos(t),
+            uy = Math.sin(t);
+          return ids.map(i => {
+            const x = Q[i].x - c.x,
+              y = Q[i].y - c.y,
+              k = x * ux + y * uy;
+            return { x: c.x + 2 * k * ux - x, y: c.y + 2 * k * uy - y };
+          });
+        };
+        const noW = ids => !ids.some(i => adj[i].some(([, k]) => g.edges[k].stereo));
+        const vx = [bx.map(i => Q[i])].concat(noW(bx) ? [flip(bx, Q[A], tx)] : []),
+          vy = [by.map(i => Q[i])].concat(noW(by) ? [flip(by, Q[Bn], ty)] : []);
+        let bestD = -1,
+          bi = 0,
+          bj = 0;
+        vx.forEach((P1, i) =>
+          vy.forEach((P2, j) => {
+            let d = 0;
+            for (const p of P1) for (const q of P2) d = Math.max(d, Math.hypot(p.x - q.x, p.y - q.y));
+            if (d > bestD + 1e-6) {
+              bestD = d;
+              bi = i;
+              bj = j;
+            }
+          })
+        );
+        bx.forEach((v, k) => (Q[v] = vx[bi][k]));
+        by.forEach((v, k) => (Q[v] = vy[bj][k]));
+      });
+    });
+  }
+  /* the other way to draw a tBu: its three end atoms and its fourth bond as a cross at 90° (Clean Up again gives it); true
+     if one was changed */
+  function tbuCrossG(g, P) {
+    const n = g.nodes.length;
+    if (P.some(p => !p)) return false;
+    const adj = Array.from({ length: n }, () => []);
+    g.edges.forEach((e, i) => {
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+    });
+    let done = false;
+    for (let u = 0; u < n; u++) {
+      if (adj[u].length !== 4 || adj[u].some(([, k]) => g.edges[k].stereo)) continue;
+      const ends = adj[u].filter(([x]) => adj[x].length === 1).map(([x]) => x);
+      if (ends.length !== 3) continue;
+      const w = adj[u].find(([x]) => !ends.includes(x))[0],
+        U = P[u],
+        t0 = Math.atan2(P[w].y - U.y, P[w].x - U.x),
+        ts = [t0 + Math.PI / 2, t0 + Math.PI, t0 - Math.PI / 2];
+      /* the end atoms keep their order round the atom: taken in turn from the fourth bond, as the arms are */
+      const rel = t => {
+        const d = Math.atan2(Math.sin(t - t0), Math.cos(t - t0));
+        return d < 0 ? d + 2 * Math.PI : d;
+      };
+      const arms = ts.slice().sort((a, b) => rel(a) - rel(b)),
+        sorted = ends.slice().sort((a, b) => rel(Math.atan2(P[a].y - U.y, P[a].x - U.x)) - rel(Math.atan2(P[b].y - U.y, P[b].x - U.x)));
+      sorted.forEach((x, i) => (P[x] = { ...P[x], x: U.x + L * Math.cos(arms[i]), y: U.y + L * Math.sin(arms[i]) }));
+      done = true;
+    }
+    return done;
   }
   /* one connected piece of a parsed graph as a graph of its own (its node indices from 0), so laying it out does
      not look at the pieces already placed: many molecules in one SMILES are laid out in linear time, not cubic */
@@ -10576,6 +11028,9 @@ function kdOf(st) {
             if (!sp.tplCage) oclLayoutIfBetter(sg, sp, sc);
           } catch (e) {}
           try {
+            oddMacroG(sg, sp);
+          } catch (e) {}
+          try {
             if (!sp.tplCage && !sp.cages) serpentineChain(sg, sp);
           } catch (e) {}
           try {
@@ -10583,9 +11038,19 @@ function kdOf(st) {
           } catch (e) {}
         }
         fixEZ(sg, sp);
+        /* touched up after IUPAC (see iupacTouchG): once the double bonds stand as the SMILES has them */
+        if (!rows)
+          try {
+            iupacTouchG(sg, sp);
+          } catch (e) {}
         /* a cage laid from a template that keeps its orientation (adamantane upright, a morphinan): turned to it */
         if (sp.cages) cageToTemplate(sp);
         else shareHexTiltG(sg, sp, sc);
+        /* stood as IUPAC orients a structure (see uprightFragment); a chain laid in rows stays as it is */
+        if (!rows)
+          try {
+            uprightG(sg, sp);
+          } catch (e) {}
         for (const v of comp) pos[v] = sp[ix.get(v)];
       }
       let x0 = 1e9,
@@ -10610,6 +11075,52 @@ function kdOf(st) {
       for (const i of comp) pos[i] = { x: pos[i].x - x0 + ox, y: pos[i].y - (y0 + y1) / 2 + rowY };
       ox += x1 - x0 + (comp.some(i => g.nodes[i].chg) ? 45 : 70);
     }
+    /* a one-atom ion (Na+ of sodium acetate, Cl− of a hydrochloride) set beside the atom of opposite charge, as if a
+       bond joined them (IUPAC GR-7.2), where it has room; else it stays in the row */
+    try {
+      const comps = compsG(g),
+        used = new Set();
+      for (const c of comps) {
+        if (c.length !== 1 || !g.nodes[c[0]].chg) continue;
+        const ion = c[0],
+          q = g.nodes[ion].chg;
+        let best = null;
+        for (const c2 of comps) {
+          if (c2 === c || c2.length < 2) continue;
+          for (const v of c2) {
+            if (used.has(v) || Math.sign(g.nodes[v].chg || 0) !== -Math.sign(q)) continue;
+            const nb = g.edges.filter(e => e.a === v || e.b === v).map(e => pos[e.a === v ? e.b : e.a]);
+            const V = pos[v],
+              dirs = [];
+            if (!nb.length) continue;
+            if (nb.length === 1) {
+              const t = Math.atan2(V.y - nb[0].y, V.x - nb[0].x);
+              dirs.push(t + Math.PI / 3, t - Math.PI / 3, t);
+            } else {
+              const sx = nb.reduce((s, p) => s + (p.x - V.x) / (Math.hypot(p.x - V.x, p.y - V.y) || 1), 0),
+                sy = nb.reduce((s, p) => s + (p.y - V.y) / (Math.hypot(p.x - V.x, p.y - V.y) || 1), 0);
+              dirs.push(Math.atan2(-sy, -sx));
+            }
+            /* past the partner's label (NH3+ is three letters wide) and the ion's own */
+            const nd = g.nodes[v],
+              wide = 0.25 * (nd.el.length - 1) + ((nd.hb || 0) > 0 ? 0.5 : 0) + ((nd.hb || 0) > 1 ? 0.3 : 0) + 0.25 * (g.nodes[ion].el.length - 1);
+            for (const t of dirs) {
+              const r = L * (1.2 + wide * Math.abs(Math.cos(t))),
+                p = { x: V.x + r * Math.cos(t), y: V.y + r * Math.sin(t) };
+              let d = 1e9;
+              pos.forEach((o, k) => {
+                if (k !== ion && k !== v && o) d = Math.min(d, Math.hypot(o.x - p.x, o.y - p.y));
+              });
+              if (d > 0.9 * L && (!best || d > best.d)) best = { p, d, v };
+            }
+          }
+        }
+        if (best) {
+          pos[ion] = best.p;
+          used.add(best.v);
+        }
+      }
+    } catch (e) {}
     let bx0 = 1e9,
       by0 = 1e9,
       bx1 = -1e9,
@@ -10658,6 +11169,10 @@ function kdOf(st) {
         stereo: e.stereo || null
       })
     );
+    /* ethane, ethene, ethyne from a SMILES (two carbons and their bond, nothing else): both carbons written out, H3C–CH3
+       (IUPAC GR-2.1.2: a bare line could be any bond). A bond drawn by hand stays a bare line */
+    for (const comp of compsG(g))
+      if (comp.length === 2 && comp.every(i => g.nodes[i].el === 'C' && !g.nodes[i].iso)) comp.forEach(i => (map[i].showC = true));
     metalStar(map);
     try {
       hapComplex(map);
@@ -12634,7 +13149,7 @@ function kdOf(st) {
       const idx = new Map(fr.map((a, i) => [a.id, i]));
       const fb = mol.bonds.filter(b => idx.has(b.a) && idx.has(b.b));
       const g = {
-        nodes: fr.map(a => ({ el: labMetalEl(a) || a.el, chg: a.chg })),
+        nodes: fr.map(a => ({ el: labMetalEl(a) || a.el, chg: a.chg, ...(a.label && a.label.length > 1 ? { grp: 1 } : {}) })),
         edges: fb.map(b => ({ a: idx.get(b.a), b: idx.get(b.b), order: b.order }))
       };
       /* lay it out from a few starting atoms and keep the layout with the fewest clashes */
@@ -12850,6 +13365,22 @@ function kdOf(st) {
           seen.add(k);
           uniq.push(c);
         }
+        /* a nine-membered ring is drawn round; the next layout has it as the outline of a 6 + 5 pair (indane) */
+        if (uniq.length)
+          try {
+            const P9 = uniq[0].P.map(p => p && { ...p });
+            if (oddMacroG(g, P9, 9, 9)) uniq.splice(1, 0, { P: P9, sc: uniq[0].sc });
+          } catch (e) {}
+        /* a tBu is drawn with two of its methyls 60° from the third; the next layout has it as a cross at 90° */
+        if (uniq.length)
+          try {
+            const PT = uniq[0].P.map(p => p && { ...p });
+            iupacTouchG(g, PT);
+            if (tbuCrossG(g, PT)) {
+              PT.tbuCross = true;
+              uniq.splice(1, 0, { P: PT, sc: uniq[0].sc });
+            }
+          } catch (e) {}
         cleanVariantN = Math.max(cleanVariantN, uniq.length);
         const c = uniq[cleanVariant % uniq.length];
         pos = c.P;
@@ -12965,6 +13496,14 @@ function kdOf(st) {
           );
         }
       }
+      /* a large ring: with re-entrant 120° angles (see oclLayoutIfBetter) */
+      try {
+        if (pos && !pos.tplCage && !pos.cages && !fr.some(a => a.multi || isMetalAtom(a))) {
+          oclLayoutIfBetter(g, pos, [...fr.keys()]);
+          oddMacroG(g, pos);
+          iupacTouchG(g, pos);
+        }
+      } catch (e) {}
       /* a long open chain: in rows (see serpentineChain) */
       try {
         if (pos && !pos.tplCage && !pos.cages) serpentineChain(g, pos);
@@ -13356,7 +13895,10 @@ function kdOf(st) {
     /* anywhere on the letters of an atom (the H of a large HN, the O2Me of CO2Me) picks the atom */
     if (!best)
       for (const a of mol.atoms) {
-        if (a === ex || a.multi || a.lsplit || !labeled(a)) continue;
+        if (a === ex || a.multi || a.lsplit) continue;
+        /* (only the atoms whose letters can reach the pointer) */
+        const K0 = labK(a);
+        if (Math.abs(p.x - a.x) > (24 + (a.label ? a.label.length : 3) * 10) * K0 || Math.abs(p.y - a.y) > 40 * K0 || !labeled(a)) continue;
         let P = null,
           rr = 0;
         try {
@@ -13540,6 +14082,8 @@ function kdOf(st) {
     return st === 'custom' && S.doc.custom ? JSON.parse(JSON.stringify(S.doc.custom)) : st;
   };
   const lwOf = o => o.w || (o.sty ? STYo(o).lw : docLW());
+  /* px of the drawing per printed pt: the style's own, else the scale prints and exports use (a 40 px bond = 14.4 pt) */
+  const ptK = () => STY().ptPx || 40 / 14.4;
   const docFontName = () => (S.doc && S.doc.font) || (STY0().pt && STY0().pt.font) || 'Arial';
   /* '=style' keeps the drawing style's own font on an object drawn before the sheet font changed */
   const objFont = o =>
@@ -14431,6 +14975,47 @@ function kdOf(st) {
       }
     };
   }
+  /* Paul Tol's bright and muted schemes (personal.sron.nl/~pault, 2021): also told apart with colour blindness; tints:
+   the colour mixed with the paper (a quarter of it on white, two fifths on black) */
+  {
+    const mix = (c, p, k) =>
+        '#' +
+        [1, 3, 5]
+          .map(i => Math.round(parseInt(c.substr(i, 2), 16) * k + parseInt(p.substr(i, 2), 16) * (1 - k)).toString(16).padStart(2, '0'))
+          .join(''),
+      tol = (key, name, cols, hues, el, darkCols, darkEl) => {
+        THEMES[key] = {
+          name,
+          light: { ink: '#000000', paper: '#ffffff', strong: cols, tint: cols.map(c => mix(c, '#ffffff', 0.25)), hues, el },
+          dark: {
+            ink: '#ffffff',
+            paper: '#000000',
+            strong: darkCols,
+            tint: darkCols.map(c => mix(c, '#000000', 0.4)),
+            hues: [...hues.slice(0, -1), 'White'],
+            el: { ...el, ...darkEl }
+          }
+        };
+      };
+    tol(
+      'tolbright',
+      'Tol bright',
+      ['#ee6677', '#ccbb44', '#228833', '#66ccee', '#4477aa', '#aa3377', '#bbbbbb', '#000000'],
+      ['Red', 'Yellow', 'Green', 'Cyan', 'Blue', 'Purple', 'Grey', 'Black'],
+      { N: '#4477aa', O: '#ee6677', S: '#ccbb44', P: '#aa3377', F: '#228833', Cl: '#228833', Br: '#aa3377', I: '#aa3377', B: '#66ccee', Si: '#bbbbbb' },
+      ['#ee6677', '#ccbb44', '#228833', '#66ccee', '#4477aa', '#aa3377', '#bbbbbb', '#ffffff'],
+      { N: '#66ccee' }
+    );
+    tol(
+      'tolmuted',
+      'Tol muted',
+      ['#cc6677', '#882255', '#ddcc77', '#999933', '#117733', '#44aa99', '#88ccee', '#332288', '#aa4499', '#000000'],
+      ['Rose', 'Wine', 'Sand', 'Olive', 'Green', 'Teal', 'Cyan', 'Indigo', 'Purple', 'Black'],
+      { N: '#332288', O: '#cc6677', S: '#ddcc77', P: '#aa4499', F: '#117733', Cl: '#117733', Br: '#882255', I: '#aa4499', B: '#88ccee', Si: '#999999' },
+      ['#cc6677', '#882255', '#ddcc77', '#999933', '#117733', '#44aa99', '#88ccee', '#332288', '#aa4499', '#ffffff'],
+      { N: '#88ccee', F: '#44aa99', Cl: '#44aa99' }
+    );
+  }
   let MYPAL = {};
   try {
     MYPAL = cleanState(JSON.parse(localStorage.getItem('rd-palettes') || '{}') || {});
@@ -14690,7 +15275,7 @@ function kdOf(st) {
       else if (ch === ' ' && !(/\d$/.test(para.slice(0, i)) && /^(?:mol%|equiv|eq\.|°C|K\b|h\b|min\b|s\b|d\b|M\b|mM|mmol|mol\b|mL|ml|L\b|mg|g\b|kg|bar|atm|psi|%|ppm|nm|W\b|V\b|mA|rpm)/.test(para.slice(i + 1, i + 8)))) brk.push({ i, st: st.slice() });
       i++;
     }
-    if (!brk.length) return [para];
+    if (!brk.length) return hardSplit(t, para, ww);
     const lines = [];
     let from = 0,
       open = [];
@@ -14711,7 +15296,29 @@ function kdOf(st) {
       tail = piece(last.i + 1, para.length, last.st, []);
     }
     lines.push(tail);
-    return lines;
+    return lines.flatMap(l => hardSplit(t, l, ww));
+  }
+  /* a line still wider than the text's width with no space to break at (a link, a long name): broken where it can be read
+     on, after a / - . _ ? & = or #, else between any two characters, as the text editor shows it. A line with marks of its
+     own (\b{…}, _{…}) stays whole */
+  function hardSplit(t, line, ww) {
+    if (lineW(t, line) <= ww || /[{}\\]/.test(line)) return [line];
+    const out = [];
+    let from = 0,
+      soft = -1;
+    for (let i = from + 1; i <= line.length; i++) {
+      if (lineW(t, line.slice(from, i)) > ww && i - 1 > from) {
+        const cut = soft > from ? soft : i - 1;
+        out.push(line.slice(from, cut));
+        from = cut;
+        soft = -1;
+        i = from;
+        continue;
+      }
+      if (/[\/\-._?&=#]/.test(line[i - 1])) soft = i;
+    }
+    if (from < line.length) out.push(line.slice(from));
+    return out;
   }
   const tLines = t => {
     const raw = String(t.text);
@@ -15112,7 +15719,8 @@ function kdOf(st) {
     const R = findRingsG(n, g.edges, adj);
     return R.some((r, i) => R.some((q, j) => j > i && r.filter(v => q.includes(v)).length >= 3));
   }
-  function contractGroups(scope, skip) {
+  /* need (optional): a group is written as its abbreviation only when one of its atoms is in it */
+  function contractGroups(scope, skip, need) {
     let n = 0;
     const ix = () => {
       const m = new Map(mol.atoms.map(a => [a.id, []]));
@@ -15184,7 +15792,8 @@ function kdOf(st) {
                 [...B].some(id => {
                   const a = byId.get(id);
                   return a.label || a.rad || (scope && !scope.has(id));
-                })
+                }) ||
+                (need && ![...B].some(id => need.has(id)))
               )
                 continue;
               /* anchored match, pattern atom 0 on r */
@@ -16137,12 +16746,24 @@ function kdOf(st) {
         return ok[part.length];
       });
   }
+  /* a variable group's number (R1, R'2, Ar3, X1): IUPAC writes it as a superscript, R¹ (GR-9), not R₁; a count in a
+     formula (NR2, PdX2) stays a subscript */
+  const GEN_NUM = /^(R|Ar|Alk|Het|Hal|X|Y|Z|G|Q|E|L)(['′″]*)(\d+)(['′″]*)$/;
+  function genNumHTML(L, fs) {
+    const m = GEN_NUM.exec(L || '');
+    if (!m) return null;
+    const u = +(fs * 0.36).toFixed(2);
+    return `${esc(m[1] + m[2])}<tspan dy="${-u}" font-size="70%">${m[3]}</tspan><tspan dy="${u}">\u200B</tspan>${esc(m[4])}`;
+  }
   function subTs(html, fs) {
     const d = +(fs * 0.24).toFixed(2);
     /* word by word: only formula-like words get subscript digits */
     /* a primed group keeps its count too (R'3Si, SiR′3) */
     return html.replace(/[A-Za-z0-9()[\]·•'′″]+/g, w =>
-      /[A-Za-z\)\]]['′″]*\d/.test(w) && !formulaWord(w)
+      /* (in a text only R, Ar and Alk: E1, L2, Z1 may be names there) */
+      /^(R|Ar|Alk)['′″]*\d+$/.test(w)
+        ? genNumHTML(w, fs)
+        : /[A-Za-z\)\]]['′″]*\d/.test(w) && !formulaWord(w)
         ? w
         : w.replace(/([A-Za-z\)\]]['′″]*)(\d+)/g, `$1<tspan dy="${d}" font-size="75%">$2</tspan><tspan dy="${-d}">\u200B</tspan>`)
     );
@@ -16362,6 +16983,21 @@ function kdOf(st) {
     return { chain, A: chain[0], B, C: chain[chain.length - 1] };
   }
   /* the η point of the η3 allyl an atom belongs to: one of its three atoms, the point itself, or the metal bonded to it */
+  /* the bond from a ring's η point to its metal, for the ring right-clicked (one of its atoms or the η point itself); null
+     when the ring has no such bond or it is an allyl or a diene (their bond does not cross their lines) */
+  function hapBondOf(a) {
+    const m = a.multi ? a : mol.atoms.find(q => q.multi && q.multi.length >= 5 && q.multi.includes(a.id));
+    if (!m || !m.multi || m.multi.length < 5) return null;
+    return bondsOf(m).find(b => !m.multi.includes(b.a === m.id ? b.b : b.a)) || null;
+  }
+  /* is that bond drawn behind the ring's lines now: as set by hand, else behind a ring drawn in perspective (thick front edges) */
+  function hapBehindNow(f) {
+    if (f.hapBehind != null) return !!f.hapBehind;
+    const m = atomById(f.a)?.multi ? atomById(f.a) : atomById(f.b);
+    if (!m || !m.multi) return false;
+    const ids = new Set(m.multi);
+    return mol.bonds.some(e => ids.has(e.a) && ids.has(e.b) && (e.hapFront || e.stereo === 'bold'));
+  }
   function allylOf(a) {
     return (
       mol.atoms.find(
@@ -16559,11 +17195,12 @@ function kdOf(st) {
         } else if (cr && rad > 0 && rad < l) circ.push({ t: rad, tx: -uy, ty: ux });
         /* the metal behind the ring (the bond passes under a bold front edge): the ring is drawn whole and the bond is
            interrupted where it goes under its lines; otherwise the bond lies on top and the ring's lines are cut */
-        const behind = xs.some(x => x.bold),
+        /* (or as set by hand: right-click → η bond: behind the ring / in front of the ring) */
+        const behind = f.hapBehind != null ? !!f.hapBehind : xs.some(x => x.bold),
           wb = lwOf(f) * 2.5 + 3;
         for (const x of xs) {
           const c = { x: m.x + ux * x.t, y: m.y + uy * x.t };
-          if (behind || x.bold) put(f, { ...c, ux: x.tx, uy: x.ty, w: lwOf(x.e) * 3 + 4, len: 6 });
+          if (behind || (f.hapBehind == null && x.bold)) put(f, { ...c, ux: x.tx, uy: x.ty, w: lwOf(x.e) * 3 + 4, len: 6 });
           else put(x.e, { ...c, ux, uy, w: wb, len: 5 });
         }
         for (const x of circ) {
@@ -17495,6 +18132,20 @@ function kdOf(st) {
             const rc = ringCenterOf(b);
             if (rc) {
               side = (rc.x - (A.x + B.x) / 2) * nx + (rc.y - (A.y + B.y) / 2) * ny > 0 ? 1 : -1;
+            } else if (!labeled(A) && !labeled(B)) {
+              /* a double bond outside rings with a group at each end, all on one side (a cis alkene in a chain): its second
+                 line goes on that side, inside the bend (IUPAC GR-1.10) */
+              const sd = X =>
+                bondsOf(X)
+                  .filter(c => c !== b)
+                  .map(c => {
+                    const Z = other(c, X);
+                    return Math.sign(Math.round(((Z.x - X.x) * nx + (Z.y - X.y) * ny) / (0.1 * (Math.hypot(Z.x - X.x, Z.y - X.y) || 1))));
+                  });
+              const sa = sd(A),
+                sb = sd(B),
+                all = sa.concat(sb);
+              if (sa.length && sb.length && all.every(v => v && v === all[0])) side = all[0];
             }
           }
           /* the double bonds of an allene with its dot: centred, so the dot sits between their lines */
@@ -17660,12 +18311,25 @@ function kdOf(st) {
     for (const a of AUTOD ? [...mol.atoms].sort((x, y) => depthZ(x) - depthZ(y)) : mol.atoms) {
       if (V3S && V3S.ids.has(a.id)) continue;
       const s0 = s.length;
+      /* the ring round an atom the check marks: round its letters (H3C, CO2Me: the whole group), not just the atom's point */
+      const mk = () => {
+        let cx = a.x,
+          cy = a.y,
+          r = labPx(a) * 0.7 + 8;
+        const B = atomTextBox(a);
+        if (B && B.x1 - B.x0 > 2 * r - 10) {
+          cx = (B.x0 + B.x1) / 2;
+          cy = (B.y0 + B.y1) / 2;
+          r = (B.x1 - B.x0) / 2 + 5;
+        }
+        return `cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"`;
+      };
       do {
         if (errAtoms.has(a.id) && !renderPlain && valMarksOn())
-          s += `<circle cx="${a.x}" cy="${a.y}" r="${(labPx(a) * 0.7 + 8).toFixed(1)}" fill="none" style="stroke:var(--err)" stroke-width="2.8" stroke-dasharray="4.5 2.5"/>`;
+          s += `<circle ${mk()} fill="none" style="stroke:var(--err)" stroke-width="2.8" stroke-dasharray="4.5 2.5"/>`;
         else if (STRUCTW.atoms.has(a.id) && !renderPlain) {
           const w = STRUCTW.atoms.get(a.id);
-          s += `<circle cx="${a.x}" cy="${a.y}" r="${(labPx(a) * 0.7 + 8).toFixed(1)}" fill="none" style="stroke:var(--chk-${w.lvl})" stroke-width="2.4" stroke-dasharray="${w.lvl === 'hint' ? '2 3' : '4.5 2.5'}"><title>${w.msg}</title></circle>`;
+          s += `<circle ${mk()} fill="none" style="stroke:var(--chk-${w.lvl})" stroke-width="2.4" stroke-dasharray="${w.lvl === 'hint' ? '2 3' : '4.5 2.5'}"><title>${w.msg}</title></circle>`;
         }
         if (!labeled(a)) {
           /* the middle carbon of an allene: a dot on it, as allenes are drawn (right-click it to take the dot off) */
@@ -17706,6 +18370,7 @@ function kdOf(st) {
                     a.grp &&
                     bondsOf(a).length <= grpSlots(a.grp) &&
                     labColored(shownL, STYo(a).label, right && shownL !== a.label)) ||
+                  genNumHTML(shownL, STYo(a).label) ||
                   subTs(esc(shownL), STYo(a).label)) +
               (gq
                 ? `<tspan dy="${-(STYo(a).label * 0.38).toFixed(2)}" font-size="70%">${chgStr(gq)}</tspan>`
@@ -21749,7 +22414,23 @@ function kdOf(st) {
     wedgebetween: 'wedge or hash between two stereocentres (IUPAC: avoid)',
     wedgering: 'wedge or hash on a ring bond where an outside bond could carry it (IUPAC: not acceptable)',
     wedgedbl:
-      'wedge or hash on a double bond: not read as stereo, put it on a single bond (e.g. S–C of a sulfoxide; IUPAC ST-1.5)'
+      'wedge or hash on a double bond: not read as stereo, put it on a single bond (e.g. S–C of a sulfoxide; IUPAC ST-1.5)',
+    small: 'printed smaller than IUPAC allows: letters under 5 pt or lines under 0.5 pt (IUPAC GR-0)',
+    redgreen: 'red and green used together: hard to tell apart for a color-blind reader (IUPAC GR-0)',
+    circles2: 'circles in two rings that share a bond (IUPAC GR-6: one ring only, or alternating bonds)',
+    memix: 'CH3 and Me in one drawing (IUPAC GR-2.1.2: one or the other)',
+    melin: 'methyls on one atom drawn two ways: a line and Me (IUPAC GR-2.1.2: one or the other)',
+    hashshort: 'hashed bond too short to show three hashes (IUPAC GR-1.3)',
+    axes4: 'stereocentre with all four bonds on the axes: reads as a Fischer projection (IUPAC GR-4.1)',
+    ring2in: 'two substituents inside a ring of fewer than eight atoms (IUPAC GR-4.2: one goes outside)',
+    abbrel: 'abbreviation that reads as an element here (Cp off a metal; Ac, Pr, Ts, Np, Am on one; Bz: draw it out) (IUPAC GR-2.2)',
+    chgin: 'charge sign inside a label, between its symbols (IUPAC GR-5.1: after the last symbol)',
+    chgcirc: 'charge of two or more in a circle (IUPAC GR-5.1: a circle for a single charge only)',
+    nitro5: 'nitro group with two double bonds (IUPAC GR-8.1: N⁺ with O⁻, or NO2)',
+    chgsep: 'charge-separated P⁺–O⁻ or S⁺–O⁻ (IUPAC GR-8.2, 8.3: a double bond, no charges)',
+    cpk: 'element colors turned round: O yellow, N red or S blue (IUPAC GR-0.5)',
+    fonts2: 'more than one font in the drawing (IUPAC GR-0.3: one font throughout)',
+    labbonds: 'more than two bonds on a label of several symbols (IUPAC GR-2.3.2: bonds only at its first and last symbol)'
   };
   const CHK_LVL = {
     overlap: 'err',
@@ -21764,7 +22445,23 @@ function kdOf(st) {
     wedge2: 'hint',
     wedgebetween: 'warn',
     wedgering: 'warn',
-    wedgedbl: 'warn'
+    wedgedbl: 'warn',
+    small: 'hint',
+    redgreen: 'hint',
+    circles2: 'hint',
+    memix: 'hint',
+    melin: 'hint',
+    hashshort: 'hint',
+    axes4: 'hint',
+    ring2in: 'hint',
+    abbrel: 'hint',
+    chgin: 'hint',
+    chgcirc: 'hint',
+    nitro5: 'hint',
+    chgsep: 'hint',
+    cpk: 'hint',
+    fonts2: 'hint',
+    labbonds: 'hint'
   };
   function valMarksOn() {
     try {
@@ -22540,6 +23237,203 @@ function kdOf(st) {
     }
     return false;
   }
+  /* the hints after the IUPAC graphical recommendations 2008 that a drawing can be checked for */
+  function iupacHints(add, Lm) {
+    const st = STY(),
+      k = st.ptPx;
+    /* printed size: only where the style has one (a journal's or a custom style in points) */
+    if (k) {
+      const at = mol.atoms.filter(a => !a.multi && labeled(a) && (a.fs || st.label) / k < 5 - 1e-6);
+      const bd = mol.bonds.filter(b => ((b.w || st.lw) / k) < 0.5 - 1e-6);
+      if (at.length || bd.length)
+        add(
+          'small',
+          at.map(a => a.id),
+          bd.map(b => b.id)
+        );
+    }
+    /* red and green as colors given by hand (an element's own color does not count) */
+    const hue = c => {
+      const m = /^#([0-9a-f]{6})$/i.exec(String(c || ''));
+      if (!m) return null;
+      const n = parseInt(m[1], 16),
+        r = (n >> 16) / 255,
+        g = ((n >> 8) & 255) / 255,
+        b = (n & 255) / 255,
+        mx = Math.max(r, g, b),
+        mn = Math.min(r, g, b);
+      if (mx - mn < 0.25 || mx < 0.25) return null;
+      let h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+      return h >= 345 || h <= 15 ? 'r' : h >= 85 && h <= 160 ? 'g' : null;
+    };
+    const cs = { r: { a: [], b: [] }, g: { a: [], b: [] } };
+    for (const a of mol.atoms)
+      for (const c of [a.col, a.hl && a.hlc, a.hl && typeof a.hl === 'string' ? a.hl : null]) {
+        const h = hue(c);
+        if (h) cs[h].a.push(a.id);
+      }
+    for (const b of mol.bonds)
+      for (const c of [b.col, b.hl && b.hlc, b.hl && typeof b.hl === 'string' ? b.hl : null]) {
+        const h = hue(c);
+        if (h) cs[h].b.push(b.id);
+      }
+    const fillH = new Set((mol.fills || []).map(f => hue(f.color)).filter(Boolean));
+    if ((cs.r.a.length || cs.r.b.length || fillH.has('r')) && (cs.g.a.length || cs.g.b.length || fillH.has('g')))
+      add('redgreen', [...cs.r.a, ...cs.g.a], [...cs.r.b, ...cs.g.b]);
+    /* ring circles in two rings sharing a bond */
+    const RC = (mol.rings || []).filter(r => r.sty !== 'none' && r.ids && r.ids.length >= 5);
+    for (let i = 0; i < RC.length; i++)
+      for (let j = i + 1; j < RC.length; j++) {
+        const sh = RC[i].ids.filter(id => RC[j].ids.includes(id));
+        if (sh.length < 2) continue;
+        add(
+          'circles2',
+          sh,
+          mol.bonds.filter(b => sh.includes(b.a) && sh.includes(b.b)).map(b => b.id)
+        );
+      }
+    /* CH3 written out next to Me in the same drawing */
+    const me = mol.atoms.filter(a => a.label === 'Me'),
+      ch3 = mol.atoms.filter(a => a.label === 'CH3' || (a.el === 'C' && !a.label && a.showC && bondsOf(a).length === 1 && implicitH(a) === 3));
+    if (me.length && ch3.length) add('memix', [...ch3, ...me].map(a => a.id), []);
+    /* Me beside a methyl drawn as a bare line on the same atom (CMe2 as one line and one Me): one or the other */
+    const lineMe = a => a.el === 'C' && !labeled(a) && !a.label && bondsOf(a).length === 1 && bondsOf(a)[0].order === 1 && implicitH(a) === 3;
+    const mixed = new Set();
+    for (const m of me) {
+      const bs = bondsOf(m);
+      if (bs.length !== 1) continue;
+      const c = atomById(bs[0].a === m.id ? bs[0].b : bs[0].a);
+      const ls = c ? neighbors(c).filter(lineMe) : [];
+      if (ls.length) [m, ...ls].forEach(o => mixed.add(o.id));
+    }
+    /* Me and the line's end are ringed alike */
+    if (mixed.size) add('melin', [...mixed], []);
+    /* hashed bonds with room for fewer than three hashes */
+    if (st.hash)
+      for (const b of mol.bonds) {
+        if (b.stereo !== 'hash' && b.stereo !== 'hashplain') continue;
+        const A = atomById(b.a),
+          B = atomById(b.b);
+        if (!A || !B || A.z !== undefined) continue;
+        /* the part drawn: between the letters at its ends */
+        const vis = Math.hypot(A.x - B.x, A.y - B.y) - (labeled(A) ? trimOf(A) : 0) - (labeled(B) ? trimOf(B) : 0);
+        if (vis / st.hash < 3) add('hashshort', [], [b.id]);
+      }
+    /* a stereocentre (a wedge starts there) with its four bonds on the axes */
+    const axis = (A, B) => {
+      const d = (((Math.atan2(B.y - A.y, B.x - A.x) * 180) / Math.PI) % 90 + 90) % 90;
+      return d < 5 || d > 85;
+    };
+    for (const a of mol.atoms) {
+      if (a.multi || a.z !== undefined) continue;
+      const bs = bondsOf(a);
+      if (bs.length !== 4 || !bs.some(b => b.a === a.id && /^(wedge|hash|bold)/.test(b.stereo || ''))) continue;
+      if (bs.every(b => axis(a, atomById(b.a === a.id ? b.b : b.a))))
+        add(
+          'axes4',
+          [a.id],
+          bs.map(b => b.id)
+        );
+    }
+    /* two substituents inside one ring of fewer than eight atoms */
+    const inPoly = (q, P) => {
+      let c = false;
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++)
+        if (P[i].y > q.y !== P[j].y > q.y && q.x < ((P[j].x - P[i].x) * (q.y - P[i].y)) / (P[j].y - P[i].y) + P[i].x) c = !c;
+      return c;
+    };
+    for (const fr of fragments()) {
+      if (fr.length > 300 || fr.some(a => a.z !== undefined)) continue;
+      const R = molRings(fr.filter(a => !a.multi));
+      for (const r of R) {
+        if (r.length >= 8) continue;
+        const ids = new Set(r.map(a => a.id)),
+          inside = [];
+        for (const a of r)
+          for (const b of bondsOf(a)) {
+            const o = atomById(b.a === a.id ? b.b : b.a);
+            if (!o || ids.has(o.id) || o.multi) continue;
+            /* a bond of another ring fused here is not a substituent */
+            if (R.some(r2 => r2 !== r && r2.includes(a) && r2.includes(o))) continue;
+            if (inPoly(o, r)) inside.push(b.id);
+          }
+        if (inside.length >= 2) add('ring2in', [], inside);
+      }
+    }
+    const other = (b, a) => atomById(b.a === a.id ? b.b : b.a);
+    /* an abbreviation that is also an element's symbol, where it can be taken for the element (IUPAC GR-2.2, Table II):
+       Cp only on a metal, Ac, Pr, Ts, Np, Am not next to a metal; Bz is best drawn out */
+    for (const a of mol.atoms) {
+      if (a.multi || !a.label) continue;
+      const nb = bondsOf(a).map(b => other(b, a)).filter(Boolean),
+        onMetal = nb.some(q => isMetalAtom(q));
+      if ((a.label === 'Cp' && !onMetal) || (/^(Ac|Pr|Ts|Np|Am)$/.test(a.label) && onMetal) || a.label === 'Bz') add('abbrel', [a.id], []);
+    }
+    /* a charge sign inside a label, between its symbols (IUPAC GR-5.1) */
+    for (const a of mol.atoms) if (!a.multi && a.label && /[+⁺⊕−⊖][\d₀-₉⁰-⁹]*[A-Z(]/.test(a.label)) add('chgin', [a.id], []);
+    /* a circled sign for a charge of two or more (IUPAC GR-5.1) */
+    for (const a of mol.atoms)
+      if (!a.multi && Math.abs(a.chg || 0) > 1 && !chgHidden(a)) {
+        const cs = csOf(a);
+        if (cs === 'c' || (cs === undefined && !labeled(a))) add('chgcirc', [a.id], []);
+      }
+    /* a nitro group (or the like) with two double bonds to oxygen: IUPAC draws it charge-separated, N+–O− (GR-8.1) */
+    for (const a of mol.atoms) {
+      if (a.multi || a.el !== 'N' || a.label || a.chg) continue;
+      const dO = bondsOf(a).filter(b => b.order === 2 && other(b, a)?.el === 'O' && !other(b, a).chg && bondsOf(other(b, a)).length === 1);
+      if (dO.length >= 2) add('nitro5', [a.id], dO.map(b => b.id));
+    }
+    /* P, As, Sb, S, Se, Te with a charge separated onto oxygen (P+–O−, S+–O−): IUPAC draws P=O, S=O (GR-8.2, 8.3) */
+    for (const a of mol.atoms) {
+      if (a.multi || a.label || !(a.chg > 0) || !/^(P|As|Sb|S|Se|Te)$/.test(a.el)) continue;
+      const sep = bondsOf(a).filter(b => (b.order || 1) === 1 && !b.stereo && other(b, a)?.el === 'O' && other(b, a).chg < 0 && bondsOf(other(b, a)).length === 1);
+      if (sep.length) add('chgsep', [a.id], sep.map(b => b.id));
+    }
+    /* element colors given by hand that turn the usual ones round (O yellow, N red, S blue: IUPAC GR-0.5) */
+    {
+      const hd = c => {
+        const m = /^#([0-9a-f]{6})$/i.exec(String(c || ''));
+        if (!m) return null;
+        const v = parseInt(m[1], 16),
+          r = (v >> 16) / 255,
+          g = ((v >> 8) & 255) / 255,
+          b = (v & 255) / 255,
+          mx = Math.max(r, g, b),
+          mn = Math.min(r, g, b);
+        if (mx - mn < 0.25 || mx < 0.25) return null;
+        let h = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4;
+        h *= 60;
+        return h < 0 ? h + 360 : h;
+      };
+      const bad = mol.atoms.filter(a => {
+        const h = hd(a.col);
+        if (h == null || a.label) return false;
+        return (a.el === 'O' && h >= 40 && h <= 70) || (a.el === 'N' && (h >= 345 || h <= 15)) || (a.el === 'S' && h >= 200 && h <= 250);
+      });
+      if (bad.length) add('cpk', bad.map(a => a.id), []);
+    }
+    /* more than one font in the drawing: atom labels and the texts that belong to the chemistry (IUPAC GR-0.3) */
+    {
+      const fam = o => String(!o.font || o.font === '=style' ? docFontName() : o.font).toLowerCase();
+      const items = mol.atoms.filter(a => !a.multi && labeled(a)).map(a => ['a', a]).concat(mol.texts.filter(t => !t.nochem && String(t.text || '').trim()).map(t => ['t', t]));
+      const cnt = new Map();
+      for (const [, o] of items) cnt.set(fam(o), (cnt.get(fam(o)) || 0) + 1);
+      if (cnt.size > 1) {
+        const main = [...cnt.entries()].sort((x, y) => y[1] - x[1])[0][0];
+        const odd = items.filter(([, o]) => fam(o) !== main);
+        add('fonts2', odd.filter(([k]) => k === 'a').map(([, a]) => a.id), []);
+      }
+    }
+    /* a contracted label (two element symbols or more) on an atom with more than two bonds: IUPAC lets such a label carry
+       a bond only at its first and its last symbol (GR-2.1, GR-2.3.2) */
+    for (const a of mol.atoms) {
+      if (a.multi || !a.label) continue;
+      const syms = (String(a.label).replace(/<[^>]*>/g, '').match(/[A-Z][a-z]?/g) || []).filter(x => x !== 'H');
+      if (syms.length >= 2 && bondsOf(a).length > 2) add('labbonds', [a.id], bondsOf(a).map(b => b.id));
+    }
+  }
   function structChecks() {
     const A = new Map(),
       B = new Map(),
@@ -22691,6 +23585,10 @@ function kdOf(st) {
         if (l < m * 0.5 || l > m * 2.1) add('blen', [], [b.id]);
       }
     }
+    /* IUPAC 2008 (Brecher, Pure Appl. Chem. 80, 277): further hints, each one its own box in Settings → Warnings */
+    try {
+      iupacHints(add, Lm);
+    } catch (e) {}
     /* stereochemistry, per structure, on a copy with the abbreviations written out */
     try {
       const O = oclLoad(),
@@ -22858,7 +23756,13 @@ function kdOf(st) {
         (a.z === undefined ? '' : 'z') +
         (a.esr || '') +
         ';';
-    for (const b of mol.bonds) s += b.a + '-' + b.b + b.order + (b.stereo || '') + ';';
+    for (const b of mol.bonds) s += b.a + '-' + b.b + b.order + (b.stereo || '') + (b.col || '') + (b.w || '') + ';';
+    /* what the IUPAC hints read besides: the style, sizes and colors, the ring circles, the fills */
+    for (const a of mol.atoms)
+      if (a.col || a.hl || a.fs || a.showC || a.cs || a.chgHide || a.font) s += a.id + (a.col || '') + (a.hl || '') + (a.hlc || '') + (a.fs || '') + (a.showC ? 'c' : '') + (a.cs || '') + (a.chgHide || '') + (a.font || '') + ';';
+    for (const t of mol.texts) if (t.font) s += 't' + t.id + t.font + ';';
+    for (const b of mol.bonds) if (b.hl) s += 'h' + b.id + b.hl + (b.hlc || '') + ';';
+    s += JSON.stringify([(S.doc && S.doc.style) || '', (S.doc && S.doc.custom) || '', (S.doc && S.doc.chgStyle) || '', (S.doc && S.doc.font) || '', mol.rings || [], (mol.fills || []).map(f => f.color)]);
     return s + chkNoWedgeOn();
   }
   function runChecks(now) {
@@ -23388,7 +24292,21 @@ function kdOf(st) {
     if (hover.arrow && !mol.arrows.includes(hover.arrow)) return setHover(null);
     setHover(hover);
   }
+  /* what the pointer is over: asked at every move of the mouse, so with the atom and bond indexes the drawing uses (a
+     sheet of thousands of atoms would otherwise look through every bond for every atom) */
   function hitAt(p) {
+    const own = !RIDX;
+    if (own) {
+      RIDX = new Map(mol.atoms.map(a => [a.id, a]));
+      BIDX = bondIndex();
+    }
+    try {
+      return hitAt0(p);
+    } finally {
+      if (own) RIDX = BIDX = null;
+    }
+  }
+  function hitAt0(p) {
     const a = findAtom(p);
     /* right on a bond line and not right on the atom: the bond wins (short bonds between big mark balls stay clickable) */
     if (a && dist(p, a) > 6) {
@@ -29111,6 +30029,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       fills: sub ? sub.fills : pick(mol.fills || []),
       steps,
       text: cdx,
+      /* the sizes of the document it was copied from: pasted into a document with other ones, it keeps its look */
+      docLab: (S.doc && S.doc.label) || STY().label,
+      docText: (S.doc && S.doc.text) || STY().text,
+      docLW: docLW(),
       n: 0
     };
     copyRich(cdx, any);
@@ -29263,10 +30185,17 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (a.v3) na.v3 = a.v3;
         if (a.xray) na.xray = 1;
       }
+      /* letters as large as in the document it came from (a document of 20 pt labels does not blow up a copy of 10 pt ones) */
+      if (clip.docLab && !na.fs && !na.sty && Math.abs(clip.docLab - ((S.doc && S.doc.label) || STY().label)) > 0.5) na.fs = clip.docLab;
       map[a.id] = na;
       sel.add(na.id);
     }
-    for (const b of clip.bonds) mol.bonds.push({ ...b, id: mol.next++, a: map[b.a].id, b: map[b.b].id });
+    const lwOwn = clip.docLW && Math.abs(clip.docLW - docLW()) > 0.01 ? clip.docLW : 0;
+    for (const b of clip.bonds) {
+      const nb = { ...b, id: mol.next++, a: map[b.a].id, b: map[b.b].id };
+      if (lwOwn && !nb.w && !nb.sty) nb.w = lwOwn;
+      mol.bonds.push(nb);
+    }
     /* the ring fills of the copy, on the copies of their atoms */
     for (const f of clip.fills || []) {
       const ids = (f.ids || []).map(id => map[id] && map[id].id);
@@ -29324,6 +30253,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     for (const t of clip.texts || []) {
       const o = Object.assign(JSON.parse(JSON.stringify(t)), { id: mol.next++, x: t.x + dx, y: t.y + dy });
+      if (clip.docText && !o.size && !o.sty && Math.abs(clip.docText - ((S.doc && S.doc.text) || STY().text)) > 0.5) o.size = clip.docText;
       txtMap.set(t.id, o.id);
       if (o.gp) o.gp = { x: o.gp.x + dx, y: o.gp.y + dy };
       for (const k of ['cornerOf', 'delocOf'])
@@ -32283,6 +33213,378 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     return moved;
   }
+  /* Clean Up's own check of a layout, after the IUPAC recommendations for drawing structures (Brecher, Pure Appl. Chem.
+     2008, 80, 277): atoms on one another, bonds crossing, a bond running over an atom (its label) that is not its own,
+     bonds far from the usual length (metal and η bonds aside); a weighted count, 0 for a clean layout */
+  let cleanChose = null;
+  /* bad (optional): a Set that collects the atoms of each fault found */
+  function layoutFaults(t, bad, laidOut) {
+    let n = 0;
+    const mark = (...xs) => {
+      if (bad) for (const x of xs) bad.add(x.id !== undefined ? x.id : x);
+    };
+    for (const f0 of t) {
+      const f = f0.filter(a => atomById(a.id) && !a.multi);
+      if (f.length < 3 || f.length > 250) continue;
+      const ids = new Set(f.map(a => a.id)),
+        bs = mol.bonds.filter(b => ids.has(b.a) && ids.has(b.b)),
+        metal = a => isMetalAtom(a) || a.label === 'M',
+        ls = bs
+          .filter(b => !metal(atomById(b.a)) && !metal(atomById(b.b)))
+          .map(b => Math.hypot(atomById(b.a).x - atomById(b.b).x, atomById(b.a).y - atomById(b.b).y))
+          .sort((x, y) => x - y),
+        Lm = ls.length ? ls[ls.length >> 1] : L;
+      for (let i = 0; i < f.length; i++)
+        for (let j = i + 1; j < f.length; j++) if (Math.hypot(f[i].x - f[j].x, f[i].y - f[j].y) < 0.3 * Lm) ((n += 10), mark(f[i], f[j]));
+      const X = (p, q, r, s) => {
+        const d = (q.x - p.x) * (s.y - r.y) - (q.y - p.y) * (s.x - r.x);
+        if (Math.abs(d) < 1e-9) return false;
+        const u = ((r.x - p.x) * (s.y - r.y) - (r.y - p.y) * (s.x - r.x)) / d,
+          v = ((r.x - p.x) * (q.y - p.y) - (r.y - p.y) * (q.x - p.x)) / d;
+        return u > 0.02 && u < 0.98 && v > 0.02 && v < 0.98;
+      };
+      for (let i = 0; i < bs.length; i++)
+        for (let j = i + 1; j < bs.length; j++) {
+          const p = bs[i],
+            q = bs[j];
+          if (p.a === q.a || p.a === q.b || p.b === q.a || p.b === q.b) continue;
+          if (X(atomById(p.a), atomById(p.b), atomById(q.a), atomById(q.b))) ((n += 5), mark(p.a, p.b, q.a, q.b));
+        }
+      for (const b of bs) {
+        const A = atomById(b.a),
+          B = atomById(b.b),
+          dx = B.x - A.x,
+          dy = B.y - A.y,
+          l2 = dx * dx + dy * dy || 1;
+        for (const a of f) {
+          if (a.id === b.a || a.id === b.b) continue;
+          const u = ((a.x - A.x) * dx + (a.y - A.y) * dy) / l2;
+          if (u <= 0.05 || u >= 0.95) continue;
+          const d = Math.hypot(A.x + u * dx - a.x, A.y + u * dy - a.y);
+          if (d < (labeled(a) ? 0.28 : 0.15) * Lm) ((n += 3), mark(a, b.a, b.b));
+        }
+      }
+      for (const x of ls) if (x < 0.6 * Lm || x > 1.6 * Lm) n += 2;
+      if (bad)
+        for (const b of bs) {
+          const x = Math.hypot(atomById(b.a).x - atomById(b.b).x, atomById(b.a).y - atomById(b.b).y);
+          if (x < 0.6 * Lm || x > 1.6 * Lm) mark(b.a, b.b);
+        }
+      /* rings (IUPAC 2008): no atom inside another ring of eight atoms or fewer (a macrocycle's cavity may hold one); an
+         aromatic ring a regular polygon, every angle within 2° of its own. Not for a perspective or 3D drawing, whose rings
+         are not flat on purpose */
+      /* (laidOut: the layout just made, which no perspective can be: a ring it pressed out of shape reads as a boat) */
+      if (f.some(a => a.z !== undefined || a.xray) || (!laidOut && perspectiveKind(f))) continue;
+      const bondOf = (a, b) => bs.find(x => (x.a === a.id && x.b === b.id) || (x.a === b.id && x.b === a.id));
+      for (const r of molRings(f.filter(a => !metal(a)))) {
+        if (r.length > 8) continue;
+        const inR = new Set(r.map(a => a.id));
+        for (const a of f) {
+          if (inR.has(a.id) || metal(a)) continue;
+          let inside = false;
+          for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+            const p = r[i],
+              q = r[j];
+            if (p.y > a.y !== q.y > a.y && a.x < ((q.x - p.x) * (a.y - p.y)) / (q.y - p.y) + p.x) inside = !inside;
+          }
+          if (inside) ((n += 5), mark(a, ...r));
+        }
+        if (r.length !== 5 && r.length !== 6) continue;
+        const rb = r.map((a, i) => bondOf(a, r[(i + 1) % r.length]));
+        if (rb.some(b => !b) || rb.filter(b => b.order === 2 || b.ar).length < Math.floor(r.length / 2)) continue;
+        const want = 180 - 360 / r.length;
+        for (let i = 0; i < r.length; i++) {
+          const A = r[(i + r.length - 1) % r.length],
+            B = r[i],
+            C = r[(i + 1) % r.length];
+          let t = Math.abs(Math.atan2(A.y - B.y, A.x - B.x) - Math.atan2(C.y - B.y, C.x - B.x)) * (180 / Math.PI);
+          if (t > 180) t = 360 - t;
+          if (Math.abs(t - want) > 2) {
+            n += 1;
+            mark(...r);
+            break;
+          }
+        }
+      }
+    }
+    return n;
+  }
+  /* A laid-out structure stood as IUPAC orients one (GR-3): turned in 30° steps (the layout's bonds stay on their 30°
+     directions) and, with no wedge or hash in it, perhaps turned over top to bottom. In order of weight: six-membered rings
+     with vertical bonds and other rings of up to eight atoms with a horizontal bond at the top or bottom (GR-3.4.2), the
+     long axis across (GR-3.1.1), a doubly bonded branch of a chain pointing up (GR-3.2.2), larger rings of a fused system
+     left of smaller ones (GR-3.4.2), heteroatoms to the right (GR-3.1.2, 3.4.2), the main ring system at the bottom left
+     (GR-3.1.3). nodes: [{el}], edges: [{a, b, order, stereo}] (indices into P); P is changed in place */
+  function uprightPose(nodes, edges, P, noMirror) {
+    const n = P.length;
+    /* two atoms (H3C–CH3, HC≡CH): across */
+    if (n === 2) {
+      const mx = (P[0].x + P[1].x) / 2,
+        my = (P[0].y + P[1].y) / 2,
+        h = Math.hypot(P[1].x - P[0].x, P[1].y - P[0].y) / 2,
+        sg = P[0].x <= P[1].x ? 1 : -1;
+      P[0].x = mx - sg * h;
+      P[1].x = mx + sg * h;
+      P[0].y = P[1].y = my;
+      return;
+    }
+    if (n < 3) return;
+    const adj = Array.from({ length: n }, () => []);
+    edges.forEach((e, i) => {
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+    });
+    const rings = findRingsG(n, edges, adj),
+      cnt = Array(n).fill(0);
+    for (const r of rings) for (const v of r) cnt[v]++;
+    const R6 = [],
+      RH = [];
+    for (const r of rings) {
+      if (r.length === 6) for (let i = 0; i < 6; i++) R6.push([r[i], r[(i + 1) % 6]]);
+      else if (r.length >= 3 && r.length <= 8 && r.every(v => cnt[v] === 1)) RH.push(r);
+    }
+    /* fused pairs of rings of different sizes (indane: the six-membered ring left of the five) */
+    const FU = [];
+    for (let i = 0; i < rings.length; i++)
+      for (let j = i + 1; j < rings.length; j++) {
+        const A = rings[i],
+          B = rings[j];
+        if (A.length === B.length || A.length > 8 || B.length > 8) continue;
+        if (A.filter(v => B.includes(v)).length === 2) FU.push(A.length > B.length ? [A, B] : [B, A]);
+      }
+    const inRing = new Set(rings.flat());
+    /* an isolated double bond of a ring (cyclohexene, cyclopentene): drawn at the ring's left, else its top (GR-3.5.1) */
+    const DB = [];
+    for (const r of rings) {
+      /* a ring on its own, not aromatic (the C=N of a fused imidazole is no isolated double bond) */
+      if (r.length > 8 || r.some(v => cnt[v] !== 1 || nodes[v].arom)) continue;
+      const d = [];
+      for (let i = 0; i < r.length; i++) {
+        const a = r[i],
+          b = r[(i + 1) % r.length],
+          e = adj[a].find(([x]) => x === b);
+        if (e && edges[e[1]].order === 2) d.push([a, b]);
+      }
+      if (d.length === 1) DB.push([...d[0], r]);
+    }
+    const het = [];
+    nodes.forEach((nd, i) => nd.el !== 'C' && nd.el !== 'H' && !inRing.has(i) && het.push(i));
+    nodes.forEach((nd, i) => nd.el !== 'C' && nd.el !== 'H' && inRing.has(i) && het.push(i));
+    /* a doubly bonded end on a chain atom (C=O of an acid, an ester, a ketone in a chain) */
+    const UP = [];
+    edges.forEach(e => {
+      if (e.order !== 2) return;
+      for (const [u, v] of [
+        [e.a, e.b],
+        [e.b, e.a]
+      ])
+        if (adj[v].length === 1 && !inRing.has(u) && adj[u].length >= 2) {
+          /* an acid, amide or acyl halide end (C(=O)OH): its =O and its other end atom may change places */
+          const w = adj[u].map(([x, k]) => [x, edges[k]]).find(([x, e2]) => x !== v && adj[x].length === 1 && (e2.order || 1) === 1 && !e2.stereo && nodes[x].el !== 'C' && nodes[x].el !== 'H');
+          UP.push([u, v, w ? w[0] : -1]);
+        }
+    });
+    /* how well an =O points up: straight up best, else up at a slant */
+    const upV = (U, V) => (V.y < U.y - 0.2 * L ? (Math.abs(V.x - U.x) < 0.1 * L ? 1 : 0.6) : 0);
+    /* the main ring system: the atoms of the largest set of rings sharing atoms */
+    let main = [];
+    {
+      const seen = new Set();
+      for (const r of rings) {
+        if (seen.has(r[0])) continue;
+        const sys = new Set(r),
+          st = [r];
+        r.forEach(v => seen.add(v));
+        while (st.length) {
+          const x = st.pop();
+          for (const q of rings)
+            if (!q.every(v => sys.has(v)) && q.some(v => x.includes(v))) {
+              q.forEach(v => (sys.add(v), seen.add(v)));
+              st.push(q);
+            }
+        }
+        if (sys.size > main.length) main = [...sys];
+      }
+    }
+    /* a tBu (an atom with three end atoms and a fourth bond): one of its bonds on an axis */
+    const TB = [];
+    for (let u = 0; u < n; u++) if (adj[u].length === 4 && adj[u].filter(([x]) => adj[x].length === 1).length >= 3) TB.push(u);
+    const mirrorOK = !noMirror && !edges.some(e => e.stereo && e.stereo !== 'either' && e.stereo !== 'wavy');
+    const cx = P.reduce((s, p) => s + p.x, 0) / n,
+      cy = P.reduce((s, p) => s + p.y, 0) / n;
+    const pose = (th, m) => {
+      const c = Math.cos(th),
+        sn = Math.sin(th);
+      return P.map(p => {
+        const x = (p.x - cx) * c - (p.y - cy) * sn,
+          y = (p.x - cx) * sn + (p.y - cy) * c;
+        return { x, y: m ? -y : y };
+      });
+    };
+    const score = Q => {
+      let sc = 0;
+      /* (at most a third of a hexagon's bonds can stand vertical) */
+      if (R6.length) sc += (9 * R6.filter(([i, j]) => Math.abs(Q[i].x - Q[j].x) < 0.05 * L).length) / R6.length;
+      if (RH.length) {
+        let h = 0;
+        for (const r of RH) {
+          const ys = r.map(v => Q[v].y),
+            y0 = Math.min(...ys),
+            y1 = Math.max(...ys);
+          for (let i = 0; i < r.length; i++) {
+            const p = Q[r[i]],
+              q = Q[r[(i + 1) % r.length]];
+            if (Math.abs(p.y - q.y) < 0.05 * L && (Math.abs(p.y - y0) < 0.05 * L || Math.abs(p.y - y1) < 0.05 * L)) {
+              h++;
+              break;
+            }
+          }
+        }
+        /* strongly for a ring on its own, a little where other rings or a symmetric centre have their say */
+        sc += ((rings.length === 1 ? 2 : 0.3) * h) / RH.length;
+      }
+      const xs = Q.map(p => p.x),
+        ys = Q.map(p => p.y);
+      sc += Math.log((Math.max(...xs) - Math.min(...xs) + L) / (Math.max(...ys) - Math.min(...ys) + L));
+      /* a structure with a mirror line stands with it upright or across (GR-3.1: symmetric poses) */
+      if (n <= 150) {
+        const mx = (Math.max(...xs) + Math.min(...xs)) / 2,
+          my = (Math.max(...ys) + Math.min(...ys)) / 2;
+        let kv = 0,
+          kh = 0;
+        for (let i = 0; i < n; i++) {
+          if (Q.some((q, j) => nodes[j].el === nodes[i].el && Math.abs(q.y - Q[i].y) < 0.1 * L && Math.abs(2 * mx - q.x - Q[i].x) < 0.1 * L)) kv++;
+          if (Q.some((q, j) => nodes[j].el === nodes[i].el && Math.abs(q.x - Q[i].x) < 0.1 * L && Math.abs(2 * my - q.y - Q[i].y) < 0.1 * L)) kh++;
+        }
+        /* only a structure that is wholly symmetric (a part that is, the ring of caffeine, does not count) */
+        if (Math.max(kv, kh) >= 0.95 * n) sc += 1.2;
+      }
+      if (UP.length) sc += (0.5 * UP.reduce((t, [u, v, w]) => t + Math.max(upV(Q[u], Q[v]), w >= 0 ? upV(Q[u], Q[w]) : 0), 0)) / UP.length;
+      if (FU.length) {
+        const mx = r => r.reduce((s, v) => s + Q[v].x, 0) / r.length;
+        sc += (0.5 * FU.filter(([A, B]) => mx(A) < mx(B) - 0.2 * L).length) / FU.length;
+        /* and side by side, the fused system lying across (naphthalene, indole, purine) */
+        const my = r => r.reduce((s, v) => s + Q[v].y, 0) / r.length;
+        sc += (0.3 * FU.filter(([A, B]) => Math.abs(my(A) - my(B)) < 0.1 * L).length) / FU.length;
+      }
+      if (het.length) {
+        sc += 0.2 * Math.sign(Math.round(het.reduce((s, i) => s + Q[i].x, 0) / het.length / (0.2 * L)));
+        /* and a little toward the bottom, for a ring of its own (pyridine; GR-3.4.2); a single ring's own heteroatoms go
+           right before its symmetry is kept (pyridine's N right, not at the bottom) */
+        if (rings.length === 1 && het.reduce((s, i) => s + Q[i].y, 0) / het.length > 0.1 * L) sc += 0.06;
+        const rh = rings.length === 1 ? het.filter(i => inRing.has(i)) : [];
+        if (rh.length && rh.reduce((s, i) => s + Q[i].x, 0) / rh.length > 0.2 * L) sc += 1;
+      }
+      for (const [a, b, r] of DB) {
+        const cx0 = r.reduce((t, v) => t + Q[v].x, 0) / r.length,
+          cy0 = r.reduce((t, v) => t + Q[v].y, 0) / r.length;
+        sc += (0.15 * (cx0 - (Q[a].x + Q[b].x) / 2)) / L / DB.length + (0.05 * (cy0 - (Q[a].y + Q[b].y) / 2)) / L / DB.length;
+      }
+      for (const u of TB) if (adj[u].some(([x]) => Math.abs(Q[x].x - Q[u].x) < 0.05 * L)) sc += 0.3 / TB.length;
+      if (main.length && main.length < n && rings.every(r => r.some(v => main.includes(v)))) {
+        const mx = main.reduce((s, v) => s + Q[v].x, 0) / main.length,
+          my = main.reduce((s, v) => s + Q[v].y, 0) / main.length;
+        sc += 0.08 * ((mx < -0.2 * L) + (my > 0.2 * L));
+      }
+      return sc;
+    };
+    /* the turns: 30° steps, and those that lay a bond of a ring of 5, 7 or 8 atoms flat (its edges are not on 30° directions) */
+    /* a layout a few degrees off its 30° directions as a whole (a hexagon tilted by 5°, as a crystal structure or a
+       template can come): its offset, read from the six-membered rings' bonds (else from all bonds), taken off every turn
+       so the result stands on the grid */
+    let off = 0;
+    {
+      const es = R6.length ? R6 : edges.map(e => [e.a, e.b]);
+      let zx = 0,
+        zy = 0;
+      for (const [a, b] of es) {
+        const t = 12 * Math.atan2(P[b].y - P[a].y, P[b].x - P[a].x);
+        zx += Math.cos(t);
+        zy += Math.sin(t);
+      }
+      if (es.length >= 3 && Math.hypot(zx, zy) > 0.8 * es.length) off = Math.atan2(zy, zx) / 12;
+      if (Math.abs(off) < 0.2 * (Math.PI / 180)) off = 0;
+    }
+    const turns = [...Array(12).keys()].map(k => (((k * Math.PI) / 6 - off) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI));
+    /* only for a structure with that one ring: turning the whole off its 30° directions for one small ring among others
+       would cost the rest its symmetry */
+    if (rings.length === 1)
+      for (const r of RH)
+      for (let i = 0; i < r.length; i++) {
+        const p = P[r[i]],
+          q = P[r[(i + 1) % r.length]];
+        let t = -Math.atan2(q.y - p.y, q.x - p.x);
+        for (const u of [t, t + Math.PI]) {
+          const w = ((u % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+          if (!turns.some(x => Math.abs(x - w) < 1e-3 || Math.abs(x - w) > 2 * Math.PI - 1e-3)) turns.push(w);
+        }
+      }
+    let best = null,
+      bs0 = score(pose(0, false)) + (off ? -0.02 : 0.05);
+    for (const th of turns)
+      for (const m of mirrorOK ? [false, true] : [false]) {
+        if (!th && !m) continue;
+        const Q = pose(th, m),
+          sc = score(Q) - (Math.abs((((th + off) / (Math.PI / 6)) % 1 + 1) % 1 - 0.5) < 0.499 ? 0.02 : 0);
+        if (sc > bs0 + 1e-9) {
+          bs0 = sc;
+          best = Q;
+        }
+      }
+    if (best) {
+      /* the =O put where it points up best */
+      for (const [u, v, w] of UP)
+        if (w >= 0 && upV(best[u], best[w]) > upV(best[u], best[v])) [best[v], best[w]] = [best[w], best[v]];
+      best.forEach((q, i) => ((P[i].x = cx + q.x), (P[i].y = cy + q.y)));
+    } else
+      for (const [u, v, w] of UP)
+        if (w >= 0) {
+          const Q = pose(0, false);
+          if (upV(Q[u], Q[w]) > upV(Q[u], Q[v])) [P[v].x, P[v].y, P[w].x, P[w].y] = [P[w].x, P[w].y, P[v].x, P[v].y];
+        }
+  }
+  /* a structure on the canvas stood so (see uprightPose). Not for a 3D, crystal, perspective or projection drawing, nor a
+     metal complex (its geometry has an orientation of its own) */
+  function uprightFragment(f0) {
+    const f = f0.filter(a => atomById(a.id));
+    if (f.length < 2 || f.some(a => a.z !== undefined || a.xray || a.multi || isMetalAtom(a))) return;
+    if (perspectiveKind(f)) return;
+    const ix = new Map(f.map((a, i) => [a.id, i])),
+      bs = mol.bonds.filter(b => ix.has(b.a) && ix.has(b.b));
+    if (!bs.length) return;
+    uprightPose(
+      f.map(a => ({ el: a.label ? 'X' : a.el })),
+      bs.map(b => ({ a: ix.get(b.a), b: ix.get(b.b), order: b.order, stereo: b.stereo })),
+      f
+    );
+  }
+  /* the same for a structure laid out from SMILES or a name (a graph and its positions) */
+  function uprightG(g, P) {
+    if (g.nodes.length < 2 || P.some(p => !p) || P.tplCage || P.cages) return;
+    if (g.nodes.some(nd => ZOF(nd.el) > 0 && !NONMETAL_EL.has(nd.el))) return;
+    const Q = P.map(p => ({ x: p.x, y: p.y }));
+    /* it may be turned over: a SMILES's stereocentres (its @ and @@) are set on the drawing afterwards, so the same molecule
+       with and without them comes out the same way round */
+    uprightPose(g.nodes, g.edges, Q);
+    Q.forEach((p, i) => (P[i] = { ...P[i], x: p.x, y: p.y }));
+  }
+  /* the atoms and bonds of the structures being cleaned up, to try another layout from the same start */
+  function layoutSnap(t) {
+    const ids = new Set(t.flat().map(a => a.id));
+    return {
+      n: mol.atoms.length,
+      m: mol.bonds.length,
+      at: t.flat().map(a => [a, JSON.stringify(a)]),
+      bd: mol.bonds.filter(b => ids.has(b.a) || ids.has(b.b)).map(b => [b, JSON.stringify(b)])
+    };
+  }
+  function layoutBack(st) {
+    for (const [o, j] of [...st.at, ...st.bd]) {
+      const v = JSON.parse(j);
+      for (const k of Object.keys(o)) if (!(k in v)) delete o[k];
+      Object.assign(o, v);
+    }
+  }
   function doClean(flat) {
     const frs = fragments();
     let t;
@@ -32298,7 +33600,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         for (const f of part) moved += cleanPart(f, new Set(f.filter(a => sel.has(a.id)).map(a => a.id)));
         /* structures selected whole are cleaned up as usual */
         const whole = frs.filter(f => f.length && f.every(a => sel.has(a.id)));
-        if (whole.length) cleanFragments(foldPlainH(whole));
+        if (whole.length) {
+          cleanFragments(foldPlainH(whole));
+          for (const f of fragments()) if (f.length && f.every(a => sel.has(a.id))) uprightFragment(f);
+        }
         commit();
         toast(moved ? 'Cleaned up the selected part (' + moved + ' atoms); the rest stays where it is' : 'Nothing to clean up in the selection');
         return;
@@ -32391,6 +33696,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       toast('Free bonds on: lengths kept, chain bonds snapped to 15° steps');
       return;
     }
+    /* a structure as it stands after the layout: its atoms still there, with those the layout added (an H for a wedge) */
+    const liveFrag = f => {
+      const a0 = f.find(a => atomById(a.id));
+      return (a0 && fragmentOf(atomById(a0.id))) || [];
+    };
     const key = t.map(f => f[0].id).join(','),
       again = doClean.last && doClean.last.key === key && Date.now() - doClean.last.at < 5000;
     /* the same structures, not changed since the last Clean Up: the next layout */
@@ -32420,22 +33730,62 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             })
             .filter(x => x > 1)
             .sort((x, y) => x - y);
-        return ls.length ? ls[ls.length >> 1] : null;
+        if (!ls.length) return null;
+        const m = ls[ls.length >> 1];
+        /* a size of its own only when its bonds are drawn alike (made larger or smaller as a whole): a 3D shape seen flat
+           (a crystal structure, its bonds foreshortened) is laid out at the document's length */
+        return ls.filter(x => Math.abs(x / m - 1) < 0.1).length >= 0.8 * ls.length ? m : null;
       },
       ownBond = t.map(f => {
+        if (f.some(a => a.z !== undefined)) return null;
         const m = medBond(f);
         return m && Math.abs(m / L - 1) > 0.15 ? { id: f[0].id, m } : null;
       });
     cleanForce = again;
     cleanFlat = !!flat;
-    const variant = cleanVariant;
+    let variant = cleanVariant;
     let nVar = 0,
       later = null;
     try {
       frontLater = [];
+      /* the first press: the layout is checked against the rules of a clean drawing (no atoms on one another, no bonds
+         crossing, no bond through an atom or its label, bonds of normal length); one that breaks them is replaced by the
+         best of Clean Up's other layouts, and the next press goes on from there */
+      const pool = variant || flat ? null : layoutSnap(t);
       cleanFragments(t);
       nVar = cleanVariantN;
-
+      /* (only when the layout changed no more than places: no atom or bond added or taken away) */
+      if (pool && nVar === 0 && mol.atoms.length === pool.n && mol.bonds.length === pool.m) {
+        /* how many layouts there are is known only when another one is asked for */
+        const s0 = layoutFaults(t);
+        if (s0 > 0) {
+          const first = layoutSnap(t),
+            t0 = performance.now();
+          /* what is worked out after the layout (which crossing bond is in front) goes with the layout it was asked for */
+          let best = { s: s0, k: 0, st: first, fl: frontLater };
+          for (let k = 1; k <= 12 && performance.now() - t0 < 1500; k++) {
+            layoutBack(pool);
+            cleanVariant = k;
+            cleanVariantN = 0;
+            frontLater = [];
+            cleanFragments(t);
+            const n = cleanVariantN;
+            if (n > nVar) nVar = n;
+            if (k >= n) break;
+            const sk = layoutFaults(t);
+            if (sk < best.s) best = { s: sk, k, st: layoutSnap(t), fl: frontLater };
+            if (!sk) break;
+          }
+          layoutBack(best.st);
+          frontLater = best.fl;
+          variant = best.k;
+          if (best.k) cleanChose = { k: best.k, n: nVar };
+        }
+      }
+      /* the layout turned upright, as IUPAC orients a structure (GR-3): six-membered rings with vertical bonds, the
+         long axis across, the heteroatoms to the right */
+      /* (each structure as it is now: an H drawn by the layout to carry a wedge turns with it) */
+      if (!flat) for (const f of t) uprightFragment(liveFrag(f));
     } finally {
       later = frontLater;
       frontLater = null;
@@ -32444,6 +33794,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       cleanVariant = 0;
       cleanVariantN = 0;
     }
+    /* from here on each structure as it stands now, the H the layout drew for a wedge with it (else the turns and moves
+       below leave it behind) */
+    t = t.map(f => {
+      const g = liveFrag(f);
+      return g.length ? g : f;
+    });
     for (const o of ownBond) {
       if (!o) continue;
       const f = fragments().find(fr => fr.some(a => a.id === o.id)),
@@ -32464,10 +33820,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
     }
     /* labels that still run into each other after the layout (and after a label written the other way round, which the
-       drawing does by itself): the structure is turned, in 15° steps, to where they overlap least */
+       drawing does by itself): the structure is turned, in 30° steps (so it stays on the grid it was stood on), to where they
+       overlap least */
     if (!flat)
       for (const f0 of t) {
-        const live = f0.filter(a => atomById(a.id));
+        const live = liveFrag(f0);
         if (live.length < 3 || live.some(a => a.xray || a.z !== undefined)) continue;
         const ids = new Set(live.map(a => a.id)),
           over = () => {
@@ -32495,9 +33852,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           };
         let best = 0,
           bo = o0;
-        for (let k = 1; k <= 12; k++)
+        for (let k = 1; k <= 6; k++)
           for (const sg of [1, -1]) {
-            const deg = sg * k * 15;
+            const deg = sg * k * 30;
             if (deg === -180) continue;
             put(deg);
             const o = over();
@@ -32505,6 +33862,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           }
         put(best);
       }
+    /* a group that has no room in the layout (it runs into its neighbours, its ring is pressed out of shape: an iPr by a
+       ring's O, a crowded Ph): written as its abbreviation, and the structure laid out again; kept only when that clears
+       faults */
+    if (!flat) t = t.map(f0 => crowdFold(f0, liveFrag) || f0);
     const skipped = cleanSkipped;
     doClean.last = skipped ? { key, at: Date.now() } : null;
     /* only structures that grew into something get moved */
@@ -32521,6 +33882,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const live = new Set(mol.atoms.map(a => a.id));
       t = t.map(f => f.filter(a => live.has(a.id))).filter(f => f.length);
       doClean.cyc = t.length ? { key, flat: !!flat, n: variant, shape: shapeOf() } : null;
+    }
+    if (cleanChose) {
+      const c = cleanChose;
+      cleanChose = null;
+      toast('Layout ' + (c.k + 1) + ' of ' + c.n + ' chosen: the first had bonds crossing or atoms too close — Clean Up again for the next');
+      return;
     }
     if (variant && nVar > 1) {
       toast('Layout ' + ((variant % nVar) + 1) + ' of ' + nVar + ' — Clean Up again for the next');
@@ -32551,6 +33918,110 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             ? 'Laid out flat (2D)'
             : 'Structure cleaned up'
     );
+  }
+  const FOLD_GROUPS = new Set(['iPr', 'tBu', 'Ph', 'CO2Me', 'CO2Et']);
+  function crowdFold(f0, liveFrag) {
+    const f = liveFrag(f0);
+    if (f.length < 8 || f.length > 250 || f.some(a => a.z !== undefined || a.xray || a.multi)) return f;
+    /* faults: the layout's own (layoutFaults), and letters that run into each other or into a bond */
+    const faults = (g, bad) => {
+      let n = layoutFaults([g], bad, true);
+      const lab = g.filter(a => labeled(a)).map(a => [a, atomTextBox(a)]).filter(([, B]) => B);
+      for (let i = 0; i < lab.length; i++)
+        for (let j = i + 1; j < lab.length; j++) {
+          const P = lab[i][1],
+            Q = lab[j][1];
+          if (Math.min(P.x1, Q.x1) - Math.max(P.x0, Q.x0) > 2 && Math.min(P.y1, Q.y1) - Math.max(P.y0, Q.y0) > 2) {
+            n += 3;
+            if (bad) (bad.add(lab[i][0].id), bad.add(lab[j][0].id));
+          }
+        }
+      /* a bond (not the label's own) through a label's letters (its box less a margin of 15 %) */
+      const ids = new Set(g.map(a => a.id)),
+        bs = mol.bonds.filter(b => ids.has(b.a) && ids.has(b.b));
+      for (const [a, B] of lab) {
+        const w = (B.x1 - B.x0) * 0.15,
+          h = (B.y1 - B.y0) * 0.15,
+          x0 = B.x0 + w,
+          x1 = B.x1 - w,
+          y0 = B.y0 + h,
+          y1 = B.y1 - h;
+        for (const b of bs) {
+          if (b.a === a.id || b.b === a.id) continue;
+          const p = atomById(b.a),
+            q = atomById(b.b),
+            dx = q.x - p.x,
+            dy = q.y - p.y;
+          let t0 = 0,
+            t1 = 1,
+            hit = true;
+          for (const [pp, qq] of [
+            [-dx, p.x - x0],
+            [dx, x1 - p.x],
+            [-dy, p.y - y0],
+            [dy, y1 - p.y]
+          ]) {
+            if (pp === 0) {
+              if (qq < 0) hit = false;
+            } else {
+              const r = qq / pp;
+              if (pp < 0) {
+                if (r > t1) hit = false;
+                else if (r > t0) t0 = r;
+              } else if (r < t0) hit = false;
+              else if (r < t1) t1 = r;
+            }
+          }
+          if (hit && t1 > t0) {
+            n += 3;
+            if (bad) (bad.add(a.id), bad.add(b.a), bad.add(b.b));
+          }
+        }
+      }
+      return n;
+    };
+    const bad = new Set(),
+      s0 = faults(f, bad);
+    if (!s0) return f;
+    /* the groups at a fault (one of their atoms in it), looked for up to four bonds from its atoms */
+    const skip = new Set(contractList().map(x => x[0]).filter(k => !FOLD_GROUPS.has(k)));
+    /* up to three rounds: the new layout can leave another group without room */
+    let best = { s: s0, keep: JSON.stringify({ atoms: mol.atoms, bonds: mol.bonds }), r: -1 },
+      cur = bad,
+      last = -1;
+    for (let round = 0; round < 3; round++) {
+      const sc = new Set(cur);
+      let ring = [...cur];
+      for (let k = 0; k < 4; k++) {
+        const nx = [];
+        for (const id of ring)
+          for (const b of mol.bonds) {
+            const o = b.a === id ? b.b : b.b === id ? b.a : null;
+            if (o != null && !sc.has(o)) (sc.add(o), nx.push(o));
+          }
+        ring = nx;
+      }
+      if (!contractGroups(sc, skip, cur)) break;
+      last = round;
+      let g = liveFrag(f0);
+      try {
+        cleanFragments([g]);
+        g = liveFrag(f0);
+        uprightFragment(g);
+        g = liveFrag(f0);
+      } catch (e) {}
+      const nb = new Set(),
+        s1 = faults(g, nb);
+      if (s1 < best.s) best = { s: s1, keep: JSON.stringify({ atoms: mol.atoms, bonds: mol.bonds }), r: round };
+      if (!s1) break;
+      cur = nb;
+    }
+    /* (the last round's drawing is kept as it is when it was the best; nothing folded: nothing changed) */
+    if (last < 0 || best.r === last) return liveFrag(f0);
+    const o = JSON.parse(best.keep);
+    mol.atoms = o.atoms;
+    mol.bonds = o.bonds;
+    return liveFrag(f0);
   }
   /* free-bond clean up: keep every bond length; straighten acyclic bonds to 15° steps, moving whatever hangs beyond them rigidly; rings stay as drawn */
   function cleanKeepLengths(fr) {
@@ -32662,6 +34133,158 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       commit();
     }
   });
+  /* ===== more colours for the colour menus: your own colours (kept between documents) and a colour taken from the
+     drawing or the screen (the colour-blind safe palettes are themes, in the palette menu) ===== */
+  let MYCOLS = [];
+  try {
+    MYCOLS = (JSON.parse(localStorage.getItem('rd-mycols') || '[]') || []).filter(c => /^#[0-9a-f]{6}$/.test(c)).slice(0, 15);
+  } catch (e) {}
+  /* a colour given by hand (Custom, the eyedropper) joins your colours, the newest first, fifteen at most */
+  function addMyCol(c) {
+    c = String(c || '').toLowerCase();
+    if (!/^#[0-9a-f]{6}$/.test(c)) return;
+    /* a colour close to one already there (a few steps of the picker apart) takes its place */
+    const near = x => [1, 3, 5].reduce((d, i) => d + Math.abs(parseInt(x.substr(i, 2), 16) - parseInt(c.substr(i, 2), 16)), 0) < 40;
+    MYCOLS = [c, ...MYCOLS.filter(x => !near(x))].slice(0, 15);
+    try {
+      localStorage.setItem('rd-mycols', JSON.stringify(MYCOLS));
+    } catch (e) {}
+  }
+  function delMyCol(c) {
+    MYCOLS = MYCOLS.filter(x => x !== c);
+    try {
+      localStorage.setItem('rd-mycols', JSON.stringify(MYCOLS));
+    } catch (e) {}
+  }
+  /* the rows under a colour menu's own colours: yours and the eyedropper; attr: the
+     attribute its swatches carry (data-color, data-fill, data-olc) */
+  function moreColRows(attr) {
+    const row = (title, cols, mine, tip) =>
+      `<span class="ttl colrow"${tip ? ' title="' + tip + '"' : ''}>${title}</span>` +
+      cols
+        .map(
+          c =>
+            `<button class="sw" ${attr}="${c}"${mine ? ' data-mycol="' + c + '"' : ''} style="background:${c}" title="${c}${mine ? ' (right-click: remove from your colors)' : ''}" aria-label="Color ${c}"></button>`
+        )
+        .join('');
+    return (
+      (MYCOLS.length ? row('Your colors', MYCOLS, true) : '') +
+      `<button class="rm colrow" data-pickcol="${attr}" title="Take a color from the drawing (a picture pasted in too)${window.EyeDropper ? ' or from anywhere on the screen' : ''}">Eyedropper…</button>`
+    );
+  }
+  /* the colour of the drawing's point (x, y) on the sheet, as drawn (pictures pasted in included), or null */
+  function pixelAt(x, y) {
+    return new Promise(res => {
+      let s;
+      try {
+        s = svgOf();
+      } catch (e) {
+        return res(null);
+      }
+      const m = /width="(\d+)" height="(\d+)"/.exec(s),
+        bb = drawnBox();
+      if (!m || !bb) return res(null);
+      const W = +m[1],
+        H = +m[2],
+        px = x - (bb.x0 - 20),
+        py = y - (bb.y0 - 20);
+      if (px < 0 || py < 0 || px >= W || py >= H) return res(null);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = c.height = 1;
+          const g = c.getContext('2d', { willReadFrequently: true });
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, 1, 1);
+          g.drawImage(img, -Math.floor(px), -Math.floor(py), W, H);
+          const d = g.getImageData(0, 0, 1, 1).data;
+          res('#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''));
+        } catch (e) {
+          res(null);
+        }
+      };
+      img.onerror = () => res(null);
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    });
+  }
+  /* the eyedropper: the screen's own where the browser has one (Chrome, Edge, the Windows app), otherwise a click on
+     the drawing; the colour goes to the menu it was asked from, as its swatch would, and joins your colours */
+  let colPick = null;
+  function pickDone(c) {
+    const P = colPick;
+    colPick = null;
+    document.body.classList.remove('colpicking');
+    if (!P || !c) return;
+    addMyCol(c);
+    const b = document.createElement('button');
+    b.setAttribute(P.attr, c);
+    b.hidden = true;
+    P.box.appendChild(b);
+    b.click();
+    b.remove();
+    toast('Color ' + c + ' taken, and kept in your colors');
+  }
+  for (const ev of ['pointerdown', 'mousedown', 'mouseup', 'click', 'pointerup'])
+    window.addEventListener(
+      ev,
+      e => {
+        if (!colPick) return;
+        if (e.target.closest && e.target.closest('[data-pickcol]')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (ev !== 'pointerdown') return;
+        if (!e.target.closest || !e.target.closest('#mol')) {
+          colPick = null;
+          document.body.classList.remove('colpicking');
+          toast('Eyedropper closed');
+          return;
+        }
+        const p = pt(e);
+        pixelAt(p.x, p.y).then(c => (c ? pickDone(c) : toast('No color there: click the drawing or a picture in it')));
+      },
+      true
+    );
+  document.addEventListener('keydown', e => {
+    if (colPick && e.key === 'Escape') {
+      colPick = null;
+      document.body.classList.remove('colpicking');
+      e.stopImmediatePropagation();
+    }
+  }, true);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-pickcol]');
+    if (!b) return;
+    e.stopPropagation();
+    const P = { attr: b.dataset.pickcol, box: b.closest('#pop,#fillpop') };
+    if (!P.box) return;
+    if (window.EyeDropper) {
+      new window.EyeDropper()
+        .open()
+        .then(r => {
+          colPick = P;
+          pickDone(r && r.sRGBHex && /^#[0-9a-f]{6}$/i.test(r.sRGBHex) ? r.sRGBHex.toLowerCase() : null);
+        })
+        .catch(() => {});
+      return;
+    }
+    colPick = P;
+    document.body.classList.add('colpicking');
+    toast('Click a point of the drawing, or of a picture pasted into it, to take its color (Esc: cancel)');
+  });
+  /* your colours: a right-click takes one away */
+  document.addEventListener('contextmenu', e => {
+    const b = e.target.closest('[data-mycol]');
+    if (!b) return;
+    e.preventDefault();
+    delMyCol(b.dataset.mycol);
+    b.remove();
+    toast('Removed from your colors');
+  });
+  /* a colour chosen with Custom joins your colours */
+  document.addEventListener('change', e => {
+    if (e.target.matches && e.target.matches('#popCustom,#fillCustom,#olCustom')) addMyCol(e.target.value);
+  });
   function showPop(mode, btn) {
     if (popMode === mode) {
       hidePop();
@@ -32682,6 +34305,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             `<button class="sw" data-color="${c}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`
         )
         .join('') +
+      moreColRows('data-color') +
       `<label style="grid-column:1/-1;display:flex;align-items:center;gap:6px;font:12px var(--sans);color:var(--muted)">Custom <input type="color" id="popCustom" value="#3b82f6" style="width:40px;height:24px;padding:0"></label><button class="rm" data-color="">Remove</button>` +
       (mode === 'hl'
         ? [
@@ -32839,11 +34463,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     /* with no text selected, the size of the first selected atom label: the box shows what the selection has, so picking
        the size it had before changes it back */
     const la0 = !ts.length && atomTargets()[0];
-    let tsz = String(+(+((la0 && (la0.fs || labPx(la0))) || src.size || (S.doc && S.doc.text) || STY().text)).toFixed(1));
+    /* the size box and the line-width box show points, as printed (the drawing's px over the style's px per pt) */
+    let tsz = String(+(+((la0 && (la0.fs || labPx(la0))) || src.size || (S.doc && S.doc.text) || STY().text) / ptK()).toFixed(1));
     if (selDec.size && !sel.size && !selTxt.size) {
       const [id, k] = [...selDec][0].split(':'),
         a = atomById(+id);
-      if (a) tsz = String(+(13 * decZ(a, k)).toFixed(1));
+      if (a) tsz = String(+((13 * decZ(a, k)) / ptK()).toFixed(1));
     }
     numOpt('tSize', tsz);
     $('tSize').value = tsz;
@@ -32858,7 +34483,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     const bs = mol.bonds.find(b => bondSel(b)) || mol.arrows.find(r => selArr.has(r.id));
     {
-      const lw = String(+(bs ? lwOf(bs) : docLW()).toFixed(2));
+      const lw = String(+((bs ? lwOf(bs) : docLW()) / ptK()).toFixed(2));
       numOpt('lineW', lw);
       $('lineW').value = lw;
     }
@@ -32938,7 +34563,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
   }
   $('tSize').addEventListener('change', e => {
-    const v = +e.target.value;
+    const pt = +e.target.value,
+      v = pt * ptK();
     if (selDec.size) {
       snap();
       for (const key of selDec) {
@@ -32980,7 +34606,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     );
     toast(
       all
-        ? 'Font size ' + v + ' px for new text and atom labels (select objects to change them)'
+        ? 'Font size ' + pt + ' pt for new text and atom labels (select objects to change them)'
         : 'Font size applied to the selection'
     );
   });
@@ -33146,8 +34772,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       true
     );
   }
-  customNum('lineW', 0.1, 20);
-  customNum('tSize', 4, 144);
+  customNum('lineW', 0.05, 8);
+  customNum('tSize', 1, 100);
   /* font: texts and labels in the selection, or what is drawn next; Custom… takes any installed font name */
   /* a font chosen right after selecting characters in the text box goes on those characters only (\f[Font]{…}) */
   function fontOnChars(v) {
@@ -33256,7 +34882,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
   }
   $('lineW').addEventListener('change', e => {
-    const v = +e.target.value,
+    const pt = +e.target.value,
+      v = pt * ptK(),
       all = !hasSel();
     applyStyle(
       (o, t) => {
@@ -33270,7 +34897,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     );
     toast(
       all
-        ? 'Line width ' + v + ' for new bonds and arrows (select objects to change them)'
+        ? 'Line width ' + pt + ' pt for new bonds and arrows (select objects to change them)'
         : 'Line width applied to the selection'
     );
   });
@@ -39466,7 +41093,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U'.split(
       ' '
     );
-  const ZOF = el => (el === 'D' ? 1 : SYMS.indexOf(el) + 1);
+  /* (an isotope key, 15N, counts as its element: the writers add its mass number) */
+  const ZOF = el => (el === 'D' ? 1 : SYMS.indexOf(String(el).replace(/^\d{1,3}(?=[A-Z])/, '')) + 1);
   const ELOFZ = z => SYMS[z - 1] || 'C';
   /* a copy of the drawing with abbreviations expanded into atoms (for chemistry formats) */
   function expandedCopy(ionBonds) {
@@ -40062,6 +41690,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   function cdxLabelRuns(a, shown, right, f) {
     const st = shownStyles(a, right),
       sz = cdxLabSize(a);
+    {
+      /* R1: the number as a superscript (R¹), as drawn */
+      const m = !st && GEN_NUM.exec(shown || '');
+      if (m)
+        return (
+          `<s font="3" size="${sz}" color="0" face="${f}">${xmlEsc(m[1] + m[2])}</s><s font="3" size="${sz}" color="0" face="${64 | f}">${m[3]}</s>` +
+          (m[4] ? `<s font="3" size="${sz}" color="0" face="${f}">${xmlEsc(m[4])}</s>` : '')
+        );
+    }
     if (!st) return `<s font="3" size="${sz}" color="0" face="${96 | f}">${xmlEsc(shown)}</s>`;
     let out = '',
       k = 0;
@@ -40103,6 +41740,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     /* a charge of 2 or more has no CDXML charge symbol: it is written in the label, superscript */
     const sz = cdxLabSize(a);
+    {
+      /* R1: the number as a superscript (R¹), as drawn */
+      const m = a.label && GEN_NUM.exec(txt || '');
+      if (m)
+        return `<t ${pos}><s font="3" size="${sz}" color="0" face="${f}">${xmlEsc(m[1] + m[2])}</s><s font="3" size="${sz}" color="0" face="${64 | f}">${m[3]}</s>${m[4] ? `<s font="3" size="${sz}" color="0" face="${f}">${xmlEsc(m[4])}</s>` : ''}</t>`;
+    }
     return `<t ${pos}><s font="3" size="${sz}" color="0" face="${96 | f}">${xmlEsc(txt)}</s>${Math.abs(q) > 1 && !a.label ? `<s font="3" size="${sz}" color="0" face="${64 | f}">${Math.abs(q)}${q > 0 ? '+' : '-'}</s>` : ''}</t>`;
   }
   /* a label whose bonds leave to the right ends at its atom (right-justified), as on the sheet */
@@ -40756,13 +42399,29 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return i ? ` ${attr}="${i}"` : '';
     };
     /* a label with no structure of its own (R, X, Ar, *, Cp* on a metal) says so, so readers keep the label, not a carbon */
+    /* (an atom with no element number, a generic M, X, R or A drawn without a label of its own: a generic label, never
+       Element 0, which other programs refuse) */
     const labNodeType = a =>
-      !a.label || a.grp || labMetalF(a.label)
+      !a.label && a.el !== 'C' && !(ZOF(a.el) > 0)
+        ? ` NodeType="GenericNickname" GenericNickname="${xmlEsc(String(a.el))}"`
+        : !a.label || a.grp || labMetalF(a.label)
         ? ''
         : genericLab(a.label)
           ? ` NodeType="GenericNickname" GenericNickname="${xmlEsc(a.label)}"`
           : ' NodeType="Unspecified"';
     const frags = fragments();
+    /* the bonds of an η ring or an η3 allyl / η4 diene, drawn single with a circle or an arc that CDXML does not hold:
+       written delocalized (Order 1.5), so a reader gets a benzene, a Cp or an allyl, not a cyclohexane or a propyl */
+    const hapDeloc = new Set();
+    for (const m of mol.atoms) {
+      if (!m.multi || m.multi.length < 3) continue;
+      const R = m.multi.map(atomById).filter(Boolean);
+      if (!hapWholeRing(m) && !allylMiddle(R)) continue;
+      const ins = new Set(m.multi),
+        own = mol.bonds.filter(b => ins.has(b.a) && ins.has(b.b));
+      /* only when all of them are single (a diene shown as two η2 keeps its double bonds, and so its formula) */
+      if (own.every(b => b.order === 1 && !b.stereo && !b.ar)) for (const b of own) hapDeloc.add(b);
+    }
     const fragIds = [],
       bnid = new Map();
     for (const fr of frags) {
@@ -40770,7 +42429,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       fragIds.push([fr, fid]);
       let s = `<fragment id="${fid}">`;
       const nodeX = (a, i, inner) =>
-        `<n id="${i}" p="${P(a.x, a.y)}"${a.d3 != null && isFinite(a.d3) ? ` xyz="${P(a.x, a.y)} ${(a.d3 * k).toFixed(2)}"` : ''}${colAt(a.col, 'color')}${colAt(a.hl && onWhite(a.hl, HL_A), 'highlightColor')}${a.el !== 'C' ? ` Element="${ZOF(a.el)}" NumHydrogens="${a.label ? 0 : implicitH(a)}"` : (a.showC || (a.hap && a.hExp !== undefined && implicitH(a) !== hFromBonds(a))) && !a.label ? ` NumHydrogens="${implicitH(a)}"` : ''}${a.chg ? ` Charge="${a.chg}"` : ''}${a.rad ? ` Radical="${a.rad === 2 ? 'Singlet' : 'Doublet'}"` : ''}${a.el === 'D' ? ' Isotope="2"' : a.iso ? ` Isotope="${a.iso}"` : ''}${esrOk(a.esr) ? ` EnhancedStereoType="${a.esr === 'abs' ? 'Absolute' : a.esr[0] === '&' ? 'And' : 'Or'}"` + (a.esr === 'abs' ? '' : ` EnhancedStereoGroupNum="${esrNum(a.esr)}"`) : ''}${a.multi ? ` NodeType="MultiAttachment" Attachments="@@${a.id}@@"` : labNodeType(a)}${a.anum && a.anum.t != null && a.anum.t !== '' ? ` AtomNumber="${xmlEsc(String(a.anum.t))}" ShowAtomNumber="yes"` : ''}>${inner}</n>`;
+        `<n id="${i}" p="${P(a.x, a.y)}"${a.d3 != null && isFinite(a.d3) ? ` xyz="${P(a.x, a.y)} ${(a.d3 * k).toFixed(2)}"` : ''}${colAt(a.col, 'color')}${colAt(a.hl && onWhite(a.hl, HL_A), 'highlightColor')}${a.el !== 'C' ? (ZOF(a.el) > 0 ? ` Element="${ZOF(a.el)}" NumHydrogens="${a.label ? 0 : implicitH(a)}"` : '') : (a.showC || (a.hap && a.hExp !== undefined && implicitH(a) !== hFromBonds(a))) && !a.label ? ` NumHydrogens="${implicitH(a)}"` : ''}${a.chg ? ` Charge="${a.chg}"` : ''}${a.rad ? ` Radical="${a.rad === 2 ? 'Singlet' : 'Doublet'}"` : ''}${a.el === 'D' ? ' Isotope="2"' : a.iso ? ` Isotope="${a.iso}"` : /^\d{1,3}[A-Z]/.test(a.el) ? ` Isotope="${parseInt(a.el)}"` : ''}${esrOk(a.esr) ? ` EnhancedStereoType="${a.esr === 'abs' ? 'Absolute' : a.esr[0] === '&' ? 'And' : 'Or'}"` + (a.esr === 'abs' ? '' : ` EnhancedStereoGroupNum="${esrNum(a.esr)}"`) : ''}${a.multi ? ` NodeType="MultiAttachment" Attachments="@@${a.id}@@"` : labNodeType(a)}${a.anum && a.anum.t != null && a.anum.t !== '' ? ` AtomNumber="${xmlEsc(String(a.anum.t))}" ShowAtomNumber="yes"` : ''}>${inner}</n>`;
       const bondX = (b, B, E) => {
         const d =
           b.stereo === 'wedge'
@@ -40787,7 +42446,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
                       ? ' Display="Hash"'
                       : '';
         bnid.set(b, id);
-        return `<b id="${id++}" B="${B}" E="${E}"${colAt(b.col, 'color')}${colAt(b.hl && onWhite(b.hl, HL_A), 'highlightColor')}${b.stereo === 'deloc' ? (b.dd ? ' Order="1.5" Display="Dash" Display2="Dash"' : ' Order="1.5" Display2="Dash"') : isDative(b) ? ' Order="dative"' : b.ar ? ' Order="1.5"' : b.order > 1 ? ` Order="${b.order}"` : ''}${b.order === 2 && b.dx ? ' BS="U"' : ''}${d}/>`;
+        return `<b id="${id++}" B="${B}" E="${E}"${colAt(b.col, 'color')}${colAt(b.hl && onWhite(b.hl, HL_A), 'highlightColor')}${b.stereo === 'deloc' ? (b.dd ? ' Order="1.5" Display="Dash" Display2="Dash"' : ' Order="1.5" Display2="Dash"') : isDative(b) ? ' Order="dative"' : b.ar || hapDeloc.has(b) ? ' Order="1.5"' : b.order > 1 ? ` Order="${b.order}"` : ''}${b.order === 2 && b.dx ? ' BS="U"' : ''}${d}/>`;
       };
       /* an abbreviation (Ph, OMe, CO2Et…) goes out the way CDXML keeps one: a labelled node holding its structure,
        joined to the rest through an external connection point, so readers draw the label where it was */
@@ -50379,11 +52038,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     ];
     const sites = cifLoop(b, '_atom_site_fract_x') || [];
     const at = new Map();
+    /* disorder: the main position (no group, or the first group of its assembly: group 1, or the only one given, as a BF4−
+       whose second orientation comes from the crystal's symmetry) */
+    const dgOf = s => {
+        const dg = s['_atom_site_disorder_group'];
+        return dg && dg !== '.' && dg !== '?' ? Math.abs(+dg) : 0;
+      },
+      dgMin = new Map();
+    for (const s of sites) {
+      const g = dgOf(s),
+        a = s['_atom_site_disorder_assembly'] || '';
+      if (g && !(dgMin.get(a) <= g)) dgMin.set(a, g);
+    }
     for (const s of sites) {
       const lab = s['_atom_site_label'],
-        dg = s['_atom_site_disorder_group'];
-      /* disorder: the main position (no group, or group 1) */
-      if (dg && dg !== '.' && dg !== '?' && Math.abs(+dg) !== 1) continue;
+        g = dgOf(s);
+      if (g && g !== dgMin.get(s['_atom_site_disorder_assembly'] || '')) continue;
       let el = (s['_atom_site_type_symbol'] || lab || '').replace(/[^A-Za-z].*$/, '');
       el = el.charAt(0).toUpperCase() + el.slice(1, 2).toLowerCase();
       if (!(el in AW)) el = el.charAt(0);
@@ -50428,6 +52098,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const l1 = g['_geom_bond_atom_site_label_1'],
         l2 = g['_geom_bond_atom_site_label_2'];
       if (!at.has(l1) || !at.has(l2)) continue;
+      /* two half-occupied H, F or Cl listed as bonded: two orientations of a disordered group (a BF4−) touching, not a bond */
+      const A1 = at.get(l1),
+        A2 = at.get(l2);
+      if (A1.occ < 0.99 && A2.occ < 0.99 && /^(H|F|Cl)$/.test(A1.el) && /^(H|F|Cl)$/.test(A2.el)) continue;
       const S = symOf(g['_geom_bond_site_symmetry_2']);
       if (S) blist.push({ l1, l2, S });
     }
@@ -50454,6 +52128,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (at.get(lab).occ < 0.99 && haveLab.has(lab)) {
         const prev = nodes.findIndex(n => n.lab === lab);
         if (prev >= 0 && Math.hypot(...p.map((v, t) => v - nodes[prev].p[t])) < 2.6) return [prev, false];
+      }
+      /* a half-occupied atom whose image lands closer than any bond to another half-occupied atom (the F of a BF4−
+         disordered over a mirror): the other orientation of the same group, not a second atom */
+      if (at.get(lab).occ < 0.99 && op !== id3 && /^(F|Cl)$/.test(at.get(lab).el)) {
+        const near = nodes.findIndex(
+          n => at.get(n.lab).occ < 0.99 && n.el === at.get(lab).el && Math.hypot(...p.map((v, t) => v - n.p[t])) < 1.5
+        );
+        if (near >= 0) return [near, false];
       }
       haveLab.add(lab);
       const i = nodes.length;
@@ -50531,6 +52213,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (G.size && G.size <= 3)
         for (const g of G.values())
           for (const lab of at.keys()) {
+            /* (a half-occupied F or Cl comes with the atom it is bonded to, as the bonds grow) */
+            if (at.get(lab).occ < 0.99 && /^(F|Cl)$/.test(at.get(lab).el)) continue;
+            /* an atom on that symmetry element itself (a BF4− on the same mirror, a cell further on): already whole */
+            {
+              const f0 = at.get(lab).f,
+                f1 = cifApply(g, f0);
+              if (f1.every((v, k) => Math.abs(v - f0[k] - Math.round(v - f0[k])) < 1e-3)) continue;
+            }
             const [j, isNew] = node(lab, g);
             if (isNew) queue.push(j);
           }
@@ -50566,7 +52256,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* bonds of a 3D structure (atoms {el, p: [x, y, z] Å}, bonded pairs) → bond orders and charges; used for CIF and XYZ */
   function perceive3D(nodes, E0) {
     const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-    const E = E0.filter(([i, j]) => d(nodes[i].p, nodes[j].p) > 0.3);
+    let E = E0.filter(([i, j]) => d(nodes[i].p, nodes[j].p) > 0.3);
+    /* an H bonded to two atoms (the H+ between the two N of a proton sponge, a short hydrogen bond): to the nearer one */
+    {
+      const hb = new Map();
+      E.forEach((e, k) => {
+        for (const [h, o] of [e, [e[1], e[0]]])
+          if (nodes[h].el === 'H') (hb.get(h) || hb.set(h, []).get(h)).push([k, d(nodes[h].p, nodes[o].p), o]);
+      });
+      const drop = new Set();
+      for (const [h, l] of hb) {
+        /* (a bridging H of a borane, B–H–B, and an H on a metal stay as they are) */
+        if (l.length < 2 || l.some(([, , o]) => nodes[o].el === 'B' || !(nodes[o].el in CIF_VAL))) continue;
+        l.sort((p, q) => p[1] - q[1]).slice(1).forEach(([k]) => drop.add(k));
+      }
+      if (drop.size) E = E.filter((_, k) => !drop.has(k));
+    }
     /* bond orders: from each atom's free valence (normal valence − its neighbours, hydrogens included; bonds to metals
        count for carbon only), double bonds matched shortest first, then the leftovers become charges */
     const metal = el => !(el in CIF_VAL);
@@ -50698,9 +52403,56 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       free[i]--;
       plus.add(j);
     });
+    /* a nitro (or nitrate) group read as N with two O−: one N=O, the N+ (as it is drawn) */
+    nodes.forEach((n, i) => {
+      if (n.el !== 'N' || free[i] !== 0 || plus.has(i)) return;
+      if (nb[i].filter(x => !metal(nodes[x].el)).length !== 3 || !nb[i].every(x => (order.get(ok(i, x)) || 1) === 1)) return;
+      const os = nb[i].filter(j => nodes[j].el === 'O' && free[j] === 1 && nb[j].filter(x => !metal(nodes[x].el)).length === 1);
+      if (os.length < 2) return;
+      const j = os.sort((p, q) => len(i, p) - len(i, q))[0],
+        k2 = ok(i, j);
+      order.set(k2, 2);
+      free[j]--;
+      plus.add(i);
+    });
+    /* a carbon left one bond short next to a ring nitrogen with three single bonds (a pyridinium, its N bearing an H or a
+       group): the double bonds shift along the ring so the N takes one and the + (rather than a carbon without its bond) */
+    nodes.forEach((n, u) => {
+      if (n.el !== 'C' || free[u] !== 1) return;
+      const candN = x =>
+        nodes[x].el === 'N' &&
+        free[x] === 0 &&
+        !plus.has(x) &&
+        nb[x].filter(y => !metal(nodes[y].el)).length === 3 &&
+        nb[x].every(y => (order.get(ok(x, y)) || 1) === 1);
+      const seen = new Set([u]),
+        q = [[u, []]];
+      while (q.length) {
+        const [a, path] = q.shift();
+        const nN = nb[a].find(candN);
+        if (nN !== undefined) {
+          for (const [x, y, o2] of path) order.set(ok(x, y), o2);
+          order.set(ok(a, nN), 2);
+          free[u]--;
+          plus.add(nN);
+          return;
+        }
+        if (path.length >= 16) continue;
+        for (const b of nb[a]) {
+          if (seen.has(b) || (order.get(ok(a, b)) || 1) !== 1 || metal(nodes[b].el)) continue;
+          const c = nb[b].find(c2 => c2 !== a && order.get(ok(b, c2)) === 2 && !seen.has(c2));
+          if (c === undefined) continue;
+          seen.add(b);
+          seen.add(c);
+          q.push([c, [...path, [a, b, 2], [b, c, 1]]]);
+        }
+      }
+    });
     const chg = nodes.map((n, i) => {
       if (plus.has(i)) return 1;
       if (metal(n.el)) return 0;
+      /* a halogen on its own in the crystal: a halide */
+      if (/^(F|Cl|Br|I)$/.test(n.el) && !nb[i].length) return -1;
       const c = nb[i].filter(j => n.el === 'C' || !metal(nodes[j].el)).length;
       if (n.el === 'N' && c === 4 && free[i] === 0) return 1;
       if (n.el === 'B' && c === 4) return -1;
@@ -52487,6 +54239,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
                         ? 'hashplain'
                         : null
       };
+      /* plain delocalized (no dashed second line): an η ring's or allyl's bond, as written for its circle or arc */
+      if (o === '1.5' && !b.getAttribute('Display2') && !d) nb.__p15 = 1;
       /* WedgeEnd, WedgedHashEnd: the narrow end at the bond's end atom (as a bridge drawn from both bridgeheads has it) */
       if (/^(Wedge|WedgedHash)End$/.test(d) && (nb.stereo === 'wedge' || nb.stereo === 'hash')) {
         nb.a = B.id;
@@ -53029,7 +54783,21 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       delete a.grp;
       a.multi = R.map(q => q.id);
       R.forEach(q => (q.hap = 1));
+      /* a whole ring or an allyl / diene written delocalized by Reactio Draw (for the one it draws single with a circle
+         or an arc): single again, so it is drawn as before */
+      if (R.length >= 3 && (hapWholeRing(a) || allylMiddle(R))) {
+        const ins = new Set(a.multi),
+          own = mol.bonds.filter(b => ins.has(b.a) && ins.has(b.b));
+        /* written so by Reactio Draw: each of its carbons says its H (NumHydrogens) or is a radical (it writes those without
+           NumHydrogens); another program's delocalized ring opens as it was */
+        if (own.length && own.every(b => b.__p15) && R.every(q => q.el !== 'C' || q.label || q.__nhC !== undefined || q.rad))
+          for (const b of own) {
+            b.order = 1;
+            b.stereo = null;
+          }
+      }
     }
+    for (const b of mol.bonds) delete b.__p15;
     /* the carbons of an η ligand written with their hydrogens (a Cp drawn with single bonds and a circle) */
     for (const a of mol.atoms)
       if (a.__nhC !== undefined) {
@@ -59367,10 +61135,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const geo = (dx, dy) =>
       r.sh === 'circle' || r.sh === 'ellipse'
         ? `<ellipse cx="${(R.x0 + R.x1) / 2 + dx}" cy="${(R.y0 + R.y1) / 2 + dy}" rx="${w / 2}" ry="${h / 2}"`
-        : `<rect x="${R.x0 + dx}" y="${R.y0 + dy}" width="${w}" height="${h}" rx="${r.rad != null ? Math.min(+r.rad, w / 2, h / 2) : r.sh === 'rrect' ? Math.min(w, h) * 0.2 : 0}"`;
+        : `<rect x="${R.x0 + dx}" y="${R.y0 + dy}" width="${w}" height="${h}" rx="${r.rad != null ? Math.min(+r.rad, w / 2, h / 2) : r.sh === 'rrect' ? Math.min(Math.min(w, h) * 0.2, 16) : 0}"`;
     let s = '';
+    /* a large frame (round a whole scheme) keeps the corners and the shadow of a small one: at most 16 and 8 */
     if (st === 'shadow') {
-      const off = Math.max(3, Math.min(w, h) * 0.08);
+      const off = Math.max(3, Math.min(Math.min(w, h) * 0.08, 8));
       s += geo(off, off) + ` style="fill:${col}" fill-opacity="${0.35 * op}"/>`;
     }
     let fillAttr = `style="fill:${fill};stroke:${solid && !r.fill ? 'none' : col}" fill-opacity="${fill === 'none' ? 0 : op}"`;
@@ -59715,6 +61484,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   fillPop.id = 'fillpop';
   fillPop.hidden = true;
   fillPop.innerHTML = `<span class="ttl">Fill and outline: shapes (circles, rectangles…) and mark balls</span>${['#15202d', '#ffffff', ...COLORS].map(c => `<button class="sw" data-fill="${c}" style="background:${c}" title="${c}"></button>`).join('')}
+  <div class="colrow mcr" data-mcr="data-fill"></div>
   <label class="fr">Custom <input type="color" id="fillCustom" value="#3b82f6"></label>
   <label class="fr">Opacity <input type="range" id="fillOp" min="0" max="100" value="100"><span id="fillOpV">100%</span></label>
   <button class="rm" data-fill="">No fill</button>
@@ -59729,6 +61499,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     .join('')}</div>
   <label class="fr">Width <input type="number" id="olW" min="0.2" max="12" step="0.2" style="width:64px"></label>
   <span class="fr" style="padding-top:2px">Color</span>${['#15202d', '#ffffff', ...COLORS].map(c => `<button class="sw" data-olc="${c}" style="background:${c}" title="Outline ${c}"></button>`).join('')}
+  <div class="colrow mcr" data-mcr="data-olc"></div>
   <label class="fr">Custom <input type="color" id="olCustom" value="#2448c4"></label>`;
   $('topbar').appendChild(fillPop);
   const selShapes = () => mol.arrows.filter(r => selArr.has(r.id) && r.kind === 'shp');
@@ -61129,7 +62900,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     '<div class="pop filepop" data-v3sub hidden style="position:absolute;left:100%;top:-6px;min-width:170px;margin-left:2px">' +
     '<button data-v3p="formula">Molecular formula</button><button data-v3p="exact">Exact mass</button><button data-v3p="name">Name</button><button data-v3p="cas">CAS number</button></div></div>' +
     '<button data-v3ins data-v3spec title="The predicted spectrum of the nucleus chosen in the NMR panel (¹H unless another is chosen), large, under the structure">Predicted spectrum (large)</button>' +
-    '<span class="ttl" data-v3bondttl>Bond</span><button data-v3eta data-v3etab title="The selected metal (or any one atom or label bonded to none of the others) bonded to the centre of the other selected atoms: an η2 alkene or alkyne, an η3 allyl, an η5 Cp, an η6 arene">η bond: the metal to the centre of the others</button><button data-v3al title="An η3 allyl drawn with an arc inside its zigzag, or with its two bonds dashed on the inside (delocalized)">η3 allyl: dashed bonds</button>';
+    '<span class="ttl" data-v3bondttl>Bond</span><button data-v3eta data-v3etab title="The selected metal (or any one atom or label bonded to none of the others) bonded to the centre of the other selected atoms: an η2 alkene or alkyne, an η3 allyl, an η5 Cp, an η6 arene">η bond: the metal to the centre of the others</button><button data-v3al title="An η3 allyl drawn with an arc inside its zigzag, or with its two bonds dashed on the inside (delocalized)">η3 allyl: dashed bonds</button><button data-v3hf title="Where the bond from the metal to the centre of a ring crosses the lines of the ring: the bond on top (those lines cut), or under them (the bond cut), as for a ring seen from below">η bond: behind the ring</button>';
   document.body.appendChild(v3Pop);
   /* the selection for an η bond: one metal and two or more other atoms (the ligand's atoms that bind to it) */
   const NONMETAL = new Set(['H', 'He', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Si', 'P', 'S', 'Cl', 'Ar', 'As', 'Se', 'Br', 'Kr', 'Te', 'I', 'Xe', 'At', 'Rn']);
@@ -61381,6 +63152,17 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       etaBond();
       return;
     }
+    if (e.target.closest('[data-v3hf]')) {
+      const f = v3Target && hapBondOf(v3Target);
+      v3Target = null;
+      v3Pop.hidden = true;
+      if (f) {
+        snap();
+        f.hapBehind = !hapBehindNow(f);
+        commit();
+      }
+      return;
+    }
     if (e.target.closest('[data-v3al]')) {
       const m = v3Target && allylOf(v3Target);
       v3Target = null;
@@ -61486,7 +63268,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
               ? 'η3 allyl: an arc'
               : 'η3 allyl: dashed bonds';
     });
-    v3Pop.querySelectorAll('[data-v3bondttl]').forEach(el => (el.hidden = !(a && etaPick()) && !al));
+    /* a ring right-clicked (one of its atoms or its η point) whose bond to the metal crosses its lines: that bond in front of
+       the ring's lines or behind them */
+    const hf = a && hapBondOf(a);
+    v3Pop.querySelectorAll('[data-v3hf]').forEach(el => {
+      el.hidden = !hf;
+      if (hf) el.textContent = hapBehindNow(hf) ? 'η bond: in front of the ring' : 'η bond: behind the ring';
+    });
+    v3Pop.querySelectorAll('[data-v3bondttl]').forEach(el => (el.hidden = !(a && etaPick()) && !al && !hf));
     v3Pop.querySelector('[data-v3sub]').hidden = true;
     const cur = a && a.v3 && v3Valid(fragmentOf(a)) ? a.v3 : a ? '' : null;
     v3Pop
@@ -64443,6 +66232,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       t = $('topbar').getBoundingClientRect();
     fillPop.style.left = Math.max(4, Math.min(r.left - t.left, t.width - 220)) + 'px';
     fillPop.style.top = r.bottom - t.top + 4 + 'px';
+    /* your colours as they are now */
+    for (const d of fillPop.querySelectorAll('[data-mcr]')) d.innerHTML = moreColRows(d.dataset.mcr);
     const s0 = selShapes()[0],
       b0 = !s0 && selBalls()[0];
     const op =
@@ -64521,11 +66312,26 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   function restack(mode) {
     const S2 = mol.arrows.filter(r => selArr.has(r.id)),
       T2 = mol.texts.filter(t => selTxt.has(t.id));
-    if (!S2.length && !T2.length) {
+    /* an η bond to a ring (the ring, its η point or its metal selected): to the front lies on the ring's lines, to the
+       back goes under them (as right-click → η bond: behind the ring) */
+    const own = [],
+      viaMetal = [];
+    for (const m of mol.atoms) {
+      if (!m.multi || m.multi.length < 5) continue;
+      const f = hapBondOf(m);
+      if (!f) continue;
+      const metal = f.a === m.id ? f.b : f.a;
+      if (sel.has(m.id) || m.multi.some(id => sel.has(id))) own.push(f);
+      else if (sel.has(metal)) viaMetal.push(f);
+    }
+    /* the bond selected (its η point with it) or the ring: that bond only; the metal alone: all of its η bonds */
+    const HB = own.length ? own : viaMetal;
+    if (!S2.length && !T2.length && !HB.length) {
       toast('Select a shape, arrow, bracket or text first.', true);
       return;
     }
     snap();
+    for (const f of HB) f.hapBehind = mode === 'back' || mode === 'bwd';
     for (const [arr, list] of [
       [mol.arrows, S2],
       [mol.texts, T2]
@@ -72460,10 +74266,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           l = Math.hypot(B.x - A.x, B.y - A.y) || 1,
           nx = -(B.y - A.y) / l,
           ny = (B.x - A.x) / l,
-          W3 = [0.35, 0.5, 0.65].map(t => field.widthAcross(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t, nx, ny)).sort((p, q) => p - q),
+          W0 = [0.35, 0.5, 0.65].map(t => field.widthAcross(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t, nx, ny)),
+          W3 = W0.slice().sort((p, q) => p - q),
           w = W3[1];
+        /* a wedge widens from one end to the other; a bold bond is as wide all along */
+        const wedgy = W0[0] > 0 && W0[2] > 0 && Math.max(W0[0], W0[2]) > 1.4 * Math.min(W0[0], W0[2]) && W0[1] > Math.min(W0[0], W0[2]) && W0[1] < Math.max(W0[0], W0[2]);
         /* the thinnest of three across it: a crossing line or a letter by it does not make it bold */
-        if (w > 0) meas.push([b, w, W3[0]]);
+        if (w > 0 && !wedgy) meas.push([b, w, W3[0]]);
       }
       if (meas.length >= 3) {
         const ws = meas.map(m => m[1]).sort((p, q) => p - q),
@@ -73648,6 +75457,48 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           hb.stereo = null;
           others.forEach((x, i) => (x.stereo = was[i]));
           h.__note = 'a ' + style + ' on the H would change the molecule: left plain';
+        }
+      }
+    }
+    /* a plain H on a stereocentre with wedges: where it stands decides how the wedges read. If the place found turns the
+       centre round, the H goes to another free place outside the rings that keeps the molecule */
+    if (!hb.stereo && smi0 && /@/.test(smi0)) {
+      const fr2 = fr.concat([h]);
+      let same = false;
+      try {
+        same = fragSmilesS(fr2) === smi0;
+      } catch (e) {
+        same = true;
+      }
+      if (!same) {
+        const t0 = Math.atan2(h.y - q.y, h.x - q.x),
+          ts = [];
+        for (let i = 1; i < 72; i++) {
+          const t = t0 + (i * Math.PI) / 36,
+            pt = { x: q.x + Math.cos(t) * L * 0.45, y: q.y + Math.sin(t) * L * 0.45 };
+          if (R.some(r => inPoly(pt, r))) continue;
+          let m = Math.PI;
+          for (const o of occ) {
+            let d = Math.abs(t - o) % (2 * Math.PI);
+            if (d > Math.PI) d = 2 * Math.PI - d;
+            m = Math.min(m, d);
+          }
+          if (m > Math.PI / 6) ts.push([m, t]);
+        }
+        ts.sort((x, y) => y[0] - x[0]);
+        for (const [, t] of ts) {
+          h.x = q.x + Math.cos(t) * L;
+          h.y = q.y + Math.sin(t) * L;
+          try {
+            if (fragSmilesS(fr2) === smi0) {
+              same = true;
+              break;
+            }
+          } catch (e) {}
+        }
+        if (!same) {
+          h.x = q.x + Math.cos(t0) * L;
+          h.y = q.y + Math.sin(t0) * L;
         }
       }
     }
@@ -75569,10 +77420,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
               stereoWant = { smiles: X.smiles, now: fragSmilesS(at) };
             } catch (e) {}
         } else throw new Error('give smiles or molfile');
-        /* turned or mirrored about its centre, as asked */
+        /* turned or mirrored about its centre (the middle of its box, where it was placed), as asked */
         if (st.flip || st.rotate) {
-          const cx = at.reduce((t, q) => t + q.x, 0) / at.length,
-            cy = at.reduce((t, q) => t + q.y, 0) / at.length,
+          const xs = at.map(q => q.x),
+            ys = at.map(q => q.y),
+            cx = (Math.min(...xs) + Math.max(...xs)) / 2,
+            cy = (Math.min(...ys) + Math.max(...ys)) / 2,
             th = ((+st.rotate || 0) * Math.PI) / 180;
           for (const q of at) {
             let x = q.x - cx,

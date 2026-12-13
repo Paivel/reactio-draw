@@ -1,3 +1,43 @@
+# Reactio Draw 1.18.0
+
+## Changed
+
+- **An eyedropper in the color menus** (object color, highlight, ring fill, shape fill and outline): click a point of the drawing, or of a picture pasted into it (a screenshot of a figure, a logo), and its color goes to the selection. Where the browser has one (Chrome, Edge, the Windows app) it takes a color from anywhere on the screen.
+- **Your colors**: a color taken with the eyedropper or chosen with Custom is kept in a row of its own in every color menu, in the next documents too; a color very close to one already there takes its place; right-click takes one away.
+- **Font size and line width in pt** on the toolbar, with the unit beside them, as they print (10 pt labels and 0.6 pt lines for ACS). They showed the drawing's own units before.
+- **Two more color-blind safe palettes** in the palette menu, next to Color-blind safe (Okabe–Ito): Paul Tol's bright and muted.
+- **Clean Up checks its layout** against the rules of a clean drawing (IUPAC 2008: no atoms on one another, no bonds crossing, no bond over an atom or its label, bonds of normal length): a layout that breaks them is replaced by the best of its other layouts, and Clean Up again goes on from there.
+- **More drawing hints after the IUPAC recommendations (2008)**, each with its own box in Settings → Warnings: letters under 5 pt or lines under 0.5 pt in print, red and green together, circles in two rings sharing a bond, CH3 next to Me, a hashed bond too short for three hashes, a stereocentre with its four bonds on the axes, two substituents inside a small ring.
+- **A variable group's number is a superscript**, R¹, R′², Ar¹, X² (IUPAC GR-9), on the sheet and in CDXML; a count in a formula (NR2, PdX2) stays a subscript.
+- **Structures stand as IUPAC orients them** (GR-3), after Clean Up and as they come from a SMILES or a name: a chain is a straight horizontal zigzag with its main group (an acid, an ester's acid part) on the right and its C=O pointing up; a six-membered ring has vertical bonds, a ring of 3, 4, 5, 7 or 8 atoms a horizontal bond at the top or bottom; the larger rings of a fused system are on the left; heteroatoms go right (pyridine's N right and a little down); a structure with a mirror line stands with it upright.
+- **Large rings are drawn with 120° angles** (GR-3.3.2): a ring of 10 atoms or more as a zigzag outline instead of a round polygon, an odd one (muscone, a 13-membered lactone) as the outline of fused hexagons with a pentagon or heptagon at one end; its substituents on the atoms that point out. A nine-membered ring stays round, and Clean Up again draws it as a 6 + 5 outline.
+- **Atoms drawn as IUPAC recommends** (GR-4): four end atoms (neopentane, CCl4, NMe4+) as a cross at 90°; a sulfone's two S=O at 180°; F–Xe–F and Cl–Hg–Cl straight; a large and a small group on one ring atom with the large one on the bisector; a cis double bond in a long chain (oleic acid) with 150° angles, so the chain runs on straight; the Na+ of a salt beside its O−; ethane, ethylene and acetylene from a SMILES written out, H3C–CH3.
+- **More IUPAC hints:** an abbreviation that reads as an element (Cp off a metal, Bz), a charge sign inside a label, a circled charge of two, a nitro group with two double bonds, P⁺–O⁻ or S⁺–O⁻, element colors turned round (O yellow, N red, S blue), more than one font in a drawing, a several-symbol label with more than two bonds, methyls on one atom drawn two ways (a line and Me). A hint's ring goes round the whole label (H3C, CO2Me), not only its atom.
+- **Clean Up's layout check** also looks for an atom inside another small ring and for aromatic rings that are not regular.
+- **An η bond in front of its ring or behind it:** where the metal's bond to a ring's centre crosses the ring's lines (uranocene, a ferrocene drawn flat), right-click the ring → *η bond: behind the ring* draws it under them, as the other ring of a sandwich; *in front of the ring* puts it back on top. The bond selected, Send to back and Bring to front do the same.
+- **Clean Up again** draws a tBu as a cross at 90° (and back): by default one methyl runs on from its bond and the other two stand 60° from it.
+
+## Fixed
+
+- **An η ring or an η3 allyl / η4 diene saved as CDXML or CDX** (drawn single with a circle or an arc) is written with delocalized bonds, so other programs open a benzene, a Cp or an allyl, not a cyclohexane or a propyl; opened again here it is drawn as before (delocalized rings from other programs open as they did).
+- **A plain H drawn on a stereocentre** (setAtom explicitH) no longer turns the centre round when the place found for it would: it goes where the molecule stays the same.
+- **Clean Up writes a group short when it has no room**: an iPr, tBu, Ph, CO2Me or CO2Et that runs into its neighbours or whose ring is pressed out of shape becomes its abbreviation and the structure is laid out again, kept only when that clears the faults. A structure with room keeps every group drawn out.
+- **Clean Up stands a structure on the 30° grid** even when it comes a few degrees off as a whole (a crystal structure seen flat), and keeps it there when it turns it to free overlapping labels (now in 30° steps).
+- **A CF2 or CMe2 in a chain**: its two end atoms 30° either side of the line opposite the chain bonds, as on a ring, also next to a CF3 written as a label.
+- **A large drawing answers the mouse at once**: on a sheet of thousands of atoms (a whole document of schemes) each move of the pointer took a fifth of a second to find what lay under it; now a few milliseconds.
+- **Pasted into a document with other sizes**, a copy keeps the look it had: its labels, texts and bonds take the sizes of the document it came from (a copy of 10 pt labels no longer blows up in a document of 20 pt ones).
+- **CDXML never carries Element 0**, which other programs refuse: an atom labelled with its mass number (15N) is written as its element with its isotope, and a generic M, X, A or R drawn without a label as a generic label.
+- **A large rounded frame** (round a whole scheme) keeps the corners and shadow of a small one: they grew with the frame.
+- **A text narrowed with its side handles** breaks a word longer than its width (a link with no space) onto lines that fit, after a / - . _ where it can, as the editor shows it; it stayed on one line.
+- **Clean Up: an H drawn to carry a wedge** (at a bridgehead) turns and moves with its structure: it was left where it was drawn, too long and in the way of the groups next to it.
+- **Clean Up of a crystal structure** (or any structure with bonds of many lengths) lays it out at the document's bond length, so its letters are in proportion to its bonds; only a structure made larger or smaller as a whole keeps its size.
+- **CIF: charges and bond orders** read better: a nitro group as N⁺(=O)O⁻ (it had two O⁻), a pyridinium with its ring whole and the + on N, a halide on its own as the anion (an iodide had taken an H), the H⁺ between two N (a proton sponge) on the nearer one, a BF4⁻ disordered over a mirror as one BF4⁻ (it came as BF or with F–F bonds, and twice).
+- **A ferrocene with a cyclopentadienyl radical saved as CDXML** opens again with every H of its ring.
+- **Copying a figure: a wedge in the figure** is no longer read as a bold bond.
+- **addScheme's flip** turns a structure about the middle of its box, so it stays where it was placed.
+- **Print in the Linux app** opens the drawing as a PDF in the system's PDF viewer, to print from there: it answered that the app could not print yet.
+- **A label turned round** (written on the left of its bond) keeps a name in brackets as written: Li(THF)2 reads (THF)2Li, not (FHT)2Li. A group in brackets made of elements and known groups still turns: B(OH)2 → (HO)2B, N(SiMe3)2 → (Me3Si)2N.
+
 # Reactio Draw 1.17.0
 
 ## Changed
