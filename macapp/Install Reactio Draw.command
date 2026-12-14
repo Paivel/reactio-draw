@@ -28,7 +28,28 @@ fi
 w="$(mktemp -d)"; b="$w/Reactio Draw.app/Contents"
 mkdir -p "$b/MacOS" "$b/Resources"
 echo "Building Reactio Draw..."
-xcrun swiftc -O "$d/main.swift" -o "$b/MacOS/ReactioDraw" -framework Cocoa -framework WebKit -framework Vision -framework PDFKit
+# a build that fails is almost always Apple's Command Line Tools themselves: the two known cases get their fix printed
+if ! xcrun swiftc -O "$d/main.swift" -o "$b/MacOS/ReactioDraw" -framework Cocoa -framework WebKit -framework Vision -framework PDFKit 2>"$w/build.log"; then
+  cat "$w/build.log"
+  echo
+  echo "Reactio Draw could not be built: Apple's Command Line Tools on this Mac do not work as they are."
+  m=/Library/Developer/CommandLineTools/usr/include/swift
+  if grep -q "redefinition of module 'SwiftBridging'" "$w/build.log" && [ -f "$m/module.modulemap" ] && [ -f "$m/bridging.modulemap" ]; then
+    echo "A file left by an older version of them is in the way. Move it aside (asks for your Mac password):"
+    echo "  sudo mv $m/module.modulemap ~/module.modulemap.bak"
+    echo "then run this installer again."
+  elif grep -qiE "SDK is not supported by the compiler|failed to build module|could not build module|module compiled with Swift" "$w/build.log"; then
+    echo "Their compiler and their macOS SDK do not match. Install them again:"
+    echo "  sudo rm -rf /Library/Developer/CommandLineTools"
+    echo "  xcode-select --install"
+    echo "then run this installer again."
+  else
+    echo "Install them again (sudo rm -rf /Library/Developer/CommandLineTools, then xcode-select --install)"
+    echo "and run this installer again. If it still fails, send the text above to the author."
+  fi
+  rm -rf "$w"
+  exit 1
+fi
 cp "$d/index.html" "$b/Resources/index.html"
 # the command line (reactio --help): a small script in the app that runs it without a window
 cat > "$b/MacOS/reactio" <<'SH'

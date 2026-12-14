@@ -1,3 +1,29 @@
+# Reactio Draw 1.18.1
+
+## Changed
+
+- **The CH3-and-Me hint** compares each structure on its own: a Me in one molecule and a CH3 in another no longer ring every methyl of the sheet.
+- **The font size and line width boxes** show their unit right after the number, in the box itself (10 pt, 0.6 pt): beside the box it could land at the start of the next row when the toolbar wrapped.
+- **The Mac installer** says what to do when Apple's Command Line Tools cannot build the app: for the known case of a file left by an older version of them (redefinition of module SwiftBridging) it prints the one command that moves it aside, otherwise how to install them again.
+- **Clean Up writes more crowded groups short**: besides iPr, tBu, Ph, CO2Me and CO2Et now NO2, CF3, NMe2, PCy2, PPh2 and PtBu2, where they are in the way or bend a ring's bond out of place; a group written short in one place is written short everywhere in the structure (three iPr, not two and one drawn); a structure that had a fault is tried with all its groups short (not NO2), and kept so when nothing then meets.
+- **Clean Up puts rings and chains right after the layout**: a benzene ring pressed out of shape made regular again, the size of the others (one the crystal showed edge on included); a ring on a single bond stood square, its own axis on the bond (a para-phenylene, the aryl of a phosphine, a carbazole on its N); a methyl, OMe or CF3 on a ring set on the line that halves the ring's angle, a methyl the crystal left on top of its atom put out at the usual length; a chain atom drawn straight through bent to 120° and a ketone's C drawn as a T set at 120°, as a zigzag (ArC(O)CH2 with its aryl away from the core).
+- **A sulfonyl whose end is a label (SO2Ph)** is drawn as a cross: the end across from the rest, the two O at right angles.
+- **Bicyclo[4.1.1] and [5.1.1] rings** are drawn flat: the seven- or eight-membered ring a regular polygon, the other one-atom bridge inside it.
+- **A question in its own box** (Save changes…?) takes the keys while it is open: the arrows and Tab go from button to button, Enter presses the one with the focus, and nothing moves on the sheet behind it.
+- **Color on some characters of a text**: select them while typing the text and pick a color; the rest keeps the text's own color.
+- **The element symbols of a recognized label are colored inside its brackets too**: the P and O of P(O)(OEt)2, the Si of N(SiMe3)2.
+- **A CnH2n in a label is a straight chain**: C2H4TMS is CH2CH2SiMe3, C3H6OH is (CH2)3OH.
+
+## Fixed
+
+- **A label written to the left of its bond** is read from its bond end: (MeO)2OPO is the phosphate OP(O)(OMe)2, NaO is ONa.
+- **A bracket holding one group** hangs whole on the atom before it: P(OMe)2 and OP(OMe)2 are a phosphonite and a phosphite, no longer read as P(=O)Me(OMe).
+- **ONa, CO2K, SO3Na expanded** keep their Na⁺ or K⁺, set beside the O⁻.
+- **Clean Up** no longer bends an alkyne to write a group short, and no longer counts the N⁺ and O⁻ of a nitro (or the S and O of an S=O) as letters running into each other.
+- **A label with a part that is no element or known group** (a name typed in capitals, Dipp2N) is no longer turned round letter by letter when it stands to the left of its bond: it is written as typed.
+- **Clean Up checks the structure it gives back** against the one it was given (atoms, bonds, charges, and R/S and E/Z where they were drawn): a step that would change it is undone, and the drawing keeps what it is.
+- **The Windows app** opens without a console window beside it (1.17.1 and 1.18.0 were built as console programs).
+
 # Reactio Draw 1.18.0
 
 ## Changed
