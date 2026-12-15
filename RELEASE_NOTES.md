@@ -3,6 +3,7 @@
 ## Fixed
 
 - **Check for updates on Windows no longer stops with "reactio-mcp.exe is in use"** when an AI assistant still runs the reactio-mcp.exe an earlier update set aside: the old file now goes aside under another name and is removed on a later start, once the assistant has let it go.
+- **A ring put on an NH2 is the ring asked for**: when a corner of the new ring fell on the letters H2 of the label, it was taken for the N itself, which made a ring one atom short and a bond from the N to itself (shown as an odd NH). Ring corners, chain atoms and template atoms now join an atom only where it is, not where its letters are; a drawing with such a bond opens without it.
 
 # Reactio Draw 1.18.3
 

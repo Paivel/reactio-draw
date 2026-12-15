@@ -14080,7 +14080,8 @@ function kdOf(st) {
     t = Math.max(0, Math.min(1, t));
     return Math.hypot(p.x - (x1 + t * dx), p.y - (y1 + t * dy));
   }
-  function findAtom(p, r = 12, ex) {
+  /* centre: only by where the atom is, not by its letters (a new ring's corner lands on the H of an NH2 but is not it) */
+  function findAtom(p, r = 12, ex, centre) {
     let best = null,
       bd = r;
     for (const a of mol.atoms) {
@@ -14094,7 +14095,7 @@ function kdOf(st) {
       }
     }
     /* anywhere on the letters of an atom (the H of a large HN, the O2Me of CO2Me) picks the atom */
-    if (!best)
+    if (!best && !centre)
       for (const a of mol.atoms) {
         if (a === ex || a.multi || a.lsplit) continue;
         /* (only the atoms whose letters can reach the pointer) */
@@ -16384,7 +16385,7 @@ function kdOf(st) {
   }
   function addChainAtom(a) {
     const p = chairSpot(a) || boatSpot(a) || freeSpot(a);
-    let t = findAtom(p, 10, a);
+    let t = findAtom(p, 10, a, true);
     if (!t) {
       t = newAtom(p.x, p.y, 'C');
       if (p.z !== undefined) {
@@ -16500,7 +16501,8 @@ function kdOf(st) {
     for (let i = 0; i < n; i++) {
       const g = a0 + (2 * Math.PI * i) / n;
       const q = { x: c.x + R * Math.cos(g), y: c.y + R * Math.sin(g) };
-      vs.push(i === 0 && a ? a : findAtom(q, 10) || newAtom(q.x, q.y, 'C'));
+      const f = i === 0 && a ? a : findAtom(q, 10, null, true);
+      vs.push(f && !vs.includes(f) ? f : newAtom(q.x, q.y, 'C'));
     }
     for (let i = 0; i < n; i++) {
       const A = vs[i],
@@ -16532,7 +16534,8 @@ function kdOf(st) {
     const vs = [A, B];
     for (let j = 2; j < n; j++) {
       const q = { x: c.x + R * Math.cos(aA + st * j), y: c.y + R * Math.sin(aA + st * j) };
-      vs.push(findAtom(q, 10) || newAtom(q.x, q.y, 'C'));
+      const f = findAtom(q, 10, null, true);
+      vs.push(f && !vs.includes(f) ? f : newAtom(q.x, q.y, 'C'));
     }
     for (let i = 0; i < n; i++) {
       const P = vs[i],
@@ -24571,6 +24574,8 @@ function kdOf(st) {
     }
   }
   function commit(keepErr) {
+    /* never a bond from an atom to itself, whatever made it (a file of an older version, another program's file) */
+    if (mol.bonds.some(b => b.a === b.b)) mol.bonds = mol.bonds.filter(b => b.a !== b.b);
     try {
       pastedSel();
     } catch (e) {
@@ -29001,7 +29006,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       let pa = d.start || findAtom(d.p0, 10) || newAtom(d.p0.x, d.p0.y, 'C');
       for (const q of d.pts) {
-        const t = findAtom(q, 10, pa) || newAtom(q.x, q.y, 'C');
+        const t = findAtom(q, 10, pa, true) || newAtom(q.x, q.y, 'C');
         if (!bondBetween(pa, t))
           mol.bonds.push({ id: mol.next++, a: pa.id, b: t.id, order: 1, stereo: null });
         pa = t;
@@ -56509,6 +56514,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       list = (x, opt) => (x == null ? opt : Array.isArray(x) && x.every(obj));
     if (!obj(st) || !obj(m) || !list(m.atoms) || !list(m.bonds) || !list(m.arrows) || !list(m.texts, true) || !list(m.fills, true))
       return false;
+    /* a bond from an atom to itself (left by an older version: a ring corner taken for the atom it was put on) goes */
+    m.bonds = m.bonds.filter(b => b.a !== b.b);
     const ids = new Set();
     for (const a of m.atoms) {
       if (!isFinite(a.x) || !isFinite(a.y) || a.id == null) return false;
@@ -58751,11 +58758,16 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   function tplPut(t, pl, msg) {
     snap();
     const made = [];
+    const took = new Set();
     const at = t.a.map((e, k) => {
       if (pl.map[k]) return pl.map[k];
+      /* a sheet atom where it falls (by its place, not its letters), not one another template atom took */
       const q = pl.pos[k],
-        ex = findAtom(q, 10);
-      if (ex) return ex;
+        ex = findAtom(q, 10, null, true);
+      if (ex && !pl.map.includes(ex) && !took.has(ex)) {
+        took.add(ex);
+        return ex;
+      }
       const a = tplAtomOpts(newAtom(q.x, q.y, e[0]), e[3] || {}, pl.scale);
       made.push(a);
       return a;
