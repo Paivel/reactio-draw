@@ -29,6 +29,11 @@ type request struct {
 	Msg    string          `json:"msg"`
 	Path   string          `json:"path"`
 	URL    string          `json:"url"`
+	Body   string          `json:"body"`
+	Auth   string          `json:"auth"`
+	Sess   string          `json:"session"`
+	Type   string          `json:"type"`
+	Port   int             `json:"port"`
 	Boxes  json.RawMessage `json:"boxes"`
 	EID    string          `json:"eid"`
 }
@@ -286,6 +291,26 @@ func handle(s string) {
 	case "cliDone":
 		reply(r.ID, map[string]interface{}{"ok": true})
 		cliDone(r.Msg)
+	case "lsPost":
+		// LabSuit (labsuit.go): one request to www.app.labsuit.com, answered from a goroutine
+		go func(id string, r request) {
+			ans, err := labsuitPost(r.URL, r.Type, r.Auth, r.Sess, r.Body)
+			if err != nil {
+				ans = map[string]interface{}{"ok": false, "err": err.Error()}
+			}
+			app.w.Dispatch(func() { reply(id, ans) })
+		}(r.ID, r)
+	case "lsAuth":
+		go func(id string, r request) {
+			ans, err := labsuitAuth(r.URL, r.Port)
+			if err != nil {
+				ans = map[string]interface{}{"ok": false, "err": err.Error()}
+			}
+			app.w.Dispatch(func() { reply(id, ans) })
+		}(r.ID, r)
+	case "lsAuthCancel":
+		labsuitAuthCancel()
+		reply(r.ID, map[string]interface{}{"ok": true})
 	case "link":
 		reply(r.ID, map[string]interface{}{"ok": openLink(r.URL)})
 	case "log":

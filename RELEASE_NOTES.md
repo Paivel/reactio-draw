@@ -1,3 +1,19 @@
+# Reactio Draw 1.18.2
+
+## Added
+
+- **LabSuit tab** (right panel, in the Mac, Windows and Linux apps): your lab's inventory in [LabSuit](https://www.labsuit.com/), or in an Excel file of your own with the columns of LabSuit's export. Connect signs in on LabSuit's own page in your browser (no key to copy); Update copies the inventory to this computer: the whole of it the first time, then only what changed since the last update (waiting when LabSuit asks to), and each search first asks LabSuit what changed, so it finds the inventory as it is now; Full update copies it all again and drops what was deleted in LabSuit; Import Excel… takes the copy from the file LabSuit exports instead, all at once and without signing in, and then Update asks only what changed since the file was saved. The copy is searched by name, CAS or serial number, and the structure selected on the sheet is looked for: Same structure by its InChIKey, its SMILES or its CAS number (from the dictionary of names), other stereo listed apart; Substructure, the items that contain it, itself first; an atom drawn with its H (NH2 with both H drawn, CH3 with its three) or written as a label takes nothing more there, a bare atom of the skeleton anything. The items found are asked of LabSuit as they are shown: a tick for each one still there as found (its place, who uses it, its amount as they are now), a note on one with another compound in it now or no longer in LabSuit. For what the lab may not have: LabSuit Shop (what LabSuit's shop sells, each pack with its price) and Labs around me (LabSuit's search of the labs near yours, in the browser), for the name or CAS number in Search or the selected structure's CAS number. Each item shows its place, its picture drawn as Clean Up draws it, who uses it and every field of its card, with a link to the card and Draw. The search by structure needs a SMILES field on the lab's items in LabSuit, filled for the items to be found; items without it are still found by name and CAS number. Disconnect removes the sign-in and the copy from this computer. The app sends LabSuit only what reads (the labs, the inventory, the shop): nothing in Reactio Draw can buy, order or change the inventory with the sign-in.
+
+## Changed
+
+- **Turn round works on an atom shown with its H** (OH, NH2, SH): HO ↔ OH, from the text toolbar's button or the right-click menu on the atom.
+- **Check for updates is at the top of the Info tab**, with the version, above the API: no scrolling down to find it.
+- **Texts stick to an upright arrow too**: a text typed or dragged just right or left of it is centred along it, and the arrow grows downward as long as the text needs (what is under it moves down), as a level arrow does with the texts above and below it.
+
+## Fixed
+
+- **A copy made by dragging with Ctrl (Cmd on a Mac) keeps the texts over its arrows**: the copied text sits over the copied arrow and the original's stays over the original; before, the copy's text was tied to the original arrow.
+
 # Reactio Draw 1.18.1
 
 ## Changed

@@ -78,6 +78,7 @@ A `.reactio` file is `{rd: 1, state: S}`. Each tab is its own `S`, kept in the b
 | Colour themes and styles | `THEMES`, `applyTheme`, `applyStyle` |
 | API and command line | `API_OPS`, `ReactioAPI`, `rdCliRun` |
 | Top bar and panels | `makeFold`, `saveLayout`, `applyLayout` |
+| LabSuit tab (desktop apps: the app's `lsAuth` and `lsPost`, in `labsuit.go` and the Mac app's `LabSuit`) | `lsSignIn`, `lsTool`, `lsUpdate`, `lsSearch`, `lsFindSelected`, `lsImportXlsx` |
 
 ## The bundled part at the end
 

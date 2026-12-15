@@ -32,7 +32,7 @@ function add(file) {
   deps.forEach(add);
 }
 entry.split(',').forEach(e => add(path.join(src, e)));
-let o = '/* Octet Draw (https://github.com/SamChemMan/Octet-Draw), Apache License 2.0, (c) 2026 Sam Ellis: its ' + what + '\n' +
+let o = '/* Octet Draw, Apache License 2.0, (c) 2026 Sam Ellis: its ' + what + '\n' +
   '   module, the files below with their types and comments taken out, otherwise unchanged. Modules: ' + order.map(f => path.relative(src, f)).join(', ') + ' */\n' +
   '(function () {\n  var defs = {}, cache = {};\n  function require(n) {\n    if (cache[n]) return cache[n].exports;\n    var m = (cache[n] = { exports: {} });\n    defs[n](m, m.exports, require);\n    return m.exports;\n  }\n';
 for (const f of order) o += '  defs[' + JSON.stringify(path.relative(src, f)) + '] = function (module, exports, require) {\n' + mods.get(f) + '\n  };\n';

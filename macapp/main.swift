@@ -355,6 +355,12 @@ final class Bridge: NSObject, WKScriptMessageHandler, NSWindowDelegate {
             guard path.hasSuffix(".tex"), let f = FileHandle(forReadingAtPath: path) else { reply(id, ["line": "", "exists": true]); return }
             let head = String(decoding: f.readData(ofLength: 4096), as: UTF8.self); f.closeFile()
             reply(id, ["line": head.split(whereSeparator: \.isNewline).first.map(String.init) ?? "", "exists": true])
+        case "lsPost":
+            LabSuit.shared.post(m) { self.reply(id, $0) }
+        case "lsAuth":
+            LabSuit.shared.auth(m) { self.reply(id, $0) }
+        case "lsAuthCancel":
+            LabSuit.shared.cancel(); reply(id, ["ok": true])
         case "link":
             // a link on the page (Credits, what is new) opens in the default browser; only web addresses
             if let s = m["url"] as? String, let u = URL(string: s), ["http", "https"].contains(u.scheme?.lowercased() ?? "") {
@@ -945,6 +951,142 @@ final class LocalAPI {
         guard let d = try? JSONSerialization.data(withJSONObject: ["ok": false, "error": why]), let s = String(data: d, encoding: .utf8) else { return }
         for (_, c) in waits { send(c, "200 OK", s) }
         waits.removeAll()
+    }
+}
+
+/* LabSuit (the lab's inventory, www.app.labsuit.com): the page signs in and asks for the inventory through two calls;
+   everything else (registering the app, the token, the MCP messages, the copy of the inventory) is on the page.
+   lsPost: one HTTPS POST to LabSuit and its answer, only to https://www.app.labsuit.com/.
+   lsAuth: sign-in. The app listens on 127.0.0.1:<port> (this Mac only), opens LabSuit's sign-in page in the browser and
+   answers with what LabSuit sends back to http://127.0.0.1:<port>/callback. Waits up to 5 minutes; a new sign-in ends
+   the one before. (The same as labsuit.go in the Windows and Linux apps.) */
+/* a redirect LabSuit's answer asks for is not followed: the answer is that of the address asked */
+final class LabSuitNoRedirect: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
+final class LabSuit {
+    static let shared = LabSuit()
+    static let base = "https://www.app.labsuit.com/"
+    static let session = URLSession(configuration: .ephemeral, delegate: LabSuitNoRedirect(), delegateQueue: nil)
+    /* the tools of LabSuit's MCP the page may call: they only read, so nothing on the page can buy, order or change
+       the inventory with the sign-in */
+    static let tools: Set<String> = ["list_my_labs", "search_inventory", "search_commercial_products"]
+
+    /* what the page may send where (the path after the base); nil when allowed, else why not */
+    static func refused(_ path: String, _ body: String) -> String? {
+        switch path {
+        case "oauth/register", "oauth/token": return nil
+        case "mcp":
+            guard let m = (try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any],
+                  let method = m["method"] as? String else { return "not a message Reactio Draw sends to LabSuit" }
+            if method == "initialize" || method == "notifications/initialized" { return nil }
+            if method == "tools/call" {
+                let name = (m["params"] as? [String: Any])?["name"] as? String ?? ""
+                return tools.contains(name) ? nil : "Reactio Draw does not use LabSuit's \(name)"
+            }
+            return "not a message Reactio Draw sends to LabSuit"
+        default: return "not an address Reactio Draw asks at LabSuit"
+        }
+    }
+    var listener: NWListener?
+    var finish: (([String: Any]) -> Void)?
+    var gen = 0
+
+    func post(_ m: [String: Any], _ done: @escaping ([String: Any]) -> Void) {
+        let s = m["url"] as? String ?? ""
+        guard s.hasPrefix(LabSuit.base), let u = URL(string: s), u.scheme == "https", u.host == "www.app.labsuit.com", u.user == nil else {
+            done(["ok": false, "err": "only LabSuit (\(LabSuit.base)) can be asked"]); return }
+        if let why = LabSuit.refused(String(s.dropFirst(LabSuit.base.count)), m["body"] as? String ?? "") {
+            done(["ok": false, "err": why]); return }
+        var r = URLRequest(url: u, timeoutInterval: 90)
+        r.httpMethod = "POST"
+        let t = m["type"] as? String ?? ""
+        r.setValue(t.isEmpty ? "application/json" : t, forHTTPHeaderField: "Content-Type")
+        r.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
+        r.setValue("ReactioDraw", forHTTPHeaderField: "User-Agent")
+        if let a = m["auth"] as? String, !a.isEmpty { r.setValue("Bearer " + a, forHTTPHeaderField: "Authorization") }
+        if let ss = m["session"] as? String, !ss.isEmpty { r.setValue(ss, forHTTPHeaderField: "Mcp-Session-Id") }
+        r.httpBody = Data((m["body"] as? String ?? "").utf8)
+        LabSuit.session.dataTask(with: r) { data, resp, err in
+            var ans: [String: Any]
+            if let h = resp as? HTTPURLResponse {
+                let d = data ?? Data()
+                ans = ["ok": true, "status": h.statusCode, "session": h.value(forHTTPHeaderField: "Mcp-Session-Id") ?? "",
+                       "body": String(decoding: d.prefix(32 << 20), as: UTF8.self)]
+            } else { ans = ["ok": false, "err": err?.localizedDescription ?? "no answer"] }
+            DispatchQueue.main.async { done(ans) }
+        }.resume()
+    }
+
+    /* on the main thread */
+    func auth(_ m: [String: Any], _ done: @escaping ([String: Any]) -> Void) {
+        let s = m["url"] as? String ?? ""
+        let p = m["port"] as? Int ?? 0
+        guard s.hasPrefix(LabSuit.base + "oauth/authorize?"), let u = URL(string: s), u.host == "www.app.labsuit.com" else {
+            done(["ok": false, "err": "not LabSuit's sign-in page"]); return }
+        guard p >= 1024, p <= 65535, let port = NWEndpoint.Port(rawValue: UInt16(p)) else { done(["ok": false, "err": "bad port"]); return }
+        end(["ok": false, "err": "cancelled"])
+        gen += 1; let g = gen
+        finish = done
+        let params = NWParameters.tcp
+        params.requiredLocalEndpoint = NWEndpoint.hostPort(host: "127.0.0.1", port: port)
+        guard let l = try? NWListener(using: params) else { end(["ok": false, "err": "port \(p) on this Mac is taken by another program"]); return }
+        var opened = false
+        l.stateUpdateHandler = { [weak self] st in
+            guard let self = self, self.gen == g else { return }
+            switch st {
+            case .ready:
+                if !opened { opened = true; NSWorkspace.shared.open(u) }
+            case .failed(_):
+                self.end(["ok": false, "err": "port \(p) on this Mac is taken by another program"])
+            default: break
+            }
+        }
+        l.newConnectionHandler = { [weak self] c in self?.accept(c, g) }
+        l.start(queue: .main)
+        listener = l
+        DispatchQueue.main.asyncAfter(deadline: .now() + 300) { [weak self] in
+            if let self = self, self.gen == g { self.end(["ok": false, "err": "no sign-in within 5 minutes"]) }
+        }
+    }
+
+    func cancel() { end(["ok": false, "err": "cancelled"]) }
+
+    func end(_ ans: [String: Any]) {
+        listener?.cancel(); listener = nil
+        if let f = finish { finish = nil; f(ans) }
+    }
+
+    func accept(_ c: NWConnection, _ g: Int) {
+        c.start(queue: .main)
+        c.receive(minimumIncompleteLength: 1, maximumLength: 16 << 10) { [weak self] data, _, _, _ in
+            guard let self = self else { c.cancel(); return }
+            let head = String(decoding: data ?? Data(), as: UTF8.self)
+            let parts = (head.components(separatedBy: "\r\n").first ?? "").components(separatedBy: " ")
+            guard parts.count >= 2, parts[0] == "GET", parts[1].hasPrefix("/callback"),
+                  let q = URLComponents(string: "http://127.0.0.1" + parts[1])?.queryItems else {
+                self.send(c, "404 Not Found", "Not found"); return }
+            var ans: [String: Any] = ["ok": true]
+            for k in ["code", "state", "error", "error_description"] { ans[k] = q.first(where: { $0.name == k })?.value ?? "" }
+            /* only LabSuit's answer ends the wait: one with the state, or an error */
+            if ((ans["state"] as? String) ?? "").isEmpty && ((ans["error"] as? String) ?? "").isEmpty {
+                self.send(c, "404 Not Found", "Not found"); return }
+            let bad = !((ans["error"] as? String) ?? "").isEmpty
+            self.send(c, "200 OK", bad ? "LabSuit did not sign you in. Go back to Reactio Draw and try again."
+                                       : "Signed in to LabSuit. You can close this tab and go back to Reactio Draw.")
+            if self.gen == g { self.end(ans) }
+        }
+    }
+
+    func send(_ c: NWConnection, _ status: String, _ msg: String) {
+        let body = Data(("<!doctype html><meta charset=utf-8><title>Reactio Draw</title><body style=\"font:16px system-ui,sans-serif;margin:40px\"><h2>Reactio Draw</h2><p>" + msg + "</p>").utf8)
+        var d = Data("HTTP/1.1 \(status)\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n".utf8)
+        d.append(body)
+        c.send(content: d, completion: .contentProcessed { _ in c.cancel() })
     }
 }
 

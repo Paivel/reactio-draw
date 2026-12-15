@@ -23,7 +23,7 @@ https://github.com/user-attachments/assets/1637fe6d-b6d1-4ec5-9d68-9a41d62ef0c8
 | **Drawing** | drawing with the mouse as usual, with alignment guides while you drag (edges and centres snap to nearby molecules, arrows and captions); adding groups with hotkeys at the hotspot (the atom or bond under the pointer, marked green; after each key it moves on to the new group, so a chain or a substituted ring is typed key after key, and the arrow keys move it); your own labels and templates; bold or italic single characters (tBu), tBu / iPr prefixes plain, italic or italic superscript in one click; reaction and mechanism arrows, brackets and a charge corner, shapes, sandwich complexes, 3D rotation and 3D shapes, 3D styles (ball and stick, tubes, spheres, after xyzrender), orbitals; Newman, sawhorse and Fischer projections made from a drawing and back, with the configuration kept; Merge structures joins structures drawn on top of each other |
 | **Reactions** | a reagent table on the sheet or below it, for the selected reaction or the whole sheet: roles, limiting reagent, equivalents, masses, volumes, concentrations, yield, conditions; reagents written as text (MeMgBr, K2CO3) are counted too; multistep schemes; compound numbers that renumber themselves |
 | **Analysis** | formula, molecular weight, exact mass, m/z, isotope pattern, elemental analysis, SMILES, InChI and InChIKey (offline, made when you press Show, for the selection or the whole sheet), CAS number (from the dictionary, or PubChem on request), ¹H/¹³C/¹⁹F/³¹P NMR prediction from measured spectra, pKa estimate; R/S and E/Z labels, IUPAC numbering on the atoms; structure checks as you draw (valence, atoms on top of each other, stray bonds, wedges), each kind can be switched off |
-| **Names** | names to structures everywhere: systematic names (OPSIN in JavaScript), common and trade names, CAS numbers and InChIKeys (Octet Draw's tables and a Wikidata dictionary); structures to IUPAC names: Octet Draw's namer everywhere, openclatura in the apps |
+| **Names** | names to structures everywhere: systematic names (OPSIN in JavaScript), common and trade names, CAS numbers and InChIKeys (name tables and a Wikidata dictionary); structures to IUPAC names: a namer in the page everywhere, openclatura in the apps |
 | **Files** | its own .reactio documents; CDXML, CDX, MOL and SDF (V2000 and V3000, 3D kept), RXN, CML, SMILES and CXSMILES, ORD; crystal structures from CIF (a test version); XYZ for quantum chemistry (several geometries: pick one in a 3D view, the lowest energy or all); pictures as SVG, PNG, EPS, TIFF, PDF; figures for LaTeX (PDF + .tex with the compound numbers); a scheme as an animation (GIF or video); printing with a preview; pictures on the sheet travel in CDXML and CDX; Word and PowerPoint |
 | **Word and PowerPoint** | Ctrl+C → Ctrl+V into Word or PowerPoint on Windows and on Mac. **Double-click a drawing in Word to edit it, on Windows and on Mac alike**; Save in Reactio Draw puts the new drawing back in its place (Edit drawing on the Reactio Draw tab does the same). A document can travel between the two: a drawing put in on Windows is an object, one put in on a Mac a picture, so on the other system double-click does not open it — copy it instead (Ctrl+C in Word, Ctrl+V in Reactio Draw) or use Open in Reactio Draw on the tab, and it comes back complete: structures, reagent table, roles and conditions, nothing lost. The tab (Windows and Mac) also makes plain vector pictures without Reactio Draw data, puts all structures of a document into one CDXML file, and marks pictures that hold Reactio Draw data with hidden, non-printing marks. **Compound numbers in Word**: marks such as [[aldehyde]], [[amine.OMe.letter]] or [[A:catalyst]] in the text and in the drawings become 1, 3a, A… with one click, renumbered after every change, chapters numbered on their own; try it on the [test document](examples/Reactio%20Draw%20-%20marks%20test.docx) |
 | **ONLYOFFICE** | a plugin for the Document, Spreadsheet and Presentation editors, desktop and server ([ReactioDraw-ONLYOFFICE.plugin](onlyoffice-plugin/ReactioDraw-ONLYOFFICE.plugin): download it, then Plugins → Plugin Manager → install from the file). Insert → Reactio Draw draws in a window; OK puts the drawing into the document, and it keeps the whole Reactio Draw document inside. **Double-click a drawing to edit it** in Reactio Draw again, on any computer with the plugin. **Compound numbers**: Insert → Reactio Draw ⌄ → Number compounds turns the marks [[aldehyde]], [[amine.OMe]], [[A:catalyst]] of the text and the drawings into 1, 3a, A… with one click, drawings first, chapters numbered on their own, as on the Word tab; Show marks, Remove marks and Final copy too; try it on the [ONLYOFFICE test document](examples/Reactio%20Draw%20-%20marks%20test%20(ONLYOFFICE).docx). **Paste**: a drawing copied in Reactio Draw goes in as an editable object (Insert → Paste Reactio, the right-click menu, or Alt+Shift+V, Control+Shift+V on a Mac). Follows ONLYOFFICE's light and dark themes; works offline |
@@ -65,6 +65,30 @@ Schemes go into a LaTeX paper the same way they go into Word: with their compoun
 
 Works with pdfLaTeX, XeLaTeX, LuaLaTeX and Overleaf.
 
+## LabSuit: your lab's inventory
+
+The LabSuit tab of the apps (Windows, Mac and Linux) finds what your lab has, and where, without leaving Reactio Draw:
+in [LabSuit](https://www.labsuit.com/), or in an Excel file of your own with the columns of LabSuit's export (NAME, and
+SERIAL_NUMBER or CAS_NUMBER; SMILES for the search by structure; LOCATION and the others as you need).
+
+- **Connect** signs in on LabSuit's own page in your browser; no key to copy. **Update** copies the inventory to your
+  computer, the whole of it the first time and then only what changed since the last update; every search asks for
+  those changes first. **Full update** copies it all again and drops the items deleted in LabSuit; **Import Excel…**
+  takes it from the file LabSuit exports instead, quick for a large inventory; Update then asks only what changed
+  since.
+- Search the copy by name, CAS or serial number, or select a structure on the sheet: **Same structure** (by InChIKey,
+  SMILES or CAS number) or **Substructure**, where an atom drawn with its H or written as a label (NH2, CH3) takes
+  nothing more.
+- For what the lab doesn't have: **LabSuit Shop** shows what LabSuit's shop sells and at what price, and **Labs
+  around me** opens LabSuit's search of the labs near yours; both for the name or CAS number in Search, or the
+  selected structure's CAS number.
+- The items found are checked with LabSuit as they are shown: still there, gone, or another compound in it now; each
+  shows its place, who uses it, its structure and a link to its card.
+
+**What it needs:** the search by structure needs a field named SMILES on your items in LabSuit, filled for the items to
+be found; items without it are still found by name and CAS number. It can be filled for the whole inventory through
+LabSuit's Excel export and import. The guide (chapter 4, LabSuit) tells more.
+
 ## Download
 
 | | |
@@ -83,7 +107,7 @@ The apps add naming of structures (openclatura), Word and PowerPoint objects (Wi
 
 ## Privacy
 
-Reactio Draw makes no network requests of its own: no accounts, no tracking, no analytics, no fonts or scripts from other sites. Drawings, settings, labels and templates stay in your browser or on your computer. The only downloads are these: the web version is loaded from its site like any web page, and there the NMR tables are downloaded only when you agree, on the first Predict, and kept in the browser (clearing the site's data removes them); a link you click (GitHub, a DOI) opens in your browser; Check for updates (Info) asks GitHub for the newest release, only when you press it, and in the apps a newer version is downloaded only when you then say Update. The apps download nothing else.
+Reactio Draw makes no network requests of its own: no accounts, no tracking, no analytics, no fonts or scripts from other sites. Drawings, settings, labels and templates stay in your browser or on your computer. The only downloads are these: the web version is loaded from its site like any web page, and there the NMR tables are downloaded only when you agree, on the first Predict, and kept in the browser (clearing the site's data removes them); a link you click (GitHub, a DOI) opens in your browser; Check for updates (Info) asks GitHub for the newest release, only when you press it, and in the apps a newer version is downloaded only when you then say Update. The LabSuit tab talks to LabSuit (www.app.labsuit.com) only after you Connect it to your lab: to sign in, to copy the inventory when you press Update and ask what changed in it when you search, to check the items a search finds, and to ask its shop when you press LabSuit Shop (the app lets through only these questions, which read: nothing can buy, order or change the inventory with the sign-in); the copy and the sign-in stay on your computer until Disconnect. The apps download nothing else.
 
 NMR prediction is an estimate from nmrshiftdb2 data, not a measured spectrum; the copied text says where the data come from, as the nmrshiftdb2 Database License asks.
 
@@ -106,9 +130,8 @@ NMR prediction is an estimate from nmrshiftdb2 data, not a measured spectrum; th
 ### How it was written
 
 Reactio Draw is written from scratch for this project, apart from the open-source parts named in Credits and
-`THIRD-PARTY-NOTICES.md`, which are used unchanged under their own licences (OPSIN, OpenChemLib, InChI, and from Octet
-Draw only its chemical names: making a name for a structure, and reading names and condensed formulas into structures;
-nothing of its drawing, layout, Clean Up or file code); the Liberation fonts put in PDFs for Cyrillic and other letters are the one part changed, cut to those letters and renamed, as their licence (SIL Open Font License) allows. No program was decompiled or disassembled, and no code from commercial chemistry software
+`THIRD-PARTY-NOTICES.md`, which are used unchanged under their own licences (OPSIN, OpenChemLib, InChI, and code for chemical
+names only: making a name for a structure, and reading names and condensed formulas into structures); the Liberation fonts put in PDFs for Cyrillic and other letters are the one part changed, cut to those letters and renamed, as their licence (SIL Open Font License) allows. No program was decompiled or disassembled, and no code from commercial chemistry software
 is used. File formats are implemented from published descriptions and open-source
 projects, each named in Credits and `THIRD-PARTY-NOTICES.md`:
 
@@ -168,9 +191,9 @@ Third-party components and their licences: `THIRD-PARTY-NOTICES.md` and the `LIC
 
 ## Credits
 
-- [Octet Draw](https://github.com/SamChemMan/Octet-Draw) by Sam Ellis (Apache-2.0): its structure → name module with
-  the namer of coordination compounds (Alternative name), its reader of condensed formulas, its name tables, and the
-  OPSIN build and Wikidata dictionary it made, used unchanged (`names/`, see `names/README.md`).
+- A structure → name module with the namer of coordination compounds (Alternative name), a reader of condensed
+  formulas, name tables, an OPSIN build and a Wikidata dictionary (Apache-2.0), used unchanged (`names/`, see
+  `names/README.md`).
 - [OPSIN](https://github.com/dan2097/opsin) by Daniel Lowe (MIT): reading systematic names.
 - [Wikidata](https://www.wikidata.org) (CC0): the dictionary of common and trade names, CAS numbers and InChIKeys.
 - Every other part and its licence: `THIRD-PARTY-NOTICES.md`.

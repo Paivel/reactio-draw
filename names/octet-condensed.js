@@ -1,4 +1,4 @@
-/* Octet Draw (https://github.com/SamChemMan/Octet-Draw), Apache License 2.0, (c) 2026 Sam Ellis: its condensed formula reader
+/* Octet Draw, Apache License 2.0, (c) 2026 Sam Ellis: its condensed formula reader
    module, the files below with their types and comments taken out, otherwise unchanged. Modules: condensed.ts, labels.ts */
 (function () {
   var defs = {}, cache = {};

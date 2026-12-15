@@ -2,7 +2,7 @@
 
 These files let Reactio Draw read chemical names everywhere, the browser included, with no Java: systematic names
 (OPSIN), common and trade names, CAS numbers and InChIKeys. They come unchanged from Octet Draw by Sam Ellis
-(https://github.com/SamChemMan/Octet-Draw, Apache License 2.0, © 2026 Sam Ellis), commit
+(Apache License 2.0, © 2026 Sam Ellis), commit
 1296e6b3bf81eecfc6bd3e36956f88ef9198485b of 2 November 2026:
 
 | File | From Octet Draw | What it is | Licence |

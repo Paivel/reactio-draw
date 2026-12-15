@@ -29,7 +29,6 @@ references:
     authors:
       - family-names: "Ellis"
         given-names: "Sam"
-    repository-code: "https://github.com/SamChemMan/Octet-Draw"
     license: Apache-2.0
     notes: "Its structure-to-name module (with the namer of coordination compounds), condensed formula reader, name tables and OPSIN build are used unchanged."
   - type: article

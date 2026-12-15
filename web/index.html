@@ -2816,6 +2816,90 @@ th.colh.solv {
 tr.grp th.solv {
   color: var(--muted);
 }
+/* LabSuit tab: the items found, one card each */
+.lslist {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+.lsitem {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 7px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.lsitem .lsname {
+  font-weight: 600;
+  color: var(--ink);
+}
+.lsitem .lsmeta {
+  color: var(--muted);
+}
+.lsitem .lsuse {
+  color: var(--accent);
+}
+.lsitem .lsloc {
+  font-size: 13.5px;
+  background: color-mix(in srgb, var(--line) 45%, transparent);
+  border-radius: 4px;
+  padding: 2px 5px;
+  margin: 3px 0;
+}
+.lsitem .lslive:empty {
+  display: none;
+}
+.lsitem .lslive {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.lsitem.lsgone {
+  background: color-mix(in srgb, #d93025 14%, transparent);
+  border-color: color-mix(in srgb, #d93025 45%, transparent);
+}
+.lsitem .lsok {
+  color: #1e8e3e;
+  font-weight: 700;
+}
+.lsitem.lschanged {
+  opacity: 0.55;
+}
+.lsitem.lschanged .lslive {
+  color: #b9770e;
+  opacity: 1;
+}
+.lsitem.lsgone .lslive {
+  color: #c0392b;
+  opacity: 1;
+}
+.lsitem .lspic:not([src]) {
+  visibility: hidden;
+}
+.lsitem .lspic {
+  display: block;
+  max-width: 100%;
+  height: 110px;
+  margin: 4px auto;
+  background: #fff;
+  border-radius: 4px;
+}
+.lsitem .lskv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 10px;
+  margin: 4px 0 0;
+}
+.lsitem .lskv dt {
+  color: var(--muted);
+}
+.lsitem .lskv dd {
+  margin: 0;
+  min-width: 0;
+}
+.lsitem .row {
+  margin: 3px 0 0;
+}
 .liblist {
   display: grid;
   gap: 4px;
@@ -3447,6 +3531,7 @@ html {
         <button class="tab" role="tab" data-tab="lib" aria-selected="false">Labels</button>
         <button class="tab" role="tab" data-tab="keys" aria-selected="false">Settings</button>
         <button class="tab" role="tab" data-tab="infow" aria-selected="false">Info</button>
+        <button class="tab" role="tab" data-tab="labsuit" aria-selected="false" hidden>LabSuit</button>
         <button class="sidefold" data-act="sideFold" aria-expanded="true" title="Hide the side panel (the sheet gets wider)"><svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
 
@@ -3493,11 +3578,11 @@ html {
           <div class="note" id="casNote" style="margin-top:2px"></div>
         </div>
         <div>
-          <div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="tlabel" title="IUPAC name of the selected structure (or the only one on the sheet), made two ways: Name it uses openclatura (in the Reactio Draw app for Mac, Windows and Linux; needs Python with openclatura); Alternative name uses the namer of Octet Draw, which runs here, in the browser too. Each name is read back with OPSIN and compared with the drawing">Name</span><span class="row" style="gap:4px"><button class="btn sm" id="nameIt" title="openclatura (lamalab-org): in the Reactio Draw app for Mac, Windows and Linux">Name it</button><button class="btn sm" id="nameOctet" title="Made by the namer of Octet Draw (Sam Ellis, Apache-2.0): runs here, in the browser too">Alternative name</button><button class="btn ghost sm" id="copyName">Copy</button><button class="btn ghost sm" id="numIupac" title="Write the IUPAC numbers (locants) beside the atoms of the structure, as its name counts them (the namer of Octet Draw); press again to take them off">Numbering</button><button class="btn ghost sm" id="numHand" title="Number atoms by hand: click them in turn, 1, 2, 3…; a numbered atom clicked again loses its number. Files (Molfile, SDF, XYZ) list the atoms in this order">By hand</button></span></div>
+          <div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="tlabel" title="IUPAC name of the selected structure (or the only one on the sheet), made two ways: Name it uses openclatura (in the Reactio Draw app for Mac, Windows and Linux; needs Python with openclatura); Alternative name is made here, in the browser too. Each name is read back with OPSIN and compared with the drawing">Name</span><span class="row" style="gap:4px"><button class="btn sm" id="nameIt" title="openclatura (lamalab-org): in the Reactio Draw app for Mac, Windows and Linux">Name it</button><button class="btn sm" id="nameOctet" title="Made here, in the browser too">Alternative name</button><button class="btn ghost sm" id="copyName">Copy</button><button class="btn ghost sm" id="numIupac" title="Write the IUPAC numbers (locants) beside the atoms of the structure, as its name counts them; press again to take them off">Numbering</button><button class="btn ghost sm" id="numHand" title="Number atoms by hand: click them in turn, 1, 2, 3…; a numbered atom clicked again loses its number. Files (Molfile, SDF, XYZ) list the atoms in this order">By hand</button></span></div>
           <div class="note" style="margin:0 0 2px">Name it: openclatura (apps)</div>
           <div class="smiles" id="iupac" style="font-family:var(--sans);min-height:22px"></div>
           <div class="note" id="iupacNote" style="margin-top:2px"></div>
-          <div class="note" style="margin:6px 0 2px">Alternative name: Octet Draw's namer (here, also in the browser)</div>
+          <div class="note" style="margin:6px 0 2px">Alternative name</div>
           <div class="smiles" id="iupacOctet" style="font-family:var(--sans);min-height:22px"></div>
           <div class="note" id="iupacOctetNote" style="margin-top:2px"></div>
         </div>
@@ -3548,6 +3633,9 @@ html {
       <div class="pane" data-pane="infow" hidden>
         <dl class="kv" id="infoKV"></dl>
         <p class="note">Coordinates in Å, with a standard bond drawn as 1.54 Å. Angles are measured from the horizontal, counterclockwise.</p>
+        <p class="note" id="rdVerLine" style="margin-top:6px"></p>
+        <div class="row"><button type="button" id="rdUpdBtn">Check for updates</button> <span class="note" id="rdUpdOut"></span></div>
+        <div class="note">Reactio Draw asks GitHub for the newest release only when you press this button; it never looks by itself. In the app for Windows, Mac and Linux, a newer version is downloaded and installed only when you say Update.</div>
         <span class="tlabel" style="margin-top:6px">API</span>
         <div id="localApiBox" hidden><label class="row" style="font-size:12.5px"><input type="checkbox" id="localApiOn" style="width:auto"> Local API: scripts on this computer may send commands (HTTP on 127.0.0.1 with a token; see Local API.txt)</label>
         <div class="note" id="localApiStatus">Off: nothing listens.</div>
@@ -3562,9 +3650,6 @@ html {
         <div id="aiFolders" class="note" style="font-family:var(--mono);font-size:11.5px"></div>
         <div class="row"><button type="button" id="aiFolderAdd">Add a folder…</button></div></div>
         <p class="note">Commands (help gives each one's arguments; the documentation describes the format): <b>basics</b> help, version, undo, redo, batch, saved, markSaved, readOnly, zoom, action, actions; <b>documents</b> newDocument, documents, openDocument, closeDocument, set, import, export, clear; <b>reading</b> list, objects, atoms, properties, scheme, table, check, picture, selection, select, highlight; <b>chemistry</b> calc, inchi, nmr, image, analyze, smilesFromName (systematic names in the apps), name (Mac, Windows and Linux apps); <b>drawing</b> addSmiles, addName, addPeptide, addReaction, addScheme, addText, addArrow, addBracket, addShape, addOrbital, addSymbol, addChart, addRadar, addImage, delete; <b>changing</b> move, flip, rotate, moveAtoms, flipBond, flipPart, stretch, rotateGroups, setAtom, setBond, setLabel, bondAtoms, duplicate, key, keys, clean, order, scale, setText, setArrow, setShape, setOrbital, setSymbol, setImage, setColor, setStyle, prefixStyle, mark, ring, uiTheme; <b>reagent table and Markush</b> setRole, setAmount, enumerate, decompose; <b>compound numbers</b> compoundMarks, showCompoundNumbers; <b>copying a figure</b> findStructures, recognizeText, recognizeStructures, calibrateReference, placeLike, fitToReference, compareReference, wedgesFromReference, history; <b>templates</b> saveTemplate, listTemplates, deleteTemplate. The same commands from scripts on this computer (local API), from AI assistants (MCP) and from a page that embeds Reactio Draw.</p>
-        <p class="note" id="rdVerLine" style="margin-top:6px"></p>
-        <div class="row"><button type="button" id="rdUpdBtn">Check for updates</button> <span class="note" id="rdUpdOut"></span></div>
-        <div class="note">Reactio Draw asks GitHub for the newest release only when you press this button; it never looks by itself. In the app for Windows, Mac and Linux, a newer version is downloaded and installed only when you say Update.</div>
         <span class="tlabel" style="margin-top:6px">Credits and sources</span>
         <ul class="note credits" style="margin:0;padding-left:16px;display:grid;gap:4px">
           <li>Reactio Draw (© 2026 Pavel Sakharov and contributors) is free software under the Mozilla Public License 2.0: you may use, share and change it, also as part of another program, open or closed; anyone who distributes it keeps its files under the same license and publishes the source code of any changes to them. Your drawings and files are yours. Third-party components keep their own licenses (THIRD-PARTY-NOTICES.md and LICENSES/ with the source code).</li>
@@ -3574,10 +3659,10 @@ html {
           <li>Journal style values (ACS, Nature, RSC, Angewandte, Synthesis / Synlett) follow the publishers' guidelines for authors.</li>
           <li>More abbreviations (OTES, DMTr, Lev, 2-py, C6F13…) and reagent names (AIBN, t-BuOK, KOAc…): the <a href="https://github.com/Beilstein-Institut/BChemLookup" target="_blank" rel="noopener">Beilstein Chemical Lookup Collection</a> (BChemLookup, Beilstein-Institut, CC0 1.0); Reactio Draw's own labels come first.</li>
           <li>The color theme Color-blind safe uses the colors of Okabe and Ito (M. Okabe, K. Ito, Color Universal Design, 2002), recommended for figures by B. Wong, Nat. Methods 2011, 8, 441.</li>
-          <li>Paste name: names are read by <a href="https://github.com/dan2097/opsin" target="_blank" rel="noopener">OPSIN</a> 2.8.0 compiled to JavaScript, with the name tables and the Wikidata dictionary of names, CAS numbers and InChIKeys (CC0), and Octet Draw's reader of condensed formulas (CH3CH2OH, PhCH2OH), all taken unchanged from <a href="https://github.com/SamChemMan/Octet-Draw" target="_blank" rel="noopener">Octet Draw</a> (© 2026 Sam Ellis, Apache-2.0; OPSIN © Daniel Lowe, MIT; TeaVM Apache-2.0); they run in the page, nothing is sent anywhere. Reactio Draw's own list of names is read first.</li>
+          <li>Paste name: names are read by <a href="https://github.com/dan2097/opsin" target="_blank" rel="noopener">OPSIN</a> 2.8.0 compiled to JavaScript, with name tables, the Wikidata dictionary of names, CAS numbers and InChIKeys (CC0) and a reader of condensed formulas (CH3CH2OH, PhCH2OH), all taken unchanged (Apache-2.0; OPSIN © Daniel Lowe, MIT; TeaVM Apache-2.0); they run in the page, nothing is sent anywhere. Reactio Draw's own list of names is read first.</li>
           <li>Paste name (desktop apps, when the page cannot read a name): <a href="https://github.com/dan2097/opsin" target="_blank" rel="noopener">OPSIN</a> 2.9.0 (D. M. Lowe et al., J. Chem. Inf. Model. 2011, 51, 739), shipped unchanged as a separate program next to the app and run with the Java installed on the computer; licensed MIT (its bundled libraries keep their own licenses).</li>
           <li>Drawings of known natural products and drugs (strychnine, paclitaxel, morphine, steroids…), used when one is added from a name or a SMILES: from <a href="https://www.ebi.ac.uk/chebi/" target="_blank" rel="noopener">ChEBI</a> (EMBL-EBI, CC BY 4.0), each checked against its InChIKey.</li>
-          <li>Alternative name: names are made by the structure → name module of <a href="https://github.com/SamChemMan/Octet-Draw" target="_blank" rel="noopener">Octet Draw</a> (© 2026 Sam Ellis, Apache-2.0; written from the IUPAC 2013 recommendations), with its namer of coordination compounds (IUPAC 2005 Red Book), its code unchanged (types and comments taken out); it runs in the page. Each name is read back with OPSIN and compared with the drawing; a complex's name is checked part by part. Numbering (the IUPAC numbers on the atoms) uses the same module.</li>
+          <li>Alternative name: names are made by a structure → name module (Apache-2.0; written from the IUPAC 2013 recommendations), with its namer of coordination compounds (IUPAC 2005 Red Book), its code unchanged (types and comments taken out); it runs in the page. Each name is read back with OPSIN and compared with the drawing; a complex's name is checked part by part. Numbering (the IUPAC numbers on the atoms) uses the same module.</li>
           <li>Name it (desktop apps): names are made by <a href="https://github.com/lamalab-org/openclatura" target="_blank" rel="noopener">openclatura</a> (A. Mirza, K. M. Jablonka, R. Fedorov; rule-based, after the IUPAC 2013 recommendations), run unchanged in the computer's own Python with RDKit; licensed MIT. Each name is read back with OPSIN and compared with the drawing.</li>
           <li>NMR prediction: contains information from <a href="https://nmrshiftdb.nmr.uni-koeln.de" target="_blank" rel="noopener">nmrshiftdb2</a> (S. Kuhn, N. E. Schlörer, Magn. Reson. Chem. 2015, 53, 582), which is made available here under the nmrshiftdb2 Database License. The shift tables were made by Reactio Draw from measured spectra in the 2026-03-15 export; tables and method are published with the source code (data/nmr).</li>
           <li>pKa estimate: the ionizable groups are found with the table of substructures of <a href="https://github.com/durrantlab/dimorphite_dl" target="_blank" rel="noopener">Dimorphite-DL</a> (Durrant lab, Apache-2.0; J. Ropp et al., J. Cheminform. 2019, 11, 14), with their typical values, made closer for the commonest groups by the textbook Hammett and Taft relations.</li>
@@ -3610,6 +3695,22 @@ html {
         <div class="liblist" id="libNicks"></div>
         <details class="note" id="libContractBox"><summary>Groups that Contract Labels turns back into labels</summary><div id="libContract"></div></details>
         <p class="note">Draw the group, put an attachment point (*, in Symbols) on the atom where it attaches, select it, type the label and press Save selection. A label has one attachment point. A radical (•) works as the attachment point too. In SMILES, the attaching atoms are bracket atoms with missing hydrogens, as in [CH2]; without one the first atom attaches. Use a label by pointing at an atom and pressing Enter. Your labels are kept in this browser or app; Export labels and settings takes them along.</p>
+      </div>
+
+      <div class="pane" data-pane="labsuit" hidden>
+        <p class="note" style="margin-top:0"><a href="https://www.labsuit.com/" target="_blank" rel="noopener">LabSuit</a> is a web service where labs keep their inventory of chemicals. This tab finds what your lab has, and where, from Reactio Draw: by name, CAS number or the structure you select; in LabSuit (connect it here) or in an Excel file of your own (Import Excel…), with the columns of LabSuit’s export: NAME, SERIAL_NUMBER or CAS_NUMBER, and SMILES, LOCATION and the others you need. Searching by structure needs SMILES on the items, filled for the items to be found.</p>
+        <div class="note" id="lsStatus">Not connected.</div>
+        <div class="row" id="lsLabRow" hidden><label class="tlabel" for="lsLab" style="margin:0">Lab</label><select id="lsLab" style="flex:1;min-width:0"></select></div>
+        <div class="row"><button class="btn sm" id="lsConnect">Connect to LabSuit</button><button class="btn sm" id="lsUpdate" hidden title="Ask LabSuit what changed since the last update">Update</button><button class="btn ghost sm" id="lsFull" hidden title="Copy the whole inventory again: also leaves out the items LabSuit no longer has">Full update</button><button class="btn ghost sm" id="lsXlsx" title="Take the copy from an Excel file: the one LabSuit exports (its inventory, Export), or your own with the same columns (NAME, SERIAL_NUMBER or CAS_NUMBER, SMILES…)">Import Excel…</button><button class="btn ghost sm" id="lsStop" hidden>Stop</button><button class="btn ghost sm" id="lsDisconnect" hidden>Disconnect</button></div>
+        <div class="note" id="lsProgress" hidden></div>
+        <span class="tlabel" style="margin-top:8px">Search</span>
+        <input id="lsQuery" type="search" placeholder="Name, CAS number or serial number" aria-label="Search the inventory by name, CAS number or serial number">
+        <div class="row"><button class="btn sm" id="lsSame" title="Items with the structure selected on the sheet (by its InChIKey, its SMILES or its CAS number), then those with other stereo">Same structure</button><button class="btn sm" id="lsSub" title="Items that contain the structure selected on the sheet (itself first)">Substructure</button></div>
+        <div class="row" id="lsOut" hidden><button class="btn ghost sm" id="lsShopBtn" title="What LabSuit Shop sells, and at what price: for the name or CAS number in Search, or else the CAS number of the structure selected on the sheet">LabSuit Shop</button><button class="btn ghost sm" id="lsAround" title="Who near you has it: LabSuit’s Labs around me in the browser, for the name or CAS number in Search, or else the CAS number of the structure selected on the sheet">Labs around me</button></div>
+        <label class="row" style="font-size:12.5px"><input type="checkbox" id="lsInStock" style="width:auto" checked> In stock only</label>
+        <div class="note" id="lsCount"></div>
+        <div id="lsShop"></div>
+        <div class="lslist" id="lsResults"></div>
       </div>
 
       <div class="pane" data-pane="keys" hidden>
@@ -4565,7 +4666,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.18.1';
+  const RD_VERSION = '1.18.2';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -23947,6 +24048,20 @@ function kdOf(st) {
     r.x1 !== undefined &&
     Math.abs(r.x2 - r.x1) > 20 &&
     Math.abs(r.y2 - r.y1) <= 0.18 * Math.abs(r.x2 - r.x1);
+  /* a straight upright arrow holds texts on its right and left the same way (r.gl s: 'r' right, 'l' left): stacked and
+     centred along it, and the arrow made as long as the higher side needs (its lower end goes down, what lies under it
+     moves along) */
+  const glueArrowV = r =>
+    r &&
+    !r.kind &&
+    r.head !== 'none' &&
+    !r.curve &&
+    !r.bz &&
+    !r.pen &&
+    !r.noGlue &&
+    r.x1 !== undefined &&
+    Math.abs(r.y2 - r.y1) > 20 &&
+    Math.abs(r.x2 - r.x1) <= 0.18 * Math.abs(r.y2 - r.y1);
   const glueText = t => t && !t.plus && t.fchg == null && !t.fsym && !t.ana && t.cnum == null && String(t.text || '').trim();
   /* what the texts and arrows were at the last change: a text sticks only when it was put near the arrow by an edit (typed,
      dragged, or the arrow drawn or dragged to it), never because a file or a paste brought both, so opened drawings stay
@@ -24031,8 +24146,12 @@ function kdOf(st) {
     for (const r of mol.arrows) if (r.gl) for (const g of r.gl) owner.set(g.t, r);
     for (const r of mol.arrows) if (glueArrow(r) && (r.gk || mol.arrows.some(isMark))) arrowMarksFollow(r);
     for (const r of mol.arrows) {
+      if (glueArrowV(r)) {
+        arrowGlueV(r, P, owner);
+        continue;
+      }
       if (!glueArrow(r)) {
-        if (r.gl && r.noGlue) {
+        if (r.gl && (r.noGlue || r.gl.some(g => g.s === 'r' || g.s === 'l'))) {
           delete r.gl;
           delete r.ga;
         }
@@ -24194,6 +24313,147 @@ function kdOf(st) {
       }
       r.ga = { x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2 };
     }
+  }
+  /* an upright arrow's texts (see glueArrowV): the same rules as above with the axes turned */
+  function arrowGlueV(r, P, owner) {
+    const tById = id => mol.texts.find(t => t.id === id),
+      cx = (r.x1 + r.x2) / 2,
+      sz = t => tSize(t),
+      top = t => t.y - sz(t) * 0.75,
+      bot = t => t.y + tExtra(t) + sz(t) * 0.22;
+    /* the arrow moved since its texts were put: they come along, unless they were moved with it */
+    if (r.ga && r.gl) {
+      const dx = (r.x1 + r.x2) / 2 - (r.ga.x1 + r.ga.x2) / 2,
+        dy = (r.y1 + r.y2) / 2 - (r.ga.y1 + r.ga.y2) / 2;
+      if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01)
+        for (const g of r.gl) {
+          const t = tById(g.t);
+          if (!t || !t.gp) continue;
+          if (Math.abs(t.x - t.gp.x) < 0.01 && Math.abs(t.y - t.gp.y) < 0.01) {
+            t.x += dx;
+            t.y += dy;
+            t.gp = { x: t.x, y: t.y };
+          }
+        }
+    }
+    const y0 = Math.min(r.y1, r.y2),
+      y1 = Math.max(r.y1, r.y2);
+    /* texts dragged well away come off (a text of a level arrow's kind is not kept here) */
+    r.gl = (r.gl || []).filter(g => {
+      const t = tById(g.t);
+      if (!t || !glueText(t) || (g.s !== 'r' && g.s !== 'l')) return false;
+      if ((r.fromTxt && r.fromTxt.id === t.id) || (r.toTxt && r.toTxt.id === t.id)) return false;
+      const c = (top(t) + bot(t)) / 2,
+        far = c < y0 - 30 - sz(t) || c > y1 + 30 + sz(t) || t.x > cx + sz(t) * 6 || t.x + textW(t) < cx - sz(t) * 6;
+      if (far) delete t.gp;
+      return !far;
+    });
+    for (const t of mol.texts) {
+      if (!glueText(t) || owner.has(t.id) || r.gl.some(g => g.t === t.id)) continue;
+      /* the text the arrow starts or ends at is its end, not a text beside it */
+      if ((r.fromTxt && r.fromTxt.id === t.id) || (r.toTxt && r.toTxt.id === t.id)) continue;
+      const pt = P && P.t.get(t.id),
+        pa = P && P.a.get(r.id);
+      if (!P || (!pt && !pa)) continue;
+      if (pt && pa) {
+        const ox = t.x - (r.x1 + r.x2) / 2 - (pt.x - (pa.x1 + pa.x2) / 2),
+          oy = t.y - (r.y1 + r.y2) / 2 - (pt.y - (pa.y1 + pa.y2) / 2),
+          len = Math.abs(r.y2 - r.y1) - Math.abs(pa.y2 - pa.y1);
+        if (pt.s === t.text && Math.abs(ox) < 0.5 && Math.abs(oy) < 0.5 && Math.abs(len) < 0.5) continue;
+      }
+      /* beside the arrow: the text and the arrow overlap along it, and the text starts (or ends) just off it */
+      if (bot(t) < y0 + 4 || top(t) > y1 - 4) continue;
+      const right = t.x >= cx - 2 && t.x - cx < sz(t) * 2.2,
+        left = t.x + textW(t) <= cx + 2 && cx - (t.x + textW(t)) < sz(t) * 2.2;
+      if (right || left) {
+        r.gl.push({ t: t.id, s: right ? 'r' : 'l' });
+        owner.set(t.id, r);
+      }
+    }
+    if (!r.gl.length) {
+      delete r.gl;
+      delete r.ga;
+      return;
+    }
+    for (const g of r.gl) {
+      const t = tById(g.t);
+      g.s = t.x + textW(t) / 2 >= cx ? 'r' : 'l';
+    }
+    const texts = r.gl.map(g => tById(g.t)),
+      R = r.gl.filter(g => g.s === 'r').map(g => tById(g.t)).sort((p, q) => p.y - q.y),
+      Lf = r.gl.filter(g => g.s === 'l').map(g => tById(g.t)).sort((p, q) => p.y - q.y),
+      hOf = list => list.reduce((h, t) => h + bot(t) - top(t), 0) + 3 * Math.max(0, list.length - 1),
+      need = Math.max(hOf(R), hOf(Lf)) + 2 * Math.max(10, L * 0.35),
+      sig = texts.map(t => t.id + ':' + Math.round(bot(t) - top(t))).join(','),
+      shrink = r.fitNow || (r.fitSig !== undefined && r.fitSig !== sig),
+      len = y1 - y0;
+    if (r.fitLen !== undefined && Math.abs(len - r.fitLen) > 0.5) {
+      delete r.fitBase;
+      delete r.fitLen;
+    }
+    const want = r.noFit ? len : len < need ? need : shrink ? Math.min(len, Math.max(need, (!r.fitNow && r.fitBase) || 2.5 * L)) : len;
+    if (want > len + 0.5 && r.fitBase === undefined) r.fitBase = len;
+    r.fitSig = sig;
+    delete r.fitNow;
+    if (Math.abs(len - want) > 0.5) {
+      const dy = want - len,
+        lower = y1;
+      /* only this column moves along: the width of the arrow with its texts and of the structures it points down at
+         (crossed by the arrow's line), so what stands beside it stays where it is */
+      let bx0 = Math.min(cx - L, ...texts.map(t => t.x)),
+        bx1 = Math.max(cx + L, ...texts.map(t => t.x + textW(t)));
+      const frs = fragments().map(f => ({ f, xs: f.map(q => q.x) })).map(o => ({ ...o, x0: Math.min(...o.xs) - 10, x1: Math.max(...o.xs) + 10 }));
+      for (const o of frs)
+        if (o.x0 <= cx && o.x1 >= cx) {
+          bx0 = Math.min(bx0, o.x0);
+          bx1 = Math.max(bx1, o.x1);
+        }
+      const inCol = (a0, a1) => a1 >= bx0 && a0 <= bx1;
+      const colAtom = new Set();
+      for (const o of frs) if (inCol(o.x0, o.x1)) for (const q of o.f) colAtom.add(q);
+      mol.atoms.forEach(q => q.y > lower && colAtom.has(q) && (q.y += dy));
+      mol.texts.forEach(t => !texts.includes(t) && top(t) > lower - 2 && inCol(t.x, t.x + textW(t)) && (t.y += dy));
+      mol.arrows.forEach(o => {
+        if (o === r || o.x1 === undefined || Math.min(o.y1, o.y2) <= lower || !inCol(Math.min(o.x1, o.x2), Math.max(o.x1, o.x2))) return;
+        o.y1 += dy;
+        o.y2 += dy;
+        if (o.ga) {
+          o.ga.y1 += dy;
+          o.ga.y2 += dy;
+        }
+        if (o.gl)
+          for (const g of o.gl) {
+            const t = tById(g.t);
+            if (t && t.gp) t.gp.y += dy;
+          }
+      });
+      if (r.y2 >= r.y1) r.y2 += dy;
+      else r.y1 += dy;
+    }
+    if (r.fitBase !== undefined) {
+      const nl = Math.abs(r.y2 - r.y1);
+      if (nl <= r.fitBase + 0.5) {
+        delete r.fitBase;
+        delete r.fitLen;
+      } else r.fitLen = nl;
+    }
+    /* stacked on each side, centred along the arrow, the same gap on both sides */
+    const cy = (r.y1 + r.y2) / 2,
+      half = lwOf(r) / 2 + (r.shaft === 'eq' ? 4 : 0) + (r.shaft === 'hollow' || r.shaft === 'retro' ? 5 * (r.bw > 0 ? r.bw : 1) : 0),
+      gap = half + Math.max(4, (sz(texts[0]) || 12) * 0.35);
+    for (const [list, side] of [
+      [R, 1],
+      [Lf, -1]
+    ]) {
+      let y = cy - hOf(list) / 2;
+      for (const t of list) {
+        t.y += y - top(t);
+        y = bot(t) + 3;
+        t.x = side > 0 ? cx + gap : cx - gap - textW(t);
+      }
+    }
+    for (const t of texts) t.gp = { x: t.x, y: t.y };
+    r.ga = { x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2 };
   }
   /* atoms and bonds added in one step to a structure made larger or smaller (its atoms' size a.ss) come at its size:
      bonds as long and as thick as its own, labels at its letter size (a key, a group, a ring, a label typed or contracted),
@@ -26070,7 +26330,23 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* which way a label runs: it is written away from its most nearly horizontal bond, so a label on an atom with several bonds
    (Co(CO)3 in a cluster) does not lie over one; with bonds equally steep on both sides, the sum of their directions decides as before */
   /* a label turned the other way round (OtBu ↔ tBuO, CO2Me ↔ MeO2C): its direction fixed opposite to how it is drawn now */
+  /* an atom shown with its H (OH, NH2, SH): what can be turned round is the side of its H (HO ↔ OH) */
+  function hFlippable(q) {
+    if (q.label || q.multi) return false;
+    try {
+      return implicitH(q) > 0 && labeled(q);
+    } catch (e) {
+      return false;
+    }
+  }
+  const flippable = q => (q.label && q.label.length > 1 && neighbors(q).length) || hFlippable(q);
   function mirrorLabel(q) {
+    if (!q.label) {
+      if (!hFlippable(q)) return null;
+      const sd = hSide(q, neighbors(q));
+      q.hPos = { l: 'r', r: 'l', u: 'd', d: 'u' }[sd] || 'l';
+      return q.hPos;
+    }
     const nb = neighbors(q),
       now = labRightOf(q, nb);
     q.ldir = now ? 'keep' : 'rev';
@@ -36233,8 +36509,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
     } else if (a === 'flipLab') {
       /* the text toolbar's button: the same turn as Mirror label, for the labels selected */
-      const t = mol.atoms.filter(x => sel.has(x.id) && x.label && x.label.length > 1 && neighbors(x).length);
-      if (!t.length) toast('Select a group label (OtBu, CO2Me…) on a bond to turn it round', true);
+      const t = mol.atoms.filter(x => sel.has(x.id) && flippable(x));
+      if (!t.length) toast('Select a group label (OtBu, CO2Me…) or an atom with its H (OH, NH2) on a bond to turn it round', true);
       else {
         snap();
         t.forEach(mirrorLabel);
@@ -36243,8 +36519,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
     } else if (a === 'mirrorLab') {
       /* the selected labels written the other way round (the attachment atom at the bond) */
-      const t = mol.atoms.filter(x => sel.has(x.id) && x.label && x.label.length > 1);
-      if (!t.length) toast('Select a label (OtBu, CO2Me…) to mirror', true);
+      const t = mol.atoms.filter(x => sel.has(x.id) && ((x.label && x.label.length > 1) || hFlippable(x)));
+      if (!t.length) toast('Select a label (OtBu, CO2Me…) or an atom with its H (OH, NH2) to mirror', true);
       else {
         snap();
         t.forEach(mirrorLabel);
@@ -37016,7 +37292,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const known = NREAD.common.get(k);
     if (known) {
       const smi = known.startsWith('smiles:') ? known.slice(7) : opsinRead(known);
-      if (smi) return { smiles: smi, source: 'Octet Draw tables' + (known.startsWith('smiles:') ? '' : ' and OPSIN') };
+      if (smi) return { smiles: smi, source: 'name tables' + (known.startsWith('smiles:') ? '' : ' and OPSIN') };
     }
     if (D.first.has(k)) return { smiles: D.smiles[D.first.get(k)], source: 'dictionary (Wikidata)' };
     const o = opsinRead(s);
@@ -37033,7 +37309,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const tv = trivialSmiles(nm);
     if (tv) return { smiles: tv.smiles, source: 'common names' };
     const cf = condensedSmiles(String(nm || '').replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 0x2080)));
-    if (cf) return { smiles: cf, source: 'condensed formula (Octet Draw)' };
+    if (cf) return { smiles: cf, source: 'condensed formula' };
     let packErr = null;
     try {
       if (await namesEnsure(ask)) {
@@ -37444,11 +37720,1365 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === name));
     document.querySelectorAll('.pane').forEach(p => (p.hidden = p.dataset.pane !== name));
     if (name === 'infow') updateInfoWin();
+    if (name === 'labsuit') lsShow();
     /* a tab opened while the side panel is folded (a hotkey, Settings from a menu) opens the panel too */
     if (document.documentElement.classList.contains('side-folded'))
       document.querySelector('[data-act=sideFold]')?.click();
   }
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => openTab(t.dataset.tab)));
+
+  /* ===== LabSuit: the lab's inventory (www.app.labsuit.com), in the Mac, Windows and Linux apps =====
+     The app signs in and sends the requests (window.rdNative: lsAuth opens LabSuit's sign-in page in the computer's
+     browser and catches its answer on 127.0.0.1; lsPost sends one request, only to LabSuit); the rest is here: the app
+     registers itself with LabSuit once (OAuth dynamic registration, no key), signs in with PKCE, keeps the refresh
+     token in this computer's storage and asks LabSuit's MCP server. Update copies the whole inventory (search_inventory,
+     page by page) to this computer (IndexedDB), only when pressed; searches run on that copy: by name, CAS or serial
+     number, by the same structure (InChIKey, or OpenChemLib's ID code) or by a substructure (OpenChemLib). The
+     structures are the SMILES and InChIKey fields the lab fills in on its items. */
+  const LS = {
+    base: 'https://www.app.labsuit.com/',
+    port: 47681,
+    scope: 'mcp:labs:access mcp:resources:read mcp:tools:execute',
+    tok: null,
+    exp: 0,
+    renew: null,
+    sess: '',
+    ready: null,
+    rpc: 0,
+    copy: null,
+    pics: new Map(),
+    live: new Map(),
+    loaded: false,
+    busy: false,
+    stop: false
+  };
+  const lsRedirect = () => 'http://127.0.0.1:' + LS.port + '/callback';
+  const lsCfg = () => {
+    try {
+      return JSON.parse(localStorage.getItem('rd-labsuit') || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  };
+  const lsSetCfg = o => {
+    try {
+      localStorage.setItem('rd-labsuit', JSON.stringify({ ...lsCfg(), ...o }));
+    } catch (e) {}
+  };
+  const lsEsc = s =>
+    String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const lsB64url = u => {
+    let s = '';
+    for (const b of u) s += String.fromCharCode(b);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  /* SHA-256 for the PKCE challenge: the browser's own, or this one where it has none (a page that is not on https) */
+  function lsSha256(bytes) {
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
+      0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+      0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
+      0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08,
+      0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+      0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const n = bytes.length,
+      len = (((n + 9 + 63) >> 6) << 6) >>> 0,
+      m = new Uint8Array(len);
+    m.set(bytes);
+    m[n] = 0x80;
+    const dv = new DataView(m.buffer);
+    dv.setUint32(len - 4, (n * 8) >>> 0);
+    dv.setUint32(len - 8, Math.floor(n / 0x20000000));
+    const w = new Uint32Array(64),
+      rot = (x, r) => (x >>> r) | (x << (32 - r));
+    for (let o = 0; o < len; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3),
+          s1 = rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0,
+          t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        h = g;
+        g = f;
+        f = e;
+        e = (d + t1) >>> 0;
+        d = c;
+        c = b;
+        b = a;
+        a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0;
+      H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0;
+      H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0;
+      H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0;
+      H[7] = (H[7] + h) >>> 0;
+    }
+    const out = new Uint8Array(32),
+      ov = new DataView(out.buffer);
+    H.forEach((v, i) => ov.setUint32(i * 4, v));
+    return out;
+  }
+  async function lsDigest(bytes) {
+    try {
+      if (window.crypto && crypto.subtle) return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    } catch (e) {}
+    return lsSha256(bytes);
+  }
+
+  /* the copy of the inventory, in this computer's storage (IndexedDB; kept in memory only where there is none) */
+  let _lsDb;
+  const lsDB = () =>
+    _lsDb ||
+    (_lsDb = new Promise(res => {
+      try {
+        const r = indexedDB.open('reactio-labsuit', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('c');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => res(null);
+      } catch (e) {
+        res(null);
+      }
+    }));
+  async function lsLoad() {
+    try {
+      const d = await lsDB();
+      if (!d) return null;
+      return await new Promise(r => {
+        const q = d.transaction('c').objectStore('c').get('copy');
+        q.onsuccess = () => r(q.result || null);
+        q.onerror = () => r(null);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+  async function lsSave(v) {
+    try {
+      const d = await lsDB();
+      if (!d) return false;
+      return await new Promise(r => {
+        const t = d.transaction('c', 'readwrite');
+        if (v) t.objectStore('c').put(v, 'copy');
+        else t.objectStore('c').delete('copy');
+        t.oncomplete = () => r(true);
+        t.onerror = t.onabort = () => r(false);
+      });
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* one request to LabSuit, through the app */
+  async function lsHttp(path, body, type, auth, session) {
+    const r = await window.rdNative.call('lsPost', {
+      url: LS.base + path,
+      body,
+      type: type || 'application/json',
+      auth: auth || '',
+      session: session || ''
+    });
+    if (!r || r.ok === false) throw new Error('LabSuit could not be reached: ' + ((r && r.err) || 'no answer'));
+    return r;
+  }
+  const lsJson = t => {
+    try {
+      return JSON.parse(t);
+    } catch (e) {
+      return null;
+    }
+  };
+  /* Reactio Draw registered with LabSuit (once; again when the port changes) */
+  async function lsClient() {
+    const c = lsCfg();
+    if (c.client && c.port === LS.port) return c.client;
+    const r = await lsHttp(
+      'oauth/register',
+      JSON.stringify({
+        client_name: 'Reactio Draw',
+        redirect_uris: [lsRedirect()],
+        grant_types: ['authorization_code', 'refresh_token'],
+        response_types: ['code'],
+        token_endpoint_auth_method: 'none'
+      })
+    );
+    const j = lsJson(r.body);
+    if ((r.status !== 201 && r.status !== 200) || !j || !j.client_id)
+      throw new Error('LabSuit did not register Reactio Draw (' + r.status + (j && j.error ? ': ' + j.error : '') + ')');
+    lsSetCfg({ client: j.client_id, port: LS.port });
+    return j.client_id;
+  }
+  async function lsToken(form) {
+    const r = await lsHttp('oauth/token', new URLSearchParams(form).toString(), 'application/x-www-form-urlencoded'),
+      j = lsJson(r.body) || {};
+    if (r.status !== 200 || !j.access_token) {
+      const e = new Error('LabSuit: ' + (j.error_description || j.error || 'sign-in refused (' + r.status + ')'));
+      e.auth = true;
+      throw e;
+    }
+    LS.tok = j.access_token;
+    LS.exp = Date.now() + Math.max(60, (+j.expires_in || 3600) - 60) * 1000;
+    LS.ready = null;
+    if (j.refresh_token) lsSetCfg({ refresh: j.refresh_token });
+  }
+  async function lsSignIn() {
+    const client = await lsClient(),
+      ver = lsB64url(crypto.getRandomValues(new Uint8Array(32))),
+      chal = lsB64url(await lsDigest(new TextEncoder().encode(ver))),
+      state = lsB64url(crypto.getRandomValues(new Uint8Array(16))),
+      url =
+        LS.base +
+        'oauth/authorize?' +
+        new URLSearchParams({
+          response_type: 'code',
+          client_id: client,
+          redirect_uri: lsRedirect(),
+          scope: LS.scope,
+          state,
+          code_challenge: chal,
+          code_challenge_method: 'S256',
+          resource: LS.base + 'mcp'
+        });
+    const a = await window.rdNative.call('lsAuth', { url, port: LS.port });
+    if (!a || a.ok === false) throw new Error((a && a.err) || 'the sign-in did not finish');
+    if (a.error) throw new Error('LabSuit: ' + (a.error_description || a.error));
+    if (a.state !== state || !a.code) throw new Error('the answer from the browser does not belong to this sign-in');
+    await lsToken({
+      grant_type: 'authorization_code',
+      code: a.code,
+      redirect_uri: lsRedirect(),
+      client_id: client,
+      code_verifier: ver,
+      resource: LS.base + 'mcp'
+    });
+  }
+  /* a token that is still good: the refresh token gives a new one (no new sign-in) */
+  function lsAccess() {
+    if (LS.tok && Date.now() < LS.exp) return Promise.resolve();
+    /* several requests at once wait for one renewal (two would leave the one LabSuit gave first out of date) */
+    if (!LS.renew)
+      LS.renew = lsRenew().finally(() => {
+        LS.renew = null;
+      });
+    return LS.renew;
+  }
+  async function lsRenew() {
+    const c = lsCfg();
+    if (!c.refresh || !c.client) {
+      const e = new Error('Not connected to LabSuit');
+      e.auth = true;
+      throw e;
+    }
+    try {
+      await lsToken({ grant_type: 'refresh_token', refresh_token: c.refresh, client_id: c.client, resource: LS.base + 'mcp' });
+    } catch (e) {
+      /* refused (not a network failure): the sign-in has to be done again */
+      if (e.auth) lsSetCfg({ refresh: '' });
+      throw e;
+    }
+  }
+  /* an MCP answer: plain JSON, or the last message of an event stream */
+  function lsParse(body) {
+    const t = (body || '').trim();
+    if (!t) return null;
+    if (t[0] === '{') return lsJson(t);
+    /* an event's data may come on several data: lines (joined with line breaks); events end at an empty line */
+    let last = null,
+      data = [];
+    const end = () => {
+      if (data.length) {
+        const o = lsJson(data.join('\n'));
+        if (o && (o.result || o.error)) last = o;
+      }
+      data = [];
+    };
+    for (const l of t.split(/\r?\n/)) {
+      if (l === '') end();
+      else if (l.startsWith('data:')) data.push(l.slice(l[5] === ' ' ? 6 : 5));
+    }
+    end();
+    return last;
+  }
+  async function lsSend(msg) {
+    await lsAccess();
+    const used = LS.tok,
+      r = await lsHttp('mcp', JSON.stringify(msg), 'application/json', used, LS.sess);
+    /* refused: that token is out of date (unless another request has already brought a new one) */
+    if (r.status === 401 && LS.tok === used) LS.exp = 0;
+    return r;
+  }
+  /* the MCP session: opened once per token (several calls at once wait for the same one) */
+  function lsReady() {
+    if (!LS.ready)
+      LS.ready = (async () => {
+        LS.sess = '';
+        const hello = () => lsSend({
+          jsonrpc: '2.0',
+          id: ++LS.rpc,
+          method: 'initialize',
+          params: {
+            protocolVersion: '2025-06-18',
+            capabilities: {},
+            clientInfo: { name: 'Reactio Draw', version: RD_VERSION }
+          }
+        });
+        let r = await hello();
+        if (r.status === 401) r = await hello();
+        if (r.status !== 200) throw new Error('LabSuit did not open a session (' + r.status + ')');
+        LS.sess = r.session || '';
+        await lsSend({ jsonrpc: '2.0', method: 'notifications/initialized' });
+      })().catch(e => {
+        LS.ready = null;
+        throw e;
+      });
+    return LS.ready;
+  }
+  async function lsTool(name, args, again) {
+    await lsReady();
+    const r = await lsSend({ jsonrpc: '2.0', id: ++LS.rpc, method: 'tools/call', params: { name, arguments: args } });
+    /* the token or the session ran out: once more with a new one */
+    if ((r.status === 401 || r.status === 404) && !again) {
+      LS.ready = null;
+      return lsTool(name, args, true);
+    }
+    if (r.status === 401) {
+      const e = new Error('LabSuit no longer accepts the sign-in');
+      e.auth = true;
+      throw e;
+    }
+    if (r.status !== 200)
+      throw Object.assign(new Error('LabSuit answered ' + r.status), { again: r.status === 429 || r.status >= 500 });
+    const o = lsParse(r.body);
+    if (!o) throw new Error('LabSuit sent an answer that could not be read');
+    if (o.error) throw new Error('LabSuit: ' + (o.error.message || 'error'));
+    const res = o.result || {},
+      t = (res.content || []).find(c => c && c.type === 'text');
+    if (res.isError) {
+      const msg = String((t && t.text) || 'error'),
+        wait = /retry after (\d+(?:\.\d+)?)\s*s/i.exec(msg);
+      /* LabSuit limits how often a tool is called: it says how long to wait */
+      throw Object.assign(new Error('LabSuit: ' + msg.replace(/\.+$/, '')), {
+        again: !!wait || /temporarily|rate limit|too many/i.test(msg),
+        after: wait ? +wait[1] : 0
+      });
+    }
+    if (res.structuredContent) return res.structuredContent;
+    const j = t && lsJson(t.text);
+    if (!j) throw new Error('LabSuit sent an answer that could not be read');
+    return j;
+  }
+
+  /* what is kept of an item (the fields of its card); SMILES and InChIKey from the lab's own fields, whatever their case */
+  function lsSlim(it) {
+    const cf = {};
+    for (const [k, v] of Object.entries(it.customFields || {})) cf[k.trim().toLowerCase()] = String(v ?? '').trim();
+    const nm = o => (o && typeof o === 'object' ? o.name || '' : String(o || ''));
+    return {
+      id: String(it.id),
+      name: String(it.name || ''),
+      cas: String(it.casNumber || ''),
+      ser: String(it.serialNumber || ''),
+      loc: [it.location, it.subLocation, it.subLocation2].filter(Boolean).join(' › '),
+      box: (it.freezerBoxCells || []).map(nm).filter(Boolean).join(', '),
+      pack: String(it.packSize || ''),
+      amt: it.amountInStock == null ? '' : String(it.amountInStock),
+      stock: it.inStock !== false,
+      use: nm(it.inUseBy),
+      own: nm(it.owner),
+      sup: nm(it.supplier),
+      man: String(it.manufacturer || ''),
+      cat: String(it.catalogNumber || ''),
+      url: String(it.webUrl || ''),
+      upd: String(it.updatedAt || ''),
+      f: String((it.extension && it.extension.formula) || ''),
+      note: String(it.comments || ''),
+      tags: (it.tags || []).map(nm).filter(Boolean).join(', '),
+      att: (it.attachments || []).length,
+      add: String(it.createdAt || ''),
+      sdate: String(it.supplyDate || ''),
+      exp: String(it.expirationDate || ''),
+      lot: String(it.lotNumber || ''),
+      pur: String(it.purity || ''),
+      state: String((it.extension && it.extension.physicalState) || ''),
+      price: String(it.price || ''),
+      type: String(it.type || ''),
+      smi: cf.smiles || '',
+      key: (cf.inchikey || '').toUpperCase()
+    };
+  }
+  /* a SMILES read once (at Update): its ID code (with and without stereo) and its substructure index */
+  function lsPrep(x, O, ss) {
+    x.idc = x.flat = x.ix = '';
+    if (!x.smi) return;
+    try {
+      const m = O.Molecule.fromSmiles(x.smi);
+      x.idc = m.getIDCode();
+      x.ix = O.SSSearcherWithIndex.getHexStringFromIndex(ss.createIndex(m));
+      m.stripStereoInformation();
+      x.flat = m.getIDCode();
+    } catch (e) {
+      x.bad = true;
+    }
+  }
+
+  const lsConnected = () => !!(lsCfg().refresh && lsCfg().client);
+  function lsUI(msg) {
+    const c = lsCfg(),
+      on = lsConnected(),
+      lab = c.lab,
+      cp = LS.copy;
+    $('lsConnect').hidden = on || LS.busy;
+    $('lsUpdate').hidden = !on || LS.busy;
+    $('lsFull').hidden = !on || LS.busy;
+    $('lsDisconnect').hidden = !on || LS.busy;
+    $('lsXlsx').hidden = LS.busy;
+    $('lsOut').hidden = !on || !lab;
+    $('lsStop').hidden = !LS.busy;
+    $('lsUpdate').disabled = $('lsFull').disabled = !lab;
+    let s;
+    if (msg) s = msg;
+    else {
+      s = on ? 'Connected' + (lab ? ': ' + lab.name : '') + '. ' : 'Not connected. ';
+      if (cp) {
+        const n = cp.items.length,
+          ns = cp.items.filter(x => (x.smi && !x.bad) || x.key).length,
+          when = new Date(cp.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        s +=
+          n.toLocaleString() +
+          (n === 1 ? ' item, ' : ' items, ') +
+          ns.toLocaleString() +
+          ' with a structure; ' +
+          (cp.src === 'xlsx'
+            ? 'from the Excel file ' + (cp.file || '') + ', taken ' + when
+            : cp.full && cp.full !== cp.at
+              ? 'updated ' + when + ' (whole inventory ' + (cp.fromFile ? 'from the Excel file ' + cp.fromFile + ' of ' : 'copied ') + new Date(cp.full).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + ')'
+              : 'copied ' + when) +
+          '.' +
+          (on && lab && cp.lab && cp.lab !== lab.id ? ' (A copy of another lab: press Update.)' : '');
+      } else if (on) s += 'Press Update to copy the inventory to this computer, or Import Excel… for the file LabSuit exports.';
+    }
+    $('lsStatus').textContent = s.trim();
+  }
+  function lsLabs(labs) {
+    const sel = $('lsLab'),
+      c = lsCfg();
+    sel.innerHTML = labs.map(l => `<option value="${lsEsc(l.id)}">${lsEsc(l.name)}</option>`).join('');
+    const cur = labs.find(l => c.lab && l.id === c.lab.id) || labs[0];
+    if (cur) {
+      sel.value = cur.id;
+      lsSetCfg({ labs, lab: { id: String(cur.id), name: String(cur.name || '') } });
+    }
+    $('lsLabRow').hidden = labs.length < 2;
+  }
+  async function lsShow() {
+    if (!LS.loaded) {
+      LS.loaded = true;
+      if (lsConnected() && (lsCfg().labs || []).length) lsLabs(lsCfg().labs);
+      LS.copy = await lsLoad();
+      if (LS.copy && !$('lsResults').children.length) lsSearch();
+    }
+    lsUI();
+  }
+  async function lsConnect() {
+    if (LS.busy) return;
+    LS.busy = true;
+    LS.stop = false;
+    lsUI('Sign in on the LabSuit page that opened in your browser…');
+    try {
+      await lsSignIn();
+      const r = await lsTool('list_my_labs', {}),
+        labs = ((r && r.labs) || []).map(l => ({ id: String(l.id), name: String(l.name || l.id) }));
+      if (!labs.length) throw new Error('LabSuit shows no lab for this account');
+      lsLabs(labs);
+      LS.busy = false;
+      lsUI();
+      toast('Connected to LabSuit');
+    } catch (e) {
+      LS.busy = false;
+      lsUI();
+      if (!LS.stop) toast('LabSuit: ' + ((e && e.message) || e), true);
+    }
+  }
+  /* the structures of a new copy read (a SMILES already read in the copy before is not read again) and the items sorted
+     by name */
+  async function lsFinish(items, prog) {
+    const old = new Map((LS.copy ? LS.copy.items : []).filter(x => x.smi).map(x => [x.smi, x])),
+      withS = items.filter(x => x.smi);
+    let O = null,
+      ss = null;
+    for (let i = 0; i < withS.length; i++) {
+      if (LS.stop) throw Object.assign(new Error('stopped'), { stopped: true });
+      const x = withS[i],
+        o = old.get(x.smi);
+      if (o && (o.ix || o.bad)) {
+        x.idc = o.idc;
+        x.flat = o.flat;
+        x.ix = o.ix;
+        if (o.bad) x.bad = true;
+        continue;
+      }
+      if (!O) {
+        O = oclLoad();
+        ss = new O.SSSearcherWithIndex();
+      }
+      lsPrep(x, O, ss);
+      if (i % 40 === 39) {
+        prog.textContent = 'Reading the structures… ' + (i + 1).toLocaleString() + ' of ' + withS.length.toLocaleString();
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    items.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }));
+  }
+  /* the copy from the Excel file LabSuit exports: one sheet per kind of item (Chemical, Labeled Reagents…), a header row
+     with SERIAL_NUMBER, NAME, LOCATION… and the lab's own columns (SMILES, InChIKey); it has no link to each item's card
+     and no In use by. The copy is replaced whole; Update replaces it again from LabSuit */
+  async function lsImportXlsx(file) {
+    if (LS.busy || !file) return;
+    LS.busy = true;
+    LS.stop = false;
+    lsUI();
+    const prog = $('lsProgress');
+    prog.hidden = false;
+    prog.textContent = 'Reading ' + file.name + '…';
+    try {
+      const sheets = await xlsxSheets(new Uint8Array(await file.arrayBuffer())),
+        items = [],
+        seen = new Set();
+      for (const sh of sheets) {
+        const rows = sh.grid.map(r => [...r].map(v => (v == null ? '' : String(v).trim()))),
+          head = (rows[0] || []).map(h => h.toLowerCase().replace(/[^a-z0-9]+/g, '')),
+          col = (...names) => names.map(n => head.indexOf(n)).find(i => i >= 0) ?? -1;
+        const C = {
+          ser: col('serialnumber', 'serial'),
+          name: col('name'),
+          pack: col('packsize'),
+          amt: col('amountinstock'),
+          stock: col('instockyn', 'instock'),
+          loc: col('location'),
+          sub: col('sublocation'),
+          sub2: col('sublocation2'),
+          man: col('manufacturer'),
+          sup: col('supplier'),
+          cat: col('catalognumber'),
+          note: col('comments'),
+          tags: col('tags'),
+          sdate: col('supplydate'),
+          exp: col('expirationdate'),
+          lot: col('lotnumber'),
+          pur: col('purity'),
+          state: col('physicalstate'),
+          price: col('price'),
+          cas: col('casnumber', 'cas'),
+          own: col('owner'),
+          f: col('formula'),
+          smi: col('smiles'),
+          key: col('inchikey')
+        };
+        if (C.name < 0 || (C.ser < 0 && C.cas < 0)) continue;
+        const g = (r, k) => (C[k] >= 0 ? r[C[k]] || '' : '');
+        rows.slice(1).forEach((r, i) => {
+          const name = g(r, 'name');
+          if (!name && !g(r, 'ser')) return;
+          let id = 'xlsx:' + (g(r, 'ser') || sh.name + ':' + i);
+          while (seen.has(id)) id += '+';
+          seen.add(id);
+          items.push({
+            id,
+            name,
+            cas: g(r, 'cas'),
+            ser: g(r, 'ser'),
+            loc: [g(r, 'loc'), g(r, 'sub'), g(r, 'sub2')].filter(Boolean).join(' › '),
+            box: '',
+            pack: g(r, 'pack'),
+            amt: g(r, 'amt'),
+            stock: !/^n/i.test(g(r, 'stock')),
+            use: '',
+            own: g(r, 'own'),
+            sup: g(r, 'sup'),
+            man: g(r, 'man'),
+            cat: g(r, 'cat'),
+            url: '',
+            upd: '',
+            f: g(r, 'f'),
+            note: g(r, 'note'),
+            tags: g(r, 'tags'),
+            att: 0,
+            add: '',
+            sdate: g(r, 'sdate'),
+            exp: g(r, 'exp'),
+            lot: g(r, 'lot'),
+            pur: g(r, 'pur'),
+            state: g(r, 'state'),
+            price: g(r, 'price'),
+            smi: g(r, 'smi'),
+            key: g(r, 'key').toUpperCase(),
+            type: sh.name
+          });
+        });
+      }
+      if (!items.length)
+        throw new Error('no sheet with the columns of LabSuit’s export: NAME, and SERIAL_NUMBER or CAS_NUMBER');
+      await lsFinish(items, prog);
+      const lab = lsCfg().lab;
+      LS.copy = { lab: lab ? lab.id : '', labName: lab ? lab.name : '', at: Date.now(), made: file.lastModified || 0, src: 'xlsx', file: file.name, items };
+      const kept = await lsSave(LS.copy),
+        bad = items.filter(x => x.bad).length;
+      prog.hidden = true;
+      LS.busy = false;
+      lsUI();
+      lsSearch();
+      toast(
+        'LabSuit: ' +
+          items.length.toLocaleString() +
+          ' items taken from ' +
+          file.name +
+          (bad ? '; ' + bad + ' SMILES could not be read' : '') +
+          (kept ? '' : ' (kept until the app closes: this computer’s storage could not be written)'),
+        !kept || bad > 0
+      );
+    } catch (e) {
+      LS.busy = false;
+      lsUI();
+      if (e && e.stopped) {
+        prog.hidden = true;
+        toast('Import stopped: the copy is as it was');
+      } else {
+        const m = 'Could not take ' + file.name + ': ' + String((e && e.message) || e).replace(/\.+$/, '') + '. The copy is as it was.';
+        toast(m, true);
+        prog.textContent = m;
+      }
+    }
+  }
+  /* Update: what LabSuit changed since the day of the last update (search_inventory's updated_from, a date: the items
+     changed that day are asked again too), merged into the copy. A whole copy (Full update, or when there is no copy of
+     this lab from LabSuit to merge into: none yet, one from an Excel file, another lab's) asks for every item and
+     leaves out those LabSuit no longer has */
+  function lsUpdate(full, quiet) {
+    if (LS.busy || !lsCfg().lab) return Promise.resolve();
+    return (LS.updP = lsUpdateRun(full, quiet).finally(() => (LS.updP = null)));
+  }
+  async function lsUpdateRun(full, quiet) {
+    const lab = lsCfg().lab;
+    /* changes since: the last update of a copy from LabSuit, or when the Excel file of a copy from it was saved */
+    const cp = LS.copy,
+      from = !full && cp && cp.lab === lab.id && (cp.src === 'labsuit' ? cp.at : cp.src === 'xlsx' ? Math.min(cp.made || cp.at, cp.at) : 0),
+      since = from ? new Date(from).toISOString().slice(0, 10) : '';
+    LS.busy = true;
+    LS.stop = false;
+    lsUI();
+    const prog = $('lsProgress'),
+      what = quiet ? 'Asking LabSuit what changed…' : since ? 'Asking LabSuit what changed since ' + since + '…' : 'Copying the inventory…';
+    prog.hidden = false;
+    prog.textContent = what;
+    try {
+      const got = new Map();
+      let page = 1,
+        end = false;
+      /* two pages at a time; a page LabSuit is too busy for (or that does not come) is asked again after a pause; the
+         copy is whole when a page comes back short */
+      let failed = null;
+      const onePage = async p => {
+        for (let k = 0; ; k++) {
+          try {
+            return await lsTool('search_inventory', since ? { lab_id: lab.id, page: p, updated_from: since } : { lab_id: lab.id, page: p });
+          } catch (e) {
+            /* a limit LabSuit names (Retry after 2 seconds) is waited for, up to 30 times a page; other failures 3 times */
+            const limited = e.after > 0;
+            if (k >= (limited ? 30 : 3) || LS.stop || failed || e.auth || !(e.again || /could not be reached/.test(e.message)))
+              throw e;
+            const ms = limited ? Math.min(60, e.after) * 1000 + 300 : 1500 * 2 ** k;
+            if (!failed && !LS.stop)
+              prog.textContent = what + ' ' + got.size.toLocaleString() + ' items (LabSuit asks to wait ' + Math.ceil(ms / 1000) + ' s)';
+            await new Promise(r => setTimeout(r, ms));
+          }
+        }
+      };
+      const worker = async () => {
+        while (!end && !LS.stop && !failed) {
+          const p = page++;
+          let d;
+          try {
+            d = await onePage(p);
+          } catch (e) {
+            failed = failed || e;
+            return;
+          }
+          const its = (d && d.items) || [];
+          for (const it of its) if (it && it.id != null) got.set(String(it.id), lsSlim(it));
+          if (its.length < ((d && d.pageSize) || 20)) end = true;
+          if (!failed && !LS.stop) prog.textContent = what + ' ' + got.size.toLocaleString() + ' items';
+        }
+      };
+      await Promise.all([worker(), worker()]);
+      if (failed) throw failed;
+      if (LS.stop) throw Object.assign(new Error('stopped'), { stopped: true });
+      /* the changes merged: an item LabSuit sent replaces the one of the copy with its serial number (or its id), a new
+         one is added */
+      const fresh = [...got.values()],
+        key = x => (x.ser ? 's:' + x.ser : x.id),
+        items = since ? [...new Map([...cp.items.map(x => [key(x), x]), ...fresh.map(x => [key(x), x])]).values()] : fresh,
+        t0 = Date.now();
+      await lsFinish(items, prog);
+      LS.copy = {
+        lab: lab.id,
+        labName: lab.name,
+        at: t0,
+        full: since ? cp.full || cp.made || cp.at : t0,
+        fromFile: since ? (cp.src === 'xlsx' ? cp.file : cp.fromFile) : undefined,
+        src: 'labsuit',
+        items
+      };
+      /* the checks of the items that changed are asked again; after a whole copy, all of them */
+      if (since) fresh.forEach(x => LS.live.delete(x.id));
+      else LS.live.clear();
+      const kept = await lsSave(LS.copy),
+        bad = items.filter(x => x.bad).length;
+      prog.hidden = true;
+      LS.busy = false;
+      lsUI();
+      if (quiet) return;
+      lsSearch();
+      toast(
+        'LabSuit: ' +
+          (since
+            ? fresh.length.toLocaleString() + (fresh.length === 1 ? ' item' : ' items') + ' changed since ' + since + ', ' + items.length.toLocaleString() + ' in the copy'
+            : items.length.toLocaleString() + ' items copied') +
+          (bad ? '; ' + bad + ' SMILES could not be read' : '') +
+          (kept ? '' : ' (kept until the app closes: this computer’s storage could not be written)'),
+        !kept || bad > 0
+      );
+    } catch (e) {
+      prog.hidden = true;
+      LS.busy = false;
+      lsUI();
+      /* before a search: the search goes on in the copy as it is, the failure said under the buttons */
+      if (quiet) {
+        if (e && e.stopped) return;
+        prog.hidden = false;
+        prog.textContent = 'Could not ask LabSuit what changed (' + String((e && e.message) || e).replace(/\.+$/, '') + '): searched in the copy as it was.';
+        if (e && e.auth) lsUI('The sign-in has run out: Disconnect, then Connect again.');
+        return;
+      }
+      if (e && e.stopped) toast('Update stopped: the copy is as it was');
+      else {
+        const m = 'LabSuit: ' + String((e && e.message) || e).replace(/\.+$/, '') + '. The copy is as it was.';
+        toast(m, true);
+        prog.hidden = false;
+        prog.textContent = 'Update failed: ' + m.replace(/^LabSuit: /, '');
+        if (e && e.auth) lsUI('The sign-in has run out: Disconnect, then Connect again.');
+      }
+    }
+  }
+  function lsStopNow() {
+    LS.stop = true;
+    if (window.rdNative) window.rdNative.call('lsAuthCancel', {}).catch(() => {});
+  }
+  async function lsDisconnect() {
+    const ok = await ask(
+      'Disconnect from LabSuit?',
+      'The sign-in and the copy of the inventory are removed from this computer. Nothing changes in LabSuit.',
+      [
+        ['go', 'Disconnect', true],
+        ['cancel', 'Cancel']
+      ]
+    );
+    if (ok !== 'go') return;
+    LS.tok = null;
+    LS.exp = 0;
+    LS.ready = null;
+    LS.copy = null;
+    try {
+      localStorage.removeItem('rd-labsuit');
+    } catch (e) {}
+    await lsSave(null);
+    $('lsLabRow').hidden = true;
+    $('lsResults').innerHTML = '';
+    $('lsCount').textContent = '';
+    lsUI();
+  }
+
+  /* searches on the copy */
+  let lsLast = null;
+  const lsCasKey = s => String(s || '').replace(/[^0-9]/g, '');
+  function lsShowList(found, what, q, again, cas) {
+    if (again && lsLast) cas = lsLast.cas;
+    lsLast = { found, what, q, cas };
+    $('lsShop').innerHTML = '';
+    const inStock = $('lsInStock').checked,
+      list = found.filter(f => !inStock || f.x.stock),
+      cp = LS.copy,
+      MAX = 100;
+    const box = $('lsResults');
+    if (!cp) {
+      $('lsCount').textContent = 'No copy of the inventory yet: Connect and Update, or Import Excel….';
+      box.innerHTML = '';
+      return;
+    }
+    const noS = cp.items.filter(x => !(x.smi && !x.bad) && !x.key).length;
+    $('lsCount').textContent =
+      (what ? (list.length ? list.length.toLocaleString() + ' found' : 'Nothing found') + ' (' + what + ').' : '') +
+      (what && /same structure/.test(what) && noS ? ' ' + noS.toLocaleString() + ' items have no SMILES or InChIKey in LabSuit: found only by their CAS number.' : '') +
+      (what && /substructure/.test(what) && noS ? ' ' + noS.toLocaleString() + ' items have no SMILES in LabSuit and are not searched.' : '');
+    /* a date as LabSuit shows it (Dec 10, 2026); a date Excel keeps as a number of days is left as it is */
+    const day = d => {
+      const t = Date.parse(d);
+      return /^\d{4}-\d\d-\d\d/.test(d) && isFinite(t) ? new Date(t).toLocaleDateString([], { dateStyle: 'medium' }) : d;
+    };
+    box.innerHTML = list
+      .slice(0, MAX)
+      .map(({ x, tag }) => {
+        const link = /^https:\/\/www\.app\.labsuit\.com\//.test(x.url),
+          rows = [
+            ['Serial #', x.ser],
+            ['CAS #', x.cas],
+            ['In use by', x.use],
+            ['Owner', x.own],
+            ['Tags', x.tags],
+            ['Supplier', x.sup],
+            ['Manufacturer', x.man],
+            ['Catalog #', x.cat],
+            ['Pack size', x.pack],
+            ['Amount in stock', x.amt],
+            ['In stock', x.stock ? '' : 'no'],
+            ['Formula', x.f],
+            ['Purity', x.pur],
+            ['Physical state', x.state],
+            ['Lot #', x.lot],
+            ['Price', x.price],
+            ['Supply date', day(x.sdate)],
+            ['Expires', day(x.exp)],
+            ['Attachments', x.att ? String(x.att) : ''],
+            ['Added', day(x.add)],
+            ['Updated', day(x.upd)],
+            ['Comments', x.note],
+            ['Type', x.type && x.type !== 'Chemical' ? x.type : '']
+          ].filter(r => r[1]);
+        /* the structure from its SMILES, drawn by Reactio Draw itself after a Clean Up (filled in just after: lsPics) */
+        const pic =
+          x.smi && !x.bad
+            ? `<img class="lspic" alt="" data-lssmi="${lsEsc(x.smi)}"${LS.pics.has(x.smi) ? ` src="${lsEsc(LS.pics.get(x.smi))}"` : ''}>`
+            : '';
+        return (
+          `<div class="lsitem${(LS.live.get(x.id) || {}).gone ? ' lsgone' : ''}${(LS.live.get(x.id) || {}).changed ? ' lschanged' : ''}" data-lsid="${lsEsc(x.id)}"><div class="lsname">${link ? `<a href="${lsEsc(x.url)}" target="_blank" rel="noopener" title="Open its card in LabSuit">${lsEsc(x.name || '(no name)')}</a>` : lsEsc(x.name || '(no name)')}${tag ? ` <span class="lsmeta">(${lsEsc(tag)})</span>` : ''}${lsTick(x.id)}</div>` +
+          `<div class="lslive">${lsEsc((LS.live.get(x.id) || {}).note || '')}</div>` +
+          (x.loc || x.box ? `<div class="lsloc">${lsEsc([x.loc, x.box].filter(Boolean).join(' · '))}</div>` : '') +
+          pic +
+          `<dl class="lskv">${rows.map(([k, v]) => `<dt>${lsEsc(k)}</dt><dd${k === 'In use by' ? ' class="lsuse"' : ''}>${lsEsc(v)}</dd>`).join('')}</dl>` +
+          (link || x.smi
+            ? `<div class="row">${link ? `<a href="${lsEsc(x.url)}" target="_blank" rel="noopener">Open in LabSuit</a>` : ''}${x.smi ? `<button class="btn ghost sm" data-lsdraw="${lsEsc(x.id)}" title="Draw this item's structure (its SMILES in LabSuit) on the sheet">Draw</button>` : ''}</div>`
+            : '') +
+          '</div>'
+        );
+      })
+      .join('') + (list.length > MAX ? `<div class="note">…and ${(list.length - MAX).toLocaleString()} more: narrow the search.</div>` : '');
+    lsPics();
+    if (!again) lsLive(list, q);
+  }
+  /* every item found asked of LabSuit now, in the order shown, while the list is already there (by its CAS number,
+     else its name; LabSuit's search does not take serial numbers): one still there takes its fields as they are now
+     (place, in use by, amount) and a tick; one with another compound in it now (another SMILES, InChIKey or CAS number:
+     a new reagent put in its place) is marked so; one LabSuit no longer has is marked gone (the copy keeps it until the
+     next Update, which copies the whole inventory again). An item checked in the last ten minutes is not asked again */
+  let lsLiveRun = 0;
+  const lsTick = id => {
+    const L = LS.live.get(id);
+    return L && L.ok ? `<span class="lsok" title="${lsEsc(L.title || '')}"> ✓</span>` : '';
+  };
+  const lsLiveNote = (id, L) => {
+    const el = [...$('lsResults').querySelectorAll('.lsitem')].find(e => e.dataset.lsid === id);
+    if (!el) return;
+    el.querySelector('.lslive').textContent = (L && L.note) || '';
+    el.classList.toggle('lsgone', !!(L && L.gone));
+    el.classList.toggle('lschanged', !!(L && L.changed));
+    const nm = el.querySelector('.lsname'),
+      t = nm.querySelector('.lsok');
+    if (t) t.remove();
+    if (L && L.ok) nm.insertAdjacentHTML('beforeend', lsTick(id));
+  };
+  /* an item as LabSuit has it now taken into the copy: its fields as they are now, a tick, or a note when another
+     compound is in it now; true when anything changed */
+  function lsTakeLive(x, it, t) {
+    const y = lsSlim(it);
+    if (y.smi === x.smi) Object.assign(y, { idc: x.idc, flat: x.flat, ix: x.ix, bad: x.bad });
+    else
+      try {
+        const O = oclLoad();
+        lsPrep(y, O, new O.SSSearcherWithIndex());
+      } catch (e) {}
+    const other =
+      x.key && y.key
+        ? x.key.slice(0, 14) !== y.key.slice(0, 14)
+        : x.flat && y.flat
+          ? x.flat !== y.flat
+          : (x.smi && y.smi && x.smi !== y.smi) || (x.cas && y.cas && lsCasKey(x.cas) !== lsCasKey(y.cas));
+    const was = JSON.stringify(x),
+      oldId = x.id;
+    for (const k of Object.keys(x)) delete x[k];
+    Object.assign(x, y);
+    const L = other
+      ? { at: Date.now(), changed: true, note: 'Another compound in LabSuit now: ' + (y.name || '?') + ' (asked at ' + t + ')' }
+      : { at: Date.now(), ok: true, title: 'In LabSuit, as shown (asked at ' + t + ')' };
+    LS.live.set(x.id, L);
+    if (oldId !== x.id) LS.live.set(oldId, L);
+    lsLiveNote(oldId, L);
+    return JSON.stringify(x) !== was;
+  }
+  async function lsLive(list, text) {
+    const lab = lsCfg().lab,
+      cp = LS.copy;
+    if (!lsConnected() || !cp || !lab || (cp.lab && cp.lab !== lab.id)) return;
+    const run = ++lsLiveRun,
+      now = Date.now(),
+      groups = new Map();
+    let todo = list.map(f => f.x).filter(x => !(LS.live.get(x.id) && now - LS.live.get(x.id).at < 600000)),
+      changed = false;
+    /* a search by text: LabSuit asked the same text (its search takes names, CAS and catalog numbers, not serial numbers),
+       page by page; the items found here that it answers are checked at once (what it has beyond them is left for the
+       next Update: only the results are checked); the rest are asked one by one below */
+    if (text && text.length >= 3 && !/^[a-z]{1,4}-?\d+$/i.test(text) && todo.length) {
+      const got = [];
+      let ok = true;
+      for (let p = 1; p <= 10; p++) {
+        let d = null;
+        for (let k = 0; k < 6; k++) {
+          try {
+            d = await lsTool('search_inventory', { lab_id: lab.id, query: text, page: p });
+            break;
+          } catch (e) {
+            if (!(e.after > 0)) break;
+            await new Promise(r => setTimeout(r, Math.min(10, e.after) * 1000 + 300));
+          }
+        }
+        if (run !== lsLiveRun) return;
+        if (!d) {
+          ok = false;
+          break;
+        }
+        const its = (d.items || []).filter(it => it && it.id != null);
+        got.push(...its);
+        if (its.length < (d.pageSize || 20)) break;
+      }
+      if (ok) {
+        const t = new Date().toLocaleTimeString([], { timeStyle: 'short' });
+        for (const it of got) {
+          const x = todo.find(z => z.id === String(it.id) || (z.id.startsWith('xlsx:') && z.ser && z.ser === it.serialNumber));
+          if (x) {
+            if (lsTakeLive(x, it, t)) changed = true;
+            todo = todo.filter(z => z !== x);
+          }
+        }
+      }
+    }
+    for (const x of todo) {
+      const q = x.cas || x.name;
+      if (!q) continue;
+      if (!groups.has(q)) groups.set(q, []);
+      groups.get(q).push(x);
+    }
+    for (const [q, xs] of groups) {
+      if (run !== lsLiveRun || LS.busy) break;
+      xs.forEach(x => lsLiveNote(x.id, { note: 'Checking in LabSuit…' }));
+      let d = null;
+      for (let k = 0; k < 6; k++) {
+        try {
+          d = await lsTool('search_inventory', { lab_id: lab.id, query: q });
+          break;
+        } catch (e) {
+          if (!(e.after > 0)) break;
+          await new Promise(r => setTimeout(r, Math.min(10, e.after) * 1000 + 300));
+        }
+      }
+      if (run !== lsLiveRun) break;
+      if (!d) {
+        xs.forEach(x => lsLiveNote(x.id, LS.live.get(x.id)));
+        continue;
+      }
+      const its = (d.items || []).filter(it => it && it.id != null),
+        whole = its.length < ((d && d.pageSize) || 20),
+        t = new Date().toLocaleTimeString([], { timeStyle: 'short' });
+      for (const x of xs) {
+        /* an item from the Excel file has no LabSuit id: found by its serial number (and takes LabSuit's id and link) */
+        const it = its.find(i => String(i.id) === x.id || (x.id.startsWith('xlsx:') && x.ser && i.serialNumber === x.ser));
+        if (it) {
+          if (lsTakeLive(x, it, t)) changed = true;
+        } else if (whole) {
+          const L = { at: Date.now(), gone: true, note: 'No longer in LabSuit (asked at ' + t + ')' };
+          LS.live.set(x.id, L);
+          lsLiveNote(x.id, L);
+          /* taken out of the copy: shown this once, marked, and not found again (an item changed in LabSuit so that
+             this question missed it comes back with the next update, which asks what changed) */
+          if (LS.copy && LS.copy.items.includes(x)) {
+            LS.copy.items = LS.copy.items.filter(i => i !== x);
+            changed = true;
+          }
+        } else lsLiveNote(x.id, LS.live.get(x.id));
+      }
+    }
+    /* what changed kept in the copy and shown (the cards keep their place; a later search shows the new fields too) */
+    if (changed) {
+      await lsSave(LS.copy);
+      lsUI();
+      if (run === lsLiveRun && lsLast) lsShowList(lsLast.found, lsLast.what, lsLast.q, true);
+    }
+  }
+  /* the pictures of the items shown: each SMILES laid out and cleaned up as on the sheet (Clean Up writes a crowded
+     group short, Ph and the like), on a scratch sheet, a few at a time; kept per SMILES while the app is open */
+  let lsPicRun = 0;
+  async function lsPics() {
+    const run = ++lsPicRun;
+    for (;;) {
+      if (run !== lsPicRun) return;
+      const want = [...new Set([...$('lsResults').querySelectorAll('img[data-lssmi]:not([src])')].map(i => i.dataset.lssmi))]
+        .filter(smi => !LS.pics.has(smi))
+        .slice(0, 8);
+      if (!want.length) break;
+      await new Promise(r => setTimeout(r, 0));
+      try {
+        await apiScratch(async () => {
+          for (const smi of want) {
+            let url = '';
+            try {
+              mol = { atoms: [], bonds: [], arrows: [], texts: [], fills: [], next: 1 };
+              S.mol = mol;
+              clearSel();
+              apiImport(smi, 'smiles');
+              API_OPS.clean({});
+              render();
+              url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgFileOf());
+            } catch (e) {}
+            LS.pics.set(smi, url);
+          }
+        });
+      } catch (e) {
+        want.forEach(smi => LS.pics.has(smi) || LS.pics.set(smi, ''));
+      }
+      $('lsResults')
+        .querySelectorAll('img[data-lssmi]:not([src])')
+        .forEach(i => {
+          const u = LS.pics.get(i.dataset.lssmi);
+          if (u) i.src = u;
+          else if (u === '') i.remove();
+        });
+    }
+  }
+  /* LabSuit Shop and Labs around me, for what the lab may not have: the name or CAS number typed in Search, or else the
+     CAS number of the structure selected on the sheet (from the dictionary of names). The Shop is asked when its
+     button is pressed and shows what it sells, the maker, purity and delivery, each pack with its price; Labs around
+     me opens LabSuit's page of the labs near yours in the browser, searching for the same */
+  async function lsOutQuery() {
+    const text = $('lsQuery').value.trim();
+    if (text) return { q: text, cas: /^\d{2,7}-\d\d-\d$/.test(text) ? text : '' };
+    if (!sel.size) {
+      toast('Type a name or CAS number in Search, or select a structure', true);
+      return null;
+    }
+    let key = '';
+    try {
+      const r = await inchiOf();
+      if (r && r.ok) key = String(r.key || '').toUpperCase();
+    } catch (e) {}
+    const cas = (await lsCasOf(key))[0];
+    if (!cas) {
+      toast('No CAS number is known for the selected structure: type its name or CAS number in Search', true);
+      return null;
+    }
+    const c = cas.includes('-') ? cas : cas.replace(/^(\d+)(\d\d)(\d)$/, '$1-$2-$3');
+    return { q: c, cas: c };
+  }
+  async function lsAroundMe() {
+    const lab = lsCfg().lab,
+      w = await lsOutQuery();
+    if (!w || !lab) return;
+    const url =
+      'https://www.app.labsuit.com/dashboard/?labId=' +
+      encodeURIComponent(lab.id) +
+      '#labs-around-me/search/simple/searchQuery=' +
+      encodeURIComponent(w.q) +
+      '/20/1';
+    window.rdNative.call('link', { url }).catch(e => toast('Could not open the link: ' + ((e && e.message) || e), true));
+  }
+  async function lsShop() {
+    const box = $('lsShop'),
+      lab = lsCfg().lab,
+      w = await lsOutQuery();
+    if (!lab || !w) return;
+    const cas = w.cas,
+      q = w.q,
+      run = (lsShop.run = (lsShop.run || 0) + 1);
+    box.innerHTML = '<div class="note">Asking LabSuit Shop…</div>';
+    let d = null,
+      err = '';
+    for (let k = 0; k < 6; k++) {
+      try {
+        d = await lsTool('search_commercial_products', { lab_id: lab.id, query: q });
+        break;
+      } catch (e) {
+        err = String((e && e.message) || e).replace(/\.+$/, '');
+        if (!(e.after > 0)) break;
+        await new Promise(r => setTimeout(r, Math.min(10, e.after) * 1000 + 300));
+      }
+    }
+    if (run !== lsShop.run) return;
+    if (!d) {
+      box.innerHTML = `<div class="note">LabSuit Shop could not be asked: ${lsEsc(err)}.</div>`;
+      return;
+    }
+    const ps = (d.products || []).filter(p => p && (!cas || !p.casNumber || lsCasKey(p.casNumber) === lsCasKey(cas)));
+    const money = m => (m && m.amount != null ? Number(m.amount).toLocaleString([], { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (m.currency || '') : '');
+    box.innerHTML =
+      `<div class="note" style="margin-top:6px"><b>LabSuit Shop, ${cas ? 'CAS ' : ''}${lsEsc(q)}:</b> ${ps.length ? ps.length + (ps.length > 1 ? ' products' : ' product') : 'nothing for sale'}${d.hasMore ? ' (more in LabSuit)' : ''}.</div>` +
+      ps
+        .slice(0, 20)
+        .map(p => {
+          const meta = [p.manufacturerName, p.purity, p.catalogNumber, p.shippingTime || (p.metaData && p.metaData.SHIPPING_TIME)].filter(Boolean).join(' · ');
+          const packs = (p.packagePrice || [])
+            .map(k => `<dt>${lsEsc(k.pack || k.packSize || '')}</dt><dd>${lsEsc(money(k.price))}</dd>`)
+            .join('');
+          return `<div class="lsitem lsshop"><div class="lsname">${lsEsc(p.name || '')}</div>${meta ? `<div class="lsmeta">${lsEsc(meta)}</div>` : ''}${packs ? `<dl class="lskv">${packs}</dl>` : ''}</div>`;
+        })
+        .join('');
+  }
+  /* every search first asks LabSuit what changed since the last update (when the copy is of this lab and the app is
+     connected); searches made while it runs wait for it */
+  let lsAutoP = null;
+  function lsAutoUpdate() {
+    /* an update already running (this one, or Update pressed) is waited for */
+    if (lsAutoP) return lsAutoP;
+    if (LS.updP) return LS.updP.catch(() => {});
+    const lab = lsCfg().lab,
+      cp = LS.copy;
+    if (LS.busy || !lab || !lsConnected() || !cp || (cp.src !== 'labsuit' && cp.src !== 'xlsx') || cp.lab !== lab.id)
+      return Promise.resolve();
+    return (lsAutoP = lsUpdate(false, true).finally(() => (lsAutoP = null)));
+  }
+  /* the results are shown only once LabSuit has said what changed: until then the list is empty and says so */
+  function lsWaitNote() {
+    $('lsResults').innerHTML = '';
+    $('lsShop').innerHTML = '';
+    $('lsCount').textContent = 'Asking LabSuit what changed since the last update…';
+  }
+  async function lsSearchFresh() {
+    if ($('lsQuery').value.trim()) {
+      const p = lsAutoUpdate();
+      if (LS.updP) lsWaitNote();
+      await p;
+    }
+    lsSearch();
+  }
+  function lsSearch() {
+    const cp = LS.copy,
+      q = $('lsQuery').value.trim();
+    if (!cp) return lsShowList([], '');
+    if (!q) {
+      $('lsResults').innerHTML = '';
+      lsLast = null;
+      $('lsCount').textContent = '';
+      $('lsShop').innerHTML = '';
+      return;
+    }
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean),
+      cas = /^\d{2,7}-\d\d-\d$/.test(q) ? lsCasKey(q) : '';
+    const found = cp.items
+      .filter(x => {
+        if (cas) return lsCasKey(x.cas) === cas;
+        const hay = (x.name + ' ' + x.cas + ' ' + x.ser + ' ' + x.cat + ' ' + x.f).toLowerCase();
+        return words.every(w => hay.includes(w));
+      })
+      .map(x => ({ x }));
+    lsShowList(found, 'name, CAS or serial number “' + q + '”', q, false, cas ? q.trim() : '');
+  }
+  /* the structure to look for: only what is selected (the whole of a large sheet would make a very large query) */
+  function lsQuerySmiles() {
+    if (!sel.size) return '';
+    let smi = '';
+    try {
+      smi = currentSmiles(true);
+    } catch (e) {}
+    return smi;
+  }
+  /* the CAS numbers of an InChIKey, from the dictionary of names (in the apps; nothing is sent anywhere) */
+  async function lsCasOf(key) {
+    if (!key) return [];
+    try {
+      if (!NREAD.dict && !(await namesEnsure(false))) return [];
+      const D = NREAD.dict,
+        i = D && D.key.get(key);
+      return i != null ? String(D.casOf[i] || '').split('|').filter(Boolean) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  /* the structure selected on the sheet looked for: sub false, the items with this structure (its InChIKey, its ID
+     code, or its CAS number, which most items have even without a SMILES), then those with other stereo or isotopes;
+     sub true, the items that contain it (itself first) */
+  async function lsFindSelected(sub) {
+    if (!LS.copy) return toast('No copy of the inventory yet: Connect and Update, or Import Excel…', true);
+    const smi = lsQuerySmiles();
+    if (!smi) return toast('Select the structure to look for first', true);
+    const p = lsAutoUpdate();
+    if (LS.updP) lsWaitNote();
+    await p;
+    const cp = LS.copy;
+    let O, qm;
+    try {
+      O = oclLoad();
+      qm = O.Molecule.fromSmiles(smi);
+    } catch (e) {
+      return toast('This structure cannot be searched: ' + ((e && e.message) || e), true);
+    }
+    $('lsCount').textContent = 'Searching…';
+    let key = '';
+    try {
+      const r = await inchiOf();
+      if (r && r.ok) key = String(r.key || '').toUpperCase();
+    } catch (e) {}
+    const cas = new Set((await lsCasOf(key)).map(lsCasKey)),
+      idc = qm.getIDCode(),
+      k1 = key.slice(0, 14),
+      found = [],
+      hit = new Set();
+    const fq = O.Molecule.fromIDCode(idc);
+    fq.stripStereoInformation();
+    const flat = fq.getIDCode();
+    for (const x of cp.items) {
+      let r = -1,
+        tag = '';
+      if ((key && x.key === key) || (x.idc && x.idc === idc)) r = 0;
+      else if (cas.size && x.cas && cas.has(lsCasKey(x.cas)) && !(x.key && k1 && x.key.slice(0, 14) !== k1)) {
+        r = 0;
+        tag = x.smi || x.key ? '' : 'by its CAS number';
+      } else if ((k1 && x.key && x.key.slice(0, 14) === k1) || (x.flat && x.flat === flat)) {
+        r = 1;
+        tag = 'other stereo or isotopes';
+      }
+      if (r >= 0) {
+        if (sub && r === 0 && !tag) tag = 'the same structure';
+        found.push({ x, r, tag });
+        hit.add(x.id);
+      }
+    }
+    if (!sub) {
+      found.sort((a, b) => a.r - b.r);
+      const casList = [...cas].map(c => c.replace(/^(\d+)(\d\d)(\d)$/, '$1-$2-$3'));
+      return lsShowList(found, 'the same structure' + (casList.length ? ', CAS ' + casList.join(', ') : ''), undefined, false, casList[0] || '');
+    }
+    /* the items that contain it: itself first (same structure, other stereo), then the others. What is drawn is kept: an
+       atom drawn with its H (an NH2 with both H drawn, a CH3 with its three) and the atoms of a group written as a label
+       (CH3, NH2, OMe, Ph) take nothing more; an atom of the skeleton drawn without H takes anything. So aniline drawn with
+       the H of its NH2 finds the anilines, not nitrobenzene or acetanilide */
+    let qs = qm,
+      closed = 0;
+    try {
+      const own = new Set(mol.atoms.map(a => a.id)),
+        lab = new Set(mol.atoms.filter(a => a.label).map(a => a.id)),
+        m = expandedCopy(),
+        adj = new Map(m.atoms.map(a => [a.id, []]));
+      for (const bd of m.bonds)
+        if (adj.has(bd.a) && adj.has(bd.b)) {
+          adj.get(bd.a).push(bd.b);
+          adj.get(bd.b).push(bd.a);
+        }
+      /* the selected structures, with their labels written out */
+      const ids = new Set(),
+        st = [...sel].filter(id => adj.has(id));
+      st.forEach(id => ids.add(id));
+      while (st.length) for (const k of adj.get(st.pop())) if (!ids.has(k)) ids.add(k), st.push(k);
+      const at = m.atoms.filter(x => ids.has(x.id) && !x.multi),
+        byId = new Map(at.map(x => [x.id, x])),
+        shut = new Set();
+      for (const x of at) {
+        if (x.el === 'H') {
+          for (const k of adj.get(x.id)) if (byId.has(k) && byId.get(k).el !== 'H') shut.add(k);
+        } else if (lab.has(x.id) || !own.has(x.id)) shut.add(x.id);
+      }
+      if (shut.size) {
+        const q2 = O.Molecule.fromMolfile(molBlock(at, fragBonds(m, at)));
+        q2.setFragment(true);
+        at.forEach((x, i) => {
+          if (shut.has(x.id) && i < q2.getAllAtoms()) q2.setAtomQueryFeature(i, O.Molecule.cAtomQFNoMoreNeighbours, true);
+        });
+        q2.removeExplicitHydrogens();
+        qs = q2;
+        closed = shut.size;
+      }
+    } catch (e) {
+      qs = qm;
+      closed = 0;
+    }
+    const ss = new O.SSSearcherWithIndex();
+    qs.setFragment(true);
+    const qi = ss.createIndex(qs),
+      n = qi.length;
+    ss.setFragment(qs, qi);
+    let k = 0;
+    for (const x of cp.items) {
+      if (!x.ix || hit.has(x.id)) continue;
+      const mi = O.SSSearcherWithIndex.getIndexFromHexString(x.ix);
+      let ok = true;
+      for (let i = 0; i < n; i++)
+        if ((qi[i] & mi[i]) !== qi[i]) {
+          ok = false;
+          break;
+        }
+      if (!ok) continue;
+      try {
+        ss.setMolecule(O.Molecule.fromIDCode(x.idc), mi);
+        if (ss.isFragmentInMolecule()) found.push({ x, r: 2 });
+      } catch (e) {}
+      if (++k % 200 === 0) await new Promise(r => setTimeout(r, 0));
+    }
+    found.sort((a, b) => a.r - b.r);
+    lsShowList(found, 'the substructure' + (closed ? '; nothing more on the atoms drawn with their H or written as a label' : ''));
+  }
+
+  if (window.rdNative && !(window.__rdWin && window.__rdWin.embed)) {
+    document.querySelector('.tab[data-tab="labsuit"]').hidden = false;
+    $('lsConnect').onclick = lsConnect;
+    $('lsUpdate').onclick = () => lsUpdate(false);
+    $('lsFull').onclick = () => lsUpdate(true);
+    $('lsStop').onclick = lsStopNow;
+    $('lsDisconnect').onclick = lsDisconnect;
+    const lsFileIn = document.createElement('input');
+    lsFileIn.type = 'file';
+    lsFileIn.accept = '.xlsx';
+    lsFileIn.onchange = () => {
+      const f = lsFileIn.files && lsFileIn.files[0];
+      lsFileIn.value = '';
+      if (f) lsImportXlsx(f);
+    };
+    $('lsXlsx').onclick = () => lsFileIn.click();
+    $('lsLab').onchange = () => {
+      const o = $('lsLab').selectedOptions[0];
+      if (o) lsSetCfg({ lab: { id: o.value, name: o.textContent } });
+      lsUI();
+      lsSearch();
+    };
+    let lsT = 0;
+    $('lsQuery').addEventListener('input', () => {
+      clearTimeout(lsT);
+      lsT = setTimeout(lsSearchFresh, 200);
+    });
+    $('lsShopBtn').onclick = lsShop;
+    $('lsAround').onclick = lsAroundMe;
+    $('lsSame').onclick = () => lsFindSelected(false);
+    $('lsSub').onclick = () => lsFindSelected(true);
+    $('lsInStock').onchange = () => lsLast && lsShowList(lsLast.found, lsLast.what, lsLast.q, true);
+    $('lsResults').addEventListener('click', e => {
+      const b = e.target.closest('[data-lsdraw]');
+      if (!b || !LS.copy) return;
+      const x = LS.copy.items.find(i => i.id === b.dataset.lsdraw);
+      if (x && x.smi) pasteSmiles(x.smi);
+    });
+  }
   const PT = [
     'H,,,,,,,,,,,,,,,,,He',
     'Li,Be,,,,,,,,,,,B,C,N,O,F,Ne',
@@ -41571,11 +43201,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   function octetNamerLoad() {
     if (octetNamer) return octetNamer;
     const src = document.getElementById('octetNamerLib');
-    if (!src) throw new Error('the Octet Draw namer is not in this copy');
+    if (!src) throw new Error('the namer is not in this copy');
     const sc = document.createElement('script');
     sc.textContent = src.textContent;
     document.head.appendChild(sc);
-    if (!window.OctetNamer) throw new Error('the Octet Draw namer did not start');
+    if (!window.OctetNamer) throw new Error('the namer did not start');
     return (octetNamer = window.OctetNamer);
   }
   function octetGraph(smi) {
@@ -63874,7 +65504,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     '<div class="pop filepop" data-v3sub hidden style="position:absolute;left:100%;top:-6px;min-width:170px;margin-left:2px">' +
     '<button data-v3p="formula">Molecular formula</button><button data-v3p="exact">Exact mass</button><button data-v3p="name">Name</button><button data-v3p="cas">CAS number</button></div></div>' +
     '<button data-v3ins data-v3spec title="The predicted spectrum of the nucleus chosen in the NMR panel (¹H unless another is chosen), large, under the structure">Predicted spectrum (large)</button>' +
-    '<span class="ttl" data-v3bondttl>Bond</span><button data-v3eta data-v3etab title="The selected metal (or any one atom or label bonded to none of the others) bonded to the centre of the other selected atoms: an η2 alkene or alkyne, an η3 allyl, an η5 Cp, an η6 arene">η bond: the metal to the centre of the others</button><button data-v3al title="An η3 allyl drawn with an arc inside its zigzag, or with its two bonds dashed on the inside (delocalized)">η3 allyl: dashed bonds</button><button data-v3hf title="Where the bond from the metal to the centre of a ring crosses the lines of the ring: the bond on top (those lines cut), or under them (the bond cut), as for a ring seen from below">η bond: behind the ring</button>';
+    '<span class="ttl" data-v3bondttl>Bond</span><button data-v3eta data-v3etab title="The selected metal (or any one atom or label bonded to none of the others) bonded to the centre of the other selected atoms: an η2 alkene or alkyne, an η3 allyl, an η5 Cp, an η6 arene">η bond: the metal to the centre of the others</button><button data-v3al title="An η3 allyl drawn with an arc inside its zigzag, or with its two bonds dashed on the inside (delocalized)">η3 allyl: dashed bonds</button><button data-v3hf title="Where the bond from the metal to the centre of a ring crosses the lines of the ring: the bond on top (those lines cut), or under them (the bond cut), as for a ring seen from below">η bond: behind the ring</button>' +
+    '<span class="ttl" data-v3flipttl>Label</span><button data-v3flip title="The H drawn on the other side of the atom (HO ⇄ OH)">Turn round</button>';
   document.body.appendChild(v3Pop);
   /* the selection for an η bond: one metal and two or more other atoms (the ligand's atoms that bind to it) */
   const NONMETAL = new Set(['H', 'He', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Si', 'P', 'S', 'Cl', 'Ar', 'As', 'Se', 'Br', 'Kr', 'Te', 'I', 'Xe', 'At', 'Rn']);
@@ -64120,6 +65751,18 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     return true;
   }
   v3Pop.addEventListener('click', e => {
+    /* an atom shown with its H (OH, NH2) right-clicked: turned round (HO ⇄ OH) */
+    if (e.target.closest('[data-v3flip]')) {
+      const a = v3Target;
+      v3Target = null;
+      v3Pop.hidden = true;
+      if (a && hFlippable(a)) {
+        snap();
+        mirrorLabel(a);
+        commit();
+      }
+      return;
+    }
     if (e.target.closest('[data-v3etab]')) {
       v3Target = null;
       v3Pop.hidden = true;
@@ -64250,6 +65893,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (hf) el.textContent = hapBehindNow(hf) ? 'η bond: in front of the ring' : 'η bond: behind the ring';
     });
     v3Pop.querySelectorAll('[data-v3bondttl]').forEach(el => (el.hidden = !(a && etaPick()) && !al && !hf));
+    /* an atom shown with its H (OH, NH2): Turn round, named with the two sides */
+    {
+      const fl = !!(a && !a.label && hFlippable(a));
+      v3Pop.querySelectorAll('[data-v3flip], [data-v3flipttl]').forEach(el => (el.hidden = !fl));
+      if (fl) {
+        let n = 1;
+        try {
+          n = implicitH(a);
+        } catch (er) {}
+        const hs = 'H' + (n > 1 ? n : ''),
+          left = hSide(a, neighbors(a)) === 'l',
+          now = left ? hs + a.el : a.el + hs,
+          other = left ? a.el + hs : hs + a.el;
+        v3Pop.querySelector('[data-v3flip]').textContent = 'Turn round (' + now + ' ⇄ ' + other + ')';
+      }
+    }
     v3Pop.querySelector('[data-v3sub]').hidden = true;
     const cur = a && a.v3 && v3Valid(fragmentOf(a)) ? a.v3 : a ? '' : null;
     v3Pop
@@ -64299,7 +65958,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (e.defaultPrevented || lastPtrType === 'touch' || lastPtrType === 'pen' || tool === 'erase') return;
     const h = hitAt(pt(e)),
       a = h && h.atom;
-    if (!a || !a.label || a.label.length < 2 || !neighbors(a).length) return;
+    if (!a || !neighbors(a).length) return;
+    if (!a.label || a.label.length < 2) return;
     e.preventDefault();
     labAt = a;
     const B = (k, t, on) =>
@@ -69588,46 +71248,60 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     out.push(row);
     return out;
   }
-  /* the first sheet of an Excel file (.xlsx): its cells as text, numbers as Excel shows them unformatted */
-  async function eneXlsx(u) {
+  /* every sheet of an Excel file (.xlsx), in the workbook's order: its name and its cells as text (numbers as Excel keeps
+     them, unformatted) */
+  async function xlsxSheets(u) {
     const z = await unzipAll(u),
       td = new TextDecoder(),
       get = n => (z.get(n) ? td.decode(z.get(n)) : ''),
       unx = s => s.replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
     const ss = [...get('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => unx([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(t => t[1]).join('')));
-    let sheet = 'xl/worksheets/sheet1.xml';
-    {
-      const wb = get('xl/workbook.xml'),
-        rel = get('xl/_rels/workbook.xml.rels'),
-        rid = /<sheet\b[^>]*r:id="([^"]+)"/.exec(wb);
-      if (rid) {
-        const t = new RegExp('<Relationship\\b[^>]*Id="' + rid[1] + '"[^>]*Target="([^"]+)"').exec(rel) || new RegExp('<Relationship\\b[^>]*Target="([^"]+)"[^>]*Id="' + rid[1] + '"').exec(rel);
-        if (t) sheet = t[1].startsWith('/') ? t[1].slice(1) : 'xl/' + t[1].replace(/^\.\//, '');
+    const wb = get('xl/workbook.xml'),
+      rel = get('xl/_rels/workbook.xml.rels'),
+      out = [];
+    for (const sh of wb.matchAll(/<sheet\b[^>]*>/g)) {
+      const rid = /\br:id="([^"]+)"/.exec(sh[0]),
+        nm = /\bname="([^"]*)"/.exec(sh[0]);
+      if (!rid) continue;
+      const t =
+        new RegExp('<Relationship\\b[^>]*Id="' + rid[1] + '"[^>]*Target="([^"]+)"').exec(rel) ||
+        new RegExp('<Relationship\\b[^>]*Target="([^"]+)"[^>]*Id="' + rid[1] + '"').exec(rel);
+      if (t) out.push({ name: nm ? unx(nm[1]) : '', path: t[1].startsWith('/') ? t[1].slice(1) : 'xl/' + t[1].replace(/^\.\//, '') });
+    }
+    if (!out.length && get('xl/worksheets/sheet1.xml')) out.push({ name: '', path: 'xl/worksheets/sheet1.xml' });
+    for (const o of out) {
+      const x = get(o.path),
+        grid = [];
+      o.grid = grid;
+      if (!x) continue;
+      const colN = r => [...r].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      for (const c of x.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const at = c[1],
+          ref = /\br="([A-Z]+)(\d+)"/.exec(at);
+        if (!ref) continue;
+        const t = (/\bt="([^"]+)"/.exec(at) || [])[1],
+          body = c[2] || '',
+          v = (/<v>([\s\S]*?)<\/v>/.exec(body) || [])[1];
+        let val = '';
+        if (t === 's') val = ss[+v] || '';
+        else if (t === 'inlineStr') val = unx([...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(m => m[1]).join(''));
+        else if (v != null) {
+          val = unx(v);
+          if (t !== 'str' && t !== 'e' && t !== 'b' && isFinite(+val)) val = String(+(+val).toPrecision(12));
+        }
+        const R = +ref[2] - 1,
+          C = colN(ref[1]);
+        while (grid.length <= R) grid.push([]);
+        grid[R][C] = val;
       }
     }
-    const x = get(sheet);
-    if (!x) throw new Error('no sheet found in this Excel file');
-    const grid = [];
-    const colN = r => [...r].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
-    for (const c of x.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-      const at = c[1],
-        ref = /\br="([A-Z]+)(\d+)"/.exec(at);
-      if (!ref) continue;
-      const t = (/\bt="([^"]+)"/.exec(at) || [])[1],
-        body = c[2] || '',
-        v = (/<v>([\s\S]*?)<\/v>/.exec(body) || [])[1];
-      let val = '';
-      if (t === 's') val = ss[+v] || '';
-      else if (t === 'inlineStr') val = unx([...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(m => m[1]).join(''));
-      else if (v != null) {
-        val = unx(v);
-        if (t !== 'str' && t !== 'e' && t !== 'b' && isFinite(+val)) val = String(+(+val).toPrecision(12));
-      }
-      const R = +ref[2] - 1,
-        C = colN(ref[1]);
-      while (grid.length <= R) grid.push([]);
-      grid[R][C] = val;
-    }
+    return out.filter(o => o.grid.length);
+  }
+  /* the first sheet of an Excel file (.xlsx): its cells as text, numbers as Excel shows them unformatted */
+  async function eneXlsx(u) {
+    const sh = (await xlsxSheets(u))[0];
+    if (!sh) throw new Error('no sheet found in this Excel file');
+    const grid = sh.grid;
     const w = Math.max(0, ...grid.map(r => r.length)),
       G = grid.map(r => [...Array(w).keys()].map(i => (r[i] == null ? '' : String(r[i])))).filter(r => r.some(v => v !== ''));
     /* Excel keeps the number, not how it was shown: each column of numbers with as many decimals as its longest (29 → 29.0
@@ -70181,6 +71855,83 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         }
         nt.push(c);
       }
+    /* the copies are tied to each other, as a pasted copy is: a text over the copied arrow sits on the copy of that
+       arrow (not on the original's), an arrow from a copied text starts at its copy; a tie to something not copied goes */
+    {
+      const am = new Map(),
+        tm = new Map();
+      let k = 0;
+      for (const r of mol.arrows) if (selArr.has(r.id)) am.set(r.id, nr[k++].id);
+      k = 0;
+      for (const t of mol.texts) if (selTxt.has(t.id) || cnumWith(t, sel)) tm.set(t.id, nt[k++].id);
+      const m2 = id => map.get(id);
+      for (const o of nt) {
+        for (const key of ['cornerOf', 'delocOf', 'sruOf'])
+          if (o[key] != null) {
+            if (am.has(o[key])) o[key] = am.get(o[key]);
+            else delete o[key];
+          }
+        for (const key of ['onArr', 'orb'])
+          if (o[key]) {
+            if (am.has(o[key].id)) o[key].id = am.get(o[key].id);
+            else delete o[key];
+          }
+        if (o.ana) {
+          const ids = o.ana.atoms.map(m2).filter(x => x != null);
+          if (ids.length) o.ana.atoms = ids;
+          else delete o.ana;
+        }
+      }
+      for (const o of nr) {
+        if (o.gl) {
+          o.gl = o.gl.filter(g => tm.has(g.t)).map(g => ({ ...g, t: tm.get(g.t) }));
+          if (!o.gl.length) {
+            delete o.gl;
+            delete o.ga;
+          }
+        }
+        for (const key of ['fromTxt', 'toTxt'])
+          if (o[key]) {
+            if (tm.has(o[key].id)) o[key].id = tm.get(o[key].id);
+            else delete o[key];
+          }
+        if (o.kind === 'tbl' && o.step != null) {
+          if (am.has(o.step)) o.step = am.get(o.step);
+          else delete o.step;
+        }
+        if (o.teth) {
+          const t2 = o.teth;
+          delete t2.at;
+          if (t2.deloc) {
+            const ids = t2.deloc.ids.map(m2);
+            if (ids.every(x => x != null)) {
+              t2.deloc.ids = ids;
+              if (t2.deloc.rest) t2.deloc.rest = t2.deloc.rest.map(m2).filter(x => x != null);
+            } else delete o.teth;
+          }
+          if (o.teth && t2.a != null) {
+            if (m2(t2.a) != null && m2(t2.b) != null) {
+              t2.a = m2(t2.a);
+              t2.b = m2(t2.b);
+            } else delete o.teth;
+          }
+        }
+        if (o.sru) {
+          const S2 = o.sru,
+            ids = S2.ids.map(m2);
+          if (ids.every(x => x != null) && [S2.head, S2.tail, S2.xin, S2.yout].every(x => m2(x) != null))
+            o.sru = { ...S2, ids, head: m2(S2.head), tail: m2(S2.tail), xin: m2(S2.xin), yout: m2(S2.yout) };
+          else delete o.sru;
+        }
+        if (o.mem) {
+          const atoms = (o.mem.atoms || []).map(m2).filter(x => x != null),
+            texts = (o.mem.texts || []).map(i => tm.get(i)).filter(x => x != null);
+          if (atoms.length || texts.length) o.mem = { atoms, texts };
+          else delete o.mem;
+        }
+        delete o.auto;
+      }
+    }
     const gmap = new Map();
     for (const o of [...na, ...nr, ...nt])
       if (o.gid != null) {
@@ -88678,7 +90429,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   commit();
 })();
 </script>
-<script type="text/plain" id="octetNamerLib">/* Octet Draw (https://github.com/SamChemMan/Octet-Draw), Apache License 2.0, (c) 2026 Sam Ellis: its structure-to-name
+<script type="text/plain" id="octetNamerLib">/* Octet Draw, Apache License 2.0, (c) 2026 Sam Ellis: its structure-to-name
    module, the files below with their types and comments taken out, otherwise unchanged. Modules: namer.ts, fusion.ts, vonbaeyer.ts, metals.ts, namer-maingroup.ts, namer-multiplicative.ts, namer-hetero.ts, complexes.ts, naming.ts, render.ts, labels.ts, query.ts, rings.ts, richtext.ts, common.ts, cip.ts, mass.ts, isotopes.ts, axial.ts */
 (function () {
   var defs = {}, cache = {};
@@ -102139,7 +103890,7 @@ fi{qR@FJchuoC@DYHiEDTheYihdmagIM{UUULsT@EPQDqNPJ@@	2676	C,67,53;C,67,-30;N,149,-
 eiSTJH@AIaeh^QPICHhdlhhhdheDdhXcmEDlmJFEKNcbVX@JZj`j`Zb`hHXPPjct@@	39548	C,304,-95;C,204,-95;C,354,-182;C,354,-355;C,304,-268;C,454,-182;C,504,-268;C,154,-182;C,54,-355;C,4,-268;C,54,-182;C,204,-268;C,154,-355;C,454,-355;F,504,-442;N,335,0;C,422,50;C,508,0;C,681,0;C,855,0;O,1028,0;C,941,50;O,941,150;C,768,50;O,768,150;C,595,50;O,595,150;C,173,0;N,0,0;C,-87,50;C,-173,0;C,-260,50;C,-260,150;C,-173,200;C,-87,150;C,87,50;O,87,150;C,254,59;C,168,209;C,254,159;C,341,209	38,16,1;38,28,2;16,1,1;1,2,2;2,28,1;1,3,1;2,8,1;5,3,2;3,6,1;4,5,1;4,14,2;6,7,2;7,14,1;11,8,2;8,12,1;9,10,2;9,13,1;10,11,1;12,13,2;14,15,1;16,17,1;17,18,1;18,26,1;26,19,1;19,24,1;24,20,1;20,22,1;22,21,1;22,23,2;24,25,1,1;26,27,1,1;28,36,1;36,29,1;29,30,1;35,30,2;31,30,1;31,32,2;32,33,1;33,34,2;34,35,1;36,37,2;38,40,1;40,39,1;40,41,1	
 ehRVBH@LKHdmchDLi`@cIICEDdeieEdeDdh]eKCOJnmcej`hJIjiffjb`@@	9139	C,1430,-1056;C,1501,-1014;C,1430,-1139;C,1358,-1015;N,1572,-1055;N,1501,-932;C,1358,-1180;O,1501,-1179;C,1287,-1056;C,1644,-1014;C,1572,-890;C,1287,-1138;C,1572,-1138;S,1216,-1014;C,1648,-932;C,1723,-1040;C,1642,-1179;N,1145,-1055;O,1274,-956;O,1157,-956;N,1722,-906;N,1771,-973;C,1748,-1118;C,1145,-1138;C,1073,-1014;C,1748,-827;C,1828,-1134;C,1073,-1179;C,1002,-1055;C,1853,-1213;N,1002,-1138;C,931,-1179;O,1572,-809	1,2,1;1,3,1;1,4,2;2,5,2;2,6,1;3,7,2;3,8,1;4,9,1;5,10,1;6,11,1;7,12,1;8,13,1;9,14,1;10,15,2;10,16,1;13,17,1;14,18,1;14,19,2;14,20,2;15,21,1;16,22,2;16,23,1;18,24,1;18,25,1;21,26,1;23,27,1;24,28,1;25,29,1;27,30,1;28,31,1;31,32,1;9,12,2;11,15,1;21,22,1;29,31,1;11,33,2
 </script>
-<script type="text/plain" id="octetCondensedLib">/* Octet Draw (https://github.com/SamChemMan/Octet-Draw), Apache License 2.0, (c) 2026 Sam Ellis: its condensed formula reader
+<script type="text/plain" id="octetCondensedLib">/* Octet Draw, Apache License 2.0, (c) 2026 Sam Ellis: its condensed formula reader
    module, the files below with their types and comments taken out, otherwise unchanged. Modules: condensed.ts, labels.ts */
 (function () {
   var defs = {}, cache = {};

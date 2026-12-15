@@ -1,4 +1,4 @@
-/* Octet Draw (https://github.com/SamChemMan/Octet-Draw), Apache License 2.0, (c) 2026 Sam Ellis: its structure-to-name
+/* Octet Draw, Apache License 2.0, (c) 2026 Sam Ellis: its structure-to-name
    module, the files below with their types and comments taken out, otherwise unchanged. Modules: namer.ts, fusion.ts, vonbaeyer.ts, metals.ts, namer-maingroup.ts, namer-multiplicative.ts, namer-hetero.ts, complexes.ts, naming.ts, render.ts, labels.ts, query.ts, rings.ts, richtext.ts, common.ts, cip.ts, mass.ts, isotopes.ts, axial.ts */
 (function () {
   var defs = {}, cache = {};
