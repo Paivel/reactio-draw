@@ -69,7 +69,8 @@ Works with pdfLaTeX, XeLaTeX, LuaLaTeX and Overleaf.
 
 The LabSuit tab of the apps (Windows, Mac and Linux) finds what your lab has, and where, without leaving Reactio Draw:
 in [LabSuit](https://www.labsuit.com/), or in an Excel file of your own with the columns of LabSuit's export (NAME, and
-SERIAL_NUMBER or CAS_NUMBER; SMILES for the search by structure; LOCATION and the others as you need).
+SERIAL_NUMBER or CAS_NUMBER; SMILES for the search by structure; LOCATION and the others as you need; see
+[the example file](docs/Reactio-Draw-inventory-template.xlsx), with azulene and toluene).
 
 - **Connect** signs in on LabSuit's own page in your browser; no key to copy. **Update** copies the inventory to your
   computer, the whole of it the first time and then only what changed since the last update; every search asks for
