@@ -15274,8 +15274,10 @@ function kdOf(st) {
    (marks nest); new lines. plainText drops the marks, richRuns splits a line into runs with their styles */
   /* \c[#e8251f]{…} (or \c{#e8251f}{…}) colours the characters */
   const normC = s => String(s).replace(/\\c\{(#?[0-9A-Za-z]+)\}\{/g, '\\c[$1]{');
-  const RICH_RE = /(?:[_^]|\\[biu]|\\f\[[^\]{}]*\]|\\c\[[^\]{}]*\])\{([^{}]*)\}/g,
-    hasRich = s => /(?:[_^]|\\[biu]|\\f\[[^\]{}]*\]|\\c[\[{][^\]{}]*[\]}])\{/.test(String(s));
+  /* \s[1.5]{…} some characters at 1.5 times the text's size */
+  /* \a[center]{…} a line aligned on its own (left, center, right, justify), the other lines as the text */
+  const RICH_RE = /(?:[_^]|\\[biu]|\\f\[[^\]{}]*\]|\\c\[[^\]{}]*\]|\\s\[[0-9.]+\]|\\a\[[a-z]+\])\{([^{}]*)\}/g,
+    hasRich = s => /(?:[_^]|\\[biu]|\\f\[[^\]{}]*\]|\\c[\[{][^\]{}]*[\]}]|\\s\[[0-9.]+\]|\\a\[[a-z]+\])\{/.test(String(s));
   const plainText = s => {
     let x = normC(s),
       y;
@@ -15297,7 +15299,7 @@ function kdOf(st) {
         }
       };
       while (i < str.length) {
-        const m = /^(?:([_^])|\\([biu])|\\f\[([^\]{}]*)\]|\\c\[([^\]{}]*)\])\{/.exec(str.slice(i, i + 80));
+        const m = /^(?:([_^])|\\([biu])|\\f\[([^\]{}]*)\]|\\c\[([^\]{}]*)\]|\\s\[([0-9.]+)\]|\\a\[([a-z]+)\])\{/.exec(str.slice(i, i + 80));
         if (m) {
           let j = i + m[0].length,
             d = 1;
@@ -15313,7 +15315,12 @@ function kdOf(st) {
             else if (m[1] === '^') ns.sup = 1;
             else if (m[2]) ns[m[2]] = 1;
             else if (m[4] != null) ns.c = m[4];
-            else ns.f = m[3];
+            else if (m[6] != null) ns.al = m[6];
+            else if (m[5] != null) {
+              const z = (st.z || 1) * Math.min(8, Math.max(0.1, +m[5] || 1));
+              if (Math.abs(z - 1) > 0.001) ns.z = z;
+              else delete ns.z;
+            } else ns.f = m[3];
             go(str.slice(i + m[0].length, j - 1), ns);
             i = j;
             continue;
@@ -15460,7 +15467,7 @@ function kdOf(st) {
      them again on the next */
   const TWRAP = new Map();
   function wrapPara(t, para, ww) {
-    const opRx = /^(?:[_^]|\\[biu]|\\f\[[^\]{}]*\]|\\c\[[^\]{}]*\])\{/;
+    const opRx = /^(?:[_^]|\\[biu]|\\f\[[^\]{}]*\]|\\c\[[^\]{}]*\]|\\s\[[0-9.]+\]|\\a\[[a-z]+\])\{/;
     const st = [],
       brk = [];
     for (let i = 0; i < para.length; ) {
@@ -15534,8 +15541,32 @@ function kdOf(st) {
     }
     return L;
   };
+  /* a line's own alignment (\a[…]{…} around it), else the text's */
+  const AL_OK = { left: 1, center: 1, right: 1, justify: 1 };
+  const lineAl = (t, l) => {
+    const m = /^\\a\[([a-z]+)\]\{/.exec(l || '');
+    return (m && AL_OK[m[1]] && m[1]) || t.align || 'left';
+  };
   const tLH = t => tSize(t) * 1.25,
-    tExtra = t => (tLines(t).length - 1) * tLH(t);
+    /* the largest size in a line (characters made larger or smaller: \s[k]{…}), 1 for a line at the text's size */
+    lineZ = l => {
+      if (!/\\s\[/.test(l)) return 1;
+      let z = 0;
+      for (const r of richRuns(l)) if (/\S/.test(r.s)) z = Math.max(z, r.z || 1);
+      return z || 1;
+    },
+    /* from one baseline to the next: the lower part of the line above (0.3 of its size) and the upper part of this one (0.95) */
+    tLineDy = (t, L, i) => {
+      const z0 = lineZ(L[i - 1]),
+        z1 = lineZ(L[i]);
+      return z0 === 1 && z1 === 1 ? tLH(t) : tSize(t) * (0.3 * z0 + 0.95 * z1);
+    },
+    tExtra = t => {
+      const L = tLines(t);
+      let h = 0;
+      for (let i = 1; i < L.length; i++) h += tLineDy(t, L, i);
+      return h;
+    };
   /* a text line's real width in its own font (measured, not guessed from the number of characters), so centres and edges are where the ink is:
    bold, italic, a font of its own per character run, sub- and superscripts and the small digits of a formula at their size */
   const TWX = document.createElement('canvas').getContext('2d'),
@@ -15565,8 +15596,8 @@ function kdOf(st) {
       wt = t.bold ? 700 : STYo(t).weight === 400 ? 400 : 500;
     let w = 0;
     for (const r of richRuns(l)) {
-      const f = z =>
-        `${t.italic || r.i ? 'italic ' : ''}${r.b ? 700 : wt} ${z}px ${r.f ? fontStack(r.f) : fam}`;
+      const k = r.z || 1,
+        f = z => `${t.italic || r.i ? 'italic ' : ''}${r.b ? 700 : wt} ${z * k}px ${r.f ? fontStack(r.f) : fam}`;
       if (r.sub || r.sup) {
         w += measureW(f(fs * 0.7), r.s);
         continue;
@@ -16980,12 +17011,13 @@ function kdOf(st) {
       u = +(fz * 0.42).toFixed(2);
     let out = '';
     for (const r of richRuns(line)) {
-      const a = runAttr(r);
+      const k = r.z || 1,
+        a = runAttr(r) + (k !== 1 ? ` font-size="${(fz * k * (r.sub || r.sup ? 0.7 : 1)).toFixed(2)}"` : '');
       if (r.sub || r.sup) {
-        const dy = r.sub ? d : -u;
-        out += `<tspan dy="${dy}" font-size="70%"${a}>${esc(r.s)}</tspan><tspan dy="${-dy}">\u200B</tspan>`;
+        const dy = +((r.sub ? d : -u) * k).toFixed(2);
+        out += `<tspan dy="${dy}"${k !== 1 ? '' : ' font-size="70%"'}${a}>${esc(r.s)}</tspan><tspan dy="${-dy}">\u200B</tspan>`;
       } else {
-        const body = t.fs ? subTs(esc(r.s), fz) : esc(r.s);
+        const body = t.fs ? subTs(esc(r.s), fz * k) : esc(r.s);
         out += a ? `<tspan${a}>${body}</tspan>` : body;
       }
     }
@@ -16994,10 +17026,10 @@ function kdOf(st) {
   function textHTML(t) {
     const L = tLines(t);
     if (L.length > 1 || hasRich(t.text) || t.align) {
-      const W = textW(t),
-        al = t.align || 'left';
+      const W = textW(t);
       return L.map((l, i) => {
-        const lw = lineW(t, l),
+        const al = lineAl(t, l),
+          lw = lineW(t, l),
           x = al === 'center' ? t.x + (W - lw) / 2 : al === 'right' ? t.x + W - lw : t.x;
         const just =
           al === 'justify' && i < L.length - 1 && lw > 0
@@ -17007,7 +17039,7 @@ function kdOf(st) {
            (the raised letter's own step would take its place) */
         const body = richLine(t, l),
           lead = i && /^<tspan dy=/.test(body) ? '\u200b' : '';
-        return `<tspan x="${x.toFixed(2)}" dy="${i ? tLH(t).toFixed(2) : 0}"${just}>${lead}${body}</tspan>`;
+        return `<tspan x="${x.toFixed(2)}" dy="${i ? tLineDy(t, L, i).toFixed(2) : 0}"${just}>${lead}${body}</tspan>`;
       }).join('');
     }
     if (!t.fs) return esc(t.text);
@@ -24902,7 +24934,8 @@ function kdOf(st) {
   /* the text editor can be resized by hand: its right edge sets the width and the lines wrap to it (the text keeps that
      width on the sheet); its bottom edge sets the height and the width follows, as narrow as lets the text fit in it */
   const OVL_PAD = 15; // padding 6 + 6 and border 1.5 + 1.5 of the box (border-box)
-  let ovlK = 0,
+  let ovlBase = 0,
+    ovlK = 0,
     ovlWW = null,
     ovlLastWW = null,
     ovlRz = null;
@@ -24984,9 +25017,10 @@ function kdOf(st) {
     const r = svg.getBoundingClientRect(),
       cr = $('cv').getBoundingClientRect();
     /* a text is edited at its own size, font and place on the sheet (x, y: the start of its first baseline); labels and cells as before */
-    for (const k of ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'lineHeight', 'maxWidth', 'minWidth', 'width']) ovl.style[k] = '';
+    for (const k of ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'lineHeight', 'maxWidth', 'minWidth', 'width', 'textAlign']) ovl.style[k] = '';
     ovlK = 0;
     ovlWW = null;
+    ovlBase = look ? look.size : 0;
     if (look) {
       const k = r.width / view.w,
         px = Math.max(9, look.size * k);
@@ -24995,6 +25029,9 @@ function kdOf(st) {
       ovl.style.fontWeight = look.bold ? '700' : String(look.weight || 500);
       ovl.style.fontStyle = look.italic ? 'italic' : 'normal';
       ovl.style.lineHeight = '1.2';
+      /* its lines aligned in the box as they are on the sheet (centred, right, justified) */
+      if (look.align && look.align !== 'left') ovl.style.textAlign = look.align;
+      document.querySelectorAll('[data-align]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.align === (look.align || 'left'))));
       /* as wide as the text on the sheet (a text with a width of its own wraps there too), so its lines break where they do on the sheet */
       const w = (look.ww || look.w || 0) * k + 16;
       ovl.style.maxWidth = Math.max(520, w + 24) + 'px';
@@ -25035,6 +25072,19 @@ function kdOf(st) {
   /* the editor is rich: what it shows is the text with its styles, and it reads and writes the marks (\b{…}, \i{…}, \u{…}, \f[Font]{…}, _{…}, ^{…}) */
   function markupHTML(m) {
     const str = String(m || '');
+    /* lines aligned on their own (\a[…]{…}): each line a block with its alignment */
+    if (/\\a\[[a-z]+\]\{/.test(str))
+      return str
+        .split('\n')
+        .map(l => {
+          const a = /^\\a\[([a-z]+)\]\{/.exec(l),
+            h = markupRuns(l);
+          return `<div${a && AL_OK[a[1]] ? ` style="text-align:${a[1]}"` : ''}>${h || '<br>'}</div>`;
+        })
+        .join('');
+    return markupRuns(str);
+  }
+  function markupRuns(str) {
     let h = '';
     for (const r of richRuns(str)) {
       let x = esc(r.s).replace(/\n/g, '<br>');
@@ -25045,6 +25095,7 @@ function kdOf(st) {
       if (r.b) x = '<b>' + x + '</b>';
       if (r.f) x = `<font face="${esc(r.f)}">${x}</font>`;
       if (r.c && /^#?[0-9A-Za-z]+$/.test(r.c)) x = `<font color="${esc(r.c)}">${x}</font>`;
+      if (r.z) x = `<span style="font-size:${+r.z.toFixed(3)}em">${x}</span>`;
       h += x;
     }
     return /\n$/.test(str) ? h + '<br>' : h;
@@ -25056,7 +25107,15 @@ function kdOf(st) {
     return /^#[0-9a-f]{3,8}$/i.test(c) ? c : null;
   }
   function htmlMarkup(root) {
-    const ch = [];
+    const ch = [],
+      basePx = parseFloat(getComputedStyle(root).fontSize) || 0,
+      /* the alignment of each line set on its block (a line aligned on its own), by line number */
+      lineAls = [],
+      nl = () => ch.filter(c => c[0] === '\n').length,
+      alOf = c => {
+        const v = (c.style && c.style.textAlign) || c.getAttribute('align') || '';
+        return v === 'start' ? 'left' : v === 'end' ? 'right' : AL_OK[v] ? v : '';
+      };
     const walk = (n, st) => {
       for (const c of n.childNodes) {
         if (c.nodeType === 3) {
@@ -25068,11 +25127,17 @@ function kdOf(st) {
           cs = c.style,
           o = { ...st };
         if (tg === 'BR') {
-          if (c !== root.lastChild || (c.previousSibling && c.previousSibling.nodeName === 'BR'))
+          /* the <br> that only keeps an empty block (or the last line) open is not a new line */
+          const blk = n !== root && (n.tagName === 'DIV' || n.tagName === 'P') && c === n.lastChild;
+          if (!blk && (c !== root.lastChild || (c.previousSibling && c.previousSibling.nodeName === 'BR')))
             ch.push(['\n', {}]);
           continue;
         }
         if ((tg === 'DIV' || tg === 'P') && ch.length && ch[ch.length - 1][0] !== '\n') ch.push(['\n', {}]);
+        if (tg === 'DIV' || tg === 'P') {
+          const a = alOf(c);
+          if (a) lineAls[nl()] = a;
+        }
         if (tg === 'B' || tg === 'STRONG' || /^(bold|[6-9]00)$/.test(cs.fontWeight)) o.b = 1;
         if (/^(normal|[1-5]00)$/.test(cs.fontWeight)) delete o.b;
         if (tg === 'I' || tg === 'EM' || cs.fontStyle === 'italic') o.i = 1;
@@ -25089,6 +25154,12 @@ function kdOf(st) {
         /* a colour on some of the characters (picked while they were selected in the editor) */
         const colr = (tg === 'FONT' && c.getAttribute('color')) || cs.color;
         if (colr && cssHex(colr)) o.c = cssHex(colr);
+        /* a size of its own on some characters (as large against the text's size) */
+        if (basePx && tg !== 'SUB' && tg !== 'SUP' && (cs.fontSize || (tg === 'FONT' && c.getAttribute('size')))) {
+          const z = Math.round((parseFloat(getComputedStyle(c).fontSize) / basePx) * 1000) / 1000;
+          if (z > 0 && Math.abs(z - 1) > 0.01) o.z = z;
+          else delete o.z;
+        }
         const fam = (tg === 'FONT' && c.getAttribute('face')) || cs.fontFamily;
         if (fam)
           o.f = fam
@@ -25097,11 +25168,13 @@ function kdOf(st) {
             .trim()
             .replace(/^["']|["']$/g, '');
         walk(c, o);
+        /* after a block, what follows starts a new line */
+        if ((tg === 'DIV' || tg === 'P') && c.nextSibling && ch.length && ch[ch.length - 1][0] !== '\n') ch.push(['\n', {}]);
       }
     };
     walk(root, {});
     const key = o =>
-      (o.f || '') + '|' + (o.c || '') + '|' + (o.b ? 1 : 0) + (o.i ? 1 : 0) + (o.u ? 1 : 0) + (o.sub ? 1 : 0) + (o.sup ? 1 : 0);
+      (o.z || '') + '|' + (o.f || '') + '|' + (o.c || '') + '|' + (o.b ? 1 : 0) + (o.i ? 1 : 0) + (o.u ? 1 : 0) + (o.sub ? 1 : 0) + (o.sup ? 1 : 0);
     let out = '',
       k = 0;
     while (k < ch.length) {
@@ -25121,11 +25194,29 @@ function kdOf(st) {
         if (o.b) x = '\\b{' + x + '}';
         if (o.f) x = '\\f[' + o.f + ']{' + x + '}';
         if (o.c) x = '\\c[' + o.c + ']{' + x + '}';
+        if (o.z) x = '\\s[' + o.z + ']{' + x + '}';
       }
       out += x;
       k = j;
     }
-    return out;
+    if (!lineAls.length) return out;
+    /* each line aligned otherwise than the text: \a[…]{line} */
+    const base = (v => (v === 'start' || !AL_OK[v] ? 'left' : v))(getComputedStyle(root).textAlign);
+    return out
+      .split('\n')
+      .map((x, i) => (lineAls[i] && lineAls[i] !== base && x ? '\\a[' + lineAls[i] + ']{' + x + '}' : x))
+      .join('\n');
+  }
+  /* a text whose lines all have the same alignment of their own: that is the text's alignment, without marks */
+  function alignNorm(text, align) {
+    const L = String(text).split('\n'),
+      ms = L.filter(l => l.trim()).map(l => (/^\\a\[([a-z]+)\]\{/.exec(l) || [])[1] || align || 'left');
+    if (!ms.length || ms.some(m => m !== ms[0])) return { text, align };
+    const strip = l => {
+      const m = /^\\a\[[a-z]+\]\{([\s\S]*)\}$/.exec(l);
+      return m ? m[1] : l;
+    };
+    return { text: L.map(strip).join('\n'), align: ms[0] === 'left' ? undefined : ms[0] };
   }
   Object.defineProperty(ovl, 'value', {
     get() {
@@ -25150,8 +25241,75 @@ function kdOf(st) {
   document.addEventListener('selectionchange', () => {
     if (ovl.hidden) return;
     const s = getSelection();
-    if (s.rangeCount && ovl.contains(s.anchorNode)) ovlRange = s.getRangeAt(0).cloneRange();
+    if (s.rangeCount && ovl.contains(s.anchorNode)) {
+      ovlRange = s.getRangeAt(0).cloneRange();
+      ovlSync();
+    }
   });
+  /* while a text is edited, the toolbar shows what the characters at the caret (or the first selected one) have: their
+     size, font, bold, italic, underline, sub- or superscript */
+  function ovlSync() {
+    if (ovl.hidden || !ovlK || !ovlBase) return;
+    try {
+      const s = getSelection();
+      if (!s.rangeCount) return;
+      const r = s.getRangeAt(0);
+      let n = r.startContainer;
+      /* a selection starting at the end of one piece starts in the next */
+      if (n.nodeType === 3 && !r.collapsed && r.startOffset >= n.data.length) {
+        let m = n;
+        while (m && !m.nextSibling && m !== ovl) m = m.parentNode;
+        if (m && m !== ovl && m.nextSibling) {
+          n = m.nextSibling;
+          while (n.firstChild) n = n.firstChild;
+        }
+      }
+      if (n.nodeType === 3) n = n.parentElement;
+      if (!n || !ovl.contains(n)) return;
+      const cs = getComputedStyle(n),
+        oc = getComputedStyle(ovl),
+        basePx = parseFloat(oc.fontSize) || 1;
+      let e = n;
+      while (e !== ovl && (e.tagName === 'SUB' || e.tagName === 'SUP')) e = e.parentElement;
+      const pt = String(+((ovlBase * (parseFloat(getComputedStyle(e).fontSize) / basePx)) / ptK()).toFixed(1));
+      numOpt('tSize', pt);
+      $('tSize').value = pt;
+      let ul = false;
+      for (let x = n; x && x !== ovl.parentNode; x = x.parentElement)
+        if (x.tagName === 'U' || /underline/.test(getComputedStyle(x).textDecorationLine || '')) ul = true;
+      const st = { bold: +cs.fontWeight >= 600, italic: cs.fontStyle === 'italic', ul };
+      document.querySelectorAll('[data-style]').forEach(b => {
+        if (b.dataset.style in st) b.setAttribute('aria-pressed', String(st[b.dataset.style]));
+      });
+      document.querySelectorAll('[data-rich]').forEach(b =>
+        b.setAttribute('aria-pressed', String(!!n.closest(b.dataset.rich === '_' ? 'sub' : 'sup')))
+      );
+      {
+        /* the alignment of the caret's line */
+        let al = '';
+        for (let x = n; x && x !== ovl; x = x.parentElement)
+          if ((x.tagName === 'DIV' || x.tagName === 'P') && ((x.style && x.style.textAlign) || x.getAttribute('align'))) {
+            al = (x.style && x.style.textAlign) || x.getAttribute('align');
+            break;
+          }
+        al = al === 'start' ? 'left' : al === 'end' ? 'right' : al || ovl.style.textAlign || 'left';
+        document.querySelectorAll('[data-align]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.align === al)));
+      }
+      const first = f => String(f || '').split(',')[0].trim().replace(/^["']|["']$/g, ''),
+        fam = first(cs.fontFamily),
+        fe = $('tFont');
+      if (fam && fam !== first(oc.fontFamily)) {
+        if (![...fe.options].some(o => o.value === fam)) fe.add(new Option(fam, fam), fe.querySelector('option[value=custom]'));
+        fe.value = fam;
+      } else {
+        const t = ovlFor && ovlFor.text,
+          fv0 = t ? t.font : textDef.font,
+          fv = fv0 === '=style' ? '' : fv0 || (S.doc && S.doc.font) || '';
+        if (fv && ![...fe.options].some(o => o.value === fv)) fe.add(new Option(fv, fv), fe.querySelector('option[value=custom]'));
+        fe.value = fv;
+      }
+    } catch (err) {}
+  }
   /* a style on the selected characters (a second time takes it off); kept in the editor until the text is finished */
   function ovlCmd(cmd, arg) {
     if (ovl.hidden) return false;
@@ -25165,7 +25323,7 @@ function kdOf(st) {
       s.removeAllRanges();
       s.addRange(ovlRange);
     }
-    if (!ovlHasSel() && cmd !== 'insertText') {
+    if (!ovlHasSel() && cmd !== 'insertText' && !/^justify/.test(cmd)) {
       toast('Select the characters first (or finish typing to style the whole text).', true);
       return true;
     }
@@ -25911,8 +26069,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     ovlFor = isNew ? { newText: true } : { text: t };
     /* a text numbered in a Word file shows its compound marks again while it is edited ([[key]] for 7) */
     const look = isNew
-      ? { size: textDef.size || tSize({}), font: txtFont({ ...textDef }), bold: textDef.bold, italic: textDef.italic, weight: STYo({}).weight === 400 ? 400 : 500 }
-      : { size: tSize(t), font: txtFont(t), bold: t.bold, italic: t.italic, weight: STYo(t).weight === 400 ? 400 : 500, w: textW(t), ww: t.ww };
+      ? { size: textDef.size || tSize({}), font: txtFont({ ...textDef }), bold: textDef.bold, italic: textDef.italic, weight: STYo({}).weight === 400 ? 400 : 500, align: textDef.align }
+      : { size: tSize(t), font: txtFont(t), bold: t.bold, italic: t.italic, weight: STYo(t).weight === 400 ? 400 : 500, w: textW(t), ww: t.ww, align: t.align };
     openOverlay(isNew ? p.x : t.x, isNew ? p.y + 12 : t.y, isNew ? '' : t.ctpl || t.text, v => {
       const s = v.replace(/^\s+|\s+$/g, '');
       /* a group typed with the Text tool just off a chain end (OEt beside the last carbon) goes on that atom as its label */
@@ -25940,6 +26098,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         };
         if (textDef.ul) nt.ul = true;
         if (textDef.align) nt.align = textDef.align;
+        {
+          const n = alignNorm(nt.text, nt.align);
+          nt.text = n.text;
+          if (n.align) nt.align = n.align;
+          else delete nt.align;
+        }
         if (hint) nt.kindHint = hint;
         if (ovlLastWW > 0) nt.ww = ovlLastWW;
         if (p.cx !== undefined) nt.x = p.cx - textW(nt) / 2;
@@ -25970,7 +26134,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (!s) mol.texts = mol.texts.filter(x => x !== t);
         else {
           if (s !== (t.ctpl || t.text)) {
-            t.text = s;
+            /* lines all aligned alike: the text's alignment (no marks on its lines) */
+            const n = alignNorm(s, t.align);
+            t.text = n.text;
+            if (n.align) t.align = n.align;
+            else delete t.align;
             delete t.ctpl;
             delete t.ana;
           }
@@ -30487,8 +30655,18 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       docLW: docLW(),
       n: 0
     };
-    copyRich(cdx, any);
+    /* the app puts the copy on the clipboard only once its picture is made: a paste meanwhile waits for it (copyWait) */
+    const pr = (copyPending = copyRich(cdx, any).catch(() => {}));
+    pr.then(() => {
+      if (copyPending === pr) copyPending = null;
+    });
     return true;
+  }
+  let copyPending = null;
+  /* a paste right after Ctrl+C waits until the copy has reached the clipboard (at most a few seconds) */
+  function copyWait() {
+    const p = copyPending;
+    return p ? Promise.race([p, new Promise(r => setTimeout(r, 4000))]) : Promise.resolve();
   }
   /* Ctrl+C: Reactio Draw pastes its own copy back as structures; other editors get CDXML (or binary CDX); Word and PowerPoint get a picture.
    Windows app: the full Word object (as Ctrl+Shift+D). Mac app: Word's picture format with the drawing inside, plus the CDXML text.
@@ -32964,6 +33142,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (tool !== 'select') setTool('select', true);
   }
   for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => (pasteMark = null), true);
+  /* WebKit (Reactio Draw.app for Mac, Safari) offers Edit → Paste, and so Cmd+V, outside a text box only when the page says it takes the paste */
+  document.addEventListener('beforepaste', e => {
+    const t = e.target && (e.target.nodeType === 1 ? e.target : e.target.parentElement);
+    if (!t || t.closest('input,textarea,select') || t.isContentEditable) return;
+    e.preventDefault();
+  });
   document.addEventListener('paste', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     /* a paste into an editable text (the text box on the sheet) is that text's own */
@@ -32988,8 +33172,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         : [];
       e.preventDefault();
       const tgt = e.target;
-      window.rdNative
-        .call('clipown', {})
+      copyWait()
+        .then(() => window.rdNative.call('clipown', {}))
         .then(r => {
           if (r && r.b64) {
             try {
@@ -35847,9 +36031,28 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       a.ssF = 1;
     }
   }
+  /* a size picked while characters are selected in the text being edited: those characters only (\s[k]{…}, k against the
+     text's size), the rest as it was */
+  function sizeOnChars(v) {
+    if (ovl.hidden || !ovlK || !ovlBase || !ovlRange || ovlRange.collapsed) return false;
+    const basePx = parseFloat(getComputedStyle(ovl).fontSize) || 0;
+    if (!basePx) return false;
+    if (!ovlCmd('fontSize', '7')) return false;
+    const px = +((v / ovlBase) * basePx).toFixed(2);
+    for (const f of [...ovl.querySelectorAll('font[size="7"]')]) {
+      const sp = document.createElement('span');
+      sp.style.fontSize = px + 'px';
+      while (f.firstChild) sp.appendChild(f.firstChild);
+      f.replaceWith(sp);
+      /* a size the selected characters had of their own before goes: the new one is theirs */
+      for (const e of sp.querySelectorAll('[style]')) if (e.style.fontSize) e.style.fontSize = '';
+    }
+    return true;
+  }
   $('tSize').addEventListener('change', e => {
     const pt = +e.target.value,
       v = pt * ptK();
+    if (sizeOnChars(v)) return;
     if (selDec.size) {
       snap();
       for (const key of selDec) {
@@ -36239,10 +36442,21 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   );
 
   /* alignment of multi-line text (selection, or what new text uses) */
-  document.querySelectorAll('[data-align]').forEach(b =>
+  document.querySelectorAll('[data-align]').forEach(b => {
+    /* pressed while a text is being edited: the editing goes on (the box keeps the focus) */
+    b.addEventListener('pointerdown', e => {
+      if (!ovl.hidden && ovlK) e.preventDefault();
+    });
     b.addEventListener('click', () => {
-      const ts = styleTargets(),
-        v = b.dataset.align;
+      const v = b.dataset.align;
+      /* while a text is edited: the lines of the caret or the selection (all of them after Ctrl+A); the text is saved with
+         them when it is finished */
+      if (!ovl.hidden && ovlK) {
+        ovlCmd({ left: 'justifyLeft', center: 'justifyCenter', right: 'justifyRight', justify: 'justifyFull' }[v]);
+        document.querySelectorAll('[data-align]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        return;
+      }
+      const ts = styleTargets();
       if (ts.length) {
         snap();
         ts.forEach(t => {
@@ -36253,10 +36467,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       } else {
         textDef.align = v === 'left' ? undefined : v;
       }
+      /* the text being edited shows it at once */
       document.querySelectorAll('[data-align]').forEach(x => x.setAttribute('aria-pressed', x === b));
       b.blur();
-    })
-  );
+    });
+  });
   /* sub/superscript: wrap the characters selected in the text box being edited */
   document.querySelectorAll('[data-rich]').forEach(b => {
     b.addEventListener('pointerdown', e => e.preventDefault());
@@ -44519,17 +44734,20 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       tLines(t).forEach((l, i) => {
         if (i) out += run('\n', base);
         for (const r of richRuns(l)) {
-          const f = base | (r.b ? 1 : 0) | (r.i ? 2 : 0) | (r.u ? 4 : 0);
+          const f = base | (r.b ? 1 : 0) | (r.i ? 2 : 0) | (r.u ? 4 : 0),
+            /* characters at a size of their own keep it */
+            zs = r.z ? +(size * r.z).toFixed(2) : size,
+            rn = (txt, ff) => (txt ? `<s font="3" size="${zs}" face="${ff}">${xmlEsc(txt)}</s>` : '');
           out +=
             r.sub || r.sup
-              ? run(r.s, f | (r.sub ? 32 : 64))
+              ? rn(r.s, f | (r.sub ? 32 : 64))
               : t.fs
                 ? cdxRuns(
                     { ...t, text: r.s, bold: t.bold || r.b, italic: t.italic || r.i, ul: t.ul || r.u },
-                    size,
+                    zs,
                     true
                   )
-                : run(r.s, f);
+                : rn(r.s, f);
         }
       });
       return out;
@@ -47946,7 +48164,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       lines.forEach((l, i) => {
         if (!String(l).trim()) return;
         const lw = lineW(g, gl[i]),
-          x = (al === 'center' ? g.x + (W - lw) / 2 : al === 'right' ? g.x + W - lw : g.x) + lw / 2,
+          la = lineAl(g, gl[i]) || al,
+          x = (la === 'center' ? g.x + (W - lw) / 2 : la === 'right' ? g.x + W - lw : g.x) + lw / 2,
           /* at the text size: anchored at the line's middle (a little above its baseline), so it stays on its structure */
           y = t.y + i * tLH(t) - (atText ? tSize(t) * 0.35 : 0);
         nodes.push(`    \\node at (${f((x - X0) / VW)},${f((Y0 + VH - y) / VH)}) {${font}${texLine(l, N)}};`);
@@ -57017,9 +57236,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const p = pt(t.getAttribute('p'));
       const ss = [...t.querySelectorAll(':scope > s')];
       let txt = '';
-      const f0 = ss.length ? +(ss[0].getAttribute('face') || 0) : 0;
+      const f0 = ss.length ? +(ss[0].getAttribute('face') || 0) : 0,
+        s0 = ss.length ? parseFloat(ss[0].getAttribute('size')) : NaN;
       for (const r of ss) {
-        const f = +(r.getAttribute('face') || 0);
+        const f = +(r.getAttribute('face') || 0),
+          at = txt.length,
+          rs = parseFloat(r.getAttribute('size'));
         let v = r.textContent.replace(/\r\n?/g, '\n');
         const ex = f & ~f0 & 7;
         /* a mark is set line by line: a run that spans lines (an italic "etc" and its line break) is marked on each line */
@@ -57047,6 +57269,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         } else if (f & 32 && !(/^\d+$/.test(r.textContent) && /[A-Za-z)\]]$/.test(txt))) txt += wrap('_');
         else if (f & 64) txt += wrap('^');
         else txt += v;
+        /* a run at another size than the text's first (a larger word in a caption) keeps it: \s[k]{…} */
+        if (s0 > 0 && rs > 0 && Math.abs(rs / s0 - 1) > 0.02) {
+          const k = +(rs / s0).toFixed(3);
+          txt = txt.slice(0, at) + txt.slice(at).split('\n').map(y => (y.trim() ? '\\s[' + k + ']{' + y + '}' : y)).join('\n');
+        }
       }
       if (!ss.length) txt = t.textContent;
       txt = txt.replace(/\r/g, '\n').trim();
@@ -62342,9 +62569,49 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       x0 = labRightOf(a, neighbors(a)) ? a.x + 6 - w : a.x - 6;
     return { x0: x0 - 2, x1: x0 + w + 2, y0: a.y - 10 * K, y1: a.y + 10 * K };
   }
+  /* the letters themselves, as tight as they are drawn (capital height, the element centred on the atom, its H on the side
+     the label puts it): a curved arrow's end stands off them by the same gap as an end at a bond or a bare carbon */
+  function mechGlyphBox(a) {
+    if (!labeled(a)) return null;
+    const fs = labPx(a),
+      hh = 0.36 * fs;
+    if (a.label) {
+      const R = labRect(a),
+        K = labK(a);
+      if (R) return { x0: R.x0 + 2 + 3 * K, x1: R.x1 - 2 - 3 * K, y0: a.y - hh, y1: a.y + hh };
+    }
+    const wEl = [...String(a.el || '')].reduce((s, c) => s + (c === c.toUpperCase() ? 0.72 : 0.56) * fs, 0);
+    let x0 = a.x - wEl / 2,
+      x1 = a.x + wEl / 2;
+    const h = implicitH(a) || 0,
+      ex = (h ? 0.72 * fs : 0) + (h > 1 ? 0.45 * fs : 0);
+    if (ex) {
+      if (labRightOf(a, neighbors(a))) x0 -= ex;
+      else x1 += ex;
+    }
+    if (a.chg) {
+      x0 -= 0.1 * fs;
+      x1 += 0.5 * fs;
+    }
+    return { x0, x1, y0: a.y - hh, y1: a.y + hh };
+  }
+  /* how far (an angle) an end must slide back along its arc C to be clear of box B by m: from the start (end = 0) or the head (end = 1) */
+  function arcClear(C, B, m, end) {
+    const sg = Math.sign(C.D) || 1,
+      st = 0.25 / C.R,
+      lim = Math.abs(C.D) * 0.45;
+    let k = 0;
+    for (; k < lim; k += st) {
+      const ang = end ? C.a1 + C.D - sg * k : C.a1 + sg * k,
+        x = C.cx + C.R * Math.cos(ang),
+        y = C.cy + C.R * Math.sin(ang);
+      if (!(x > B.x0 - m && x < B.x1 + m && y > B.y0 - m && y < B.y1 + m)) break;
+    }
+    return k;
+  }
   function mechSnap(p, other) {
     const a = findAtom(p, 14);
-    if (a) return { x: a.x, y: a.y, obj: true, gap: mechGap(), box: atomTextBox(a) };
+    if (a) return { x: a.x, y: a.y, obj: true, gap: mechGap(), box: mechGlyphBox(a) };
     const b = mol.bonds.find(x => {
       const A = atomById(x.a),
         B = atomById(x.b);
@@ -62406,24 +62673,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           f = ga + gb ? cut / ((ga + gb) / C.R) : 1;
         let ca = (ga / C.R) * f,
           cb = (gb / C.R) * f;
-        /* an end at an atom that shows letters is shortened along the arc until it is clear of them (and the chosen gap past them) */
-        const inBox = (B0, ang, m) => {
-            const x = C.cx + C.R * Math.cos(ang),
-              y = C.cy + C.R * Math.sin(ang);
-            return x > B0.x0 - m && x < B0.x1 + m && y > B0.y0 - m && y < B0.y1 + m;
-          },
-          st = 0.5 / C.R,
-          lim = sweep * 0.45;
-        if (A.box) {
-          let k = 0;
-          while (k < lim && inBox(A.box, C.a1 + sg * k, 2.5 + ga)) k += st;
-          ca = Math.max(ca, k);
-        }
-        if (B.box) {
-          let k = 0;
-          while (k < lim && inBox(B.box, C.a1 + C.D - sg * k, 2.5 + gb)) k += st;
-          cb = Math.max(cb, k);
-        }
+        /* an end at an atom that shows letters is shortened along the arc until it is clear of them by the same gap
+           (instead of the gap from the atom's centre) */
+        if (A.box) ca = arcClear(C, A.box, ga, 0);
+        if (B.box) cb = arcClear(C, B.box, gb, 1);
         const a1 = C.a1 + sg * ca,
           a2 = C.a1 + C.D - sg * cb,
           am = (a1 + a2) / 2,
@@ -77883,9 +78136,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (ends) {
         const A = arcInfo(r);
         if (A) {
-          const gapOf = e => (e.atom ? mechGap() + (labeled(e.atom) ? 9 : 0) : e.bond ? mechGap() : 0),
-            t1 = gapOf(ends[0]) / A.R,
-            t2 = gapOf(ends[1]) / A.R,
+          /* an atom with letters: clear of the letters by the gap, as an end drawn in the editor */
+          const gapOf = (e, end) => {
+              if (e.atom && labeled(e.atom)) return arcClear(A, mechGlyphBox(e.atom), mechGap(), end) * A.R;
+              return e.atom || e.bond ? mechGap() : 0;
+            },
+            t1 = gapOf(ends[0], 0) / A.R,
+            t2 = gapOf(ends[1], 1) / A.R,
             sg = Math.sign(A.D) || 1,
             left = Math.abs(A.D) - t1 - t2;
           if (left > 0.05) {

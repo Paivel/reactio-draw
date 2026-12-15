@@ -1,9 +1,21 @@
 # Reactio Draw 1.18.4
 
+## Added
+
+- **A size for some characters of a text**: select them while editing and pick a size: only they change (a larger word in a caption), drawn, spaced and measured at that size and kept in CDXML.
+- **While a text is edited, the toolbar shows what the characters at the caret have**: their size, font, bold, italic, underline and sub- or superscript.
+
+## Changed
+
+- **A text is edited with its alignment**: a centred or right-aligned text is centred or right-aligned in the box while you type.
+- **Lines of one text aligned each their own way**: while editing, the alignment buttons align the lines of the caret or the selection (all of them after Ctrl+A), e.g. a title centred over lines on the left; the buttons show the caret's line.
+- **Curved arrows start just off an atom's letters**: an arrow from an N or O stands off the letters by the same gap as its head keeps from a carbon or a bond (before, nearly a bond's length away), and Settings → Ends of curved arrows sets both ends together; the same for arrows added through the API.
+
 ## Fixed
 
 - **Check for updates on Windows no longer stops with "reactio-mcp.exe is in use"** when an AI assistant still runs the reactio-mcp.exe an earlier update set aside: the old file now goes aside under another name and is removed on a later start, once the assistant has let it go.
 - **A ring put on an NH2 is the ring asked for**: when a corner of the new ring fell on the letters H2 of the label, it was taken for the N itself, which made a ring one atom short and a bond from the N to itself (shown as an odd NH). Ring corners, chain atoms and template atoms now join an atom only where it is, not where its letters are; a drawing with such a bond opens without it.
+- **Cmd+V right after Cmd+C in Reactio Draw.app for Mac** pastes the new copy: it used to read the clipboard before the copy had reached it (pasting the older copy, or nothing). Paste in the Edit menu, and so Cmd+V, is also kept on over the sheet.
 
 # Reactio Draw 1.18.3
 
