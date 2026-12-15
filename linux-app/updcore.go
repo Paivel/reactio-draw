@@ -173,11 +173,23 @@ func putFiles(files map[string]string, mode func(string) os.FileMode) error {
 		os.MkdirAll(filepath.Dir(dst), 0755)
 		p := placed{target: dst}
 		if _, err := os.Stat(dst); err == nil {
-			p.old = dst + oldSuffix
-			os.Remove(p.old)
-			if err := os.Rename(dst, p.old); err != nil {
+			/* its .rd-old name may still be taken by the file an earlier update moved aside, when that file is still
+			   running (an AI assistant keeps the old reactio-mcp.exe open until it is closed): then another name */
+			var rerr error
+			for i := 0; i < 10; i++ {
+				p.old = dst + oldSuffix
+				if i > 0 {
+					p.old = fmt.Sprintf("%s.%d%s", dst, i, oldSuffix)
+				}
+				os.Remove(p.old)
+				if rerr = os.Rename(dst, p.old); rerr == nil {
+					break
+				}
+			}
+			if rerr != nil {
+				p.old = ""
 				undo()
-				return fmt.Errorf("%s is in use: %v", filepath.Base(dst), err)
+				return fmt.Errorf("%s is in use: %v", filepath.Base(dst), rerr)
 			}
 		}
 		done = append(done, p)

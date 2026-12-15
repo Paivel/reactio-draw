@@ -1269,7 +1269,8 @@ func TestErrDownloadNoNetwork(t *testing.T) {
 	}
 }
 
-/* an older file cannot be moved aside (its .rd-old name is taken by a folder): nothing is changed */
+/* the .rd-old name still taken (an earlier update's file, still running): the older file goes aside under another name
+   and the new one is put in place; with every such name taken, nothing is changed */
 func TestErrPutFilesCannotMoveAside(t *testing.T) {
 	d := t.TempDir()
 	root := filepath.Join(d, "root")
@@ -1278,8 +1279,20 @@ func TestErrPutFilesCannotMoveAside(t *testing.T) {
 	src := filepath.Join(d, "new-a")
 	os.WriteFile(src, []byte("new a"), 0644)
 	err := putFiles(map[string]string{src: filepath.Join(root, "a")}, func(string) os.FileMode { return 0644 })
+	if err != nil || eRead(filepath.Join(root, "a")) != "new a" || eRead(filepath.Join(root, "a.1"+oldSuffix)) != "old a" {
+		t.Errorf("moved aside under another name: %v", err)
+	}
+	cleanOld(root)
+	if _, e := os.Stat(filepath.Join(root, "a.1"+oldSuffix)); e == nil {
+		t.Errorf("the other name is not cleaned up")
+	}
+	for i := 1; i < 10; i++ {
+		os.MkdirAll(filepath.Join(root, fmt.Sprintf("a.%d%s", i, oldSuffix), "inner"), 0755)
+	}
+	os.WriteFile(filepath.Join(root, "a"), []byte("old a"), 0644)
+	err = putFiles(map[string]string{src: filepath.Join(root, "a")}, func(string) os.FileMode { return 0644 })
 	if err == nil || !strings.Contains(err.Error(), "is in use") {
-		t.Errorf("cannot move aside: %v", err)
+		t.Errorf("every name taken: %v", err)
 	}
 	if eRead(filepath.Join(root, "a")) != "old a" {
 		t.Errorf("the old file was changed")

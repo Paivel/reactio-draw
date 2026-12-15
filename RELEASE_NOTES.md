@@ -1,3 +1,9 @@
+# Reactio Draw 1.18.4
+
+## Fixed
+
+- **Check for updates on Windows no longer stops with "reactio-mcp.exe is in use"** when an AI assistant still runs the reactio-mcp.exe an earlier update set aside: the old file now goes aside under another name and is removed on a later start, once the assistant has let it go.
+
 # Reactio Draw 1.18.3
 
 ## Added
