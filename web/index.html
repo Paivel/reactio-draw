@@ -3706,7 +3706,7 @@ html {
         <span class="tlabel" style="margin-top:8px">Search</span>
         <input id="lsQuery" type="search" placeholder="Name, CAS number or serial number" aria-label="Search the inventory by name, CAS number or serial number">
         <div class="row"><button class="btn sm" id="lsSame" title="Items with the structure selected on the sheet (by its InChIKey, its SMILES or its CAS number), then those with other stereo">Same structure</button><button class="btn sm" id="lsSub" title="Items that contain the structure selected on the sheet (itself first)">Substructure</button></div>
-        <div class="row" id="lsOut" hidden><button class="btn ghost sm" id="lsShopBtn" title="What LabSuit Shop sells, and at what price: for the name or CAS number in Search, or else the CAS number of the structure selected on the sheet">LabSuit Shop</button><button class="btn ghost sm" id="lsAround" title="Who near you has it: LabSuit’s Labs around me in the browser, for the name or CAS number in Search, or else the CAS number of the structure selected on the sheet">Labs around me</button></div>
+        <div class="row" id="lsOut" hidden><button class="btn ghost sm" id="lsShopBtn" title="What LabSuit Shop sells, and at what price: for the name or CAS number in Search, or else the CAS number of the structure selected on the sheet">LabSuit Shop</button><button class="btn ghost sm" id="lsAround" title="Who near you has it: LabSuit’s Labs around me in the browser, for the name or CAS number in Search, or else the CAS number of the structure selected on the sheet">Labs around me</button><button class="btn ghost sm" id="lsPubchem" title="Ask PubChem (pubchem.ncbi.nlm.nih.gov) for the CAS number of the structure selected on the sheet (only its InChIKey is sent) and put it in Search: the lab's items with it are found, and LabSuit Shop and Labs around me look for it">CAS from PubChem</button></div>
         <label class="row" style="font-size:12.5px"><input type="checkbox" id="lsInStock" style="width:auto" checked> In stock only</label>
         <div class="note" id="lsCount"></div>
         <div id="lsShop"></div>
@@ -4666,7 +4666,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.18.2';
+  const RD_VERSION = '1.18.3';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -24048,6 +24048,24 @@ function kdOf(st) {
     r.x1 !== undefined &&
     Math.abs(r.x2 - r.x1) > 20 &&
     Math.abs(r.y2 - r.y1) <= 0.18 * Math.abs(r.x2 - r.x1);
+  /* what lies beyond an arrow's end when the arrow grows or shrinks by d (blocks: {a0, a1: from and to along the arrow,
+     move(s)}, edge: where the end was): what follows close behind it (no further off than the first one, which keeps its
+     gap to the arrow) moves with it; what stands further off moves only as far as it must to keep that gap, so a structure
+     with room enough before it stays where it is */
+  function pushAlong(blocks, edge, d) {
+    if (!blocks.length) return;
+    blocks.sort((p, q) => p.a0 - q.a0);
+    const std = Math.max(blocks[0].a0 - edge, L * 0.6);
+    let E = edge,
+      F = edge + d;
+    for (const b of blocks) {
+      const g = b.a0 - E,
+        s = g <= std + 0.5 ? F - E : Math.max(0, F + std - b.a0);
+      if (Math.abs(s) > 0.001) b.move(s);
+      E = Math.max(E, b.a1);
+      F = Math.max(F, b.a1 + s);
+    }
+  }
   /* a straight upright arrow holds texts on its right and left the same way (r.gl s: 'r' right, 'l' left): stacked and
      centred along it, and the arrow made as long as the higher side needs (its lower end goes down, what lies under it
      moves along) */
@@ -24260,24 +24278,35 @@ function kdOf(st) {
             by1 = Math.max(by1, o.y1);
           }
         const inRow = (a0, a1) => a1 >= by0 && a0 <= by1;
-        const rowAtom = new Set();
-        for (const o of frs) if (inRow(o.y0, o.y1)) for (const q of o.f) rowAtom.add(q);
-        mol.atoms.forEach(q => q.x > right && rowAtom.has(q) && (q.x += dx));
-        mol.texts.forEach(t => !texts.includes(t) && t.x > right - 2 && inRow(top(t), bot(t)) && (t.x += dx));
-        mol.arrows.forEach(o => {
-          if (o === r || o.x1 === undefined || Math.min(o.x1, o.x2) <= right || !inRow(Math.min(o.y1, o.y2), Math.max(o.y1, o.y2))) return;
-          o.x1 += dx;
-          o.x2 += dx;
-          if (o.ga) {
-            o.ga.x1 += dx;
-            o.ga.x2 += dx;
+        const blocks = [];
+        for (const o of frs)
+          if (inRow(o.y0, o.y1)) {
+            const qs = o.f.filter(q => q.x > right);
+            if (qs.length) blocks.push({ a0: Math.min(...qs.map(q => q.x)) - 6, a1: Math.max(...qs.map(q => q.x)) + 6, move: s => qs.forEach(q => (q.x += s)) });
           }
-          if (o.gl)
-            for (const g of o.gl) {
-              const t = tById(g.t);
-              if (t && t.gp) t.gp.x += dx;
+        for (const t of mol.texts)
+          if (!texts.includes(t) && t.x > right - 2 && inRow(top(t), bot(t))) blocks.push({ a0: t.x, a1: t.x + textW(t), move: s => (t.x += s) });
+        for (const o of mol.arrows) {
+          if (o === r || o.x1 === undefined || Math.min(o.x1, o.x2) <= right || !inRow(Math.min(o.y1, o.y2), Math.max(o.y1, o.y2))) continue;
+          blocks.push({
+            a0: Math.min(o.x1, o.x2),
+            a1: Math.max(o.x1, o.x2),
+            move: s => {
+              o.x1 += s;
+              o.x2 += s;
+              if (o.ga) {
+                o.ga.x1 += s;
+                o.ga.x2 += s;
+              }
+              if (o.gl)
+                for (const g of o.gl) {
+                  const t = tById(g.t);
+                  if (t && t.gp) t.gp.x += s;
+                }
             }
-        });
+          });
+        }
+        pushAlong(blocks, right, dx);
         if (r.x2 >= r.x1) r.x2 += dx;
         else r.x1 += dx;
       }
@@ -24409,24 +24438,35 @@ function kdOf(st) {
           bx1 = Math.max(bx1, o.x1);
         }
       const inCol = (a0, a1) => a1 >= bx0 && a0 <= bx1;
-      const colAtom = new Set();
-      for (const o of frs) if (inCol(o.x0, o.x1)) for (const q of o.f) colAtom.add(q);
-      mol.atoms.forEach(q => q.y > lower && colAtom.has(q) && (q.y += dy));
-      mol.texts.forEach(t => !texts.includes(t) && top(t) > lower - 2 && inCol(t.x, t.x + textW(t)) && (t.y += dy));
-      mol.arrows.forEach(o => {
-        if (o === r || o.x1 === undefined || Math.min(o.y1, o.y2) <= lower || !inCol(Math.min(o.x1, o.x2), Math.max(o.x1, o.x2))) return;
-        o.y1 += dy;
-        o.y2 += dy;
-        if (o.ga) {
-          o.ga.y1 += dy;
-          o.ga.y2 += dy;
+      const blocks = [];
+      for (const o of frs)
+        if (inCol(o.x0, o.x1)) {
+          const qs = o.f.filter(q => q.y > lower);
+          if (qs.length) blocks.push({ a0: Math.min(...qs.map(q => q.y)) - 6, a1: Math.max(...qs.map(q => q.y)) + 6, move: s => qs.forEach(q => (q.y += s)) });
         }
-        if (o.gl)
-          for (const g of o.gl) {
-            const t = tById(g.t);
-            if (t && t.gp) t.gp.y += dy;
+      for (const t of mol.texts)
+        if (!texts.includes(t) && top(t) > lower - 2 && inCol(t.x, t.x + textW(t))) blocks.push({ a0: top(t), a1: bot(t), move: s => (t.y += s) });
+      for (const o of mol.arrows) {
+        if (o === r || o.x1 === undefined || Math.min(o.y1, o.y2) <= lower || !inCol(Math.min(o.x1, o.x2), Math.max(o.x1, o.x2))) continue;
+        blocks.push({
+          a0: Math.min(o.y1, o.y2),
+          a1: Math.max(o.y1, o.y2),
+          move: s => {
+            o.y1 += s;
+            o.y2 += s;
+            if (o.ga) {
+              o.ga.y1 += s;
+              o.ga.y2 += s;
+            }
+            if (o.gl)
+              for (const g of o.gl) {
+                const t = tById(g.t);
+                if (t && t.gp) t.gp.y += s;
+              }
           }
-      });
+        });
+      }
+      pushAlong(blocks, lower, dy);
       if (r.y2 >= r.y1) r.y2 += dy;
       else r.y1 += dy;
     }
@@ -37319,6 +37359,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     } catch (e) {
       packErr = (e && e.message) || String(e);
     }
+    /* the lab's own inventory (LabSuit's copy on this computer): a name, a code or a CAS number only the lab knows */
+    try {
+      const r = await lsLabRead(nm);
+      if (r && parseSmiles(r.smiles)) return r;
+    } catch (e) {}
     const N = window.rdNative;
     if (N && !window.__rdNoJavaOpsin) {
       try {
@@ -38526,8 +38571,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const noS = cp.items.filter(x => !(x.smi && !x.bad) && !x.key).length;
     $('lsCount').textContent =
       (what ? (list.length ? list.length.toLocaleString() + ' found' : 'Nothing found') + ' (' + what + ').' : '') +
-      (what && /same structure/.test(what) && noS ? ' ' + noS.toLocaleString() + ' items have no SMILES or InChIKey in LabSuit: found only by their CAS number.' : '') +
-      (what && /substructure/.test(what) && noS ? ' ' + noS.toLocaleString() + ' items have no SMILES in LabSuit and are not searched.' : '');
+      (what && /same structure/.test(what) && noS ? ' ' + noS.toLocaleString() + (noS === 1 ? ' item has' : ' items have') + ' no SMILES or InChIKey in LabSuit: found only by their CAS number.' : '') +
+      (what && /substructure/.test(what) && noS ? ' ' + noS.toLocaleString() + (noS === 1 ? ' item has' : ' items have') + ' no SMILES in LabSuit and ' + (noS === 1 ? 'is' : 'are') + ' not searched.' : '');
     /* a date as LabSuit shows it (Dec 10, 2026); a date Excel keeps as a number of days is left as it is */
     const day = d => {
       const t = Date.parse(d);
@@ -38786,13 +38831,47 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const r = await inchiOf();
       if (r && r.ok) key = String(r.key || '').toUpperCase();
     } catch (e) {}
-    const cas = (await lsCasOf(key))[0];
+    const cas = (await lsCasOf(key))[0] || (await lsLabCasOf(key, lsQuerySmiles()))[0];
     if (!cas) {
-      toast('No CAS number is known for the selected structure: type its name or CAS number in Search', true);
+      toast('No CAS number is known for the selected structure: type its name or CAS number in Search, or press CAS from PubChem', true);
       return null;
     }
     const c = cas.includes('-') ? cas : cas.replace(/^(\d+)(\d\d)(\d)$/, '$1-$2-$3');
     return { q: c, cas: c };
+  }
+  /* the CAS number of the selected structure from PubChem, put in Search (and searched): then the shop and Labs around
+     me take it too. Only its InChIKey is sent; one number: the dictionary of names' when PubChem lists it too, else
+     PubChem's first (its synonyms come most used first) */
+  async function lsPubchemCas() {
+    if (!sel.size) return toast('Select a structure on the sheet first', true);
+    if (!casOneCompound()) return toast('Select one compound (a molecule or a salt) to ask PubChem for its CAS number', true);
+    let key = '';
+    try {
+      const r = await inchiOf();
+      if (r && r.ok) key = String(r.key || '').toUpperCase();
+      else if (r && r.message) return toast(r.message, true);
+    } catch (e) {}
+    if (!key) return toast('No InChIKey for the selected structure', true);
+    const b = $('lsPubchem');
+    b.disabled = true;
+    try {
+      const r = await fetch('https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/inchikey/' + encodeURIComponent(key) + '/synonyms/JSON');
+      if (r.status === 404) return toast('PubChem has no compound with this structure', true);
+      if (!r.ok) throw new Error('PubChem answered ' + r.status);
+      const j = await r.json(),
+        syn = ((j.InformationList && j.InformationList.Information) || []).flatMap(x => x.Synonym || []),
+        cs = [...new Set(syn.map(x => String(x).trim()).filter(casOk))];
+      if (!cs.length) return toast('PubChem lists no CAS number for it', true);
+      const had = await lsCasOf(key),
+        main = had.find(c => cs.includes(c)) || cs[0];
+      $('lsQuery').value = main;
+      toast('CAS ' + main + ' from PubChem, in Search' + (cs.length > 1 ? ' (PubChem lists ' + (cs.length - 1) + ' more: often an older number, or a form or mixture)' : ''));
+      lsSearchFresh();
+    } catch (e) {
+      toast('Could not ask PubChem: ' + ((e && e.message) || e), true);
+    } finally {
+      b.disabled = false;
+    }
   }
   async function lsAroundMe() {
     const lab = lsCfg().lab,
@@ -38906,6 +38985,52 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     return smi;
   }
   /* the CAS numbers of an InChIKey, from the dictionary of names (in the apps; nothing is sent anywhere) */
+  /* the lab's own copy of its inventory as a private dictionary (it stays on this computer): CAS numbers for a
+     structure, a structure for a name or CAS number the public sources do not know. Read from this computer's storage
+     the first time, whether or not the LabSuit tab was opened */
+  async function lsCopyReady() {
+    if (!LS.loaded) {
+      LS.loaded = true;
+      LS.copy = await lsLoad();
+    }
+    return LS.copy;
+  }
+  const lsCasFmt = c => {
+    const d = lsCasKey(c);
+    return d.length >= 5 ? d.replace(/^(\d+)(\d\d)(\d)$/, '$1-$2-$3') : '';
+  };
+  /* CAS numbers the lab's items give a structure (its InChIKey, or its ID code from its SMILES), most items first */
+  async function lsLabCasOf(key, smi) {
+    const cp = await lsCopyReady().catch(() => null);
+    if (!cp || !cp.items || (!key && !smi)) return [];
+    let idc = '';
+    if (smi)
+      try {
+        idc = oclLoad().Molecule.fromSmiles(smi).getIDCode();
+      } catch (e) {}
+    const n = new Map();
+    for (const x of cp.items) {
+      if (!x.cas || !((key && x.key === key) || (idc && x.idc === idc))) continue;
+      const c = lsCasFmt(x.cas);
+      if (c && casOk(c)) n.set(c, (n.get(c) || 0) + 1);
+    }
+    return [...n.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  }
+  /* a structure for a name or CAS number among the lab's items (the whole name, or one of its parts written with ";"),
+     only items with a SMILES that can be read */
+  async function lsLabRead(nm) {
+    const cp = await lsCopyReady().catch(() => null);
+    const q = String(nm || '').trim().toLowerCase();
+    if (!cp || !cp.items || q.length < 2) return null;
+    const cas = /^\d{2,7}-\d\d-\d$/.test(q) ? lsCasKey(q) : '';
+    for (const x of cp.items) {
+      if (!x.smi || x.bad) continue;
+      const names = String(x.name || '').toLowerCase().split(';').map(t => t.trim());
+      if ((cas && lsCasKey(x.cas) === cas) || (!cas && (String(x.name || '').trim().toLowerCase() === q || names.includes(q))))
+        return { smiles: x.smi, source: "your lab's inventory" + (x.name ? ' (' + x.name + ')' : '') };
+    }
+    return null;
+  }
   async function lsCasOf(key) {
     if (!key) return [];
     try {
@@ -39069,6 +39194,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
     $('lsShopBtn').onclick = lsShop;
     $('lsAround').onclick = lsAroundMe;
+    $('lsPubchem').onclick = lsPubchemCas;
     $('lsSame').onclick = () => lsFindSelected(false);
     $('lsSub').onclick = () => lsFindSelected(true);
     $('lsInStock').onchange = () => lsLast && lsShowList(lsLast.found, lsLast.what, lsLast.q, true);
@@ -41327,6 +41453,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       casFor.dict = cs;
       C.textContent = cs.join(', ');
       Nt.textContent = cs.length ? '' : D ? 'Not in the dictionary of names' + (casFor.one ? ': Search PubChem can look it up.' : '.') : '';
+      /* the lab's own inventory (its copy on this computer, nothing sent): its number when the dictionary has none, or a
+         different number it gives, said beside */
+      const F = casFor;
+      lsLabCasOf(r.key, sel.size ? lsQuerySmiles() : '')
+        .then(lab => {
+          if (casFor !== F || F.asked || !lab.length) return;
+          const more = lab.filter(c => !cs.includes(c));
+          if (!cs.length) {
+            C.textContent = lab.join(', ');
+            Nt.textContent = "From your lab's inventory (LabSuit, on this computer): check it before using it.";
+          } else if (more.length) Nt.textContent = "Your lab's inventory gives " + more.join(', ') + ': check which is right.';
+        })
+        .catch(() => {});
     };
     if (NREAD.dict) return show();
     /* the dictionary not read yet: read it if it is here (the apps, or downloaded before); else offer it */

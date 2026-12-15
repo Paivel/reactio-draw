@@ -1,3 +1,18 @@
+# Reactio Draw 1.18.3
+
+## Added
+
+- **CAS from PubChem** on the LabSuit tab: asks PubChem for the CAS number of the structure selected on the sheet (only its InChIKey is sent) and puts it in Search, so the lab's items with it are found and LabSuit Shop and Labs around me look for it too.
+- **Your lab's inventory as a private dictionary**: its copy on this computer (from LabSuit or your Excel file) also gives CAS numbers and structures, after the public dictionary and OPSIN: a name, code or CAS number only your lab knows draws its structure, the Analysis tab's CAS field gives the lab's number for a structure the dictionary of names lacks (and says when the lab gives another), and LabSuit Shop and Labs around me take it for the selected structure. Nothing of it is sent anywhere.
+
+## Changed
+
+- **An arrow made longer for its texts moves only what it must**: the structure right after it moves along, one further on stays where it is while there is room enough, and is pushed only as far as needed to keep the same gap; the same down an upright arrow.
+
+## Fixed
+
+- The LabSuit tab says "1 item has no SMILES", not "1 items have".
+
 # Reactio Draw 1.18.2
 
 ## Added
