@@ -3477,7 +3477,7 @@ html {
           <button class="tb" data-act="style3D" title="3D style: draw the selected 3D structures (or all) as ball and stick, tubes or spheres, shaded and fading with depth; Lines draws them as before. A structure that is still flat gets its 3D shape first"><svg viewBox="0 0 22 22"><line x1="6" y1="15" x2="15" y2="7" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="15" r="3.6" fill="currentColor" opacity=".55"/><circle cx="15.5" cy="6.5" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14.2" cy="5.2" r="1.2" fill="currentColor"/></svg></button>
         </div>
         <div class="tbg" aria-label="Text style">
-          <select id="docStyle" title="Drawing style: the selection, or what you draw next" aria-label="Drawing style"><option value="journal">ACS</option><option value="screen">Large (screen)</option><option value="nature">Nature</option><option value="rsc">RSC</option><option value="angew">Angewandte</option><option value="synth">Synthesis / Synlett</option><option value="acsslides">ACS for slides</option><option value="custom">Custom…</option></select><button class="tb" data-act="styleEd" title="Edit the drawing style: font, sizes and widths in pt or mm"><svg viewBox="0 0 22 22"><path d="M3 5.5h2.3M9.7 5.5H19M3 11h9.3M16.7 11H19M3 16.5h4.3M11.7 16.5H19" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="7.5" cy="5.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="14.5" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9.5" cy="16.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><select id="docTheme" title="Color theme for the drawing" aria-label="Color theme"><option value="">Reactio colors</option><option value="publication">Publication</option><option value="presentation">Presentation</option><option value="pastel">Pastel</option><option value="jmol">Jmol</option></select><button class="tb" data-act="paper" title="Paper color: white, grey, dark grey, night blue, black or blueprint" aria-pressed="false"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 4a7 7 0 010 14z" fill="currentColor"/></svg></button>
+          <select id="docStyle" title="Drawing style: the selection, or what you draw next" aria-label="Drawing style"><option value="journal">ACS</option><option value="screen">Large (screen)</option><option value="nature">Nature</option><option value="rsc">RSC</option><option value="angew">Angewandte</option><option value="synth">Synthesis / Synlett</option><option value="acsslides">ACS for slides</option><option value="custom">Custom…</option></select><button class="tb" data-act="styleEd" title="Edit the drawing style: font, sizes and widths in pt or mm"><svg viewBox="0 0 22 22"><path d="M3 5.5h2.3M9.7 5.5H19M3 11h9.3M16.7 11H19M3 16.5h4.3M11.7 16.5H19" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="7.5" cy="5.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="14.5" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9.5" cy="16.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><select id="docTheme" title="Color theme for the drawing" aria-label="Color theme"><option value="">Reactio colors</option><option value="publication">Publication</option><option value="presentation">Presentation</option><option value="pastel">Pastel</option><option value="jmol">Jmol</option><option value="rpub">Reactio publication</option></select><button class="tb" data-act="paper" title="Paper color: white, grey, dark grey, night blue, black or blueprint" aria-pressed="false"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 4a7 7 0 010 14z" fill="currentColor"/></svg></button>
           <select id="tSize" title="Font size of text, atom labels and their charge/radical symbols: the selection, or what you draw next" aria-label="Font size, pt"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option>48</option><option value="custom">Custom…</option></select><select id="tFont" title="Font of text and atom labels: the selection, or what you draw next. Custom… lets you type any installed font" aria-label="Font"><option value="">Style font</option><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Calibri</option><option>Cambria</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option value="custom">Custom…</option></select>
         </div>
         <div class="tbg" aria-label="Text">
@@ -3740,7 +3740,7 @@ html {
           <p class="note">How the prefix letter of tBu, iPr, sBu, nBu, OtBu, CO2tBu is written. New labels you type follow it; Apply to selection changes the labels of the selected structures (the whole sheet when nothing is selected).</p></div>
         <div class="setg"><label class="tlabel" for="mechGap">Ends of curved arrows</label>
           <select id="mechGap" style="width:100%;padding:4px 6px;font-size:13px"><option value="0">Touch the atom or bond</option><option value="5">Small gap (default)</option><option value="9">Larger gap</option></select>
-          <p class="note">How far a curved (mechanism) arrow drawn from or to an atom or the middle of a bond stays off it. An atom with a label always keeps at least a small gap, so the head does not run into its letters. Arrows already drawn keep their ends.</p></div>
+          <p class="note">How far a curved (mechanism) arrow drawn from or to an atom or the middle of a bond stays off it. At an atom with a label the gap is measured from its letters, and both ends of an arrow keep the same gap. Arrows already drawn keep their ends.</p></div>
         <div class="setg"><label class="tlabel" for="cuOme">Clean Up: a methoxy drawn as O–CH3</label>
           <select id="cuOme" style="width:100%;padding:4px 6px;font-size:13px"><option value="line">Leave as drawn (a line)</option><option value="OMe">Label: OMe</option><option value="OCH3">Label: OCH3</option></select>
           <p class="note">What Clean Up and Clean Up 2D do with a methoxy group drawn out as O and a line. A crowded group that Clean Up has to write as a label follows this too (OCH3 when Leave as drawn).</p></div>
@@ -3753,6 +3753,9 @@ html {
         <div class="setg"><label class="tlabel" for="rsLines">Resizing an energy diagram: line width</label>
           <select id="rsLines" style="width:100%;padding:4px 6px;font-size:13px"><option value="ask">Ask each time (default)</option><option value="scale">Change it with the size</option><option value="keep">Keep it</option></select>
           <p class="note">An energy diagram selected whole and resized with the handles: whether its lines get thicker or thinner with it. Asked together with its text size.</p></div>
+        <div class="setg"><label class="tlabel" for="dblSub">A double bond given a new group</label>
+          <select id="dblSub" style="width:100%;padding:4px 6px;font-size:13px"><option value="offset">Second line inside the angle (default)</option><option value="centre">Centred</option><option value="keep">Leave as it was</option></select>
+          <p class="note">A bond drawn on an end of a double bond outside a ring (a methyl put on the CH2 of a C=CH2): inside the angle moves the second line to the side where the groups on both ends meet (centred when they are on opposite sides, or when there is no such side); centred puts it in the middle; leave as it was keeps the line where it was. Double bonds already drawn and their files do not change.</p></div>
         <h3 class="shead">Warnings</h3>
         <div class="setg"><label class="row" style="font-size:12.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="valMarks" style="width:auto;flex:none;margin-top:3px"> Mark valence errors on the structure</label>
           <p class="note">On by default: an atom over or short of its normal valence gets a red dashed ring. Turned off, the rings are gone from the sheet, but the Analysis tab and the API op check still report the errors. The rings never appear in copies or exports either way.</p></div>
@@ -4878,7 +4881,7 @@ function kdOf(st) {
       base: 5,
       limiting: 's:r:C7H6O3#0',
       mNext: 2,
-      doc: docDefault() || { style: 'journal' }
+      doc: docDefault() || { style: 'journal', theme: 'rpub' }
     };
   }
   /* embedded in another site (index.html?embed): one blank drawing of its own, so the embedding site never sees this browser's saved documents */
@@ -5530,7 +5533,7 @@ function kdOf(st) {
       if (a.label) {
         const gc =
           (a.grp
-            ? grpBonds(a) <= grpSlots(a.grp) && groupCounts(a.grp, grpUsed(a))
+            ? grpBonds(a) <= grpRoom(a) && groupCounts(a.grp, grpUsed(a))
             : labFormula(a.label) && bondsOf(a).length <= 1 && { c: labFormula(a.label), q: 0 }) ||
           (labMetalF(a.label) && { c: labMetalF(a.label), q: 0 }) ||
           flCounts(a);
@@ -15218,6 +15221,9 @@ function kdOf(st) {
       { N: '#88ccee', F: '#44aa99', Cl: '#44aa99' }
     );
   }
+  /* Reactio publication: Reactio colors with black lines and letters on white paper, as journals print them (the default
+     of new documents); on a dark paper it is Reactio colors */
+  THEMES.rpub = { name: 'Reactio publication', reactio: true, light: { ink: '#000000', paper: '#ffffff', el: {} } };
   let MYPAL = {};
   try {
     MYPAL = cleanState(JSON.parse(localStorage.getItem('rd-palettes') || '{}') || {});
@@ -15240,6 +15246,7 @@ function kdOf(st) {
     const t = S.doc && S.doc.theme;
     if (!t) return null;
     const T = t.startsWith('u:') ? MYPAL[t.slice(2)] : THEMES[t];
+    if (T && T.reactio && darkPaper()) return null;
     return T ? T[darkPaper() ? 'dark' : 'light'] || T.light : null;
   };
   const tSize = t => t.size || (t.sty ? STYo(t).text : (S.doc && S.doc.text) || STY().text);
@@ -18605,7 +18612,7 @@ function kdOf(st) {
                 ? styledLabelHTML(shownL, shownStyles(a, right), STYo(a).label)
                 : (!a.col &&
                     a.grp &&
-                    bondsOf(a).length <= grpSlots(a.grp) &&
+                    bondsOf(a).length <= grpRoom(a) &&
                     labColored(shownL, STYo(a).label, right && shownL !== a.label)) ||
                   genNumHTML(shownL, STYo(a).label) ||
                   subTs(esc(shownL), STYo(a).label)) +
@@ -18621,7 +18628,7 @@ function kdOf(st) {
           const bad =
             !renderPlain &&
             (a.grp
-              ? grpBonds(a) > grpSlots(a.grp) && !labMetalF(a.label) && !flCounts(a)
+              ? grpBonds(a) > grpRoom(a) && !labMetalF(a.label) && !flCounts(a)
               : !labCountsOK(a) && !flCounts(a));
           /* two boxes in Settings → Warnings: 'lab' the dashed frame, 'labred' the red text */
           const badRed = bad && warnOn('labred');
@@ -22481,6 +22488,14 @@ function kdOf(st) {
   /* an ion label (PF6, BF4, ClO4…) drawn bonded to a structure counts as the neutral group, the way CDXML readers take it;
    on its own it is the ion again */
   const neutralGrp = s => s.replace(/\[([^\]]*?)[+-]\d*\]/g, '[$1]');
+  /* a group whose first atom can take a higher valence (P, As, Sb, S, Se, Te), drawn with more than one bond's worth to
+     non-metals (a double bond, or two bonds): O=PPh3, Ph3P=CH2, O=SMe2, (MeO)3P with two bonds; it takes two more */
+  function hyperGrp(g, a) {
+    return /^\[(P|As|Sb|S|Se|Te)[+-]?\d*\]/.test(g || '') && grpUsed(a) >= 2;
+  }
+  function grpRoom(a) {
+    return grpSlots(a.grp) + (hyperGrp(a.grp, a) ? 2 : 0);
+  }
   function ionLabels() {
     for (const a of mol.atoms) {
       if (!a.label || !a.grp) continue;
@@ -22489,8 +22504,9 @@ function kdOf(st) {
         continue; /* a salt label (CO2Na, CO2NEt4) keeps its ions */
       /* an onium group (N-pyridinium, NMe3+): its + comes of the bond out, so bonded it is charged */
       if (oniumGrp(full)) {
-        /* on a metal it is the neutral ligand (PPh3 on Pd), elsewhere the onium (Ph3P+–CH2R) */
-        const want = onMetal(a) ? neutralGrp(full) : full;
+        /* on a metal it is the neutral ligand (PPh3 on Pd), elsewhere the onium (Ph3P+–CH2R); on a double bond a P, As, Sb,
+           S, Se or Te stays neutral, its valence higher (O=PPh3, Ph3P=CH2, O=SMe2), not an onium with a + */
+        const want = onMetal(a) || hyperGrp(full, a) ? neutralGrp(full) : full;
         if (a.grp !== want && (a.grp === full || a.grp === neutralGrp(full))) a.grp = want;
         continue;
       }
@@ -22598,6 +22614,12 @@ function kdOf(st) {
             if (!(m !== undefined && usedVal(a) - coordVal(a) > m)) return false;
           }
           if (underVal(a)) return true;
+          /* a group label (Me, Et, CH3, CO2Me…) takes the bonds its formula leaves free: one single bond, unless it is
+             written with free valences ([CH2] in a chain); Me on a double bond is a CH2, not a methyl */
+          if (a.label && a.grp) {
+            const gi = grpInfo(a.grp);
+            if (gi && grpUsed(a) > (gi.radical ? gi.slots.length : 1) + (hyperGrp(a.grp, a) ? 2 : 0) + 1e-6) return true;
+          }
           const m = maxVal(a);
           return m !== undefined && usedVal(a) - coordVal(a) > m;
         })
@@ -24617,6 +24639,11 @@ function kdOf(st) {
       sizeNewParts();
     } catch (e) {
       console.warn('sizeNewParts', e);
+    }
+    try {
+      dblOnSubst();
+    } catch (e) {
+      console.warn('dblOnSubst', e);
     }
     try {
       arrowGlue();
@@ -30598,7 +30625,31 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (own) SO_MEMO = null;
     }
   }
+  /* how long each step of Ctrl+C took, written to the Windows app's log (ReactioDraw.log) when the copy is on the clipboard */
+  let copyTime = null;
+  const copyMark = k => {
+    if (copyTime) copyTime[k] = performance.now();
+  };
+  function copyLog(ok) {
+    const t = copyTime;
+    copyTime = null;
+    if (!t || !window.__rdPost) return;
+    const d = (a, b) => (t[a] != null && t[b] != null ? Math.round(t[b] - t[a]) + ' ms' : '-');
+    try {
+      window.__rdPost(
+        JSON.stringify({
+          id: 'x',
+          cmd: 'log',
+          msg:
+            'copy ' + (ok ? 'done' : 'failed') + ': CDXML ' + d('start', 'cdx') + ', drawing for Word ' + d('cdx', 'xml') +
+            ', picture ' + d('xml', 'svg') + ', EMF ' + d('svg', 'emf') + ', PNG ' + d(t.emf != null ? 'emf' : 'svg', 'png') +
+            (t.px ? ' (' + t.px + ')' : '') + ', to the app ' + d('png', 'sent') + ', total ' + d('start', 'sent')
+        })
+      );
+    } catch (e) {}
+  }
   function copySel0() {
+    copyTime = { start: performance.now() };
     /* a table is copied with the structures in its cells */
     const ids = new Set([...sel, ...gridOwnAtoms()]),
       any = ids.size || selArr.size || selTxt.size;
@@ -30621,7 +30672,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (sub) {
         mol = Object.assign({}, saved, sub);
       }
-      cdx = exportFormats().cdxml;
+      cdx = exportFormats(true).cdxml;
     } finally {
       mol = saved;
     }
@@ -30656,6 +30707,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       n: 0
     };
     /* the app puts the copy on the clipboard only once its picture is made: a paste meanwhile waits for it (copyWait) */
+    copyMark('cdx');
     const pr = (copyPending = copyRich(cdx, any).catch(() => {}));
     pr.then(() => {
       if (copyPending === pr) copyPending = null;
@@ -35758,7 +35810,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       mode === 'col'
         ? themeStrong()
           ? [curTheme().ink, curTheme().paper, ...themeStrong()]
-          : ['#15202d', '#ffffff', ...COLORS]
+          : [curTheme() ? curTheme().ink : '#15202d', '#ffffff', ...COLORS]
         : themeTint() || COLORS;
     pop.innerHTML =
       `<span class="ttl">${mode === 'hl' ? 'Highlight color' : mode === 'col' ? 'Object color' : 'Ring fill color'}</span>` +
@@ -44560,7 +44612,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (!S.length) throw new Error('no molecule with atoms in it');
     return { sdf: S.map(b => b + '\n$$$$').join('\n') + '\n' };
   }
-  function exportFormats() {
+  /* cdxmlOnly: just the CDXML (Ctrl+C), without working out the Molfile, SDF, RXN, SMILES and CML it does not use */
+  function exportFormats(cdxmlOnly) {
     const saved = mol;
     const m = expandedCopy(),
       mc = mol.atoms.some(a => a.label && a.grp && /[+-]\d*\]/.test(resolveLabel(a.label) || ''))
@@ -44570,6 +44623,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     MOL_SRU = true;
     try {
       const sch = schemeOrder();
+      if (cdxmlOnly) return { cdxml: exportCdxml(m, mc, sch) };
       const groups = sch.list.filter(x => x.fr);
       const all = molBlockE(numOrder(m.atoms), m.bonds, 'Reactio Draw drawing', true);
       const sdf =
@@ -44600,19 +44654,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         groups.map((x, i) => ({ block: molBlockE(numOrder(x.fr), fragBonds(m, x.fr), ''), role: x.role, title: 'compound ' + (i + 1) })),
         !!sch.ar
       );
-      mol = mc;
-      /* CDXML keeps a configuration only in wedges: a structure with a 3D shape gets them from its 3D places */
-      try {
-        for (const f of fragments())
-          if (is3D(f) && !mol.bonds.some(b => (b.stereo === 'wedge' || b.stereo === 'hash') && f.some(a => a.id === b.a)))
-            wedges3D(f);
-      } catch (e) {}
-      const cdxml = cdxmlOf(withGridsOut(mc), mc === m ? sch : schemeOrder());
+      const cdxml = exportCdxml(m, mc, sch);
       return { mol: all, sdf, rxn, smi, cml, cdxml };
     } finally {
       mol = saved;
       MOL_SRU = false;
     }
+  }
+  function exportCdxml(m, mc, sch) {
+    mol = mc;
+    /* CDXML keeps a configuration only in wedges: a structure with a 3D shape gets them from its 3D places */
+    try {
+      for (const f of fragments())
+        if (is3D(f) && !mol.bonds.some(b => (b.stereo === 'wedge' || b.stereo === 'hash') && f.some(a => a.id === b.a)))
+          wedges3D(f);
+    } catch (e) {}
+    return cdxmlOf(withGridsOut(mc), mc === m ? sch : schemeOrder());
   }
   function xmlEsc(s) {
     return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -50943,10 +51000,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     try {
       mol = sub;
       S = st;
-      xml = exportFormats().cdxml;
+      xml = exportFormats(true).cdxml;
+      if (o.ctrlC) copyMark('xml');
       S = keepS;
       clearSel();
       svg = svgOf(true);
+      if (o.ctrlC) copyMark('svg');
     } finally {
       S = keepS;
       mol = saved;
@@ -50955,12 +51014,25 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ss[2].forEach(i => selTxt.add(i));
       render();
     }
-    const cfb = chemOleOf(cdxOfCdxml(xml), kd);
+    const cdxB = cdxOfCdxml(xml),
+      cfb = chemOleOf(cdxB, kd);
     const m = /width="(\d+)" height="(\d+)"/.exec(svg),
       W = +m[1],
       H = +m[2],
-      sc = Math.min(window.__rdWin ? 1.5 : 3, 8000 / Math.max(W, H)),
       ptPx = 40 / 14.4;
+    /* the Windows app: the vector picture (EMF) first. Word shows the object with it, so the PNG kept beside it is only a
+       stand-in, made at 1× (about 200 dpi): making it at 1.5× was most of the time a large copy took */
+    let emfW = null;
+    if (window.__rdWin) {
+      try {
+        emfW = await emfOf(emfFit(svg, W / ptPx));
+      } catch (e) {
+        console.error(e);
+      }
+      if (o.ctrlC) copyMark('emf');
+    }
+    /* sharp in print (300 dpi and more), but a large drawing at most 16 million pixels: a bigger picture took seconds to make and copy */
+    const sc = Math.min(window.__rdWin ? (emfW ? 1 : 1.5) : 3, 8000 / Math.max(W, H), Math.sqrt(16e6 / Math.max(1, W * H)));
     const png = await new Promise((res, rej) => {
       const img = new Image();
       img.onload = () => {
@@ -50978,18 +51050,16 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       img.onerror = () => rej(new Error('svg'));
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
+    if (o.ctrlC) {
+      copyMark('png');
+      if (copyTime) copyTime.px = Math.round(W * sc) + 'x' + Math.round(H * sc);
+    }
     /* ReactioDraw.exe for Windows: the app puts a Reactio Draw object on the clipboard; Word and PowerPoint paste it as an object that opens in Reactio Draw on double-click */
     if (window.__rdWin) {
       const N = window.rdNative,
         hm = v => Math.round((v * 2540) / 72);
-      let r = null,
-        emf = null;
-      try {
-        emf = await emfOf(emfFit(svg, W / ptPx));
-      } catch (e) {
-        console.error(e);
-      }
-      const cdxB = cdxOfCdxml(xml);
+      let r = null;
+      const emf = emfW;
       if (o.ctrlC) lastCopyCdx = N.b64(cdxB);
       try {
         r = await N.call('clipole', {
@@ -51006,6 +51076,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       const done = !!(r && r.ok);
       if (o.ctrlC) {
+        copyMark('sent');
+        copyLog(done);
         if (done)
           toast(
             (any ? 'Selection' : 'Whole drawing') +
@@ -51022,21 +51094,24 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       );
       return;
     }
-    const rtf = rtfObjectOf(cfb, png, ...fitPt(W / ptPx, H / ptPx));
-    /* RTF goes through a copy event (the async clipboard API does not take RTF) */
+    /* RTF goes through a copy event (the async clipboard API does not take RTF); Reactio Draw.app fills the clipboard
+       itself below (and clears it first), so there it is skipped */
     let ok = false;
     if (o.ctrlC && !(window.rdNative && IS_MAC)) return false;
-    const h = e => {
-      e.clipboardData.setData('text/rtf', rtf);
-      e.clipboardData.setData('text/plain', '');
-      e.preventDefault();
-      ok = true;
-    };
-    document.addEventListener('copy', h, { once: true });
-    try {
-      document.execCommand('copy');
-    } catch (e) {}
-    document.removeEventListener('copy', h);
+    const rtf = window.rdNative && IS_MAC ? '' : rtfObjectOf(cfb, png, ...fitPt(W / ptPx, H / ptPx));
+    if (rtf) {
+      const h = e => {
+        e.clipboardData.setData('text/rtf', rtf);
+        e.clipboardData.setData('text/plain', '');
+        e.preventDefault();
+        ok = true;
+      };
+      document.addEventListener('copy', h, { once: true });
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.removeEventListener('copy', h);
+    }
     /* Mac version: Word on Mac keeps only pictures, so the picture carries the drawing in its alt text (Word's own picture format, GVML);
      ReactioDrawClip.sh puts it on the pasteboard, and when that picture is copied back from Word the helper hands the drawing to Reactio Draw */
     if (
@@ -62633,6 +62708,72 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           localStorage.setItem('rd-mechgap', m.value);
         } catch (e) {}
       });
+    }
+  }
+  /* Settings → A double bond given a new group: offset (default), centre or keep */
+  function dblSubMode() {
+    try {
+      const v = localStorage.getItem('rd-dblsub');
+      if (v === 'centre' || v === 'keep') return v;
+    } catch (e) {}
+    return 'offset';
+  }
+  {
+    const m = $('dblSub');
+    if (m) {
+      m.value = dblSubMode();
+      m.addEventListener('change', () => {
+        try {
+          localStorage.setItem('rd-dblsub', m.value);
+        } catch (e) {}
+      });
+    }
+  }
+  /* after a change: a double bond outside a ring that has just been given a new bond at one of its ends gets its second
+     line placed again (Settings): inside the angle its groups make, or centred; once for each new bond, so the line can be
+     moved by hand afterwards */
+  const dblSubDone = new Set();
+  function dblOnSubst() {
+    if (SNAP_NEXT == null) return;
+    const mode = dblSubMode();
+    if (mode === 'keep') return;
+    const nb = mol.bonds.filter(c => c.id >= SNAP_NEXT);
+    if (!nb.length) return;
+    for (const b of mol.bonds) {
+      if (b.order !== 2 || b.stereo || b.id >= SNAP_NEXT) continue;
+      const fresh = nb.filter(c => c !== b && (c.a === b.a || c.b === b.a || c.a === b.b || c.b === b.b) && !dblSubDone.has(b.id + ':' + c.id));
+      if (!fresh.length) continue;
+      fresh.forEach(c => dblSubDone.add(b.id + ':' + c.id));
+      const A = atomById(b.a),
+        B = atomById(b.b);
+      if (!A || !B || ringCenterOf(b) || labeled(A) || labeled(B) || isAlleneC(A) || isAlleneC(B)) continue;
+      if (mode === 'centre') {
+        b.side = 'c';
+        continue;
+      }
+      const l = Math.hypot(B.x - A.x, B.y - A.y) || 1,
+        nx = -(B.y - A.y) / l,
+        ny = (B.x - A.x) / l;
+      const sd = X =>
+        bondsOf(X)
+          .filter(c => c !== b)
+          .map(c => {
+            const Z = other(c, X);
+            return Math.sign(Math.round(((Z.x - X.x) * nx + (Z.y - X.y) * ny) / (0.1 * (Math.hypot(Z.x - X.x, Z.y - X.y) || 1))));
+          });
+      /* one side for an end: all its groups there (0: none, or on both sides) */
+      const one = v => (v.length && v.every(x => x && x === v[0]) ? v[0] : 0),
+        both = v => v.includes(1) && v.includes(-1),
+        sa = sd(A),
+        sb = sd(B),
+        oa = one(sa),
+        ob = one(sb);
+      let side = 0;
+      if (oa && ob) side = oa === ob ? oa : 0;
+      else if (oa && both(sb)) side = oa;
+      else if (ob && both(sa)) side = ob;
+      if (side) b.side = side > 0 ? 'l' : 'r';
+      else delete b.side;
     }
   }
   function makeArrow(s, e) {
@@ -86668,6 +86809,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   thPop.hidden = true;
   $('topbar').appendChild(thPop);
   function themeSwatches(key) {
+    if (key === 'rpub')
+      return ['#000000', 'var(--el-n)', 'var(--el-o)', 'var(--el-s)', 'var(--el-p)', 'var(--el-hal)', 'var(--el-other)'];
     if (!key)
       return [
         'var(--ink)',
@@ -88728,9 +88871,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         docDefault() ||
         (S && S.doc
           ? JSON.parse(
-              JSON.stringify({ style: S.doc.style || 'journal', custom: S.doc.custom, theme: S.doc.theme })
+              JSON.stringify({ style: S.doc.style || 'journal', custom: S.doc.custom, theme: S.doc.theme || 'rpub' })
             )
-          : { style: 'journal' })
+          : { style: 'journal', theme: 'rpub' })
     };
   }
   function switchTab(id) {

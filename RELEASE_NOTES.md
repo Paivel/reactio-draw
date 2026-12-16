@@ -4,18 +4,23 @@
 
 - **A size for some characters of a text**: select them while editing and pick a size: only they change (a larger word in a caption), drawn, spaced and measured at that size and kept in CDXML.
 - **While a text is edited, the toolbar shows what the characters at the caret have**: their size, font, bold, italic, underline and sub- or superscript.
+- **Settings → A double bond given a new group**: a bond drawn on an end of a double bond outside a ring (a methyl on the CH2 of a C=CH2) moves its second line inside the angle the groups make (by default), centres it, or leaves it as it was. Double bonds already drawn, and files, do not change.
+- **Colour palette Reactio publication, the default of new documents**: Reactio's heteroatom colours with black lines and letters (Reactio colors draw them in a very dark blue-grey, #15202d), so copies for Word and exports print black like other programs' drawings. A document saved before keeps its colours; Reactio colors stays in the list.
 
 ## Changed
 
 - **A text is edited with its alignment**: a centred or right-aligned text is centred or right-aligned in the box while you type.
 - **Lines of one text aligned each their own way**: while editing, the alignment buttons align the lines of the caret or the selection (all of them after Ctrl+A), e.g. a title centred over lines on the left; the buttons show the caret's line.
 - **Curved arrows start just off an atom's letters**: an arrow from an N or O stands off the letters by the same gap as its head keeps from a carbon or a bond (before, nearly a bond's length away), and Settings → Ends of curved arrows sets both ends together; the same for arrows added through the API.
+- **Ctrl+C is faster on a large drawing**: it works out only the CDXML it puts on the clipboard (not every export format); the picture for Word is at most 16 million pixels (still 300 dpi and more in print); the Windows app no longer turns that picture into a bitmap it does not use.
 
 ## Fixed
 
 - **Check for updates on Windows no longer stops with "reactio-mcp.exe is in use"** when an AI assistant still runs the reactio-mcp.exe an earlier update set aside: the old file now goes aside under another name and is removed on a later start, once the assistant has let it go.
 - **A ring put on an NH2 is the ring asked for**: when a corner of the new ring fell on the letters H2 of the label, it was taken for the N itself, which made a ring one atom short and a bond from the N to itself (shown as an odd NH). Ring corners, chain atoms and template atoms now join an atom only where it is, not where its letters are; a drawing with such a bond opens without it.
-- **Cmd+V right after Cmd+C in Reactio Draw.app for Mac** pastes the new copy: it used to read the clipboard before the copy had reached it (pasting the older copy, or nothing). Paste in the Edit menu, and so Cmd+V, is also kept on over the sheet.
+- **Cmd+V (Ctrl+V in the Windows app) right after a copy** pastes the new copy: it used to read the clipboard before the copy had reached it (pasting the older copy, or nothing). Paste in the Edit menu, and so Cmd+V, is also kept on over the sheet.
+- **A group label on too many bonds is a valence error**: Me (or Et, CH3, CO2Me…) on a double bond was silently taken as =CH2; it now gets the red ring, like an atom over its valence.
+- **O=PPh3, Ph3P=CH2, O=SMe2, POBr3 drawn with a label (PPh3, SMe2, Br2P…)** stay neutral, P or S at its higher valence: they showed a + (read as the onium Ph3P+) or a red label. PPh3 on one bond is still Ph3P+.
 
 # Reactio Draw 1.18.3
 

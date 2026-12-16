@@ -79,7 +79,7 @@ func objectDescriptor(wHi, hHi int32) []byte {
 // "Embed Source" is a storage, which is what Word needs to paste an object rather than a picture.
 // https://learn.microsoft.com/windows/win32/api/ole2/nf-ole2-olesetclipboard
 func clipOle(hwnd uintptr, kd, png, emf, cdx []byte, wHi, hHi int32) error {
-	pic := pictureOf(png, wHi, hHi)
+	pic := pictureLazy(png, wHi, hHi)
 	pic.emfData = emf
 	cb := &clipData{kd: kd, pic: pic, png: png, emf: emf, cdx: cdx}
 	cb.fmts = []fmtEntry{
@@ -221,6 +221,7 @@ func clipInit() {
 			case f.cf == CF_ENHMETAFILE:
 				h = c.pic.emf()
 			case f.cf == CF_DIB:
+				c.pic.load()
 				h = globalOf(c.pic.dib)
 			case f.cf == clipFormat("Object Descriptor"):
 				h = globalOf(objectDescriptor(c.pic.wHi, c.pic.hHi))

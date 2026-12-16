@@ -172,6 +172,29 @@ type picture struct {
 	emfData  []byte // the vector picture made by the page (EMF), when there is one
 	pw, ph   int    // pixels
 	wHi, hHi int32  // HIMETRIC
+	src      []byte // the PNG whose pixels are not read yet (pictureLazy)
+}
+
+// a picture of the PNG's size only: its pixels are read into the DIB when first needed (load). A copy (Ctrl+C) gives
+// its picture as EMF, so a large drawing no longer waits for every pixel of its PNG to be turned into a DIB.
+func pictureLazy(pngBytes []byte, wHi, hHi int32) *picture {
+	cfg, err := png.DecodeConfig(bytes.NewReader(pngBytes))
+	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
+		return pictureOf(pngBytes, wHi, hHi)
+	}
+	if wHi <= 0 || hHi <= 0 {
+		wHi, hHi = int32(cfg.Width*2540/300), int32(cfg.Height*2540/300)
+	}
+	return &picture{pw: cfg.Width, ph: cfg.Height, wHi: wHi, hHi: hHi, src: pngBytes}
+}
+
+// the pixels of a picture made by pictureLazy
+func (p *picture) load() {
+	if p.dib != nil || p.src == nil {
+		return
+	}
+	q := pictureOf(p.src, p.wHi, p.hHi)
+	p.dib, p.pw, p.ph, p.src = q.dib, q.pw, q.ph, nil
 }
 
 func pictureOf(pngBytes []byte, wHi, hHi int32) *picture {
@@ -216,6 +239,7 @@ func pictureOf(pngBytes []byte, wHi, hHi int32) *picture {
 }
 
 func (p *picture) bits() (uintptr, uintptr) {
+	p.load()
 	return uintptr(unsafe.Pointer(&p.dib[40])), uintptr(unsafe.Pointer(&p.dib[0]))
 }
 
