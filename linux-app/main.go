@@ -47,6 +47,18 @@ func ownPage(uri, idx string, frames bool) bool {
 	return false
 }
 
+// the log, appended to by every start; past 1 MB it becomes ReactioDraw.old.log (the one before that goes) and a new
+// one begins. Another instance still writing to it (Word's) keeps the old name: the move is tried again next start.
+func openLog(path string) *os.File {
+	if st, err := os.Stat(path); err == nil && st.Size() > 1<<20 {
+		old := strings.TrimSuffix(path, ".log") + ".old.log"
+		os.Remove(old)
+		os.Rename(path, old)
+	}
+	f, _ := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+	return f
+}
+
 func logf(f string, a ...interface{}) {
 	if logFile == nil {
 		return
@@ -106,8 +118,8 @@ func main() {
 	}
 	appDir := filepath.Join(app.base, "app")
 	os.MkdirAll(appDir, 0755)
-	logFile, _ = os.OpenFile(filepath.Join(app.base, "ReactioDraw.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
-	logf("start %v", os.Args)
+	logFile = openLog(filepath.Join(app.base, "ReactioDraw.log"))
+	logf("start %s %v", time.Now().Format("2006-01-02"), os.Args)
 	idx := filepath.Join(appDir, "index.html")
 	if old, err := os.ReadFile(idx); err != nil || string(old) != string(pageHTML) {
 		os.WriteFile(idx, pageHTML, 0644)

@@ -13,6 +13,7 @@
 - **Lines of one text aligned each their own way**: while editing, the alignment buttons align the lines of the caret or the selection (all of them after Ctrl+A), e.g. a title centred over lines on the left; the buttons show the caret's line.
 - **Curved arrows start just off an atom's letters**: an arrow from an N or O stands off the letters by the same gap as its head keeps from a carbon or a bond (before, nearly a bond's length away), and Settings → Ends of curved arrows sets both ends together; the same for arrows added through the API.
 - **Ctrl+C is faster on a large drawing**: it works out only the CDXML it puts on the clipboard (not every export format); the picture for Word is at most 16 million pixels (still 300 dpi and more in print); the Windows app no longer turns that picture into a bitmap it does not use.
+- **The Windows and Linux apps' log (ReactioDraw.log) no longer grows for ever**: past 1 MB it is moved to ReactioDraw.old.log when the app starts and a new one begins; each start is written with its date.
 
 ## Fixed
 
