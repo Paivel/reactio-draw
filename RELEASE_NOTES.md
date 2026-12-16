@@ -1,3 +1,13 @@
+# Reactio Draw 1.18.5
+
+## Added
+
+- **The charge a label gives itself can be taken off**: − on a label with a + (the − key over it, or the charge tool) makes it neutral, + puts the charge back.
+
+## Fixed
+
+- **A group label drawn on a double bond is read for that bond**: =N2 is the diazo group C=N⁺=N⁻ (no +), =NP(O)Ph2 the N-phosphinyl imine N–P(=O)Ph2, =NOMe the oxime ether, =NNH2 the hydrazone; =NMe2 is the iminium and keeps its +. Before, such labels were read as if on a single bond and got a + that could not be removed. On a single bond a label is read as before (R–N2⁺).
+
 # Reactio Draw 1.18.4
 
 ## Added

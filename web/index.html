@@ -5945,6 +5945,16 @@ function kdOf(st) {
     const rv = /[A-Za-z)]$/.test(t) ? reverseLabel(t) : null;
     return rv && rv !== t ? NICK[rv] || readLabel(rv) || null : null;
   }
+  /* the reading of a label drawn on a double or triple bond (att 2, 3): =NOMe is the oxime ether N–OMe, =NP(O)Ph2 the
+     N-phosphinyl imine, =NNH2 the hydrazone, =N2 the diazo group C=N+=N−; null when none fits */
+  function resolveLabelOn(t, att) {
+    if (!(att > 1)) return resolveLabel(t);
+    if (att === 2 && /^N2$/.test(t)) return '[N+]=[N-]';
+    const r = readLabel(t, att);
+    if (r) return r;
+    const rv = /[A-Za-z)]$/.test(t) ? reverseLabel(t) : null;
+    return rv && rv !== t ? readLabel(rv, att) : null;
+  }
   function reverseLabel(t) {
     const units = String(t || '').match(/\((?:[^()]|\([^()]*\))*\)\d*|[a-z]*[A-Z][a-z]*\d*/g);
     if (!units || units.join('') !== t) return null;
@@ -6064,10 +6074,13 @@ function kdOf(st) {
     rec(0, []);
     return res;
   }
-  function readLabel(t0) {
+  /* att: the bonds' worth the label is drawn on (2 for =NOMe, =NP(O)Ph2, =PPh3): the first atom keeps that many free */
+  function readLabel(t0, att) {
     t0 = String(t0 || '');
-    if (READ.has(t0)) return READ.get(t0);
-    READ.set(t0, null);
+    att = att > 1 ? Math.min(3, att | 0) : 1;
+    const key = att > 1 ? t0 + '\u0000' + att : t0;
+    if (READ.has(key)) return READ.get(key);
+    READ.set(key, null);
     const t = t0.replace(
       /(^|[^A-Za-z])(n|i|s|t|c|sec|tert|iso)-(?=[A-Z])/g,
       (m, q, p) => q + ({ sec: 's', tert: 't', iso: 'i' }[p] || p)
@@ -6079,8 +6092,8 @@ function kdOf(st) {
       +c >= 2 && +c <= 12 && +h === 2 * +c ? q + 'CH2'.repeat(+c) : m
     );
     if (t1 !== t) {
-      const r = readLabel(t1);
-      READ.set(t0, r);
+      const r = readLabel(t1, att);
+      READ.set(key, r);
       return r;
     }
     /* onium: the first atom with one bond more than its neutral valence, charged (PPh3, NMe3, SMe2 bonded out: Ph3P+–,
@@ -6184,7 +6197,7 @@ function kdOf(st) {
     };
     for (U of labUnitsAll(t, true)) {
       if (!U[0].el || LAB_END.has(U[0].el)) continue;
-      A = [{ el: U[0].el, used: 1, h: 0, kids: [] }];
+      A = [{ el: U[0].el, used: att, h: 0, kids: [] }];
       go(1);
       if (best) break;
     }
@@ -6192,7 +6205,7 @@ function kdOf(st) {
       onium = true;
       for (U of labUnitsAll(t, true)) {
         if (!U[0].el || !ONIUM_V[U[0].el]) continue;
-        A = [{ el: U[0].el, used: 1, h: 0, kids: [] }];
+        A = [{ el: U[0].el, used: att, h: 0, kids: [] }];
         steps = 0;
         n = 0;
         go(1);
@@ -6202,8 +6215,8 @@ function kdOf(st) {
     if (!best) return null;
     const smi = best.smi,
       gi = grpInfo(smi);
-    if (!gi || gi.slots.length !== 1 || gi.slots[0] !== 0) return null;
-    READ.set(t0, smi);
+    if (!gi || gi.slots.length !== att || gi.slots.some(x => x !== 0)) return null;
+    READ.set(key, smi);
     return smi;
   }
   function setLabel(a, t) {
@@ -22492,9 +22505,58 @@ function kdOf(st) {
   function grpRoom(a) {
     return grpSlots(a.grp) + (hyperGrp(a.grp, a) ? 2 : 0);
   }
+  const grpNet = g => [...String(g || '').matchAll(/\[[^\]]*?([+-])(\d*)\]/g)].reduce((t, m) => t + (m[1] === '+' ? 1 : -1) * (+m[2] || 1), 0);
+  /* the readings the program itself gives a label (on one bond, on a double or a triple bond, charged or not): only these
+     are changed here, a group the user defined is left as it is */
+  function autoGrps(l) {
+    const out = [];
+    for (const k of [1, 2, 3]) {
+      const r = k === 1 ? resolveLabel(l) : resolveLabelOn(l, k);
+      if (r) out.push(r, neutralGrp(r));
+    }
+    return out;
+  }
+  /* the full reading of a label as drawn: for its double or triple bond (=N2 the diazo group), neutral when its charge
+     was taken off by hand */
+  function labFull(a) {
+    const l = a.label,
+      u = grpUsed(a);
+    let f = resolveLabel(l);
+    if (u >= 2 && Number.isInteger(u) && autoGrps(l).includes(a.grp)) f = resolveLabelOn(l, u) || f;
+    return f && a.noIon ? neutralGrp(f) : f;
+  }
   function ionLabels() {
     for (const a of mol.atoms) {
       if (!a.label || !a.grp) continue;
+      /* a charge put on a label by hand (the − key or the charge tool on NMe3+): the opposite of the label's own charge takes
+         that charge off (noIon), the same sign puts it back */
+      if (a.chg) {
+        const q = grpNet(a.grp);
+        if (q && Math.sign(a.chg) === -Math.sign(q)) {
+          a.noIon = 1;
+          a.chg = 0;
+        } else if (a.noIon) {
+          delete a.noIon;
+          a.chg = 0;
+        }
+        /* a label with no charge of its own keeps the charge put on it (NMe2 with a +) */
+      }
+      /* a label drawn on a double or triple bond is read for it: =NOMe is N–OMe, =NP(O)Ph2 N–P(=O)Ph2, =NMe2 the iminium,
+         =N2 the diazo group (no phantom +); back on one bond it is read as before */
+      const u = grpUsed(a),
+        autos = autoGrps(a.label);
+      if (autos.includes(a.grp)) {
+        if (u >= 2 && Number.isInteger(u)) {
+          const on = resolveLabelOn(a.label, u);
+          if (on) {
+            a.grp = a.noIon ? neutralGrp(on) : on;
+            continue;
+          }
+        } else {
+          const base = resolveLabel(a.label);
+          if (base && a.grp !== base && a.grp !== neutralGrp(base)) a.grp = base;
+        }
+      }
       const full = resolveLabel(a.label);
       if (!full || !/[+-]\d*\]/.test(full) || full.includes('.'))
         continue; /* a salt label (CO2Na, CO2NEt4) keeps its ions */
@@ -22518,6 +22580,8 @@ function kdOf(st) {
       const want = mol.bonds.some(b => b.a === a.id || b.b === a.id) ? nt : full;
       if (a.grp !== want) a.grp = want;
     }
+    /* a label whose charge was taken off by hand stays neutral */
+    for (const a of mol.atoms) if (a.noIon && a.label && a.grp && autoGrps(a.label).includes(a.grp)) a.grp = neutralGrp(a.grp);
   }
   /* valences are checked after every change: atoms over their normal valence, or left short of it by hydrogens taken off by hand, get a red dashed ring */
   /* a donor atom's bond to a metal is a coordination bond: it does not count against the donor's valence */
@@ -44125,7 +44189,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             lab0 = a.label,
             x = a.x,
             y = a.y,
-            full = resolveLabel(lab),
+            full = labFull(a),
             /* an onium group (N-pyridinium, NMe3+) is charged by its bond out: it goes out bonded, with its + */
             onium = oniumGrp(full),
             ionic = full && /[+-]\d*\]/.test(full) && !onium;
