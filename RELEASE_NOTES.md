@@ -5,7 +5,6 @@
 - **A size for some characters of a text**: select them while editing and pick a size: only they change (a larger word in a caption), drawn, spaced and measured at that size and kept in CDXML.
 - **While a text is edited, the toolbar shows what the characters at the caret have**: their size, font, bold, italic, underline and sub- or superscript.
 - **Settings → A double bond given a new group**: a bond drawn on an end of a double bond outside a ring (a methyl on the CH2 of a C=CH2) moves its second line inside the angle the groups make (by default), centres it, or leaves it as it was. Double bonds already drawn, and files, do not change.
-- **Colour palette Reactio publication, the default of new documents**: Reactio's heteroatom colours with black lines and letters (Reactio colors draw them in a very dark blue-grey, #15202d), so copies for Word and exports print black like other programs' drawings. A document saved before keeps its colours; Reactio colors stays in the list.
 
 ## Changed
 
@@ -15,6 +14,7 @@
 - **Ctrl+C is faster on a large drawing**: it works out only the CDXML it puts on the clipboard (not every export format); the picture for Word is at most 16 million pixels (still 300 dpi and more in print); the Windows app no longer turns that picture into a bitmap it does not use.
 - **The Windows and Linux apps' log (ReactioDraw.log) no longer grows for ever**: past 1 MB it is moved to ReactioDraw.old.log when the app starts and a new one begins; each start is written with its date.
 - **Reactio Draw.app for Mac keeps a log too**: ~/Library/Logs/Reactio Draw/ReactioDraw.log (Console shows it), with the starts, files opened, copies, updates, saves and how long each Ctrl+C took, kept to about 1 MB the same way.
+- **Reactio colors draw lines and letters black** (they were a very dark blue-grey, #15202d): on the sheet, in copies for Word and in exports, as other programs and journals print them. Heteroatoms keep their colours; the interface keeps its own.
 
 ## Fixed
 
