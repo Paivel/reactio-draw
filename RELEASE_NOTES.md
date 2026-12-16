@@ -14,6 +14,7 @@
 - **Curved arrows start just off an atom's letters**: an arrow from an N or O stands off the letters by the same gap as its head keeps from a carbon or a bond (before, nearly a bond's length away), and Settings → Ends of curved arrows sets both ends together; the same for arrows added through the API.
 - **Ctrl+C is faster on a large drawing**: it works out only the CDXML it puts on the clipboard (not every export format); the picture for Word is at most 16 million pixels (still 300 dpi and more in print); the Windows app no longer turns that picture into a bitmap it does not use.
 - **The Windows and Linux apps' log (ReactioDraw.log) no longer grows for ever**: past 1 MB it is moved to ReactioDraw.old.log when the app starts and a new one begins; each start is written with its date.
+- **Reactio Draw.app for Mac keeps a log too**: ~/Library/Logs/Reactio Draw/ReactioDraw.log (Console shows it), with the starts, files opened, copies, updates, saves and how long each Ctrl+C took, kept to about 1 MB the same way.
 
 ## Fixed
 

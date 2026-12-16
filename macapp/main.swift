@@ -10,6 +10,31 @@ import CryptoKit
 
 let GV = NSPasteboard.PasteboardType("com.microsoft.Art--GVML-ClipFormat")
 
+/* the app's log, as ReactioDraw.log of the Windows and Linux apps: ~/Library/Logs/Reactio Draw/ReactioDraw.log (Console
+   shows it under Log Reports). Each start appends to it; past 1 MB it becomes ReactioDraw.old.log (the one before that
+   goes) and a new one begins. The page's own lines (a save, how long Ctrl+C took) come through the bridge's log command. */
+var rdLogHandle: FileHandle?
+let rdLogLock = NSLock()
+let rdLogTime: DateFormatter = { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm:ss "; return f }()
+func rdLogOpen() {
+    let fm = FileManager.default
+    let dir = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Reactio Draw")
+    try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+    let path = dir.appendingPathComponent("ReactioDraw.log").path, old = dir.appendingPathComponent("ReactioDraw.old.log").path
+    if let a = try? fm.attributesOfItem(atPath: path), let n = a[.size] as? NSNumber, n.intValue > 1 << 20 {
+        try? fm.removeItem(atPath: old); try? fm.moveItem(atPath: path, toPath: old)
+    }
+    if !fm.fileExists(atPath: path) { fm.createFile(atPath: path, contents: nil) }
+    rdLogHandle = FileHandle(forWritingAtPath: path)
+    _ = rdLogHandle?.seekToEndOfFile()
+}
+func rdLog(_ s: String) {
+    guard let h = rdLogHandle else { return }
+    rdLogLock.lock(); defer { rdLogLock.unlock() }
+    let line = rdLogTime.string(from: Date()) + s.replacingOccurrences(of: "\n", with: " ") + "\n"
+    h.write(Data(line.utf8))
+}
+
 /* Command line: "ReactioDraw --cli <command> …" (the reactio script beside it in the app) runs the page without
    showing a window. The files named on the command line are read here and handed to the page with the arguments; the
    page answers with cliDone {out, err, code, writes}, and only the path after -o (or files inside that folder) is written. */
@@ -178,6 +203,7 @@ final class Updater: NSObject {
         DispatchQueue.global(qos: .userInitiated).async { self.work(id, tag) }
     }
     func fail(_ id: String, _ msg: String) {
+        rdLog("update failed: " + msg)
         DispatchQueue.main.async { self.busy = false; self.bridge?.reply(id, ["ok": false, "err": msg]) }
     }
     func progress(_ p: Double) {
@@ -280,6 +306,7 @@ final class Updater: NSObject {
         env["RD_WAIT_PID"] = String(ProcessInfo.processInfo.processIdentifier)
         p.environment = env
         do { try p.run(); p.waitUntilExit() } catch { fail(id, "could not start the installer: \(error.localizedDescription)"); return }
+        rdLog("update \(rtag): downloaded, the installer runs once the app has closed (its log: \(log))")
         DispatchQueue.main.async { self.busy = false; self.bridge?.reply(id, ["ok": true, "tag": rtag, "restart": "quit", "build": true]) }
     }
 }
@@ -397,6 +424,8 @@ final class Bridge: NSObject, WKScriptMessageHandler, NSWindowDelegate {
             var err: NSDictionary?
             _ = NSAppleScript(source: "tell application \"Microsoft Word\" to run VB macro macro name \"RD_Update\"")?.executeAndReturnError(&err)
             reply(id, ["ok": true, "word": err == nil])
+        case "log":
+            rdLog("page: " + (m["msg"] as? String ?? "")); reply(id, ["ok": true])
         case "clipgvml":
             guard let g = Data(base64Encoded: m["gvml"] as? String ?? ""), let png = Data(base64Encoded: m["png"] as? String ?? "") else { reply(id, ["ok": false]); return }
             let pb = NSPasteboard.general; pb.clearContents()
@@ -404,6 +433,7 @@ final class Bridge: NSObject, WKScriptMessageHandler, NSWindowDelegate {
             // Ctrl+C also carries the CDXML text: chemistry editors and Reactio Draw paste structures from it
             if let t = m["text"] as? String, !t.isEmpty { it.setString(t, forType: .string) }
             let ok = pb.writeObjects([it]); lastCC = pb.changeCount; reply(id, ["ok": ok])
+            rdLog("clipboard: picture \(png.count) bytes, GVML \(g.count) bytes, text \((m["text"] as? String ?? "").utf8.count) bytes, ok \(ok)")
         case "cliphtml":
             // Copy for LaTeX: HTML holding the editable-figure manifest, and the line that includes the figure as plain text
             guard let h = m["html"] as? String, !h.isEmpty else { reply(id, ["ok": false]); return }
@@ -594,7 +624,7 @@ final class Bridge: NSObject, WKScriptMessageHandler, NSWindowDelegate {
     static var quitOK = false
     func askQuit() { web?.evaluateJavaScript("window.__rdBeforeQuit?window.__rdBeforeQuit():window.webkit.messageHandlers.rd.postMessage(JSON.stringify({id:'x',cmd:'quit'}))", completionHandler: nil) }
     func windowShouldClose(_ sender: NSWindow) -> Bool { if Bridge.quitOK { return true }; askQuit(); return false }
-    func windowWillClose(_ notification: Notification) { Opsin.shared.stop(); Namer.shared.stop(); LocalAPI.shared.stop(); NSApp.terminate(nil) }
+    func windowWillClose(_ notification: Notification) { rdLog("window closed"); Opsin.shared.stop(); Namer.shared.stop(); LocalAPI.shared.stop(); NSApp.terminate(nil) }
 }
 
 
@@ -1098,6 +1128,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         if let args = cliArgs { startCli(args); return }
+        rdLogOpen()
+        let df = DateFormatter(); df.locale = Locale(identifier: "en_US_POSIX"); df.dateFormat = "yyyy-MM-dd"
+        rdLog("start \(df.string(from: Date())) \(CommandLine.arguments)")
         buildMenu()
         let cfg = WKWebViewConfiguration()
         cfg.userContentController.add(bridge, name: "rd")
@@ -1162,6 +1195,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     func application(_ sender: NSApplication, openFiles filenames: [String]) {
         if cliArgs != nil { sender.reply(toOpenOrPrint: .success); return } // the command line reads its own files
         pending += filenames.map { URL(fileURLWithPath: $0) }
+        for f in filenames { rdLog("open file " + f) }
         flushFiles()
         sender.reply(toOpenOrPrint: .success)
     }

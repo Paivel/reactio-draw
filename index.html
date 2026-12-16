@@ -30611,26 +30611,30 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (own) SO_MEMO = null;
     }
   }
-  /* how long each step of Ctrl+C took, written to the Windows app's log (ReactioDraw.log) when the copy is on the clipboard */
+  /* how long each step of Ctrl+C took, written to the desktop app's log (ReactioDraw.log) when the copy is on the clipboard */
   let copyTime = null;
   const copyMark = k => {
     if (copyTime) copyTime[k] = performance.now();
   };
+  /* a line in the desktop app's log (ReactioDraw.log): Windows and Linux through __rdPost, the Mac app through its bridge */
+  function rdAppLog(m) {
+    try {
+      const j = JSON.stringify({ id: 'x', cmd: 'log', msg: String(m) });
+      if (window.__rdPost) window.__rdPost(j);
+      else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.rd)
+        window.webkit.messageHandlers.rd.postMessage(j);
+    } catch (e) {}
+  }
   function copyLog(ok) {
     const t = copyTime;
     copyTime = null;
-    if (!t || !window.__rdPost) return;
+    if (!t) return;
     const d = (a, b) => (t[a] != null && t[b] != null ? Math.round(t[b] - t[a]) + ' ms' : '-');
     try {
-      window.__rdPost(
-        JSON.stringify({
-          id: 'x',
-          cmd: 'log',
-          msg:
+      rdAppLog(
             'copy ' + (ok ? 'done' : 'failed') + ': CDXML ' + d('start', 'cdx') + ', drawing for Word ' + d('cdx', 'xml') +
             ', picture ' + d('xml', 'svg') + ', EMF ' + d('svg', 'emf') + ', PNG ' + d(t.emf != null ? 'emf' : 'svg', 'png') +
             (t.px ? ' (' + t.px + ')' : '') + ', to the app ' + d('png', 'sent') + ', total ' + d('start', 'sent')
-        })
       );
     } catch (e) {}
   }
@@ -51119,6 +51123,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           r = await N.call('clipgvml', { gvml: N.b64(gvB), png: N.b64(pngT), text: o.text || '' });
         ok = !!(r && r.ok);
         if (o.ctrlC) {
+          copyMark('sent');
+          copyLog(ok);
           if (ok)
             toast(
               (any ? 'Selection' : 'Whole drawing') +
@@ -89286,11 +89292,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     fileIn.click();
   }
   /* the desktop apps keep a log: each save attempt and any failure goes there, and a failure always shows a message */
-  const nlog = m => {
-    try {
-      if (window.__rdPost) window.__rdPost(JSON.stringify({ id: 'x', cmd: 'log', msg: String(m) }));
-    } catch (e) {}
-  };
+  const nlog = m => rdAppLog(m);
   async function saveDoc(mode) {
     const t = curTab();
     nlog(
