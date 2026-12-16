@@ -22509,10 +22509,19 @@ function kdOf(st) {
       u = grpUsed(a);
     let f = resolveLabel(l);
     if (u >= 2 && Number.isInteger(u) && autoGrps(l).includes(a.grp)) f = resolveLabelOn(l, u) || f;
+    /* =PPh3, two bonds on (MeO)3P: P at its higher valence, not the onium */
+    if (f && oniumGrp(f) && hyperGrp(f, a)) f = neutralGrp(f);
     return f && a.noIon ? neutralGrp(f) : f;
   }
   function ionLabels() {
     for (const a of mol.atoms) {
+      /* a label that reads only on its double or triple bond (=NPh, =NTs, =CHPh, =CPh2, =C(CN)2): it gets that reading,
+         and loses it again when the bond is made single */
+      if (a.label && !a.grp && !a.multi) {
+        const u = grpUsed(a),
+          on = u >= 2 && Number.isInteger(u) ? resolveLabelOn(a.label, u) : null;
+        if (on) a.grp = on;
+      }
       if (!a.label || !a.grp) continue;
       /* a charge put on a label by hand (the − key or the charge tool on NMe3+): the opposite of the label's own charge takes
          that charge off (noIon), the same sign puts it back */
@@ -22540,7 +22549,11 @@ function kdOf(st) {
           }
         } else {
           const base = resolveLabel(a.label);
-          if (base && a.grp !== base && a.grp !== neutralGrp(base)) a.grp = base;
+          if (!base) {
+            delete a.grp;
+            continue;
+          }
+          if (a.grp !== base && a.grp !== neutralGrp(base)) a.grp = base;
         }
       }
       const full = resolveLabel(a.label);

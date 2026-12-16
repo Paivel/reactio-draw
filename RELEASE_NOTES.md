@@ -6,7 +6,7 @@
 
 ## Fixed
 
-- **A group label drawn on a double bond is read for that bond**: =N2 is the diazo group C=N⁺=N⁻ (no +), =NP(O)Ph2 the N-phosphinyl imine N–P(=O)Ph2, =NOMe the oxime ether, =NNH2 the hydrazone; =NMe2 is the iminium and keeps its +. Before, such labels were read as if on a single bond and got a + that could not be removed. On a single bond a label is read as before (R–N2⁺).
+- **A group label drawn on a double bond is read for that bond**: =N2 is the diazo group C=N⁺=N⁻ (no +), =NP(O)Ph2 the N-phosphinyl imine N–P(=O)Ph2, =NOMe the oxime ether, =NNH2 the hydrazone, and so any substituent label written for a double bond (=NPh, =NTs, =CHPh, =CPh2, =C(CN)2, =PPh3, which had no reading at all); =NMe2 is the iminium and keeps its +. Before, such labels were read as if on a single bond and got a + that could not be removed. On a single bond a label is read as before (R–N2⁺).
 
 # Reactio Draw 1.18.4
 
