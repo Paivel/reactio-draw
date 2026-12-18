@@ -3399,6 +3399,7 @@ html {
         <button class="tb" data-tool="shape" title="Shapes and lines: click again for the shape menu"></button>
         <button class="tb" data-tool="chart" title="Charts: product ratios (pie), sensitivity screens (radar) and Jablonski diagrams; click again for the chart menu"></button>
         <button class="tb" data-tool="table" title="Table: click on the sheet to put a table there and type in its cells (Tab and Enter go on); right-click it for rows, columns, rules, fill, a structure in a cell and footnotes"><svg viewBox="0 0 22 22"><path d="M3 5h16M3 8.5h16M3 18h16" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 10.5v5.5M13.5 10.5v5.5" stroke="currentColor" stroke-width="1" opacity=".55"/><path d="M5 12.5h2M10 12.5h2M15 12.5h2M5 15.5h2M10 15.5h2M15 15.5h2" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button class="tb" data-tool="tlc" title="TLC plate: click on the sheet for a plate with lanes and spots (drag for its size); double-click it to edit, right-click a spot for its look and colour, drag a spot up or down for its Rf"><svg viewBox="0 0 22 22"><rect x="4" y="2" width="14" height="18" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 17H18" stroke="currentColor" stroke-width=".9"/><path d="M4 4.8H18" stroke="currentColor" stroke-width=".9" stroke-dasharray="1.6 1.2"/><ellipse cx="8" cy="8.5" rx="2" ry="1.3" fill="currentColor"/><path d="M12 12A2 1.3 0 0 1 16 12C16 13.6 14.4 15 14 15.4C13.6 15 12 13.6 12 12Z" fill="currentColor"/></svg></button>
         <button class="tb" data-act="frameSel" title="Frame: a frame round the selected structures and texts, centred on them both ways. Right-click the frame to change its shape and style or centre it again"><svg viewBox="0 0 22 22"><rect x="2" y="3.5" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><polygon points="11,7 14,8.75 14,12.25 11,14 8,12.25 8,8.75" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
       </div>
       <span class="tlabel">Bonds</span>
@@ -3710,7 +3711,7 @@ html {
         <div class="note">AI assistants (through MCP) read and write files only in these folders, and only drawings, pictures and their data (no hidden files, nothing in Library or AppData). Only you can change the list, here.</div>
         <div id="aiFolders" class="note" style="font-family:var(--mono);font-size:11.5px"></div>
         <div class="row"><button type="button" id="aiFolderAdd">Add a folder…</button></div></div>
-        <p class="note">Commands (help gives each one's arguments; the documentation describes the format): <b>basics</b> help, version, undo, redo, batch, saved, markSaved, readOnly, zoom, action, actions; <b>documents</b> newDocument, documents, openDocument, closeDocument, set, import, export, clear; <b>reading</b> list, objects, atoms, properties, scheme, table, check, picture, selection, select, highlight; <b>chemistry</b> calc, inchi, nmr, image, analyze, smilesFromName (systematic names in the apps), name (Mac, Windows and Linux apps); <b>drawing</b> addSmiles, addName, addPeptide, addReaction, addScheme, addText, addArrow, addBracket, addShape, addOrbital, addSymbol, addChart, addRadar, addImage, delete; <b>changing</b> move, flip, rotate, moveAtoms, flipBond, flipPart, stretch, rotateGroups, setAtom, setBond, setLabel, bondAtoms, duplicate, key, keys, clean, order, scale, setText, setArrow, setShape, setOrbital, setSymbol, setImage, setColor, setStyle, prefixStyle, mark, ring, uiTheme; <b>reagent table and Markush</b> setRole, setAmount, enumerate, decompose; <b>compound numbers</b> compoundMarks, showCompoundNumbers; <b>copying a figure</b> findStructures, recognizeText, recognizeStructures, calibrateReference, placeLike, fitToReference, compareReference, wedgesFromReference, history; <b>templates</b> saveTemplate, listTemplates, deleteTemplate. The same commands from scripts on this computer (local API), from AI assistants (MCP) and from a page that embeds Reactio Draw.</p>
+        <p class="note">Commands (help gives each one's arguments; the documentation describes the format): <b>basics</b> help, version, undo, redo, batch, saved, markSaved, readOnly, zoom, action, actions; <b>documents</b> newDocument, documents, openDocument, closeDocument, set, import, export, clear; <b>reading</b> list, objects, atoms, properties, scheme, table, check, picture, selection, select, highlight; <b>chemistry</b> calc, inchi, nmr, image, analyze, smilesFromName (systematic names in the apps), name (Mac, Windows and Linux apps); <b>drawing</b> addSmiles, addName, addPeptide, addReaction, addScheme, addText, addArrow, addBracket, addShape, addOrbital, addSymbol, addChart, addRadar, addTlc, addImage, delete; <b>changing</b> move, flip, rotate, moveAtoms, flipBond, flipPart, stretch, rotateGroups, setAtom, setBond, setLabel, bondAtoms, duplicate, key, keys, clean, order, scale, setText, setArrow, setShape, setOrbital, setSymbol, setImage, setColor, setStyle, prefixStyle, mark, ring, uiTheme; <b>reagent table and Markush</b> setRole, setAmount, enumerate, decompose; <b>compound numbers</b> compoundMarks, showCompoundNumbers; <b>copying a figure</b> findStructures, recognizeText, recognizeStructures, calibrateReference, placeLike, fitToReference, compareReference, wedgesFromReference, history; <b>templates</b> saveTemplate, listTemplates, deleteTemplate. The same commands from scripts on this computer (local API), from AI assistants (MCP) and from a page that embeds Reactio Draw.</p>
         <span class="tlabel" style="margin-top:6px">Credits and sources</span>
         <ul class="note credits" style="margin:0;padding-left:16px;display:grid;gap:4px">
           <li>Reactio Draw (© 2026 Pavel Sakharov and contributors) is free software under the Mozilla Public License 2.0: you may use, share and change it, also as part of another program, open or closed; anyone who distributes it keeps its files under the same license and publishes the source code of any changes to them. Your drawings and files are yours. Third-party components keep their own licenses (THIRD-PARTY-NOTICES.md and LICENSES/ with the source code).</li>
@@ -4730,7 +4731,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.18.6';
+  const RD_VERSION = '1.19.0';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -5381,6 +5382,7 @@ function kdOf(st) {
     commit();
     if (typeof syncTable === 'function') syncTable();
     if (typeof jabEdSync === 'function') jabEdSync();
+    if (typeof tlcEdSync === 'function') tlcEdSync();
     if (typeof eneEdSync === 'function') eneEdSync();
   }
   function redo() {
@@ -5392,6 +5394,7 @@ function kdOf(st) {
     commit();
     if (typeof syncTable === 'function') syncTable();
     if (typeof jabEdSync === 'function') jabEdSync();
+    if (typeof tlcEdSync === 'function') tlcEdSync();
     if (typeof eneEdSync === 'function') eneEdSync();
   }
 
@@ -18185,7 +18188,7 @@ function kdOf(st) {
     for (const r of mol.arrows)
       if (selArr.has(r.id))
         s +=
-          r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab'
+          r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab' || r.kind === 'tlc'
             ? (B =>
                 `<rect x="${B.x0 - 6}" y="${B.y0 - 6}" width="${B.x1 - B.x0 + 12}" height="${B.y1 - B.y0 + 12}" fill="none" style="stroke:var(--accent)" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>`)(
                 chartBox(r)
@@ -26936,7 +26939,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           r.sqa = Math.atan2(v.y, v.x);
         }
         /* pictures turn about their centre and keep their size; a mirror flips them */
-        if (r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab' || (r.kind === 'shp' && r.sh === 'cat')) {
+        if (r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab' || r.kind === 'tlc' || (r.kind === 'shp' && r.sh === 'cat')) {
           /* a catalyst's cycle turns its gaps with it */
           if (r.kind === 'shp') {
             let rr = det > 0 ? (rot0 || 0) + th : th - (rot0 || 0);
@@ -28265,7 +28268,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       gridPut(p);
       return;
     }
-    if (tool === 'shape' || tool === 'chart') {
+    if (tool === 'shape' || tool === 'chart' || tool === 'tlc') {
       e.preventDefault();
       drag = { mode: 'shp', p0: p, moved: false };
       capturePtr(svg, e.pointerId);
@@ -29832,6 +29835,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       if (ha && ha.kind === 'radar') {
         openRadEd(ha);
+        return;
+      }
+      if (ha && ha.kind === 'tlc') {
+        openTlcEd(ha);
         return;
       }
       if (ha && ha.kind === 'jab') {
@@ -46526,6 +46533,51 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         }
         continue;
       }
+      /* a TLC plate goes out as CDXML keeps one (tlcplate, its lanes and spots: Rf, size, tail length, Rf shown), its comment
+         and lane names as texts beside it; colours, rings and moved labels stay in the Reactio copy inside the file */
+      if (r.kind === 'tlc') {
+        const G = tlcGeo(r),
+          fz = ((10 * G.fs) / (STY().label || 15)).toFixed(1),
+          runs = (str, z) =>
+            String(str || '')
+              .split(/([_^]\{[^{}]*\})/)
+              .filter(Boolean)
+              .map(q => {
+                const m2 = /^([_^])\{([^{}]*)\}$/.exec(q);
+                return `<s font="3" size="${z}" face="${m2 ? (m2[1] === '_' ? 32 : 64) : 0}">${xmlEsc(m2 ? m2[2] : q)}</s>`;
+              })
+              .join(''),
+          span = G.yO - G.yF;
+        out.push(
+          `<tlcplate id="${i}" BoundingBox="${P(G.x0, G.y0)} ${P(G.x1, G.y1)}" TopLeft="${P(G.x0, G.y0)}" TopRight="${P(G.x1, G.y0)}" BottomRight="${P(G.x1, G.y1)}" BottomLeft="${P(G.x0, G.y1)}" OriginFraction="${r.og != null ? +r.og : 0.12}" SolventFrontFraction="${r.sf != null ? +r.sf : 0.08}" ShowOrigin="${r.no ? 'no' : 'yes'}" ShowSolventFront="${r.nf ? 'no' : 'yes'}" ShowBorders="yes">` +
+            (r.ln || [])
+              .map(
+                L =>
+                  `<tlclane id="${id++}">` +
+                  (L.sp || [])
+                    .map(q => {
+                      const rx = G.rx0 * Math.max(0.3, Math.min(3, +q.z || 1)),
+                        tl = q.tl != null && q.tl !== '' && isFinite(+q.tl) && +q.tl < q.rf ? (q.rf - q.tl) * span : 0;
+                      return `<tlcspot id="${id++}" Rf="${+(+q.rf || 0).toFixed(3)}" Width="${(rx * 2 * k).toFixed(2)}" Height="${(rx * 1.24 * k).toFixed(2)}"${tl ? ` Tail="${(tl * k).toFixed(2)}"` : ''}${q.r ? ' ShowRf="yes"' : ''}/>`;
+                    })
+                    .join('') +
+                  '</tlclane>'
+              )
+              .join('') +
+            '</tlcplate>'
+        );
+        const TP = tlcParts(r);
+        for (const q of TP)
+          if (q.kind === 'title') out.push(`<t id="${id++}" p="${P((q.x0 + q.x1) / 2, q.y1 - G.fs * 0.3)}" Justification="Center">${runs(tlcAuto(r.t), fz)}</t>`);
+          else if (q.kind === 'name') {
+            const sp = r.ln[q.li].sp[q.si];
+            out.push(`<t id="${id++}" p="${P(q.side === 'R' ? q.x0 : q.x1, q.y1 - G.fs * 0.3)}"${q.side === 'L' ? ' Justification="Right"' : ''}>${runs(sp.n, fz)}</t>`);
+          }
+        (r.ln || []).forEach((L, li) => {
+          if (L.t) out.push(`<t id="${id++}" p="${P(G.cx(li), G.y1 + G.fs * 1.05)}" Justification="Center">${runs(L.t, fz)}</t>`);
+        });
+        continue;
+      }
       if (r.kind === 'orb') {
         const t = cdxOrbType(r);
         if (t) {
@@ -59746,6 +59798,55 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       mol.arrows.push(r);
     }
+    /* a TLC plate (tlcplate with its lanes and spots): the plate by its corners, the spots by their Rf; a spot's tail, a
+       length in CDXML, becomes the Rf it reaches; its size from its width. Texts beside it stay texts */
+    for (const g of doc.querySelectorAll('tlcplate')) {
+      const pt2 = n => (g.getAttribute(n) || '').split(/\s+/).map(Number),
+        C = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map(pt2).filter(v => v.length >= 2 && v.every(isFinite));
+      let xs, ys;
+      if (C.length >= 2) {
+        xs = C.map(v => v[0]);
+        ys = C.map(v => v[1]);
+      } else {
+        const v = pt2('BoundingBox');
+        if (v.length !== 4 || !v.every(isFinite)) continue;
+        xs = [v[0], v[2]];
+        ys = [v[1], v[3]];
+      }
+      const fr = (n, d) => {
+          const v = parseFloat(g.getAttribute(n));
+          return isFinite(v) ? Math.max(0, Math.min(0.45, v)) : d;
+        },
+        no = v => /^(no|false|0)$/i.test(v || ''),
+        r = { id: mol.next++, kind: 'tlc', x1: Math.min(...xs) * k + ox, y1: Math.min(...ys) * k, x2: Math.max(...xs) * k + ox, y2: Math.max(...ys) * k, ln: [] };
+      const og = fr('OriginFraction', 0.12),
+        sf = fr('SolventFrontFraction', 0.08);
+      if (og !== 0.12) r.og = og;
+      if (sf !== 0.08) r.sf = sf;
+      if (no(g.getAttribute('ShowOrigin'))) r.no = 1;
+      if (no(g.getAttribute('ShowSolventFront'))) r.nf = 1;
+      for (const L of g.querySelectorAll('tlclane')) r.ln.push({ t: '', sp: [] });
+      if (!r.ln.length) r.ln.push({ t: '', sp: [] });
+      const G = tlcGeo(r),
+        span = G.yO - G.yF || 1;
+      [...g.querySelectorAll('tlclane')].forEach((L, li) => {
+        for (const q of L.querySelectorAll('tlcspot')) {
+          if (no(q.getAttribute('Visible'))) continue;
+          const rf = Math.max(0, Math.min(1, parseFloat(q.getAttribute('Rf')) || 0)),
+            sp = { rf: Math.round(rf * 1000) / 1000, c: TLC_COL[0] },
+            w = parseFloat(q.getAttribute('Width')),
+            tl = parseFloat(q.getAttribute('Tail'));
+          if (isFinite(w) && w > 0) {
+            const z = Math.round(((w * k) / 2 / G.rx0) * 10) / 10;
+            if (Math.abs(z - 1) > 0.05) sp.z = Math.max(0.3, Math.min(3, z));
+          }
+          if (isFinite(tl) && tl > 0) sp.tl = Math.max(0, Math.round((rf - (tl * k) / span) * 100) / 100);
+          if (q.getAttribute('ShowRf') && !no(q.getAttribute('ShowRf'))) sp.r = 1;
+          r.ln[li].sp.push(sp);
+        }
+      });
+      mol.arrows.push(r);
+    }
     /* a lone C–C bond whose ends sit on two orbital tips is an overlap line drawn with the bond tool: it comes in as a plain line, not as ethane */
     for (const b of mol.bonds.slice()) {
       const A = atomById(b.a),
@@ -63462,7 +63563,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         { x: r.x1, y: r.y1 },
         { x: r.x2, y: r.y2 }
       ];
-    if (r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab') {
+    if (r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab' || r.kind === 'tlc') {
       const B = chartBox(r);
       return [
         { x: B.x0, y: B.y0 },
@@ -63528,7 +63629,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   function arrowBox(r) {
     if (r.kind === 'tbl') return { x0: r.x1, y0: r.y1, x1: r.x2, y1: r.y2 };
     if (r.kind === 'grid') return gridBox(r);
-    if (r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab') return chartBox(r);
+    if (r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab' || r.kind === 'tlc') return chartBox(r);
     if (turnsLikeImg(r)) return imgBox(r);
     if (r.kind === 'orb') return orbBox(r);
     if (r.kind === 'shp') {
@@ -63558,7 +63659,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const B = gridBox(r);
       return p.x >= B.x0 && p.x <= B.x1 && p.y >= B.y0 && p.y <= B.y1 ? 0 : 99;
     }
-    if (r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab') {
+    if (r.kind === 'pie' || r.kind === 'radar' || r.kind === 'jab' || r.kind === 'tlc') {
       const B = chartBox(r);
       return Math.hypot(Math.max(B.x0 - p.x, 0, p.x - B.x1), Math.max(B.y0 - p.y, 0, p.y - B.y1));
     }
@@ -63863,6 +63964,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (r.kind === 'pie') return pieSVG(r, o);
     if (r.kind === 'radar') return radSVG(r, o);
     if (r.kind === 'jab') return jabSVG(r);
+    if (r.kind === 'tlc') return tlcSVG(r);
     if (r.kind === 'orb') return orbitalSVG(r, o);
     if (r.kind === 'grid') return gridSVG(r);
     if (r.kind === 'tbl') {
@@ -65002,7 +65104,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       let q = { x: p.x, y: p.y };
       const o = d.k === 'e1' ? { x: r.x2, y: r.y2 } : { x: r.x1, y: r.y1 };
       /* Alt on an end of a straight arrow or line: longer or shorter along its own direction, however it is turned */
-      if (alt && !r.curve && !['img', 'shp', 'orb', 'tbl', 'grid', 'pie', 'radar', 'jab'].includes(r.kind)) {
+      if (alt && !r.curve && !['img', 'shp', 'orb', 'tbl', 'grid', 'pie', 'radar', 'jab', 'tlc'].includes(r.kind)) {
         if (!d.dir) {
           const e0 = d.k === 'e1' ? { x: r.x1, y: r.y1 } : { x: r.x2, y: r.y2 },
             l = Math.hypot(e0.x - o.x, e0.y - o.y) || 1;
@@ -65497,7 +65599,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* charts have a button of their own */
   const CHART_TPL = [{ kind: 'pie' }, { kind: 'radar' }, { kind: 'jab' }, { kind: 'ene' }];
   let curChart = CHART_TPL[0];
-  const shpNow = () => (tool === 'chart' ? curChart : curShp);
+  const shpNow = () => (tool === 'chart' ? curChart : tool === 'tlc' ? { kind: 'tlc' } : curShp);
   function imgCorners(r) {
     const R = shpRect(r),
       cx = (R.x0 + R.x1) / 2,
@@ -66177,6 +66279,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (t.kind === 'pie') return pieNew(x1, y1, x2, y2);
     if (t.kind === 'radar') return radNew(x1, y1, x2, y2);
     if (t.kind === 'jab') return jabNew(x1, y1, x2, y2);
+    if (t.kind === 'tlc') return tlcNew(x1, y1, x2, y2);
     if (t.line) {
       const r = { x1, y1, x2, y2, head: 'none' };
       if (t.shaft) r.shaft = t.shaft;
@@ -66191,7 +66294,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const W = 34,
       H = 24;
     let inner = '';
-    if (t.kind === 'ene')
+    if (t.kind === 'tlc')
+      inner =
+        '<g fill="none" stroke="currentColor"><rect x="9" y="1.5" width="16" height="21" rx="1" stroke-width="1.2"/><path d="M9 19H25" stroke-width=".8"/><path d="M9 4.5H25" stroke-width=".8" stroke-dasharray="1.6 1.2"/></g><g fill="currentColor"><ellipse cx="13.5" cy="9" rx="2.2" ry="1.4"/><ellipse cx="20.5" cy="9" rx="2.2" ry="1.4"/><ellipse cx="20.5" cy="14" rx="2.2" ry="1.4"/><path d="M18.8 14.4Q19 17 20.5 17.6Q22 17 22.2 14.4Z" opacity=".45"/></g>';
+    else if (t.kind === 'ene')
       inner =
         '<g fill="none" stroke="currentColor"><path d="M3 2V22" stroke-width="1.1"/><path d="M5 17H9M13 6H17M21 13H25M28 19H32" stroke-width="2"/><path d="M9 17L13 6M17 6L21 13M25 13L28 19" stroke-width="1"/></g>';
     else if (t.kind === 'jab')
@@ -66307,7 +66413,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     '<span class="ttl">Charts</span>' +
     CHART_TPL.map(
       (t, i) =>
-        `<button type="button" data-chart="${i}" title="${t.kind === 'ene' ? 'Energy diagram of a reaction: states and their energies from a table (typed, pasted from Excel or opened from a file), drawn to scale as ordinary lines and texts (double-click a level to edit the table)' : t.kind === 'jab' ? 'Jablonski diagram: energy levels and the transitions between them, absorption, fluorescence, phosphorescence, IC, ISC (double-click it to edit; the arrows follow their levels)' : t.kind === 'radar' ? 'Sensitivity screen (as by Glorius): one axis per condition, coloured zones, your values as a line (double-click it to edit)' : 'Product ratio chart: a ring with percentages and a legend (double-click it to edit)'}">${shpIcon(t)}</button>`
+        `<button type="button" data-chart="${i}" title="${t.kind === 'tlc' ? 'TLC plate: lanes with spots, their Rf, colours and tails, the eluent over it (double-click it to edit; drag the spots while its window is open)' : t.kind === 'ene' ? 'Energy diagram of a reaction: states and their energies from a table (typed, pasted from Excel or opened from a file), drawn to scale as ordinary lines and texts (double-click a level to edit the table)' : t.kind === 'jab' ? 'Jablonski diagram: energy levels and the transitions between them, absorption, fluorescence, phosphorescence, IC, ISC (double-click it to edit; the arrows follow their levels)' : t.kind === 'radar' ? 'Sensitivity screen (as by Glorius): one axis per condition, coloured zones, your values as a line (double-click it to edit)' : 'Product ratio chart: a ring with percentages and a legend (double-click it to edit)'}">${shpIcon(t)}</button>`
     ).join('');
   document.querySelector('.editor').appendChild(chartPop);
   function syncChartPop() {
@@ -66370,7 +66476,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (t.arc) {
       /* arcs: drag across the opening */
     }
-    if (Math.hypot(x2 - p0.x, y2 - p0.y) < 6 && (t.kind === 'pie' || t.kind === 'radar' || t.kind === 'jab')) {
+    if (Math.hypot(x2 - p0.x, y2 - p0.y) < 6 && (t.kind === 'pie' || t.kind === 'radar' || t.kind === 'jab' || t.kind === 'tlc')) {
       /* a click on a chart of the same kind opens it rather than putting a new one over it */
       const on = mol.arrows.find(q => {
         if (q.kind !== t.kind) return false;
@@ -66378,7 +66484,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         return p0.x >= B.x0 && p0.x <= B.x1 && p0.y >= B.y0 && p0.y <= B.y1;
       });
       if (on) {
-        (on.kind === 'pie' ? openPieEd : on.kind === 'radar' ? openRadEd : openJabEd)(on);
+        (on.kind === 'pie' ? openPieEd : on.kind === 'radar' ? openRadEd : on.kind === 'tlc' ? openTlcEd : openJabEd)(on);
         return;
       }
     }
@@ -66401,6 +66507,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (r.kind === 'pie') setTimeout(() => openPieEd(r), 0);
     if (r.kind === 'radar') setTimeout(() => openRadEd(r), 0);
     if (r.kind === 'jab') setTimeout(() => openJabEd(r), 0);
+    if (r.kind === 'tlc') setTimeout(() => openTlcEd(r), 0);
   }
   /* a catalyst's cycle or a lamp put on the sheet. A click: the cycle about 1.4 bond lengths across with its middle there
      (on a straight arrow within half a bond: on its line; beside another cycle on that line: touching it), the lamp
@@ -71884,6 +71991,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   TARGET.chart = '[data-tool=chart]';
   ACTIONS.push({ id: 'tool:table', ctx: 'tool', label: 'Table tool (rows, columns, rules, a structure in a cell)', def: '' });
   TARGET.table = '[data-tool=table]';
+  ACTIONS.push({ id: 'tool:tlc', ctx: 'tool', label: 'TLC plate tool', def: '' });
+  TARGET.tlc = '[data-tool=tlc]';
 
   /* ===== groups and stacking order ===== */
   function expandGroups() {
@@ -73697,6 +73806,754 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   document.addEventListener('pointerdown', e => {
     if (!jabEd.hidden && !e.target.closest('#jabEd')) jabEd.hidden = true;
   });
+  /* ===== TLC plate: lanes with their spots, as a lab journal draws a thin-layer chromatogram =====
+   Stored as an "arrow" of kind 'tlc': x1,y1–x2,y2 is the plate; ln = lanes {t: name under the plate (SM, co, R…),
+   sp: spots {rf: 0–1, c: colour, tl: Rf the tail goes to (below or above the spot; none: no tail), z: size (1 usual),
+   r: 1 its Rf written beside it, o: 1 only its outline (a spot circled in pencil), lx, ly: its Rf moved by hand, in
+   letter sizes}}; t: a comment over the plate (the eluent); og: the origin, sf: the solvent front, each a part of the
+   height from its end (0.12 and 0.08); no: 1 no origin line, nf: 1 no front line; fs: text size. The spots are tied to
+   the plate by their Rf: a plate made taller or shorter keeps them where they ran. */
+  const TLC_COL = ['#4a4a4a', '#7a3fb5', '#2f5fb3', '#b8860b', '#c0392b', '#1f8a4c'];
+  /* the spot being dragged ({id, li, si, tail}): its Rf shown beside it until it is let go */
+  let tlcShow = null;
+  /* sheet units in a centimetre (a bond of 40 is 14.4 pt) */
+  const TLC_CM = (40 / 14.4) * (72 / 2.54);
+  function tlcNew(x1, y1, x2, y2) {
+    const fs = STY().text || 13,
+      small = Math.abs(x2 - x1) < 40 || Math.abs(y2 - y1) < 40,
+      W = small ? fs * 14.1 : Math.abs(x2 - x1),
+      H = small ? fs * 12 : Math.abs(y2 - y1),
+      X = Math.min(x1, x2),
+      Y = Math.min(y1, y2);
+    return {
+      kind: 'tlc',
+      x1: X,
+      y1: Y,
+      x2: X + W,
+      y2: Y + H,
+      t: 'Hexane/EtOAc 3:1',
+      ln: [
+        { t: 'SM', sp: [{ rf: 0.62, c: TLC_COL[0], r: 1 }] },
+        { t: 'co', sp: [{ rf: 0.62, c: TLC_COL[0] }, { rf: 0.31, c: TLC_COL[0] }] },
+        { t: 'R', sp: [{ rf: 0.31, c: TLC_COL[0], r: 1, tl: 0.18 }] }
+      ]
+    };
+  }
+  function tlcGeo(r) {
+    const fs = pieFs(r),
+      x0 = Math.min(r.x1, r.x2),
+      x1 = Math.max(r.x1, r.x2),
+      y0 = Math.min(r.y1, r.y2),
+      y1 = Math.max(r.y1, r.y2),
+      H = y1 - y0,
+      n = Math.max(1, (r.ln || []).length),
+      pitch = (x1 - x0) / n,
+      og = r.og != null ? Math.max(0, Math.min(0.45, +r.og)) : 0.12,
+      sf = r.sf != null ? Math.max(0, Math.min(0.45, +r.sf)) : 0.08,
+      yO = y1 - og * H,
+      yF = y0 + sf * H,
+      yOf = rf => yO - Math.max(0, Math.min(1, +rf || 0)) * (yO - yF),
+      /* a spot is wider than it is tall, as a band runs; never wider than its lane */
+      rx0 = Math.min(pitch * 0.3, fs * 0.75);
+    /* each lane's spots a little left of its middle: their Rf goes on their right, inside the lane */
+    return { fs, x0, x1, y0, y1, n, pitch, yO, yF, yOf, rx0, cx: i => x0 + pitch * (i + 0.35) };
+  }
+  const tlcFmt = v => (Math.round((+v || 0) * 100) / 100).toFixed(2);
+  /* a formula's numbers written low by themselves: CH2Cl2 → CH_{2}Cl_{2}, Et3N, Et2O; numbers that stand alone (20:1, 5 %)
+     stay. A text that writes its own _{…} or ^{…} is left as it is */
+  const tlcAuto = s =>
+    /[_^]\{/.test(String(s || '')) ? String(s || '') : String(s || '').replace(/[A-Za-z(][A-Za-z0-9()]*/g, w => (/[A-Z]/.test(w) ? w.replace(/([A-Za-z)])(\d+)/g, '$1_{$2}') : w));
+  /* text with _{sub} and ^{sup}: each piece its own tspan, the one after a sub- or superscript back on the baseline */
+  function tlcText(s, fs) {
+    let out = '',
+      back = 0;
+    for (const q of String(s || '').split(/([_^]\{[^{}]*\})/)) {
+      if (!q) continue;
+      const m = /^([_^])\{([^{}]*)\}$/.exec(q);
+      if (m) {
+        const sh = m[1] === '_' ? fs * 0.25 : -fs * 0.38;
+        out += `<tspan dy="${(sh - back).toFixed(2)}" font-size="${(fs * 0.7).toFixed(2)}">${esc(m[2])}</tspan>`;
+        back = sh;
+      } else {
+        out += back ? `<tspan dy="${(-back).toFixed(2)}">${esc(q)}</tspan>` : esc(q);
+        back = 0;
+      }
+    }
+    return out;
+  }
+  function tlcBox(r) {
+    const G = tlcGeo(r);
+    let x0 = G.x0,
+      x1 = G.x1,
+      y0 = G.y0,
+      y1 = G.y1;
+    for (const p of tlcParts(r)) {
+      x0 = Math.min(x0, p.x0);
+      x1 = Math.max(x1, p.x1);
+      y0 = Math.min(y0, p.y0);
+      y1 = Math.max(y1, p.y1);
+    }
+    return { x0, y0, x1, y1 };
+  }
+  function tlcParts(r) {
+    const parts = [];
+    tlcSVG(r, parts);
+    return parts;
+  }
+  function tlcSVG(r, parts) {
+    const G = tlcGeo(r),
+      { fs, x0, x1, y0, y1, yO, yF } = G,
+      ink = 'var(--ink)',
+      lw = Math.max(0.6, fs * 0.07),
+      f2 = v => +(+v).toFixed(2),
+      font = s => `font-family="${esc(pieFont())}" font-size="${f2(s)}"`,
+      tw = (s, z) => Math.max(String(s || '').length * z * 0.58, z * 0.5);
+    let s = `<rect x="${f2(x0)}" y="${f2(y0)}" width="${f2(x1 - x0)}" height="${f2(y1 - y0)}" rx="${f2(fs * 0.15)}" fill="none" stroke="${ink}" style="stroke:${ink}" stroke-width="${f2(lw * 1.4)}"/>`;
+    if (!r.no) s += `<line x1="${f2(x0)}" y1="${f2(yO)}" x2="${f2(x1)}" y2="${f2(yO)}" stroke="${ink}" style="stroke:${ink}" stroke-width="${f2(lw)}"/>`;
+    if (!r.nf) s += `<line x1="${f2(x0)}" y1="${f2(yF)}" x2="${f2(x1)}" y2="${f2(yF)}" stroke="${ink}" style="stroke:${ink}" stroke-width="${f2(lw)}" stroke-dasharray="${f2(fs * 0.35)} ${f2(fs * 0.25)}"/>`;
+    /* the comment over the plate */
+    if (r.t) {
+      const tt = tlcAuto(r.t),
+        ty = y0 - fs * (/_\{/.test(tt) ? 0.6 : 0.45) + (+r.ty || 0) * fs,
+        w = tw(tt.replace(/[_^]\{|\}/g, ''), fs);
+      s += `<text x="${f2((x0 + x1) / 2)}" y="${f2(ty)}" text-anchor="middle" ${font(fs)} style="fill:${ink}">${tlcText(tt, fs)}</text>`;
+      if (parts) parts.push({ kind: 'title', x0: (x0 + x1) / 2 - w / 2, x1: (x0 + x1) / 2 + w / 2, y0: ty - fs * 0.9, y1: ty + fs * 0.3 });
+    }
+    const named = [],
+      slant = (r.ln || []).some(L => L.t && tw(String(L.t).replace(/[_^]\{|\}/g, ''), fs) > G.pitch * 0.92);
+    (r.ln || []).forEach((L, li) => {
+      const cx = G.cx(li);
+      /* where the lane was spotted: a small mark on the origin */
+      if (!r.no) s += `<line x1="${f2(cx)}" y1="${f2(yO - fs * 0.18)}" x2="${f2(cx)}" y2="${f2(yO + fs * 0.18)}" stroke="${ink}" style="stroke:${ink}" stroke-width="${f2(lw)}"/>`;
+      if (L.t) {
+        const w = tw(L.t.replace(/[_^]\{|\}/g, ''), fs);
+        if (slant) {
+          /* names too long for their lanes: all of them slanted, each ending under its lane */
+          const px = cx + fs * 0.3,
+            py = y1 + fs * 0.75,
+            c = Math.SQRT1_2;
+          s += `<text x="${f2(px)}" y="${f2(py)}" text-anchor="end" transform="rotate(-45 ${f2(px)} ${f2(py)})" ${font(fs)} style="fill:${ink}">${tlcText(L.t, fs)}</text>`;
+          if (parts) parts.push({ kind: 'lane', li, x0: px - w * c - fs * 0.3, x1: px + fs * 0.6, y0: py - fs * 0.6, y1: py + w * c + fs * 0.3 });
+        } else {
+          const ly = y1 + fs * 1.05;
+          s += `<text x="${f2(cx)}" y="${f2(ly)}" text-anchor="middle" ${font(fs)} style="fill:${ink}">${tlcText(L.t, fs)}</text>`;
+          if (parts) parts.push({ kind: 'lane', li, x0: cx - w / 2, x1: cx + w / 2, y0: ly - fs * 0.9, y1: ly + fs * 0.3 });
+        }
+      }
+      (L.sp || []).forEach((p, si) => {
+        const y = G.yOf(p.rf),
+          z = Math.max(0.3, Math.min(3, +p.z || 1)),
+          rx = G.rx0 * z,
+          ry = rx * 0.62,
+          col = /^#[0-9a-f]{3,8}$/i.test(p.c || '') ? p.c : TLC_COL[0];
+        /* the spot: filled; only its outline (circled in pencil); a dashed outline (a very faint spot). With a tail it is a
+           comet: the spot's front half, then from its full width narrowing to the Rf the tail reaches, one shape */
+        const look = p.o
+            ? `fill="none" stroke="${col}" style="stroke:${col}" stroke-width="${f2(lw * 1.3)}"${p.o === 2 ? ` stroke-dasharray="${f2(fs * 0.22)} ${f2(fs * 0.16)}"` : ''}`
+            : `fill="${col}" style="fill:${col}"`,
+          hasTail = p.tl != null && p.tl !== '' && isFinite(+p.tl) && Math.abs(G.yOf(p.tl) - y) > ry * 1.05;
+        if (hasTail) {
+          const ty = G.yOf(p.tl),
+            d = ty > y ? 1 : -1,
+            b = rx * 0.22,
+            m = y + (ty - y) * 0.45;
+          s += `<path d="M${f2(cx - rx)},${f2(y)}A${f2(rx)},${f2(ry)} 0 0 ${d > 0 ? 1 : 0} ${f2(cx + rx)},${f2(y)}C${f2(cx + rx)},${f2(m)} ${f2(cx + b)},${f2(ty - d * b)} ${f2(cx)},${f2(ty)}C${f2(cx - b)},${f2(ty - d * b)} ${f2(cx - rx)},${f2(m)} ${f2(cx - rx)},${f2(y)}Z" ${look}/>`;
+          if (parts) parts.push({ kind: 'tail', li, si, x0: cx - b - 3, x1: cx + b + 3, y0: ty - 4, y1: ty + 4 });
+        } else s += `<ellipse cx="${f2(cx)}" cy="${f2(y)}" rx="${f2(rx)}" ry="${f2(ry)}" ${look}/>`;
+        if (parts) parts.push({ kind: 'spot', li, si, x0: cx - rx, x1: cx + rx, y0: y - Math.max(ry, 4), y1: y + Math.max(ry, 4) });
+        if (p.n) named.push({ p, li, si, y });
+        /* a spot (or its tail's end) being dragged: its Rf beside it, in the accent colour, until it is let go */
+        if (!parts && tlcShow && tlcShow.id === r.id && tlcShow.li === li && tlcShow.si === si) {
+          const z2 = fs * 0.75,
+            v = tlcShow.tail ? p.tl : p.rf,
+            yy = tlcShow.tail ? G.yOf(p.tl) : y,
+            w = tw('Rf 0.00', z2);
+          const tx = cx + rx + fs * 0.25;
+          s += `<rect x="${f2(tx - fs * 0.15)}" y="${f2(yy - z2 * 0.75)}" width="${f2(w + fs * 0.3)}" height="${f2(z2 * 1.3)}" rx="${f2(fs * 0.15)}" fill="#fff" fill-opacity=".9" style="stroke:var(--accent)" stroke-width="${f2(lw)}"/><text x="${f2(tx)}" y="${f2(yy + z2 * 0.35)}" ${font(z2)} style="fill:var(--accent)">Rf ${tlcFmt(v)}</text>`;
+        }
+        if (p.r) {
+          const z0 = fs * 0.75,
+            w0 = tw(tlcFmt(p.rf), z0),
+            /* on its right, as far as the next lane's spots (or the plate's edge); where it does not fit there (a narrow
+               plate), under the spot, or over it when its tail goes down, made smaller to fit its lane and kept on the plate */
+            lim = li < G.n - 1 ? G.cx(li + 1) - G.rx0 - fs * 0.15 : x1 - fs * 0.15,
+            side = cx + rx + fs * 0.2 + w0 <= lim,
+            z2 = side ? z0 : Math.max(fs * 0.45, Math.min(z0, (z0 * G.pitch * 0.9) / w0)),
+            w = side ? w0 : tw(tlcFmt(p.rf), z2),
+            tailDown = p.tl != null && p.tl !== '' && +p.tl < p.rf,
+            tx = (side ? cx + rx + fs * 0.2 : Math.max(x0 + fs * 0.1, Math.min(x1 - fs * 0.1 - w, cx - w / 2))) + (+p.lx || 0) * fs,
+            tyy = (side ? y + z2 * 0.35 : tailDown ? y - ry - z2 * 0.3 : y + ry + z2 * 0.95) + (+p.ly || 0) * fs;
+          s += `<text x="${f2(tx)}" y="${f2(tyy)}" ${font(z2)} style="fill:${ink}">${tlcFmt(p.rf)}</text>`;
+          if (parts) parts.push({ kind: 'rf', li, si, x0: tx, x1: tx + w, y0: tyy - z2 * 0.9, y1: tyy + z2 * 0.3 });
+        }
+      });
+    });
+    /* the spots' names outside the plate at their level, on the right; one too close to the name before it goes to the
+       left side, and where both sides are taken, a little lower on the side that needs less */
+    {
+      const gap = fs * 1.1,
+        last = { R: -1e9, L: -1e9 };
+      named.sort((a, b) => a.y - b.y);
+      for (const q of named) {
+        let side = q.y - last.R >= gap ? 'R' : q.y - last.L >= gap ? 'L' : last.R <= last.L ? 'R' : 'L';
+        if (q.p.side === 'L' || q.p.side === 'R') side = q.p.side;
+        const y = Math.max(q.y, last[side] + gap);
+        last[side] = y;
+        const w = tw(q.p.n, fs),
+          nx = (+q.p.nx || 0) * fs,
+          ny = (+q.p.ny || 0) * fs,
+          tx = (side === 'R' ? x1 + fs * 0.4 : x0 - fs * 0.4) + nx,
+          ty = y + fs * 0.35 + ny;
+        s += `<text x="${f2(tx)}" y="${f2(ty)}"${side === 'L' ? ' text-anchor="end"' : ''} ${font(fs)} style="fill:${ink}">${tlcText(q.p.n, fs)}</text>`;
+        if (parts) parts.push({ kind: 'name', li: q.li, si: q.si, side, x0: side === 'R' ? tx : tx - w, x1: side === 'R' ? tx + w : tx, y0: ty - fs * 0.9, y1: ty + fs * 0.3 });
+      }
+    }
+    return s;
+  }
+  /* its window: the comment, the lanes and their spots, the lines, text size */
+  const tlcEd = document.createElement('div');
+  tlcEd.className = 'pop arred pieed';
+  {
+    const st = document.createElement('style');
+    st.textContent =
+      '#tlcEd{width:600px;max-height:80vh;overflow:auto}#tlcEd .ttl{cursor:move;display:block;user-select:none}#tlcEd .tlcln{border-top:1px solid var(--line,#ddd);padding-top:3px;margin-top:3px}#tlcEd .tlcrow{display:flex;align-items:center;gap:4px;margin:2px 0;white-space:nowrap}#tlcEd .tlcrow input{min-width:0;flex:0 1 auto;font-size:12px}#tlcEd .tlcrow input[type=color]{width:30px;height:22px;padding:0 1px}#tlcEd .tlcrow button{flex:0 0 auto;min-width:24px;padding:0 4px}#tlcEd .tlcrow label{font-size:11px;display:flex;align-items:center;gap:2px}#tlcEd .sw{display:inline-block;width:13px;height:13px;border-radius:7px;border:1px solid rgba(0,0,0,.25);padding:0;min-width:0!important;margin:0 -2px}#tlcEd .tlcrow input[type=number]{padding:0 2px}';
+    document.head.appendChild(st);
+  }
+  tlcEd.id = 'tlcEd';
+  tlcEd.hidden = true;
+  document.querySelector('.editor').appendChild(tlcEd);
+  let tlcEdId = null,
+    tlcEdSnap = false,
+    /* the mode in which each click on the plate puts a spot there; the colour of the last spot set */
+    tlcAdd = false,
+    tlcLastCol = null;
+  const tlcEdCur = () => (tlcEdId == null ? null : mol.arrows.find(q => q.id === tlcEdId && q.kind === 'tlc') || null);
+  function tlcEdTouch() {
+    if (!tlcEdSnap) {
+      snap();
+      tlcEdSnap = true;
+    }
+  }
+  function renderTlcEd() {
+    const r = tlcEdCur();
+    if (!r) return;
+    const b = (k, v, t, ti) => `<button type="button" data-te="${k}" data-v="${v}"${ti ? ` title="${ti}"` : ''}>${t}</button>`,
+      num = (k, v, a, ti, w) => `<input type="number" data-ts="${k}" data-l="${a[0]}" data-s="${a[1]}" value="${v}" min="0" max="1" step="0.01" style="width:${w || 58}px" title="${ti}">`;
+    tlcEd.innerHTML =
+      '<span class="ttl" title="Drag to move this window">TLC plate</span>' +
+      `<div class="aer"><span>Over it</span><div><input type="text" data-tz="t" value="${esc(r.t || '')}" placeholder="eluent, e.g. Hexane/EtOAc 3:1" style="width:250px"></div></div>` +
+      `<div class="aer"><span>Size</span><div style="align-items:center;gap:4px;font-size:12px"><input type="number" data-tz="w" value="${(Math.abs(r.x2 - r.x1) / TLC_CM).toFixed(1)}" min="0.5" max="40" step="0.1" style="width:60px" title="Its width, cm">×<input type="number" data-tz="h" value="${(Math.abs(r.y2 - r.y1) / TLC_CM).toFixed(1)}" min="0.5" max="40" step="0.1" style="width:60px" title="Its height, cm">cm<span style="opacity:.7;margin-left:4px">or drag its corners</span></div></div>` +
+      `<div class="aer"><span></span><div>${b('ladd', 1, '+ Lane')}${b('rfall', 1, 'All Rf', 'Write the Rf beside every spot')}${b('rfnone', 1, 'No Rf', 'Write no Rf')}</div></div>` +
+      `<div class="aer"><span>Lanes</span><div style="align-items:center;gap:6px"><span style="font-size:11px;opacity:.75">name · spots: Rf · colour · tail, its length · size · name</span><button type="button" data-te="addmode" data-v="1" aria-pressed="${tlcAdd}" title="Click on the plate to put spots there, one after another, until this button is pressed again or Esc">Add spots by clicking</button></div></div>` +
+      (r.ln || [])
+        .map(
+          (L, li) =>
+            `<div class="tlcln"><div class="tlcrow"><b style="font-size:11px;width:14px">${li + 1}</b><input type="text" data-tl="t" data-l="${li}" value="${esc(L.t || '')}" placeholder="SM" style="width:80px" title="Its name under the plate">${b('sadd', li, '+ Spot', 'Another spot in this lane')}${b('lup', li, '←', 'Move this lane to the left')}${b('ldown', li, '→', 'Move this lane to the right')}${b('ldup', li, 'Copy', 'A copy of this lane beside it')}${b('ldel', li, '×', 'Remove this lane')}</div>` +
+            (L.sp || [])
+              .map(
+                (p, si) =>
+                  `<div class="tlcrow" style="padding-left:18px">${num('rf', tlcFmt(p.rf), [li, si], 'Rf: 0 at the origin, 1 at the solvent front')}<input type="color" data-ts="c" data-l="${li}" data-s="${si}" value="${/^#[0-9a-f]{6}$/i.test(p.c || '') ? p.c : TLC_COL[0]}" title="Its colour">${TLC_COL.map(c => `<button type="button" class="sw" data-te="col" data-v="${li},${si},${c}" style="background:${c}" title="${c}"></button>`).join('')}<label title="A tail, as a comet: down from the spot, 0.2 long to begin with"><input type="checkbox" data-ts="tlon" data-l="${li}" data-s="${si}"${p.tl != null && p.tl !== '' ? ' checked' : ''}>tail</label><input type="number" data-ts="tlen" data-l="${li}" data-s="${si}" value="${p.tl != null && p.tl !== '' ? tlcFmt(Math.abs(p.rf - p.tl)) : ''}" min="0.01" max="1" step="0.01" style="width:48px" title="How long the tail is, in Rf"${p.tl != null && p.tl !== '' ? '' : ' disabled'}><input type="number" data-ts="z" data-l="${li}" data-s="${si}" value="${+p.z || 1}" min="0.3" max="3" step="0.1" style="width:46px" title="Its size, 1 usual"><label title="Its Rf written beside it"><input type="checkbox" data-ts="r" data-l="${li}" data-s="${si}"${p.r ? ' checked' : ''}>Rf</label><select data-ts="o" data-l="${li}" data-s="${si}" style="font-size:12px;width:74px" title="How the spot is drawn: filled; only its outline (circled in pencil under UV); a dashed outline (a very faint spot)"><option value="0"${p.o ? '' : ' selected'}>filled</option><option value="1"${p.o === 1 ? ' selected' : ''}>outline</option><option value="2"${p.o === 2 ? ' selected' : ''}>faint</option></select><input type="text" data-ts="n" data-l="${li}" data-s="${si}" value="${esc(p.n || '')}" placeholder="name" style="width:64px" title="Its name, outside the plate at its level (product, 2a…)">${b('sdel', li + ',' + si, '×', 'Remove this spot')}</div>`
+              )
+              .join('') +
+            '</div>'
+        )
+        .join('') +
+      `<div class="aer"><span>Lines</span><div style="align-items:center;gap:6px;font-size:12px"><label style="display:inline-flex;align-items:center;gap:2px;white-space:nowrap"><input type="checkbox" data-tz="no"${r.no ? '' : ' checked'}> origin</label><input type="number" data-tz="og" value="${r.og != null ? +r.og : 0.12}" min="0" max="0.45" step="0.01" style="width:54px" title="The origin, a part of the height from the bottom"><label style="display:inline-flex;align-items:center;gap:2px;white-space:nowrap"><input type="checkbox" data-tz="nf"${r.nf ? '' : ' checked'}> front</label><input type="number" data-tz="sf" value="${r.sf != null ? +r.sf : 0.08}" min="0" max="0.45" step="0.01" style="width:54px" title="The solvent front, a part of the height from the top"></div></div>` +
+      `<div class="aer"><span>Text size</span><div><input type="number" data-tz="fs" value="${+(r.fs || STY().text || 13).toFixed(1)}" min="4" max="60" step="0.5" style="width:64px">${b('fs', '', 'Style default')}</div></div>` +
+      `<div class="aer"><span></span><div>${b('dup', 1, 'Duplicate')}${b('delchart', 1, 'Delete plate')}${b('treset', 1, 'Reset positions', 'Put the moved Rf values and the comment back in their places')}</div></div>` +
+      '<p class="note" style="margin:2px 0 0">The spots keep their Rf when the plate is made larger or smaller (its size here, or its corners dragged when it is selected). On the sheet: drag a spot up or down for its Rf (shown while it moves), right-click it for its look, colour, Rf and tail. While this window is open, drag also the end of a tail, an Rf value, a name or the comment; Add spots by clicking puts spots where the plate is clicked, until Esc. Formulas in the comment get their numbers written low by themselves (CH2Cl2); in names write CH_{2}Cl_{2}.</p>';
+  }
+  function tlcEdSync() {
+    if (tlcEd.hidden) return;
+    if (tlcEdCur()) renderTlcEd();
+    else {
+      tlcEd.hidden = true;
+      tlcEdId = null;
+    }
+  }
+  function openTlcEd(r) {
+    if (tlcEdId !== r.id) tlcAdd = false;
+    tlcEdId = r.id;
+    tlcEdSnap = false;
+    renderTlcEd();
+    const ed = document.querySelector('.editor').getBoundingClientRect(),
+      m = $('mol').getScreenCTM(),
+      p = $('mol').createSVGPoint(),
+      B = tlcBox(r);
+    p.x = B.x1;
+    p.y = B.y0;
+    const q = p.matrixTransform(m);
+    tlcEd.hidden = false;
+    const w = tlcEd.offsetWidth || 600,
+      sh = $('mol').getBoundingClientRect();
+    /* on the sheet, not under the side panel: beside the plate where there is room, on the side with more */
+    p.x = B.x0;
+    const qL = p.matrixTransform(m),
+      right = sh.right - q.x - 12,
+      left = qL.x - sh.left - 12,
+      x = right >= w || right >= left ? q.x + 12 : qL.x - 12 - w;
+    tlcEd.style.left = Math.max(sh.left - ed.left + 8, Math.min(x - ed.left, sh.right - ed.left - w - 8)) + 'px';
+    tlcEd.style.top = Math.max(8, Math.min(q.y - ed.top - 20, ed.height - (tlcEd.offsetHeight || 360) - 8)) + 'px';
+  }
+  /* a lane added keeps the lanes as wide as they were: the plate grows by one lane; one taken away, it shrinks */
+  function tlcResizeLanes(r, n0) {
+    const n1 = Math.max(1, r.ln.length),
+      x0 = Math.min(r.x1, r.x2),
+      w = (Math.abs(r.x2 - r.x1) / Math.max(1, n0)) * n1;
+    if (r.x1 <= r.x2) r.x2 = x0 + w;
+    else r.x1 = x0 + w;
+  }
+  function tlcHit(r, p) {
+    const P = tlcParts(r),
+      inside = q => p.x >= q.x0 && p.x <= q.x1 && p.y >= q.y0 && p.y <= q.y1;
+    for (const k of ['rf', 'name', 'tail', 'spot', 'title']) {
+      const hit = P.filter(q => q.kind === k && inside(q));
+      if (hit.length) return hit[hit.length - 1];
+    }
+    return null;
+  }
+  {
+    const svgEl = $('mol');
+    let td = null;
+    svgEl.addEventListener(
+      'pointerdown',
+      e => {
+        if (e.button !== 0) return;
+        let r = tlcEd.hidden ? null : tlcEdCur(),
+          h = null;
+        const p = pt(e);
+        if (r) h = tlcHit(r, p);
+        /* the window closed: a spot of any plate is dragged up or down with the selection tool (the rest moves the plate) */
+        else if (isSelTool() && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey)
+          for (const q of mol.arrows)
+            if (q.kind === 'tlc') {
+              const hh = tlcHit(q, p);
+              if (hh && hh.kind === 'spot') {
+                r = q;
+                h = hh;
+              }
+            }
+        if (!r) return;
+        if (!h) {
+          if (!tlcAdd) return;
+          const G = tlcGeo(r);
+          if (p.x < G.x0 || p.x > G.x1 || p.y < G.y0 || p.y > G.y1) return;
+          /* a spot where the plate was clicked: its lane, its Rf; as the spot put before it shows its Rf */
+          e.preventDefault();
+          e.stopPropagation();
+          snap();
+          const li = Math.max(0, Math.min(r.ln.length - 1, Math.floor((p.x - G.x0) / G.pitch))),
+            rf = Math.max(0, Math.min(1, Math.round(((G.yO - p.y) / (G.yO - G.yF || 1)) * 100) / 100)),
+            all = r.ln.flatMap(L => L.sp),
+            prev = all[all.length - 1],
+            sp = { rf, c: tlcLastCol || (prev && prev.c) || TLC_COL[0] };
+          if (!prev || prev.r) sp.r = 1;
+          r.ln[li].sp.push(sp);
+          commit();
+          renderTlcEd();
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        snap();
+        const G = tlcGeo(r),
+          o = h.kind === 'title' ? r : r.ln[h.li].sp[h.si];
+        td = { r, h, p0: p, o, s0: { ...o, ln: undefined }, fs: G.fs, span: G.yO - G.yF || 1, moved: false };
+        /* while a spot moves its Rf is shown beside it */
+        if (h.kind === 'spot' || h.kind === 'tail') tlcShow = { id: r.id, li: h.li, si: h.si, tail: h.kind === 'tail' };
+        capturePtr(svgEl, e.pointerId);
+      },
+      true
+    );
+    svgEl.addEventListener(
+      'pointermove',
+      e => {
+        if (!td) {
+          if (tlcEd.hidden) {
+            if (isSelTool() && mol.arrows.some(q => q.kind === 'tlc')) {
+              const q = pt(e),
+                on = mol.arrows.some(a => a.kind === 'tlc' && (tlcHit(a, q) || {}).kind === 'spot');
+              if (on) svgEl.style.cursor = 'ns-resize';
+              else if (svgEl.style.cursor === 'ns-resize') svgEl.style.cursor = '';
+            }
+          } else {
+            const r = tlcEdCur(),
+              h = r && tlcHit(r, pt(e));
+            let inPlate = false;
+            if (!h && tlcAdd && r) {
+              const G = tlcGeo(r),
+                q = pt(e);
+              inPlate = q.x >= G.x0 && q.x <= G.x1 && q.y >= G.y0 && q.y <= G.y1;
+            }
+            svgEl.style.cursor = h ? (h.kind === 'spot' || h.kind === 'tail' ? 'ns-resize' : 'move') : inPlate ? 'crosshair' : '';
+          }
+          return;
+        }
+        e.stopPropagation();
+        const p = pt(e),
+          dx = (p.x - td.p0.x) / td.fs,
+          dy = (p.y - td.p0.y) / td.fs,
+          dRf = -(p.y - td.p0.y) / td.span,
+          { o, s0, h } = td,
+          r2 = v => Math.round(v * 100) / 100,
+          cl = v => Math.max(0, Math.min(1, Math.round(v * 100) / 100));
+        if (h.kind === 'spot') {
+          o.rf = cl((+s0.rf || 0) + dRf);
+          /* its tail goes with it */
+          if (s0.tl != null && s0.tl !== '') o.tl = cl(+s0.tl + dRf);
+        } else if (h.kind === 'tail') o.tl = cl(+s0.tl + dRf);
+        else if (h.kind === 'title') o.ty = r2((+s0.ty || 0) + dy);
+        else if (h.kind === 'name') {
+          /* a name keeps the side it was on, so the others do not jump */
+          o.side = h.side;
+          o.nx = r2((+s0.nx || 0) + dx);
+          o.ny = r2((+s0.ny || 0) + dy);
+        } else {
+          o.lx = r2((+s0.lx || 0) + dx);
+          o.ly = r2((+s0.ly || 0) + dy);
+        }
+        td.moved = true;
+        render();
+      },
+      true
+    );
+    const end = e => {
+      if (!td) return;
+      e.stopPropagation();
+      const moved = td.moved;
+      td = null;
+      if (tlcShow) {
+        tlcShow = null;
+        if (!moved) render();
+      }
+      if (moved) {
+        commit();
+        renderTlcEd();
+      }
+    };
+    svgEl.addEventListener('pointerup', end, true);
+    svgEl.addEventListener('pointercancel', end, true);
+  }
+  tlcEd.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.ttl')) return;
+    e.preventDefault();
+    const x0 = e.clientX,
+      y0 = e.clientY,
+      l0 = tlcEd.offsetLeft,
+      t0 = tlcEd.offsetTop,
+      mv = ev => {
+        tlcEd.style.left = l0 + ev.clientX - x0 + 'px';
+        tlcEd.style.top = Math.max(0, t0 + ev.clientY - y0) + 'px';
+      },
+      up = () => {
+        document.removeEventListener('pointermove', mv);
+        document.removeEventListener('pointerup', up);
+      };
+    document.addEventListener('pointermove', mv);
+    document.addEventListener('pointerup', up);
+  });
+  tlcEd.addEventListener('input', e => {
+    const x = e.target,
+      r = tlcEdCur();
+    if (!r) return;
+    const li = +x.dataset.l,
+      si = +x.dataset.s;
+    if (x.dataset.tl) {
+      const L = r.ln[li];
+      if (!L) return;
+      tlcEdTouch();
+      L.t = x.value;
+      render();
+      return;
+    }
+    if (x.dataset.ts) {
+      const p = r.ln[li] && r.ln[li].sp[si];
+      if (!p) return;
+      const k = x.dataset.ts;
+      if (k === 'r') {
+        tlcEdTouch();
+        if (x.checked) p.r = 1;
+        else delete p.r;
+      } else if (k === 'o') {
+        tlcEdTouch();
+        if (+x.value) p.o = +x.value;
+        else delete p.o;
+      } else if (k === 'c') {
+        tlcEdTouch();
+        p.c = x.value;
+        tlcLastCol = x.value;
+      } else if (k === 'n') {
+        tlcEdTouch();
+        if (x.value) p.n = x.value;
+        else ['n', 'nx', 'ny', 'side'].forEach(q => delete p[q]);
+      } else if (k === 'tlon') {
+        tlcEdTouch();
+        if (x.checked) p.tl = Math.max(0, Math.round((p.rf - 0.2) * 100) / 100);
+        else delete p.tl;
+        render();
+        renderTlcEd();
+        return;
+      } else if (k === 'tlen') {
+        const v = parseFloat(x.value);
+        if (!isFinite(v) || v <= 0 || p.tl == null) return;
+        tlcEdTouch();
+        p.tl = Math.max(0, Math.min(1, Math.round((p.tl > p.rf ? p.rf + v : p.rf - v) * 100) / 100));
+      } else {
+        const v = parseFloat(x.value);
+        if (!isFinite(v)) return;
+        tlcEdTouch();
+        if (k === 'z') {
+          if (Math.abs(v - 1) < 1e-9) delete p.z;
+          else p.z = Math.max(0.3, Math.min(3, v));
+        } else p[k] = Math.max(0, Math.min(1, v));
+      }
+      render();
+      return;
+    }
+    const k = x.dataset.tz;
+    if (!k) return;
+    if (k === 't') {
+      tlcEdTouch();
+      r.t = x.value;
+    } else if (k === 'no' || k === 'nf') {
+      tlcEdTouch();
+      if (x.checked) delete r[k];
+      else r[k] = 1;
+    } else if (k === 'w' || k === 'h') {
+      /* its size in cm: the top left corner stays */
+      const v = parseFloat(x.value);
+      if (!isFinite(v) || v < 0.5 || v > 40) return;
+      tlcEdTouch();
+      const a = k === 'w' ? ['x1', 'x2'] : ['y1', 'y2'],
+        lo = Math.min(r[a[0]], r[a[1]]);
+      r[a[0]] = lo;
+      r[a[1]] = lo + v * TLC_CM;
+    } else {
+      const v = parseFloat(x.value);
+      if (!isFinite(v)) return;
+      if (k === 'fs' && !(v >= 4 && v <= 60)) return;
+      tlcEdTouch();
+      r[k] = k === 'fs' ? v : Math.max(0, Math.min(0.45, v));
+    }
+    render();
+  });
+  tlcEd.addEventListener('change', e => {
+    const d = e.target.dataset;
+    if (tlcEdCur() && (d.tl || d.ts || d.tz)) {
+      commit();
+      tlcEdSnap = false;
+    }
+  });
+  tlcEd.addEventListener('click', e => {
+    const x = e.target.closest('[data-te]');
+    const r = x && tlcEdCur();
+    if (!r) return;
+    const k = x.dataset.te,
+      v = x.dataset.v,
+      li = parseInt(v, 10),
+      n0 = r.ln.length;
+    if (k === 'addmode') {
+      tlcAdd = !tlcAdd;
+      renderTlcEd();
+      return;
+    }
+    snap();
+    if (k === 'ladd') {
+      r.ln.push({ t: '', sp: [{ rf: 0.5, c: TLC_COL[0], r: 1 }] });
+      tlcResizeLanes(r, n0);
+    } else if (k === 'ldel') {
+      if (r.ln.length > 1) {
+        r.ln.splice(li, 1);
+        tlcResizeLanes(r, n0);
+      }
+    } else if (k === 'ldup') {
+      r.ln.splice(li + 1, 0, JSON.parse(JSON.stringify(r.ln[li])));
+      tlcResizeLanes(r, n0);
+    } else if (k === 'lup' || k === 'ldown') {
+      const j = k === 'lup' ? li - 1 : li + 1;
+      if (j >= 0 && j < r.ln.length) [r.ln[li], r.ln[j]] = [r.ln[j], r.ln[li]];
+    } else if (k === 'sadd') {
+      const sp = r.ln[li].sp,
+        last = sp[sp.length - 1];
+      sp.push({ rf: last ? Math.max(0, Math.round((last.rf - 0.15) * 100) / 100) : 0.5, c: last ? last.c : TLC_COL[0], r: 1 });
+    } else if (k === 'sdel') {
+      const [a, b2] = v.split(',').map(Number);
+      r.ln[a].sp.splice(b2, 1);
+    } else if (k === 'col') {
+      const [a, b2, c] = v.split(',');
+      r.ln[+a].sp[+b2].c = c;
+      tlcLastCol = c;
+    } else if (k === 'rfall' || k === 'rfnone') {
+      for (const L of r.ln) for (const p of L.sp) if (k === 'rfall') p.r = 1;
+      else delete p.r;
+    } else if (k === 'fs') delete r.fs;
+    else if (k === 'treset') {
+      delete r.ty;
+      for (const L of r.ln) for (const p of L.sp) ['lx', 'ly', 'nx', 'ny', 'side'].forEach(q => delete p[q]);
+    } else if (k === 'dup') {
+      const B = tlcBox(r),
+        n = JSON.parse(JSON.stringify(r));
+      n.id = mol.next++;
+      const dx = B.x1 - B.x0 + 30;
+      n.x1 += dx;
+      n.x2 += dx;
+      mol.arrows.push(n);
+      selArr.clear();
+      selArr.add(n.id);
+      commit();
+      openTlcEd(n);
+      return;
+    } else if (k === 'delchart') {
+      mol.arrows = mol.arrows.filter(q => q !== r);
+      selArr.delete(r.id);
+      tlcEd.hidden = true;
+      tlcEdId = null;
+      commit();
+      return;
+    }
+    commit();
+    renderTlcEd();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!tlcEd.hidden && !e.target.closest('#tlcEd')) {
+      tlcEd.hidden = true;
+      tlcAdd = false;
+    }
+  });
+  /* a spot right-clicked: how it is drawn, its colour, its Rf written or not, a tail, or away */
+  const tlcSpotPop = document.createElement('div');
+  tlcSpotPop.className = 'pop';
+  tlcSpotPop.id = 'tlcSpotPop';
+  tlcSpotPop.hidden = true;
+  document.querySelector('.editor').appendChild(tlcSpotPop);
+  {
+    const st = document.createElement('style');
+    st.textContent =
+      '#tlcSpotPop{padding:6px;display:flex;flex-direction:column;gap:4px;min-width:170px;z-index:7}#tlcSpotPop .row{display:flex;gap:3px;align-items:center;flex-wrap:wrap}#tlcSpotPop button{font-size:12px}#tlcSpotPop .sw{width:16px;height:16px;border-radius:8px;border:1px solid rgba(0,0,0,.25);padding:0;min-width:0!important}#tlcSpotPop .sw[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}#tlcSpotPop input[type=color]{width:28px;height:20px;padding:0 1px}#tlcSpotPop label{font-size:12px;display:flex;align-items:center;gap:3px;white-space:nowrap}';
+    document.head.appendChild(st);
+  }
+  let tlcSpotAt = null;
+  const tlcSpotCur = () => {
+    if (!tlcSpotAt) return null;
+    const r = mol.arrows.find(q => q.id === tlcSpotAt.id && q.kind === 'tlc'),
+      p = r && r.ln[tlcSpotAt.li] && r.ln[tlcSpotAt.li].sp[tlcSpotAt.si];
+    return p ? { r, p } : null;
+  };
+  function renderTlcSpotPop() {
+    const c = tlcSpotCur();
+    if (!c) {
+      tlcSpotPop.hidden = true;
+      return;
+    }
+    const { p } = c,
+      o = p.o || 0,
+      col = /^#[0-9a-f]{6}$/i.test(p.c || '') ? p.c : TLC_COL[0];
+    tlcSpotPop.innerHTML =
+      `<span class="ttl" style="font-size:12px;opacity:.7">Spot, Rf ${tlcFmt(p.rf)}</span>` +
+      `<div class="row">${[['0', 'Filled'], ['1', 'Outline'], ['2', 'Faint']].map(([v, t]) => `<button type="button" data-tsp="o" data-v="${v}" aria-pressed="${+v === o}" title="${v === '2' ? 'A dashed outline, for a very faint spot' : v === '1' ? 'Only its outline, as circled in pencil' : 'Filled'}">${t}</button>`).join('')}</div>` +
+      `<div class="row">${TLC_COL.map(cc => `<button type="button" class="sw" data-tsp="c" data-v="${cc}" style="background:${cc}" aria-pressed="${cc.toLowerCase() === col.toLowerCase()}" title="${cc}"></button>`).join('')}<input type="color" data-tsp="cc" value="${col}" title="Another colour"></div>` +
+      `<div class="row"><label title="Its Rf written on its right"><input type="checkbox" data-tsp="r"${p.r ? ' checked' : ''}>Rf</label><label><input type="checkbox" data-tsp="tl"${p.tl != null && p.tl !== '' ? ' checked' : ''}>tail</label></div>` +
+      (p.tl != null && p.tl !== '' ? `<div class="row"><label title="How long the tail is, in Rf">length <input type="number" data-tsp="tlen" value="${tlcFmt(Math.abs(p.rf - p.tl))}" min="0.01" max="1" step="0.01" style="width:68px"></label></div>` : '') +
+      '<div class="row"><button type="button" data-tsp="del">Delete spot</button></div>';
+  }
+  function tlcSpotSet(f) {
+    const c = tlcSpotCur();
+    if (!c) return;
+    snap();
+    f(c.p);
+    commit();
+    renderTlcSpotPop();
+    if (!tlcEd.hidden) renderTlcEd();
+  }
+  tlcSpotPop.addEventListener('click', e => {
+    const b = e.target.closest('button[data-tsp]');
+    if (!b) return;
+    const k = b.dataset.tsp,
+      v = b.dataset.v;
+    if (k === 'o')
+      tlcSpotSet(p => {
+        if (+v) p.o = +v;
+        else delete p.o;
+      });
+    else if (k === 'c')
+      tlcSpotSet(p => {
+        p.c = v;
+        tlcLastCol = v;
+      });
+    else if (k === 'del') {
+      const c = tlcSpotCur();
+      if (!c) return;
+      snap();
+      c.r.ln[tlcSpotAt.li].sp.splice(tlcSpotAt.si, 1);
+      commit();
+      tlcSpotPop.hidden = true;
+      tlcSpotAt = null;
+      if (!tlcEd.hidden) renderTlcEd();
+    }
+  });
+  tlcSpotPop.addEventListener('change', e => {
+    const k = e.target.dataset.tsp;
+    if (k === 'cc')
+      tlcSpotSet(p => {
+        p.c = e.target.value;
+        tlcLastCol = e.target.value;
+      });
+    else if (k === 'r')
+      tlcSpotSet(p => {
+        if (e.target.checked) p.r = 1;
+        else delete p.r;
+      });
+    else if (k === 'tlen') {
+      const v = parseFloat(e.target.value);
+      if (isFinite(v) && v > 0)
+        tlcSpotSet(p => {
+          if (p.tl != null) p.tl = Math.max(0, Math.min(1, Math.round((p.tl > p.rf ? p.rf + v : p.rf - v) * 100) / 100));
+        });
+    } else if (k === 'tl')
+      tlcSpotSet(p => {
+        if (e.target.checked) p.tl = Math.max(0, Math.round((p.rf - 0.2) * 100) / 100);
+        else delete p.tl;
+      });
+  });
+  $('mol').addEventListener(
+    'contextmenu',
+    e => {
+      const q = pt(e);
+      let hit = null;
+      for (const r of mol.arrows)
+        if (r.kind === 'tlc') {
+          const h = tlcHit(r, q);
+          if (h && (h.kind === 'spot' || h.kind === 'tail')) hit = { id: r.id, li: h.li, si: h.si };
+        }
+      if (!hit) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      tlcSpotAt = hit;
+      renderTlcSpotPop();
+      const ed = document.querySelector('.editor').getBoundingClientRect();
+      tlcSpotPop.hidden = false;
+      tlcSpotPop.style.left = Math.max(8, Math.min(e.clientX - ed.left + 6, ed.width - (tlcSpotPop.offsetWidth || 190) - 8)) + 'px';
+      tlcSpotPop.style.top = Math.max(8, Math.min(e.clientY - ed.top + 6, ed.height - (tlcSpotPop.offsetHeight || 140) - 8)) + 'px';
+    },
+    true
+  );
+  document.addEventListener('pointerdown', e => {
+    if (!tlcSpotPop.hidden && !e.target.closest('#tlcSpotPop')) {
+      tlcSpotPop.hidden = true;
+      tlcSpotAt = null;
+    }
+  });
+  document.addEventListener(
+    'keydown',
+    e => {
+      if (e.key !== 'Escape' || !tlcAdd || tlcEd.hidden) return;
+      e.preventDefault();
+      e.stopPropagation();
+      tlcAdd = false;
+      renderTlcEd();
+    },
+    true
+  );
   /* ===== Energy diagram of a reaction: states and their energies from a table, drawn to scale =====
    The diagram is made of ordinary objects (level lines, joins, a smooth curve and its dots, texts, an energy axis), so
    each can be moved, recoloured or deleted by hand and goes to CDXML and the pictures as any other. Each part carries
@@ -74719,7 +75576,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   document.addEventListener('pointerdown', e => {
     if (!eneEd.hidden && !e.target.closest('#eneEd') && !e.target.closest('#mol')) eneEd.hidden = true;
   });
-  const chartBox = r => (r.kind === 'radar' ? radBox(r) : r.kind === 'jab' ? jabBox(r) : pieBox(r));
+  const chartBox = r => (r.kind === 'radar' ? radBox(r) : r.kind === 'jab' ? jabBox(r) : r.kind === 'tlc' ? tlcBox(r) : pieBox(r));
 
   /* ===== smart guides while moving: edges and centers line up with other objects; Shift keeps one axis; Alt moves freely; Ctrl/Cmd-drag copies ===== */
   const guideG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -76506,7 +77363,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const out = fragments().map((fr, i) => ({ type: 'structure', id: apiFragId(fr), index: i, smiles: fragSmilesS(fr, true), box: apiFragBox(fr) }));
     for (const r of mol.arrows) {
       const b = arrowBox(r),
-        type = r.kind === 'pie' ? 'chart' : r.kind === 'radar' ? 'radar' : r.kind === 'jab' ? 'jablonski' : r.shp || r.kind === 'shp' ? 'shape' : isRxnArrow(r) ? 'arrow' : r.kind || 'arrow';
+        type = r.kind === 'pie' ? 'chart' : r.kind === 'radar' ? 'radar' : r.kind === 'jab' ? 'jablonski' : r.kind === 'tlc' ? 'tlc' : r.shp || r.kind === 'shp' ? 'shape' : isRxnArrow(r) ? 'arrow' : r.kind || 'arrow';
       const o = { type, id: r.id, box: { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 } };
       /* an orbital: what it is and where (its atom by structure id and number, as atoms numbers them) */
       if (r.kind === 'orb') {
@@ -84058,6 +84915,45 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       commit();
       return { id: r.id, box: radBox(r) };
     },
+    /* TLC plate: lanes [{name, spots: [{rf, color, tail (the Rf its tail reaches), showRf, ring, size, name}]}], eluent (the
+       comment over it), x, y (its top left), width, height, origin, front (parts of the height), textSize */
+    addTlc: a => {
+      const num = (v, lo, hi, what) => {
+        const n = +v;
+        if (!isFinite(n) || n < lo || n > hi) throw new Error(what + ' must be from ' + lo + ' to ' + hi);
+        return n;
+      };
+      const ln = (a.lanes || []).map((L, li) => ({
+        t: String(L.name ?? L.label ?? L.t ?? ''),
+        sp: (L.spots || []).map(q => {
+          const o = { rf: num(q.rf ?? q.Rf, 0, 1, 'lane ' + (li + 1) + ': rf'), c: String(q.color || q.c || TLC_COL[0]) };
+          if (!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(o.c)) throw new Error('color: #rrggbb');
+          if (q.tail != null && q.tail !== '') o.tl = num(q.tail, 0, 1, 'tail');
+          else if (q.tailLength != null) o.tl = Math.max(0, Math.round((o.rf - num(q.tailLength, 0, 1, 'tailLength')) * 100) / 100);
+          if (q.showRf) o.r = 1;
+          if (q.ring || q.style === 'outline') o.o = 1;
+          if (q.faint || q.style === 'faint') o.o = 2;
+          if (q.name) o.n = String(q.name);
+          if (q.size != null && +q.size !== 1) o.z = num(q.size, 0.3, 3, 'size');
+          return o;
+        })
+      }));
+      if (!ln.length) throw new Error('Give lanes: [{name, spots: [{rf, color, tail, showRf}]}]');
+      snap();
+      const fs = +(a.textSize || STY().text || 13),
+        x = +(a.x ?? 100),
+        y = +(a.y ?? 100),
+        W = +(a.width || fs * 4.7 * ln.length),
+        H = +(a.height || fs * 12);
+      const r = { id: mol.next++, kind: 'tlc', x1: x, y1: y, x2: x + W, y2: y + H, ln };
+      if (a.eluent != null) r.t = String(a.eluent);
+      if (a.origin != null) r.og = num(a.origin, 0, 0.45, 'origin');
+      if (a.front != null) r.sf = num(a.front, 0, 0.45, 'front');
+      if (a.textSize) r.fs = fs;
+      mol.arrows.push(r);
+      commit();
+      return { id: r.id, box: tlcBox(r) };
+    },
     /* x, y: the start of the first line's baseline (align left), its middle (center) or its end (right); lines or \n for
        several lines (each 1.25 text heights under the one before). Answers the id and the box */
     addText: a => {
@@ -88055,6 +88951,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       addText: { d: 'write a text (rich: \\b{bold}, \\i{italic}, \\u{underline}, _{sub}, ^{sup}); answers its id and box', a: { bold: 'true: the whole text bold', italic: 'true: the whole text italic', underline: 'true: underlined', text: 'the text (\\n for new lines)', lines: 'or a list of lines', x: 'baseline start (see align)', y: 'baseline of the first line', align: 'left (default), center or right', size: 'text size', color: 'colour, e.g. #4a7fc1', arrow: 'an arrow id: the text stands over or under its middle and goes with it (x, y not needed)', place: 'with arrow: above (default) or below', line: 'with arrow: 1 next to the arrow, 2 beyond it…', gap: 'with arrow: the gap off it, a share of the line height (default 0.5)', above: 'a group over one of its letters: {letter (from 1), text, bond: 1 | 2 | 0}, e.g. KPPh2 with {"letter": 2, "text": "O", "bond": 2}; a list for several', below: 'the same under a letter' } },
       addChart: { d: 'a product-ratio chart', open: true, a: { slices: '[{label, value, color}]', x: '', y: '', size: '', legend: '', hole: '', percentages: '', decimals: '', textSize: '', start: '', counterclockwise: '', labels: '', gaps: '' } },
       addRadar: { d: 'a sensitivity screen (radar chart)', open: true, a: { axes: '[{label, value}]', x: '', y: '', size: '', shape: '', zones: '', fill: '', color: '', textSize: '', min: '', max: '', step: '' } },
+      addTlc: { d: 'a TLC plate: lanes with their spots', open: true, a: { lanes: '[{name, spots: [{rf (0–1), color, tail (the Rf its tail reaches) or tailLength (how far down it goes), showRf, style (filled, outline or faint: a dashed outline), size (1), name (outside the plate at its level)}]}]', eluent: 'the comment over the plate (CH2Cl2: its numbers written low)', x: 'its top left', y: '', width: '', height: '', origin: 'the origin, a part of the height from the bottom (0.12)', front: 'the solvent front, from the top (0.08)', textSize: '' } },
       enumerate: { d: 'draw every compound of a Markush structure', a: { index: IX } },
       decompose: { d: 'write the R-group lists of a series', a: { scaffold: 'index of the structure with R1, X…', compounds: 'indices of the compounds (all others if left out)' } },
       import: { d: 'add a file\'s content to the sheet (an error when nothing in it can be read; a warning when only a part can)', a: { text: 'the content', format: 'smiles, mol, sdf, rxn, cdxml, cif…', frame: 'xyz with several geometries: which (from 1), "last" or "all" (left out: all up to 10, else the last)' } },
@@ -93326,6 +94223,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     animStages,
     smartsTarget,
     jabParts,
+    tlcParts,
+    tlcGeo,
+    openTlcEd,
     pkaSites,
     pkaSummary,
     tableSVG,

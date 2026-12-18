@@ -112,6 +112,7 @@ function rd(op, args) {
 | `decompose` | `{scaffold, compounds}` | R-group decomposition: finds the scaffold (with R1, X…) in the compounds and writes the lists; `compounds` defaults to all other structures |
 | `addChart` | `{slices: [{label, value, color, showPercent}], x, y, size, hole, start, counterclockwise, labels, gaps, legend, percentages, decimals, textSize}` | draws a product-ratio chart |
 | `addRadar` | `{axes: [{label, value}], x, y, size, min, max, step, shape, zones, color, fill, textSize}` | draws a sensitivity screen |
+| `addTlc` | `{lanes: [{name, spots: [{rf, color, tail, showRf, style, size, name}]}], eluent, x, y, width, height, origin, front, textSize}` | draws a TLC plate |
 | `prefixStyle` | `{mode: "plain"\|"italic"\|"sup"}` | how t, i, s, n of tBu, iPr… are written |
 | `help` | — | the list of commands |
 | `version` | — | `{name, version}` of this Reactio Draw |

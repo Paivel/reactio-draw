@@ -231,6 +231,7 @@ Drawing
                   program, a charge keeps off bonds, labels and orbitals' lobes, upper right when it is free
   addChart        {"slices": [{"label": "A", "value": 3}, ...], "x": 300, "y": 200}   a product-ratio chart
   addRadar        {"axes": [{"label": "H2O", "value": 80}, ...], "x": 300, "y": 200}   a sensitivity screen
+  addTlc          {"lanes": [{"name": "SM", "spots": [{"rf": 0.6, "showRf": true}]}], "eluent": "Hexane/EtOAc 3:1"}   a TLC plate
   addImage        {"data": "<base64 PNG/JPEG>", "x": 40, "y": 60, "width": 600, "opacity": 0.35}   a picture behind
                                                        the drawing; "bond": the figure's bond in pixels scales it to the
                                                        sheet; "replace": true takes the earlier figures away; a new

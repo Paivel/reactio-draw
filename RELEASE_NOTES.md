@@ -1,3 +1,11 @@
+# Reactio Draw 1.19.0
+
+A new minor version: 1.18.6 already brought many changes (the PowerPoint tab, presentations from Pages, repeat units, brackets that follow their structures, ONLYOFFICE drawings with a transparent background), too many for a patch release, so the next one is 1.19.0. It adds TLC plates.
+
+## Added
+
+- **TLC plates** (a button of their own, after the table): lanes with their spots, as a lab journal draws a plate. Each spot has its Rf, colour, size and a tail in its colour, drawn as a comet (0.2 long to begin with, its length set beside it); its Rf can be written on its right (under it, smaller, when a narrow plate has no room there); a spot is filled, only an outline (circled in pencil) or a dashed outline (a very faint spot). A spot's name is written outside the plate at its level, on the right; names too close together go to both sides. Add spots by clicking puts spots where the plate is clicked, one after another, until Esc. Over the plate a comment (the eluent, CH2Cl2/MeOH 20:1 with its formulas' numbers written low by themselves), under it the lanes' names (slanted when too long for their lanes); the origin and the solvent front can be moved or hidden. Its size is set in cm or by dragging its corners; the spots keep their Rf when the plate is made larger or smaller. A spot right-clicked changes its look and colour, its Rf and tail. A spot is dragged up or down with the selection tool, its Rf shown beside it while it moves; while the plate's window is open also the end of a tail, an Rf value, a name and the comment. A plate goes to CDXML as a TLC plate with its lanes and spots and comes back from CDXML files of other programs. The addTlc command draws one from the API and for AI assistants.
+
 # Reactio Draw 1.18.6
 
 ## Added
