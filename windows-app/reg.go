@@ -178,7 +178,51 @@ func installWordTab(exe string) {
 	}
 }
 
+// The Reactio Draw tab in PowerPoint: "Reactio Draw.ppam" (beside the program) goes into the user's add-ins folder (a
+// place PowerPoint trusts by default) and is listed under PowerPoint's add-ins with AutoLoad, so PowerPoint loads it on
+// start (Office 2016 to 365 keep their settings under 16.0). Checked at every start, as the Word tab.
+const pptAddinKey = `Software\Microsoft\Office\16.0\PowerPoint\AddIns\Reactio Draw`
+
+func pptTabPath() string {
+	d := os.Getenv("APPDATA")
+	if d == "" {
+		return ""
+	}
+	return filepath.Join(d, "Microsoft", "AddIns", "Reactio Draw.ppam")
+}
+
+func installPptTab(exe string) {
+	src, err := os.ReadFile(filepath.Join(filepath.Dir(exe), "Reactio Draw.ppam"))
+	dst := pptTabPath()
+	if err != nil || dst == "" {
+		return
+	}
+	if cur, e := os.ReadFile(dst); e != nil || !bytes.Equal(cur, src) {
+		os.MkdirAll(filepath.Dir(dst), 0o755)
+		if e := os.WriteFile(dst, src, 0o644); e != nil {
+			logf("powerpoint tab: %v", e) // PowerPoint keeps it open while it runs: the next start puts it there
+		}
+	}
+	if k, _, e := registry.CreateKey(registry.CURRENT_USER, pptAddinKey, registry.ALL_ACCESS); e == nil {
+		if v, _, e2 := k.GetStringValue("Path"); e2 != nil || v != dst {
+			k.SetStringValue("Path", dst)
+		}
+		if v, _, e2 := k.GetIntegerValue("AutoLoad"); e2 != nil || v != 1 {
+			k.SetDWordValue("AutoLoad", 1)
+		}
+		k.Close()
+	}
+}
+
+func uninstallPptTab() {
+	if p := pptTabPath(); p != "" {
+		os.Remove(p)
+	}
+	deleteTree(pptAddinKey)
+}
+
 func uninstallWordTab() {
+	uninstallPptTab()
 	if p := wordTabPath(); p != "" {
 		os.Remove(p)
 	}

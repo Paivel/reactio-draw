@@ -56,13 +56,13 @@ var readKinds = map[string]bool{
 	".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true, ".heic": true, ".heif": true, ".tif": true,
 	".tiff": true, ".bmp": true, ".svg": true, ".mol": true, ".sdf": true, ".sd": true, ".rxn": true, ".cdxml": true,
 	".cdx": true, ".smi": true, ".smiles": true, ".json": true, ".reactio": true, ".txt": true, ".csv": true, ".tsv": true,
-	".xyz": true, ".cif": true, ".mrv": true, ".pdb": true, ".inchi": true, ".docx": true, ".cml": true,
+	".xyz": true, ".cif": true, ".mrv": true, ".pdb": true, ".inchi": true, ".docx": true, ".pptx": true, ".cml": true,
 }
 
 var writeKinds = map[string]bool{
 	".png": true, ".svg": true, ".pdf": true, ".emf": true, ".mol": true, ".sdf": true, ".rxn": true, ".cdxml": true,
 	".cdx": true, ".smi": true, ".smiles": true, ".json": true, ".reactio": true, ".txt": true, ".csv": true, ".tsv": true,
-	".xyz": true, ".cif": true, ".inchi": true, ".docx": true, ".cml": true,
+	".xyz": true, ".cif": true, ".inchi": true, ".docx": true, ".pptx": true, ".cml": true,
 }
 
 // Plain data files (an answer saved with "out", a table as .csv): any program's settings can be such a file (package.json,

@@ -421,8 +421,12 @@ final class Bridge: NSObject, WKScriptMessageHandler, NSWindowDelegate {
                 if !svg.isEmpty { try Data(svg.utf8).write(to: dir.appendingPathComponent(wid + ".svg"), options: .atomic) }
                 try Data((m["tag"] as? String ?? "").utf8).write(to: dir.appendingPathComponent(wid + ".tag"), options: .atomic)
             } catch { reply(id, ["ok": false, "err": error.localizedDescription]); return }
+            // a drawing from PowerPoint's tab goes back to PowerPoint (its macro without arguments, which PowerPoint can run)
             var err: NSDictionary?
-            _ = NSAppleScript(source: "tell application \"Microsoft Word\" to run VB macro macro name \"RD_Update\"")?.executeAndReturnError(&err)
+            let src = (m["app"] as? String) == "ppt"
+                ? "tell application \"Microsoft PowerPoint\" to run VB macro macro name \"ReactioDrawUpdate\""
+                : "tell application \"Microsoft Word\" to run VB macro macro name \"RD_Update\""
+            _ = NSAppleScript(source: src)?.executeAndReturnError(&err)
             reply(id, ["ok": true, "word": err == nil])
         case "log":
             rdLog("page: " + (m["msg"] as? String ?? "")); reply(id, ["ok": true])
@@ -541,6 +545,9 @@ final class Bridge: NSObject, WKScriptMessageHandler, NSWindowDelegate {
                 let ans = OCSR.run(req)
                 DispatchQueue.main.async { self.reply(id, ans) }
             }
+        case "fonts":
+            // More fonts… in the font list: the font families on this Mac
+            reply(id, ["fonts": NSFontManager.shared.availableFontFamilies])
         default: reply(id, ["ok": false])
         }
     }

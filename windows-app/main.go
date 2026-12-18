@@ -134,6 +134,7 @@ func main() {
 	}
 	if !cliOn && !app.embedding {
 		installWordTab(exe)
+		installPptTab(exe)
 	}
 	// Reactio Draw is open already: its window takes the files
 	if !app.embedding && !cliOn && !hasArg("/register", "-register") {

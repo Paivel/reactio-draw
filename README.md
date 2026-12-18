@@ -79,7 +79,7 @@ SERIAL_NUMBER or CAS_NUMBER; SMILES for the search by structure; LOCATION and th
   since.
 - Search the copy by name, CAS or serial number, or select a structure on the sheet: **Same structure** (by InChIKey,
   SMILES or CAS number) or **Substructure**, where an atom drawn with its H or written as a label (NH2, CH3) takes
-  nothing more.
+  nothing more. A selected text (MeCN, K2CO3, the reagents over an arrow) is searched compound by compound.
 - For what the lab doesn't have: **LabSuit Shop** shows what LabSuit's shop sells and at what price, and **Labs
   around me** opens LabSuit's search of the labs near yours; both for the name or CAS number in Search, or the
   selected structure's CAS number.

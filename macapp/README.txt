@@ -3,7 +3,7 @@ Reactio Draw for Mac: its own app, no browser.
 Install: double-click "Install Reactio Draw.command" (at the top of the folder). If macOS says it cannot check the file,
 open System Settings > Privacy & Security and click Open Anyway (older macOS: right-click > Open).
 It builds Reactio Draw.app on this Mac with Apple's free Command Line Tools, puts it into Applications and opens it,
-then offers, ticked, what else is on this Mac: the Reactio Draw tab in Word and in Excel. The program's own files are
+then offers, ticked, what else is on this Mac: the Reactio Draw tab in Word, in Excel and in PowerPoint. The program's own files are
 in the folder Files; the guides are in Documentation.
 
 AI assistants (Claude, Codex and other MCP clients drawing in Reactio Draw) are a separate download, "Reactio Draw -

@@ -8,7 +8,9 @@ Install: in ONLYOFFICE, Plugins -> Plugin Manager -> install the plugin from thi
 The plugin runs in the background from the start of the editor (ONLYOFFICE 8.1 or later):
 - Insert -> Reactio Draw: draw, press OK; double-click the drawing (or right-click -> Edit Reactio drawing) to edit it.
 - Insert -> Paste Reactio, right-click -> Paste Reactio drawing, or Alt+Shift+V (Control+Shift+V on a Mac): a drawing
-  copied in Reactio Draw goes in as an editable object, without opening the editor.
+  copied in Reactio Draw goes in as an editable object (with a transparent background), without opening the editor.
+  Insert -> Paste Reactio (the arrow) -> Paste keys... chooses other keys (on Linux Alt+Shift often switches the
+  keyboard layout and never reaches the editor).
 - Insert -> Reactio Draw (the arrow) -> Number compounds: [[key]] marks in the text and the drawings become compound
   numbers, as on the Word tab; Show marks, Remove marks, Final copy.
 Plugins -> Background plugins turns it off (and with it the double-click). For the keys ONLYOFFICE tells it of the keys
