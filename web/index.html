@@ -4745,7 +4745,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.19.0';
+  const RD_VERSION = '1.19.1';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -39115,7 +39115,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           ns.toLocaleString() +
           ' with a structure; ' +
           (cp.src === 'xlsx'
-            ? 'from the Excel file ' + (cp.file || '') + ', taken ' + when
+            ? 'from the Excel file ' + (cp.file || '') + ', taken ' + when + (cp.path && window.rdNative ? (cp.gone ? ' (the file is no longer where it was)' : '; taken again whenever the file changes') : '')
             : cp.full && cp.full !== cp.at
               ? 'updated ' + when + ' (whole inventory ' + (cp.fromFile ? 'from the Excel file ' + cp.fromFile + ' of ' : 'copied ') + new Date(cp.full).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + ')'
               : 'copied ' + when) +
@@ -39198,8 +39198,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* the copy from the Excel file LabSuit exports: one sheet per kind of item (Chemical, Labeled Reagents…), a header row
      with SERIAL_NUMBER, NAME, LOCATION… and the lab's own columns (SMILES, InChIKey); it has no link to each item's card
      and no In use by. The copy is replaced whole; Update replaces it again from LabSuit */
-  async function lsImportXlsx(file) {
+  /* o: {path, mt} the file's place on this computer and its time (the apps: the file is then watched), quiet: taken again
+     because it changed, without the toast and the search */
+  async function lsImportXlsx(file, o = {}) {
     if (LS.busy || !file) return;
+    /* the apps: where the chosen file is (the Open panel said), so it can be watched */
+    let path = o.path || '',
+      mt = o.mt || 0;
+    if (!path && window.__rdLastOpen && window.__rdLastOpen.name === file.name) path = window.__rdLastOpen.path || '';
+    if (path && !mt && window.rdNative)
+      try {
+        const st = await window.rdNative.call('fileIf', { path, mtime: 0, stat: true });
+        if (st && st.ok) mt = st.mtime;
+      } catch (e) {}
     LS.busy = true;
     LS.stop = false;
     lsUI();
@@ -39286,12 +39297,16 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         throw new Error('no sheet with the columns of LabSuit’s export: NAME, and SERIAL_NUMBER or CAS_NUMBER');
       await lsFinish(items, prog);
       const lab = lsCfg().lab;
-      LS.copy = { lab: lab ? lab.id : '', labName: lab ? lab.name : '', at: Date.now(), made: file.lastModified || 0, src: 'xlsx', file: file.name, items };
+      LS.copy = { lab: lab ? lab.id : '', labName: lab ? lab.name : '', at: Date.now(), made: mt || file.lastModified || 0, src: 'xlsx', file: file.name, path: path || undefined, mt: mt || undefined, items };
       const kept = await lsSave(LS.copy),
         bad = items.filter(x => x.bad).length;
       prog.hidden = true;
       LS.busy = false;
       lsUI();
+      if (o.quiet) {
+        toast('LabSuit: ' + file.name + ' changed — taken again (' + items.length.toLocaleString() + ' items)');
+        return;
+      }
       lsSearch();
       toast(
         'LabSuit: ' +
@@ -39841,7 +39856,52 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* every search first asks LabSuit what changed since the last update (when the copy is of this lab and the app is
      connected); searches made while it runs wait for it */
   let lsAutoP = null;
+  /* the Excel file the copy came from, watched (the apps): asked whether it changed (its time), at most every few seconds;
+     changed — a colleague saved it, OneDrive or Dropbox brought the new one — it is taken again before the search */
+  let lsFileAt = 0,
+    lsFileP = null;
+  function lsFileCheck() {
+    const cp = LS.copy,
+      N = window.rdNative;
+    if (!cp || cp.src !== 'xlsx' || !cp.path || !N || LS.busy) return Promise.resolve();
+    if (lsFileP) return lsFileP;
+    if (Date.now() - lsFileAt < 4000) return Promise.resolve();
+    lsFileAt = Date.now();
+    /* until the file has answered, the list is empty and says so (no results from the copy as it was) */
+    $('lsResults').innerHTML = '';
+    $('lsShop').innerHTML = '';
+    $('lsCount').textContent = 'Looking whether ' + cp.file + ' changed…';
+    return (lsFileP = (async () => {
+      try {
+        const r = await N.call('fileIf', { path: cp.path, mtime: cp.mt || 0 });
+        if (!r || !r.ok) {
+          if (r && r.gone && !cp.gone) {
+            cp.gone = true;
+            toast('LabSuit: ' + cp.file + ' is no longer where it was; the copy taken from it is used', true);
+            lsUI();
+          }
+          return;
+        }
+        if (cp.gone) {
+          delete cp.gone;
+          lsUI();
+        }
+        if (r.same || !r.b64) return;
+        const bytes = Uint8Array.from(atob(r.b64), c => c.charCodeAt(0));
+        await lsImportXlsx(new File([bytes], r.name || cp.file), { path: cp.path, mt: r.mtime, quiet: true });
+      } catch (e) {
+      } finally {
+        lsFileP = null;
+      }
+    })());
+  }
   function lsAutoUpdate() {
+    /* no file watched: LabSuit asked at once, as before (its waiting note shown by the caller) */
+    const cp = LS.copy;
+    if (!(cp && cp.src === 'xlsx' && cp.path && window.rdNative)) return lsAutoUpdate0();
+    return lsFileCheck().then(() => lsAutoUpdate0());
+  }
+  function lsAutoUpdate0() {
     /* an update already running (this one, or Update pressed) is waited for */
     if (lsAutoP) return lsAutoP;
     if (LS.updP) return LS.updP.catch(() => {});
@@ -73954,6 +74014,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           if (parts) parts.push({ kind: 'lane', li, x0: cx - w / 2, x1: cx + w / 2, y0: ly - fs * 0.9, y1: ly + fs * 0.3 });
         }
       }
+      const labs = [];
       (L.sp || []).forEach((p, si) => {
         const y = G.yOf(p.rf),
           z = Math.max(0.3, Math.min(3, +p.z || 1)),
@@ -73990,17 +74051,37 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             w0 = tw(tlcFmt(p.rf), z0),
             /* on its right, as far as the next lane's spots (or the plate's edge); where it does not fit there (a narrow
                plate), under the spot, or over it when its tail goes down, made smaller to fit its lane and kept on the plate */
-            lim = li < G.n - 1 ? G.cx(li + 1) - G.rx0 - fs * 0.15 : x1 - fs * 0.15,
+            lim = li < G.n - 1 ? G.cx(li + 1) - G.rx0 - fs * 0.15 : x1 - fs * 0.05,
             side = cx + rx + fs * 0.2 + w0 <= lim,
             z2 = side ? z0 : Math.max(fs * 0.45, Math.min(z0, (z0 * G.pitch * 0.9) / w0)),
             w = side ? w0 : tw(tlcFmt(p.rf), z2),
             tailDown = p.tl != null && p.tl !== '' && +p.tl < p.rf,
             tx = (side ? cx + rx + fs * 0.2 : Math.max(x0 + fs * 0.1, Math.min(x1 - fs * 0.1 - w, cx - w / 2))) + (+p.lx || 0) * fs,
             tyy = (side ? y + z2 * 0.35 : tailDown ? y - ry - z2 * 0.3 : y + ry + z2 * 0.95) + (+p.ly || 0) * fs;
-          s += `<text x="${f2(tx)}" y="${f2(tyy)}" ${font(z2)} style="fill:${ink}">${tlcFmt(p.rf)}</text>`;
-          if (parts) parts.push({ kind: 'rf', li, si, x0: tx, x1: tx + w, y0: tyy - z2 * 0.9, y1: tyy + z2 * 0.3 });
+          labs.push({ si, tx, y: tyy, z2, w, t: tlcFmt(p.rf) });
         }
       });
+      /* the lane's Rf values kept from running into each other: ones too close moved apart, evenly, a few times over */
+      labs.sort((a, b) => a.y - b.y);
+      for (let it = 0; it < 30; it++) {
+        let moved = false;
+        for (let k = 1; k < labs.length; k++) {
+          const a = labs[k - 1],
+            b = labs[k],
+            need = Math.max(a.z2, b.z2) * 1.05;
+          if (b.y - a.y < need && a.tx < b.tx + b.w && b.tx < a.tx + a.w) {
+            const d = (need - (b.y - a.y)) / 2 + 0.01;
+            a.y -= d;
+            b.y += d;
+            moved = true;
+          }
+        }
+        if (!moved) break;
+      }
+      for (const q of labs) {
+        s += `<text x="${f2(q.tx)}" y="${f2(q.y)}" ${font(q.z2)} style="fill:${ink}">${q.t}</text>`;
+        if (parts) parts.push({ kind: 'rf', li, si: q.si, x0: q.tx, x1: q.tx + q.w, y0: q.y - q.z2 * 0.9, y1: q.y + q.z2 * 0.3 });
+      }
     });
     /* the spots' names outside the plate at their level, on the right; one too close to the name before it goes to the
        left side, and where both sides are taken, a little lower on the side that needs less */
@@ -74057,7 +74138,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       '<span class="ttl" title="Drag to move this window">TLC plate</span>' +
       `<div class="aer"><span>Over it</span><div><input type="text" data-tz="t" value="${esc(r.t || '')}" placeholder="eluent, e.g. Hexane/EtOAc 3:1" style="width:250px"></div></div>` +
       `<div class="aer"><span>Size</span><div style="align-items:center;gap:4px;font-size:12px"><input type="number" data-tz="w" value="${(Math.abs(r.x2 - r.x1) / TLC_CM).toFixed(1)}" min="0.5" max="40" step="0.1" style="width:60px" title="Its width, cm">×<input type="number" data-tz="h" value="${(Math.abs(r.y2 - r.y1) / TLC_CM).toFixed(1)}" min="0.5" max="40" step="0.1" style="width:60px" title="Its height, cm">cm<span style="opacity:.7;margin-left:4px">or drag its corners</span></div></div>` +
-      `<div class="aer"><span></span><div>${b('ladd', 1, '+ Lane')}${b('rfall', 1, 'All Rf', 'Write the Rf beside every spot')}${b('rfnone', 1, 'No Rf', 'Write no Rf')}</div></div>` +
+      `<div class="aer"><span></span><div>${b('ladd', 1, '+ Lane')}${b('rfall', 1, 'All Rf', 'Write the Rf beside every spot')}${b('rfnone', 1, 'No Rf', 'Write no Rf')}${b('photo', 1, 'From a photo…', 'The spots found on a photo of the plate: put on the sheet beside it, or the photo it was made from')}</div></div>` +
       `<div class="aer"><span>Lanes</span><div style="align-items:center;gap:6px"><span style="font-size:11px;opacity:.75">name · spots: Rf · colour · tail, its length · size · name</span><button type="button" data-te="addmode" data-v="1" aria-pressed="${tlcAdd}" title="Click on the plate to put spots there, one after another, until this button is pressed again or Esc">Add spots by clicking</button></div></div>` +
       (r.ln || [])
         .map(
@@ -74371,6 +74452,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       renderTlcEd();
       return;
     }
+    if (k === 'photo') {
+      tlcEd.hidden = true;
+      tlcFromPhoto(r);
+      return;
+    }
     snap();
     if (k === 'ladd') {
       r.ln.push({ t: '', sp: [{ rf: 0.5, c: TLC_COL[0], r: 1 }] });
@@ -74568,6 +74654,1095 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     },
     true
   );
+  /* ===== TLC from a photo: the plate straightened from its four corners, its spots found and measured =====
+     Our own code, after the method published for photographed plates (Sci. Rep. 2022, doi:10.1038/s41598-022-17527-y): the plate is
+     straightened by a perspective transform; one channel is taken (darkness; the green channel for spots dark under UV on a
+     green-glowing plate; or how far a colour is from the plate's own, for stains); a smooth background (a polynomial in x
+     and y, fitted with the spots left out step by step) is taken away; what stands above it by more than the threshold is a
+     spot (pixels joined to each other); each spot gives its Rf (from its weighted centre), its area and its volume (the
+     signal summed over it). Three uses: a plate drawn from the photo; the spots of one lane as parts of that lane; the
+     spots of the lanes compared with a standard (one: in proportion; several: a straight calibration line). */
+  const TLCP = {};
+  /* the perspective transform taking the unit square's corners (0,0) (1,0) (1,1) (0,1) to the four points p */
+  TLCP.homog = p => {
+    const [x0, y0] = p[0],
+      [x1, y1] = p[1],
+      [x2, y2] = p[2],
+      [x3, y3] = p[3],
+      dx1 = x1 - x2,
+      dx2 = x3 - x2,
+      dy1 = y1 - y2,
+      dy2 = y3 - y2,
+      sx = x0 - x1 + x2 - x3,
+      sy = y0 - y1 + y2 - y3,
+      den = dx1 * dy2 - dx2 * dy1 || 1e-12,
+      g = (sx * dy2 - dx2 * sy) / den,
+      h = (dx1 * sy - sx * dy1) / den;
+    return { a: x1 - x0 + g * x1, b: x3 - x0 + h * x3, c: x0, d: y1 - y0 + g * y1, e: y3 - y0 + h * y3, f: y0, g, h };
+  };
+  TLCP.map = (H, u, v) => {
+    const w = H.g * u + H.h * v + 1;
+    return [(H.a * u + H.b * v + H.c) / w, (H.d * u + H.e * v + H.f) / w];
+  };
+  /* the plate straightened: W×H pixels (RGB, 0–255), each from the photo by its corners (bilinear) */
+  TLCP.warp = (img, corners, W, H) => {
+    const { data, width: iw, height: ih } = img,
+      M = TLCP.homog(corners),
+      out = new Float32Array(W * H * 3);
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        let [x, y] = TLCP.map(M, (i + 0.5) / W, (j + 0.5) / H);
+        x = Math.max(0, Math.min(iw - 1.001, x - 0.5));
+        y = Math.max(0, Math.min(ih - 1.001, y - 0.5));
+        const x0 = x | 0,
+          y0 = y | 0,
+          fx = x - x0,
+          fy = y - y0,
+          o = (j * W + i) * 3;
+        for (let k = 0; k < 3; k++) {
+          const p = (yy, xx) => data[(yy * iw + xx) * 4 + k];
+          out[o + k] = (p(y0, x0) * (1 - fx) + p(y0, x0 + 1) * fx) * (1 - fy) + (p(y0 + 1, x0) * (1 - fx) + p(y0 + 1, x0 + 1) * fx) * fy;
+        }
+      }
+    return out;
+  };
+  /* the size of the straightened plate: its sides' mean lengths, the longer at most m pixels */
+  TLCP.size = (c, m) => {
+    const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]),
+      w = (d(c[0], c[1]) + d(c[3], c[2])) / 2,
+      h = (d(c[0], c[3]) + d(c[1], c[2])) / 2,
+      k = Math.min(1, m / Math.max(w, h, 1));
+    return [Math.max(8, Math.round(w * k)), Math.max(8, Math.round(h * k))];
+  };
+  /* one channel, where a spot is high: dark (255 − brightness), green (255 − green: dark under UV), colour (how far from
+     the plate's own colour, its median), or light spots on a dark plate (inv) */
+  TLCP.channel = (px, W, H, mode, inv) => {
+    const n = W * H,
+      s = new Float32Array(n);
+    let bg = null;
+    if (mode === 'color') {
+      bg = [0, 1, 2].map(k => {
+        const a = [];
+        for (let i = 0; i < n; i += 7) a.push(px[i * 3 + k]);
+        a.sort((p, q) => p - q);
+        return a[a.length >> 1];
+      });
+    }
+    for (let i = 0; i < n; i++) {
+      const r = px[i * 3],
+        g = px[i * 3 + 1],
+        b = px[i * 3 + 2];
+      let v = mode === 'green' ? 255 - g : mode === 'color' ? Math.hypot(r - bg[0], g - bg[1], b - bg[2]) : 255 - (0.299 * r + 0.587 * g + 0.114 * b);
+      if (inv && mode !== 'color') v = 255 - v;
+      s[i] = v;
+    }
+    return s;
+  };
+  /* small linear systems (normal equations), by elimination with the largest pivot */
+  TLCP.solve = (A, b) => {
+    const n = b.length,
+      M = A.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]];
+      if (Math.abs(M[c][c]) < 1e-12) continue;
+      for (let r = 0; r < n; r++)
+        if (r !== c) {
+          const f = M[r][c] / M[c][c];
+          for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+        }
+    }
+    return M.map((r, i) => (Math.abs(r[i]) < 1e-12 ? 0 : r[n] / r[i]));
+  };
+  /* the background: a polynomial of degree deg in x and y (0: none), fitted to a grid of points; points well above it
+     (the spots) are left out and it is fitted again, three times */
+  TLCP.background = (s, W, H, deg) => {
+    const n = W * H,
+      bgr = new Float32Array(n);
+    if (!deg) {
+      const a = [];
+      for (let i = 0; i < n; i += 5) a.push(s[i]);
+      a.sort((p, q) => p - q);
+      bgr.fill(a[a.length >> 1]);
+      return bgr;
+    }
+    const terms = [];
+    for (let t = 0; t <= deg; t++) for (let i = 0; i <= t; i++) terms.push([t - i, i]);
+    const step = Math.max(1, Math.round(Math.sqrt(n / 6000))),
+      pts = [];
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) pts.push([(2 * x) / (W - 1 || 1) - 1, (2 * y) / (H - 1 || 1) - 1, s[y * W + x]]);
+    const feat = (u, v) => terms.map(([a, b]) => u ** a * v ** b);
+    let use = pts.map(() => true),
+      coef = null;
+    for (let it = 0; it < 4; it++) {
+      const m = terms.length,
+        A = Array.from({ length: m }, () => new Array(m).fill(0)),
+        b = new Array(m).fill(0);
+      pts.forEach((p, k) => {
+        if (!use[k]) return;
+        const f = feat(p[0], p[1]);
+        for (let i = 0; i < m; i++) {
+          b[i] += f[i] * p[2];
+          for (let j = 0; j < m; j++) A[i][j] += f[i] * f[j];
+        }
+      });
+      coef = TLCP.solve(A, b);
+      const res = pts.map(p => p[2] - feat(p[0], p[1]).reduce((a, f, i) => a + f * coef[i], 0)),
+        kept = res.filter((r, k) => use[k]),
+        sd = Math.sqrt(kept.reduce((a, r) => a + r * r, 0) / Math.max(1, kept.length)) || 1;
+      use = res.map(r => r < 1.5 * sd);
+    }
+    for (let y = 0; y < H; y++) {
+      const v = (2 * y) / (H - 1 || 1) - 1;
+      for (let x = 0; x < W; x++) {
+        const f = feat((2 * x) / (W - 1 || 1) - 1, v);
+        let a = 0;
+        for (let i = 0; i < f.length; i++) a += f[i] * coef[i];
+        bgr[y * W + x] = a;
+      }
+    }
+    return bgr;
+  };
+  /* the spots: the signal over the background between the origin (a little under it, where they were put) and the front;
+     a pixel is in a spot above the plate's noise by k of its deviations; pixels joined side by side make one spot, at least minA of
+     the plate's area. o: {og, sf} the origin and front as parts of the height (from the bottom, from the top), k, minA,
+     lanes: their number (0: found from the spots), ex: spots left out by hand ("li,si" keys are not kept: their centres) */
+  TLCP.detect = (px, W, H, o) => {
+    const s = TLCP.channel(px, W, H, o.ch || 'dark', o.inv),
+      bg = TLCP.background(s, W, H, o.deg == null ? 2 : o.deg),
+      yO = H * (1 - (o.og ?? 0.12)),
+      yF = H * (o.sf ?? 0.08),
+      y0 = Math.max(0, Math.floor(yF - 0.02 * H)),
+      y1 = Math.min(H, Math.ceil(yO + 0.04 * H)),
+      x0 = Math.floor(W * 0.015),
+      x1 = Math.ceil(W * 0.985),
+      sig = new Float32Array(W * H),
+      res = [];
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const v = s[y * W + x] - bg[y * W + x];
+        sig[y * W + x] = Math.max(0, v);
+        if (((x + y) & 3) === 0) res.push(v);
+      }
+    /* the threshold from the plate's own noise (its median and median deviation, which the spots hardly move): k of
+       those deviations over the median */
+    res.sort((a, b) => a - b);
+    const med = res[res.length >> 1] || 0,
+      dev = res.map(v => Math.abs(v - med)).sort((a, b) => a - b),
+      mad = 1.4826 * (dev[dev.length >> 1] || 1),
+      thr = Math.max(3, med + (o.k ?? 5) * mad),
+      lab = new Int32Array(W * H),
+      spots = [],
+      minA = Math.max(4, (o.minA ?? 0.0008) * W * H);
+    /* one spot measured from its pixels */
+    const measure = list => {
+      let v = 0,
+        cx = 0,
+        cy = 0,
+        wt = 0,
+        bx0 = W,
+        bx1 = 0,
+        by0 = H,
+        by1 = 0;
+      const col = [0, 0, 0];
+      for (const i of list) {
+        const w = sig[i] - thr * 0.5,
+          xx = i % W,
+          yy = (i / W) | 0;
+        v += sig[i];
+        wt += w;
+        cx += xx * w;
+        cy += yy * w;
+        for (let k = 0; k < 3; k++) col[k] += px[i * 3 + k] * w;
+        bx0 = Math.min(bx0, xx);
+        bx1 = Math.max(bx1, xx);
+        by0 = Math.min(by0, yy);
+        by1 = Math.max(by1, yy);
+      }
+      wt = wt || 1;
+      cx /= wt;
+      cy /= wt;
+      /* how much it stands out: its top over the mean of what lies just above and below it (a smear up the lane it sits on,
+         or the side of a bigger spot it leans on); its core,
+         where it is at least halfway up from that to its top (its size as drawn); the rest, a tail or a smear */
+      let top = 0;
+      for (const i of list) top = Math.max(top, sig[i]);
+      const rowTop = yy => {
+          if (yy < 0 || yy >= H) return 0;
+          let m = 0;
+          for (let xx = bx0; xx <= bx1; xx++) m = Math.max(m, sig[yy * W + xx]);
+          return m;
+        },
+        base = Math.min((rowTop(by0 - 2) + rowTop(by1 + 2)) / 2, top),
+        prom = top - base,
+        lvl = base + 0.5 * prom;
+      let cx0 = W,
+        cx1 = 0,
+        cy0 = H,
+        cy1 = 0;
+      for (const i of list)
+        if (sig[i] >= lvl) {
+          const xx = i % W,
+            yy = (i / W) | 0;
+          cx0 = Math.min(cx0, xx);
+          cx1 = Math.max(cx1, xx);
+          cy0 = Math.min(cy0, yy);
+          cy1 = Math.max(cy1, yy);
+        }
+      return {
+        peak: top,
+        prom,
+        x: cx,
+        y: cy,
+        rf: Math.round(Math.max(0, Math.min(1, (yO - cy) / (yO - yF || 1))) * 100) / 100,
+        area: list.length,
+        vol: v,
+        box: [cx0, cy0, cx1 + 1, cy1 + 1],
+        ext: [bx0, by0, bx1 + 1, by1 + 1],
+        col: '#' + col.map(c => Math.max(0, Math.min(255, Math.round(c / wt))).toString(16).padStart(2, '0')).join('')
+      };
+    };
+    /* pixels split along x (ax 0) or y (ax 1) where their summed signal, smoothed, falls between two peaks to less than
+       f of the lower one */
+    const splitAt = (list, ax, f) => {
+      if (!list.length) return [];
+      const co = i => (ax ? (i / W) | 0 : i % W);
+      let lo = Infinity,
+        hi = -Infinity;
+      for (const i of list) {
+        const c = co(i);
+        if (c < lo) lo = c;
+        if (c > hi) hi = c;
+      }
+      const n = hi - lo + 1,
+        prof = new Float64Array(n);
+      for (const i of list) prof[co(i) - lo] += sig[i];
+      const r0 = Math.max(1, Math.round(0.006 * (ax ? H : W))),
+        sm = Array.from(prof, (_, k) => {
+          let a = 0,
+            c = 0;
+          for (let q = Math.max(0, k - r0); q <= Math.min(n - 1, k + r0); q++) {
+            a += prof[q];
+            c++;
+          }
+          return a / c;
+        }),
+        peaks = [];
+      /* the ends count as peaks too where the signal is highest there (a spot cut off at the origin) */
+      for (let k = 0; k < n; k++) if ((k === 0 || sm[k] >= sm[k - 1]) && (k === n - 1 || sm[k] > sm[k + 1])) peaks.push(k);
+      const cuts = [];
+      let a = peaks[0];
+      for (let t = 1; t < peaks.length; t++) {
+        const b = peaks[t];
+        let m = a;
+        for (let k = a; k <= b; k++) if (sm[k] < sm[m]) m = k;
+        if (sm[m] < f * Math.min(sm[a], sm[b]) && b - a > 2 * r0) {
+          cuts.push(m);
+          a = b;
+        } else if (sm[b] > sm[a]) a = b;
+      }
+      if (!cuts.length) return [list];
+      const parts = cuts.map(() => []).concat([[]]);
+      for (const i of list) {
+        const c = co(i) - lo;
+        let k = 0;
+        while (k < cuts.length && c > cuts[k]) k++;
+        parts[k].push(i);
+      }
+      return parts;
+    };
+    let id = 0;
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const i0 = y * W + x;
+        if (lab[i0] || sig[i0] <= thr) continue;
+        id++;
+        const st = [i0],
+          list = [];
+        lab[i0] = id;
+        let tx0 = W,
+          tx1 = 0,
+          ty0 = H,
+          ty1 = 0;
+        while (st.length) {
+          const i = st.pop(),
+            xx = i % W,
+            yy = (i / W) | 0;
+          list.push(i);
+          tx0 = Math.min(tx0, xx);
+          tx1 = Math.max(tx1, xx);
+          ty0 = Math.min(ty0, yy);
+          ty1 = Math.max(ty1, yy);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = xx + dx,
+              ny = yy + dy;
+            if (nx < x0 || nx >= x1 || ny < y0 || ny >= y1) continue;
+            const j = ny * W + nx;
+            if (!lab[j] && sig[j] > thr) {
+              lab[j] = id;
+              st.push(j);
+            }
+          }
+        }
+        if (list.length < minA) continue;
+        const bw = tx1 - tx0 + 1,
+          bh = ty1 - ty0 + 1;
+        /* a plate's edge or a line, not a spot: thin and long, or a narrow strip along a side */
+        if (bw > 0.5 * W || bh > 7 * bw || bw > 7 * bh || ((tx0 <= x0 || tx1 >= x1 - 1) && bw < 0.05 * W) || (ty0 <= y0 && bh < 0.03 * H) || (ty1 >= y1 - 1 && bh < 0.03 * H)) continue;
+        /* spots run into one another, across the lanes or up a lane: split where the signal falls to a clear valley,
+           first across, then along */
+        /* a spot run up from the dot on the origin is joined to it: the dot is where, going up from the origin, the signal
+           stays above 60 % of its top there; what is above the dot is looked at, the dot left out */
+        let seen = list,
+          cut = Infinity;
+        if (ty1 >= yO - 0.02 * H && ty0 < yO - 0.06 * H) {
+          const rowMax = new Float64Array(H);
+          for (const i of list) {
+            const yy = (i / W) | 0;
+            if (sig[i] > rowMax[yy]) rowMax[yy] = sig[i];
+          }
+          const ya = Math.max(ty0, Math.floor(yO - 0.06 * H)),
+            yb = Math.min(ty1, Math.ceil(yO + 0.04 * H));
+          let mx = 0,
+            ym = Math.round(yO);
+          for (let yy = ya; yy <= yb; yy++)
+            if (rowMax[yy] > mx) {
+              mx = rowMax[yy];
+              ym = yy;
+            }
+          let top = ym;
+          while (top > ty0 && rowMax[top - 1] >= 0.6 * mx) top--;
+          cut = top - Math.max(1, Math.round(0.006 * H));
+          seen = list.filter(i => ((i / W) | 0) < cut);
+        }
+        if (seen.length < minA) continue;
+        for (const across of splitAt(seen, 0, 0.6))
+          for (const part of splitAt(across, 1, 0.7)) {
+            if (part.length < minA) continue;
+            /* the dot's skirt: a short piece just above it whose signal only climbs towards it, with no top of its own */
+            if (cut < Infinity) {
+              let bot = 0,
+                tp = H,
+                pk = 0,
+                pkY = 0;
+              for (const i of part) {
+                const yy = (i / W) | 0;
+                if (yy > bot) bot = yy;
+                if (yy < tp) tp = yy;
+                if (sig[i] > pk) {
+                  pk = sig[i];
+                  pkY = yy;
+                }
+              }
+              if (bot >= cut - 2 && pkY >= bot - 2 && bot - tp < 0.05 * H) continue;
+            }
+            spots.push(measure(part));
+          }
+      }
+    /* below the origin is where the spots were put, not where they ran: left out */
+    const found = spots.filter(p => yO - p.y > Math.max(0.03 * H, (p.box[3] - p.box[1]) / 2));
+    /* the lanes: as many as asked, the plate's width shared out evenly; or, found from the spots, split where they leave a
+       gap of more than a twelfth of the width between them */
+    let lanes;
+    if (o.lanes > 0) {
+      const n = o.lanes;
+      lanes = Array.from({ length: n }, (_, i) => ({ x0: (W * i) / n, x1: (W * (i + 1)) / n, sp: [] }));
+      for (const p of found) lanes[Math.max(0, Math.min(n - 1, Math.floor((p.x / W) * n)))].sp.push(p);
+    } else {
+      const xs = [...found].sort((a, b) => a.x - b.x);
+      lanes = [];
+      for (const p of xs) {
+        const L = lanes[lanes.length - 1];
+        if (L && p.x - L.xs[L.xs.length - 1] < W / 12) {
+          L.xs.push(p.x);
+          L.sp.push(p);
+        } else lanes.push({ xs: [p.x], sp: [p] });
+      }
+      for (const L of lanes) {
+        L.c = L.xs.reduce((a, b) => a + b, 0) / L.xs.length;
+        delete L.xs;
+      }
+      lanes.forEach((L, i) => {
+        L.x0 = i ? (lanes[i - 1].c + L.c) / 2 : 0;
+        L.x1 = i < lanes.length - 1 ? (lanes[i + 1].c + L.c) / 2 : W;
+      });
+    }
+    for (const L of lanes) {
+      L.sp.sort((a, b) => b.rf - a.rf);
+      const t = L.sp.reduce((a, p) => a + p.vol, 0) || 1;
+      for (const p of L.sp) p.pct = (100 * p.vol) / t;
+    }
+    return { lanes, thr, yO, yF, W, H, sig };
+  };
+  /* the origin found: the spots put on the plate sit in a row near its bottom; spots are looked for over nearly all the
+     plate, the lowest of each lane in its lowest quarter or so taken, and their middle height where most of them agree (within 4 %
+     of the height of each other) is the origin; null where none is found */
+  TLCP.findOrigin = (px, W, H, o) => {
+    const r = TLCP.detect(px, W, H, { ...o, og: 0.01, sf: Math.min(o.sf ?? 0.08, 0.3), lanes: o.lanes || 0 }),
+      low = r.lanes.map(L => L.sp.reduce((a, p) => (p.y > H * 0.72 && (!a || p.y > a.y) ? p : a), null)).filter(Boolean);
+    if (!low.length) return null;
+    let best = [];
+    for (const p of low) {
+      const near = low.filter(q => Math.abs(q.y - p.y) < 0.04 * H);
+      if (near.length > best.length || (near.length === best.length && p.y > (best[0] || {}).y)) best = near;
+    }
+    const ys = best.map(p => p.y).sort((a, b) => a - b),
+      y = ys[ys.length >> 1];
+    return Math.max(0.01, Math.min(0.6, 1 - y / H));
+  };
+  /* a co-spot lane (both the lanes beside it put on one spot): its signal up the lane taken as a·(one lane) + b·(the
+     other), fitted; its spots are then theirs, at their Rf, with their volumes times a and b — two spots run into one
+     another in it come apart again. Spots at one Rf in both, one spot. Gives the fit (a, b, R²) */
+  TLCP.cospot = (res, li, la, lb) => {
+    const { lanes, sig, W, yO, yF } = res,
+      C = lanes[li],
+      A = lanes[la],
+      B = lanes[lb];
+    if (!C || !A || !B) return null;
+    const y0 = Math.max(0, Math.floor(yF)),
+      y1 = Math.ceil(yO),
+      prof = L => {
+        const a = [];
+        for (let y = y0; y < y1; y++) {
+          let t = 0;
+          for (let x = Math.max(0, Math.floor(L.x0)); x < Math.min(W, Math.ceil(L.x1)); x++) t += sig[y * W + x];
+          a.push(t);
+        }
+        return a;
+      },
+      c = prof(C),
+      pa = prof(A),
+      pb = prof(B),
+      dot = (u, v) => u.reduce((t, x, i) => t + x * v[i], 0),
+      aa = dot(pa, pa),
+      bb = dot(pb, pb),
+      ab = dot(pa, pb),
+      ca = dot(c, pa),
+      cb = dot(c, pb),
+      den = aa * bb - ab * ab;
+    let a = den ? (ca * bb - cb * ab) / den : 0,
+      b = den ? (cb * aa - ca * ab) / den : 0;
+    if (a < 0) {
+      a = 0;
+      b = bb ? Math.max(0, cb / bb) : 0;
+    } else if (b < 0) {
+      b = 0;
+      a = aa ? Math.max(0, ca / aa) : 0;
+    }
+    const mean = c.reduce((t, x) => t + x, 0) / (c.length || 1),
+      sst = c.reduce((t, x) => t + (x - mean) ** 2, 0),
+      sse = c.reduce((t, x, i) => t + (x - a * pa[i] - b * pb[i]) ** 2, 0),
+      mid = L => (L.c != null ? L.c : (L.x0 + L.x1) / 2),
+      dx = L => mid(C) - mid(L),
+      sp = [];
+    for (const [L, k, tag] of [[A, a, la], [B, b, lb]]) {
+      if (!k) continue;
+      for (const p of L.sp) {
+        if (p.ex) continue;
+        const d = dx(L),
+          q = { ...p, x: p.x + d, vol: p.vol * k, area: Math.round(p.area * Math.min(1, k)), box: [p.box[0] + d, p.box[1], p.box[2] + d, p.box[3]], ext: [p.ext[0] + d, p.ext[1], p.ext[2] + d, p.ext[3]], from: [tag], prom: p.prom * k, peak: p.peak * k, ex: false };
+        const same = sp.find(r => Math.abs(r.rf - q.rf) <= 0.025);
+        if (same) {
+          same.vol += q.vol;
+          same.prom = Math.max(same.prom, q.prom);
+          same.peak = Math.max(same.peak, q.peak);
+          same.from.push(tag);
+        } else sp.push(q);
+      }
+    }
+    sp.sort((p, q) => q.rf - p.rf);
+    C.sp = sp;
+    C.co = [la, lb];
+    return { a, b, r2: sst ? 1 - sse / sst : 1 };
+  };
+  /* the spots of the lanes compared with a standard: the spot nearest rf (within tol) in each lane; amounts given for some
+     lanes: one, in proportion; two or more, a straight line (volume = a·amount + b) and its R² */
+  TLCP.compare = (lanes, rf, amounts, tol = 0.06) => {
+    const rows = lanes.map((L, i) => {
+      let best = null;
+      for (const p of L.sp) if (Math.abs(p.rf - rf) <= tol && (!best || Math.abs(p.rf - rf) < Math.abs(best.rf - rf))) best = p;
+      return { lane: i, spot: best, vol: best ? best.vol : 0, amt: amounts[i] != null && amounts[i] !== '' && isFinite(+amounts[i]) ? +amounts[i] : null };
+    });
+    const std = rows.filter(r => r.amt != null && r.spot);
+    let fit = null;
+    if (std.length === 1) fit = { a: std[0].vol / (std[0].amt || 1), b: 0, n: 1 };
+    else if (std.length >= 2) {
+      const n = std.length,
+        mx = std.reduce((s, r) => s + r.amt, 0) / n,
+        my = std.reduce((s, r) => s + r.vol, 0) / n,
+        sxx = std.reduce((s, r) => s + (r.amt - mx) ** 2, 0),
+        sxy = std.reduce((s, r) => s + (r.amt - mx) * (r.vol - my), 0),
+        a = sxx ? sxy / sxx : 0,
+        b = my - a * mx,
+        sst = std.reduce((s, r) => s + (r.vol - my) ** 2, 0),
+        sse = std.reduce((s, r) => s + (r.vol - a * r.amt - b) ** 2, 0);
+      fit = { a, b, n, r2: sst ? 1 - sse / sst : 1 };
+    }
+    for (const r of rows) r.est = fit && r.spot && fit.a ? (r.vol - fit.b) / fit.a : null;
+    return { rows, fit };
+  };
+  /* its window: the photo with the plate's corners, then the plate straightened with its lines and spots; how spots are
+     found; the spots' table; a standard to compare the lanes with; a plate, a table on the sheet, or the numbers copied */
+  const tlcPh = document.createElement('div');
+  tlcPh.className = 'pop arred';
+  tlcPh.id = 'tlcPh';
+  tlcPh.hidden = true;
+  document.querySelector('.editor').appendChild(tlcPh);
+  {
+    const st = document.createElement('style');
+    st.textContent =
+      '#tlcPh{width:min(980px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;z-index:8;padding:8px}#tlcPh .ttl{cursor:move;display:flex;justify-content:space-between;align-items:center;user-select:none;font-weight:600}#tlcPh .phw{display:flex;gap:10px;align-items:flex-start}#tlcPh canvas{border:1px solid var(--line,#ccc);border-radius:4px;touch-action:none;max-width:100%;background:#f4f4f4}#tlcPh .phc{display:flex;flex-direction:column;gap:5px;min-width:330px;flex:1;font-size:12px}#tlcPh .phr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#tlcPh .phr label{display:flex;gap:3px;align-items:center;white-space:nowrap}#tlcPh table{border-collapse:collapse;width:100%;font-size:12px}#tlcPh td,#tlcPh th{border-bottom:1px solid var(--line,#ddd);padding:1px 4px;text-align:right;white-space:nowrap}#tlcPh th{font-weight:600}#tlcPh tr.ex td{opacity:.4;text-decoration:line-through}#tlcPh tr[data-sp]{cursor:pointer}#tlcPh .tabs button[aria-pressed=true]{font-weight:600}#tlcPh .phtab{max-height:230px;overflow:auto}#tlcPh input[type=number]{width:58px}#tlcPh .phc{min-width:0;max-width:420px}#tlcPh .phr>*{flex:0 0 auto}#tlcPh select{width:auto!important;max-width:220px;display:inline-block!important;font-size:12px}#tlcPh label{width:auto!important}#tlcPh table{width:100%!important;table-layout:auto!important}#tlcPh th{text-transform:none!important;letter-spacing:0!important;font-size:11px!important;padding:1px 4px!important}#tlcPh td{padding:1px 4px!important;height:auto!important;min-width:0!important;border-left:0!important}#tlcPh input[data-ph=minA]{width:66px}#tlcPh td input{height:20px;padding:0 3px;font-size:12px;width:64px!important}#tlcPh input[type=range]{width:110px}';
+    document.head.appendChild(st);
+  }
+  let PH = null;
+  const phImg = src =>
+    new Promise((ok, no) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = () => no(new Error('The photo could not be read'));
+      im.src = src;
+    });
+  /* the photo as pixels, its longer side at most 1400 */
+  function phPixels(im) {
+    const k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)),
+      c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k));
+    c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0, c.width, c.height);
+    return g.getImageData(0, 0, c.width, c.height);
+  }
+  /* open: from an image on the sheet (imgId) or a photo's data, with the settings a plate kept (o) */
+  async function openTlcPhoto(src, o = {}) {
+    let im;
+    try {
+      im = await phImg(src);
+    } catch (e) {
+      alert(e.message);
+      return;
+    }
+    const img = phPixels(im),
+      W = img.width,
+      H = img.height,
+      c = o.c && o.c.length === 4 ? o.c.map(([u, v]) => [u * W, v * H]) : [[W * 0.04, H * 0.04], [W * 0.96, H * 0.04], [W * 0.96, H * 0.96], [W * 0.04, H * 0.96]];
+    PH = {
+      src,
+      im,
+      img,
+      imgId: o.imgId ?? null,
+      plateId: o.plateId ?? null,
+      c,
+      og: o.og ?? 0.12,
+      ogAuto: o.og == null || !!o.ogAuto,
+      sf: o.sf ?? 0.08,
+      ch: o.ch || 'dark',
+      inv: !!o.inv,
+      deg: o.deg ?? 2,
+      k: o.k ?? 5,
+      minA: o.minA ?? 0.0008,
+      lanes: o.lanes ?? 0,
+      co: o.co ?? null,
+      ex: o.ex ? o.ex.map(e => [...e]) : [],
+      std: { rf: null, amt: [] },
+      view: o.c ? 'spots' : 'corners',
+      res: null
+    };
+    tlcPh.hidden = false;
+    renderTlcPh();
+    phRun();
+    const ed = document.querySelector('.editor').getBoundingClientRect();
+    tlcPh.style.left = Math.max(8, (ed.width - tlcPh.offsetWidth) / 2) + 'px';
+    tlcPh.style.top = Math.max(8, (ed.height - tlcPh.offsetHeight) / 2) + 'px';
+  }
+  /* the plate straightened and its spots found again; spots left out by hand stay out (the one nearest each such place) */
+  function phRun() {
+    if (!PH) return;
+    const [W, H] = TLCP.size(PH.c, 520);
+    PH.W = W;
+    PH.H = H;
+    PH.px = TLCP.warp(PH.img, PH.c, W, H);
+    /* the origin found by itself until it is dragged by hand */
+    if (PH.ogAuto) {
+      const og = TLCP.findOrigin(PH.px, W, H, PH);
+      if (og != null) PH.og = og;
+    }
+    const res = TLCP.detect(PH.px, W, H, PH);
+    const all = res.lanes.flatMap(L => L.sp);
+    for (const p of all) p.ex = PH.ex.some(([u, v]) => Math.hypot(p.x / W - u, p.y / H - v) < 0.03);
+    /* a co-spot lane: its spots from the lanes beside it */
+    PH.coFit = null;
+    if (PH.co != null && PH.co > 0 && PH.co < res.lanes.length - 1) {
+      PH.coFit = TLCP.cospot(res, PH.co, PH.co - 1, PH.co + 1);
+      for (const p of res.lanes[PH.co].sp) p.ex = PH.ex.some(([u, v]) => Math.hypot(p.x / W - u, p.y / H - v) < 0.03);
+    }
+    for (const L of res.lanes) {
+      const t = L.sp.reduce((a, p) => a + (p.ex ? 0 : p.vol), 0) || 1;
+      for (const p of L.sp) p.pct = p.ex ? null : (100 * p.vol) / t;
+    }
+    PH.res = res;
+    phDraw();
+    phTable();
+  }
+  let phT = 0;
+  const phSoon = () => {
+    clearTimeout(phT);
+    phT = setTimeout(phRun, 60);
+  };
+  function renderTlcPh() {
+    const o = PH,
+      sel = (k, v, opts, ti) => `<select data-ph="${k}" title="${ti}">${opts.map(([a, t]) => `<option value="${a}"${String(v) === String(a) ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    tlcPh.innerHTML =
+      '<div class="ttl"><span title="Drag to move this window">TLC plate from a photo</span><button type="button" data-phb="close" title="Close">×</button></div>' +
+      '<div class="phr tabs" style="margin:4px 0"><button type="button" data-phb="corners" aria-pressed="' +
+      (o.view === 'corners') +
+      '">1. The plate’s corners</button><button type="button" data-phb="spots" aria-pressed="' +
+      (o.view === 'spots') +
+      '">2. Lines and spots</button><span style="opacity:.75">' +
+      (o.view === 'corners' ? 'Drag the four corners onto the plate’s corners.' : 'Drag the origin (green; found by itself from the spots put on the plate until you move it) and the front (blue); click a spot to leave it out.') +
+      '</span></div>' +
+      '<div class="phw"><canvas width="540" height="520"></canvas><div class="phc">' +
+      `<div class="phr"><span>Spots</span>${sel('ch', o.ch, [['dark', 'dark on a light plate'], ['green', 'dark under UV (green channel)'], ['color', 'coloured (a stain)']], 'What a spot looks like on this photo')}<label title="Light spots on a dark plate"><input type="checkbox" data-ph="inv"${o.inv ? ' checked' : ''}${o.ch === 'color' ? ' disabled' : ''}>light</label></div>` +
+      `<div class="phr"><button type="button" data-phb="findog" title="Find the origin again from the spots put on the plate">Find the origin</button></div>` +
+      `<div class="phr"><span>Background</span>${sel('deg', o.deg, [['0', 'even'], ['2', 'smooth'], ['4', 'uneven']], 'The plate’s own shading taken away: even, or a smooth (or more curved) surface fitted around the spots')}<span>Lanes</span><input type="number" data-ph="lanes" value="${o.lanes}" min="0" max="30" step="1" title="How many lanes; 0: found from the spots"></div>` +
+      `<div class="phr"><label title="Higher finds fainter spots">Sensitivity <input type="range" data-ph="k" min="1" max="12" step="0.5" value="${13 - o.k}"></label><label title="The smallest spot, as a part of the plate">Smallest <input type="number" data-ph="minA" value="${(o.minA * 100).toFixed(2)}" min="0.01" max="5" step="0.01">%</label></div>` +
+      '<div class="phtab"></div>' +
+      '<div class="phstd"></div>' +
+      '<div class="phr"><button type="button" data-phb="plate" title="A TLC plate drawn from these spots, beside the photo">Draw the plate</button><button type="button" data-phb="table" title="The spots’ table on the sheet">Table on the sheet</button><button type="button" data-phb="copy" title="The spots’ numbers, tab-separated, for a spreadsheet">Copy numbers</button></div>' +
+      '<p class="note" style="margin:0">Volume: the spot’s signal over the background summed over it (in arbitrary units, comparable on one photo). % of lane: its part of the lane’s spots. Compare: the spot at one Rf in each lane against a standard — one lane with a known amount gives the others in proportion; two or more give a straight calibration line.</p>' +
+      '</div></div>';
+    tlcPh.querySelector('canvas').addEventListener('pointerdown', phDown);
+  }
+  /* the canvas: the photo (corners) or the straightened plate (spots), scaled to fit */
+  function phFit() {
+    const cv = tlcPh.querySelector('canvas'),
+      [w, h] = PH.view === 'corners' ? [PH.img.width, PH.img.height] : [PH.W, PH.H],
+      k = Math.min(cv.width / w, cv.height / h);
+    return { cv, k, ox: (cv.width - w * k) / 2, oy: (cv.height - h * k) / 2, w, h };
+  }
+  function phDraw() {
+    if (!PH || tlcPh.hidden) return;
+    const F = phFit(),
+      g = F.cv.getContext('2d');
+    g.clearRect(0, 0, F.cv.width, F.cv.height);
+    if (PH.view === 'corners') {
+      g.drawImage(PH.im, F.ox, F.oy, F.w * F.k, F.h * F.k);
+      const P = PH.c.map(([x, y]) => [F.ox + x * F.k, F.oy + y * F.k]);
+      g.strokeStyle = '#1f8a4c';
+      g.lineWidth = 2;
+      g.beginPath();
+      P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.closePath();
+      g.stroke();
+      P.forEach(([x, y], i) => {
+        g.fillStyle = '#fff';
+        g.beginPath();
+        g.arc(x, y, 7, 0, 7);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#1f8a4c';
+        g.font = '11px sans-serif';
+        g.fillText(['top left', 'top right', 'bottom right', 'bottom left'][i], x + 9, y - 6);
+      });
+      return;
+    }
+    const { W, H, px, res } = PH,
+      id = g.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      id.data[i * 4] = px[i * 3];
+      id.data[i * 4 + 1] = px[i * 3 + 1];
+      id.data[i * 4 + 2] = px[i * 3 + 2];
+      id.data[i * 4 + 3] = 255;
+    }
+    const tmp = document.createElement('canvas');
+    tmp.width = W;
+    tmp.height = H;
+    tmp.getContext('2d').putImageData(id, 0, 0);
+    g.drawImage(tmp, F.ox, F.oy, W * F.k, H * F.k);
+    const X = x => F.ox + x * F.k,
+      Y = y => F.oy + y * F.k;
+    g.lineWidth = 2;
+    g.strokeStyle = '#1f8a4c';
+    g.beginPath();
+    g.moveTo(X(0), Y(res.yO));
+    g.lineTo(X(W), Y(res.yO));
+    g.stroke();
+    g.strokeStyle = '#2f5fb3';
+    g.setLineDash([6, 4]);
+    g.beginPath();
+    g.moveTo(X(0), Y(res.yF));
+    g.lineTo(X(W), Y(res.yF));
+    g.stroke();
+    g.setLineDash([2, 3]);
+    g.lineWidth = 1;
+    g.strokeStyle = 'rgba(0,0,0,.35)';
+    res.lanes.forEach((L, i) => {
+      if (i) {
+        g.beginPath();
+        g.moveTo(X(L.x0), Y(0));
+        g.lineTo(X(L.x0), Y(H));
+        g.stroke();
+      }
+    });
+    g.setLineDash([]);
+    g.font = '11px sans-serif';
+    res.lanes.forEach((L, li) => {
+      g.fillStyle = '#000';
+      g.fillText(String(li + 1), X((L.x0 + L.x1) / 2) - 3, Y(H) - 4);
+      L.sp.forEach(p => {
+        const [a, b, c, d] = p.box;
+        g.strokeStyle = p.ex ? 'rgba(120,120,120,.8)' : '#c0392b';
+        g.setLineDash(p.ex ? [3, 3] : []);
+        g.lineWidth = 1.5;
+        g.strokeRect(X(a), Y(b), (c - a) * F.k, (d - b) * F.k);
+        g.setLineDash([]);
+        g.fillStyle = p.ex ? 'rgba(120,120,120,.9)' : '#c0392b';
+        g.fillText(tlcFmt(p.rf), X(c) + 2, Y((b + d) / 2) + 4);
+      });
+    });
+  }
+  function phTable() {
+    const t = tlcPh.querySelector('.phtab');
+    if (!t || !PH.res) return;
+    const L = PH.res.lanes,
+      rows = L.flatMap((l, li) => l.sp.map((p, si) => ({ li, si, p })));
+    t.innerHTML = rows.length
+      ? `<div class="phr"><span>Co-spot lane</span><select data-ph="co" title="A lane where the lanes on both sides of it were put on one spot: its spots are found as theirs, so two that ran into one another come apart"><option value="">none</option>${L.map((l, i) => (i > 0 && i < L.length - 1 ? `<option value="${i}"${PH.co === i ? ' selected' : ''}>${i + 1} (of ${i} and ${i + 2})</option>` : '')).join('')}</select>${PH.coFit ? `<span style="opacity:.8">= ${(+PH.coFit.a.toFixed(2))} × lane ${PH.co} + ${(+PH.coFit.b.toFixed(2))} × lane ${PH.co + 2}, fit R² ${PH.coFit.r2.toFixed(2)}</span>` : ''}</div>` +
+        '<table><tr><th>Lane</th><th>Rf</th><th>Area, %</th><th>Volume</th><th>% of lane</th></tr>' +
+        rows.map(({ li, si, p }) => `<tr data-sp="${li},${si}"${p.ex ? ' class="ex"' : ''} title="Click to leave it out or take it back"><td>${li + 1}</td><td>${tlcFmt(p.rf)}${p.from ? ` <span style="opacity:.6">(${p.from.map(f => f + 1).join('+')})</span>` : ''}</td><td>${((100 * p.area) / (PH.W * PH.H)).toFixed(2)}</td><td>${Math.round(p.vol / 100)}</td><td>${p.pct == null ? '' : p.pct.toFixed(1)}</td></tr>`).join('') +
+        '</table>'
+      : '<p class="note" style="margin:0">No spots found: check the corners and the lines, choose what the spots look like, or raise the sensitivity.</p>';
+    phStd();
+  }
+  /* the standard: the spot at one Rf, the amounts known in some lanes */
+  function phStd() {
+    const d = tlcPh.querySelector('.phstd');
+    if (!d || !PH.res) return;
+    const L = PH.res.lanes,
+      rfs = [...new Set(L.flatMap(l => l.sp.filter(p => !p.ex).map(p => tlcFmt(p.rf))))].sort((a, b) => b - a);
+    if (!rfs.length) {
+      d.innerHTML = '';
+      return;
+    }
+    if (PH.std.rf == null || !rfs.some(r => Math.abs(r - PH.std.rf) <= 0.06)) PH.std.rf = +rfs[0];
+    const C = TLCP.compare(
+      L.map(l => ({ sp: l.sp.filter(p => !p.ex) })),
+      PH.std.rf,
+      PH.std.amt
+    );
+    PH.cmp = C;
+    d.innerHTML =
+      `<div class="phr"><b>Compare the lanes</b><span>at Rf</span><select data-ph="srf">${rfs.map(r => `<option value="${r}"${Math.abs(r - PH.std.rf) < 0.005 ? ' selected' : ''}>${r}</option>`).join('')}</select><span style="opacity:.75">type the known amounts of the standards</span></div>` +
+      '<table><tr><th>Lane</th><th>Rf</th><th>Volume</th><th>Known amount</th><th>Found</th></tr>' +
+      C.rows.map(r => `<tr><td>${r.lane + 1}</td><td>${r.spot ? tlcFmt(r.spot.rf) : '—'}</td><td>${r.spot ? Math.round(r.vol / 100) : ''}</td><td><input type="number" data-ph="amt" data-l="${r.lane}" value="${r.amt ?? ''}" step="any" min="0" placeholder="—"></td><td>${r.est == null || r.amt != null ? '' : (+r.est.toPrecision(3)).toString()}</td></tr>`).join('') +
+      '</table>' +
+      `<div style="opacity:.8">${!C.fit ? 'No standard yet: type an amount (any unit) for a lane with a known amount.' : C.fit.n === 1 ? 'One standard: the others in proportion to it.' : `Calibration from ${C.fit.n} standards: volume = ${(+(C.fit.a / 100).toPrecision(4))} × amount ${C.fit.b >= 0 ? '+' : '−'} ${Math.abs(+(C.fit.b / 100).toPrecision(4))}, R² = ${C.fit.r2.toFixed(4)}`}</div>`;
+  }
+  let phDrag = null;
+  function phDown(e) {
+    const F = phFit(),
+      rc = F.cv.getBoundingClientRect(),
+      sx = F.cv.width / rc.width,
+      mx = (e.clientX - rc.left) * sx,
+      my = (e.clientY - rc.top) * sx,
+      x = (mx - F.ox) / F.k,
+      y = (my - F.oy) / F.k;
+    if (PH.view === 'corners') {
+      let best = -1,
+        bd = 1e9;
+      PH.c.forEach(([cx, cy], i) => {
+        const dd = Math.hypot(cx - x, cy - y) * F.k;
+        if (dd < bd) {
+          bd = dd;
+          best = i;
+        }
+      });
+      if (bd > 40) return;
+      phDrag = { kind: 'corner', i: best };
+    } else {
+      const R = PH.res,
+        near = yy => Math.abs(yy - y) * F.k < 7;
+      if (near(R.yO)) phDrag = { kind: 'og' };
+      else if (near(R.yF)) phDrag = { kind: 'sf' };
+      else {
+        const p = R.lanes.flatMap(L => L.sp).find(q => x >= q.box[0] - 2 && x <= q.box[2] + 2 && y >= q.box[1] - 2 && y <= q.box[3] + 2);
+        if (p) phToggle(p);
+        return;
+      }
+    }
+    e.preventDefault();
+    F.cv.setPointerCapture(e.pointerId);
+    const mv = ev => {
+        const mx2 = (ev.clientX - rc.left) * sx,
+          my2 = (ev.clientY - rc.top) * sx,
+          x2 = Math.max(0, Math.min(F.w, (mx2 - F.ox) / F.k)),
+          y2 = Math.max(0, Math.min(F.h, (my2 - F.oy) / F.k));
+        if (phDrag.kind === 'corner') PH.c[phDrag.i] = [x2, y2];
+        else if (phDrag.kind === 'og') {
+          PH.og = Math.max(0, Math.min(0.6, 1 - y2 / PH.H));
+          PH.ogAuto = false;
+        }
+        else PH.sf = Math.max(0, Math.min(0.6, y2 / PH.H));
+        if (phDrag.kind === 'corner') phDraw();
+        else phSoon();
+      },
+      up = () => {
+        F.cv.removeEventListener('pointermove', mv);
+        F.cv.removeEventListener('pointerup', up);
+        phDrag = null;
+        phRun();
+      };
+    F.cv.addEventListener('pointermove', mv);
+    F.cv.addEventListener('pointerup', up);
+  }
+  function phToggle(p) {
+    const u = p.x / PH.W,
+      v = p.y / PH.H,
+      i = PH.ex.findIndex(([a, b]) => Math.hypot(a - u, b - v) < 0.03);
+    if (i >= 0) PH.ex.splice(i, 1);
+    else PH.ex.push([u, v]);
+    phRun();
+  }
+  tlcPh.addEventListener('input', e => {
+    const x = e.target,
+      k = x.dataset.ph;
+    if (!k || !PH) return;
+    if (k === 'ch') {
+      PH.ch = x.value;
+      renderTlcPh();
+    } else if (k === 'inv') PH.inv = x.checked;
+    else if (k === 'deg') PH.deg = +x.value;
+    else if (k === 'lanes') PH.lanes = Math.max(0, Math.min(30, parseInt(x.value, 10) || 0));
+    else if (k === 'k') PH.k = 13 - +x.value;
+    else if (k === 'minA') {
+      const v = parseFloat(x.value);
+      if (!(v > 0)) return;
+      PH.minA = v / 100;
+    } else if (k === 'co') {
+      PH.co = x.value === '' ? null : +x.value;
+    } else if (k === 'srf') {
+      PH.std.rf = +x.value;
+      phStd();
+      return;
+    } else if (k === 'amt') {
+      PH.std.amt[+x.dataset.l] = x.value === '' ? null : +x.value;
+      return;
+    }
+    phSoon();
+  });
+  tlcPh.addEventListener('change', e => {
+    if (e.target.dataset.ph === 'amt') phStd();
+  });
+  tlcPh.addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-sp]');
+    if (tr && PH) {
+      const [li, si] = tr.dataset.sp.split(',').map(Number),
+        p = PH.res.lanes[li] && PH.res.lanes[li].sp[si];
+      if (p) phToggle(p);
+      return;
+    }
+    const b = e.target.closest('[data-phb]');
+    if (!b || !PH) return;
+    const k = b.dataset.phb;
+    if (k === 'close') {
+      tlcPh.hidden = true;
+      PH = null;
+    } else if (k === 'corners' || k === 'spots') {
+      PH.view = k;
+      renderTlcPh();
+      phRun();
+    } else if (k === 'findog') {
+      PH.ogAuto = true;
+      phRun();
+    } else if (k === 'plate') phMakePlate();
+    else if (k === 'table') phMakeTable();
+    else if (k === 'copy') {
+      const t = phRows()
+        .map(r => r.join('\t'))
+        .join('\n');
+      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject())
+        .then(() => (b.textContent = 'Copied'))
+        .catch(() => prompt('The numbers:', t));
+    }
+  });
+  tlcPh.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.ttl') || e.target.closest('button')) return;
+    e.preventDefault();
+    const x0 = e.clientX,
+      y0 = e.clientY,
+      l0 = tlcPh.offsetLeft,
+      t0 = tlcPh.offsetTop,
+      mv = ev => {
+        tlcPh.style.left = l0 + ev.clientX - x0 + 'px';
+        tlcPh.style.top = Math.max(0, t0 + ev.clientY - y0) + 'px';
+      },
+      up = () => {
+        document.removeEventListener('pointermove', mv);
+        document.removeEventListener('pointerup', up);
+      };
+    document.addEventListener('pointermove', mv);
+    document.addEventListener('pointerup', up);
+  });
+  /* the spots' numbers: lane, Rf, area, volume, % of lane, and the comparison's found amount */
+  function phRows() {
+    const out = [['Lane', 'Rf', 'Area, %', 'Volume', '% of lane', 'Found']],
+      C = PH.cmp;
+    PH.res.lanes.forEach((L, li) =>
+      L.sp
+        .filter(p => !p.ex)
+        .forEach(p => {
+          const r = C && C.rows[li] && C.rows[li].spot === p ? C.rows[li] : null;
+          out.push([String(li + 1), tlcFmt(p.rf), ((100 * p.area) / (PH.W * PH.H)).toFixed(2), String(Math.round(p.vol / 100)), p.pct.toFixed(1), r ? (r.amt != null ? String(r.amt) : r.est != null ? (+r.est.toPrecision(3)).toString() : '') : '']);
+        })
+    );
+    if (!out.slice(1).some(r => r[5])) out.forEach(r => r.pop());
+    return out;
+  }
+  /* where to put what is made: beside the photo on the sheet, or the middle of the view */
+  function phWhere() {
+    const im = PH.imgId != null && mol.arrows.find(q => q.id === PH.imgId);
+    if (im) return { x: Math.max(im.x1, im.x2) + 30, y: Math.min(im.y1, im.y2) };
+    const svg = $('mol'),
+      b = svg.getBoundingClientRect(),
+      q = svg.createSVGPoint();
+    q.x = b.left + b.width * 0.4;
+    q.y = b.top + b.height * 0.3;
+    const v = q.matrixTransform(svg.getScreenCTM().inverse());
+    return { x: v.x, y: v.y };
+  }
+  function phSettings() {
+    return { ogAuto: PH.ogAuto ? 1 : 0, imgId: PH.imgId, c: PH.c.map(([x, y]) => [+(x / PH.img.width).toFixed(4), +(y / PH.img.height).toFixed(4)]), og: PH.og, sf: PH.sf, ch: PH.ch, inv: PH.inv ? 1 : 0, deg: PH.deg, k: PH.k, minA: PH.minA, lanes: PH.lanes, co: PH.co, ex: PH.ex.map(([u, v]) => [+u.toFixed(4), +v.toFixed(4)]) };
+  }
+  function phMakePlate() {
+    const R = PH.res,
+      fs = STY().text || 13,
+      H = fs * 12,
+      W = Math.max(fs * 4.7 * R.lanes.length, (H * PH.W) / PH.H),
+      at = phWhere(),
+      old = PH.plateId != null && mol.arrows.find(q => q.id === PH.plateId && q.kind === 'tlc');
+    snap();
+    const r = old || { id: mol.next++, kind: 'tlc', x1: at.x, y1: at.y + fs * 1.5, x2: at.x + W, y2: at.y + fs * 1.5 + H };
+    if (!old) mol.arrows.push(r);
+    r.og = +PH.og.toFixed(3);
+    r.sf = +PH.sf.toFixed(3);
+    if (!old) r.x2 = r.x1 + W;
+    const G0 = tlcGeo({ ...r, ln: R.lanes.map(() => ({ sp: [] })) }),
+      plW = Math.abs(r.x2 - r.x1),
+      /* how dark a spot is drawn: by how much it stands out against the one that stands out most; a stain keeps its colour
+         (the plate's own taken as white); a very faint spot (under 30 %), a dashed outline */
+      top = Math.max(1, ...R.lanes.flatMap(L => L.sp.filter(p => !p.ex).map(p => p.prom))),
+      shade = p => {
+        if (PH.ch === 'color') {
+          const bgc = phPlateColour();
+          return '#' + [1, 3, 5].map((k, i) => Math.max(0, Math.min(255, Math.round((parseInt(p.col.slice(k, k + 2), 16) / Math.max(1, bgc[i])) * 255))).toString(16).padStart(2, '0')).join('');
+        }
+        const g = Math.round(228 - 200 * Math.min(1, p.prom / top));
+        return '#' + [g, g, Math.min(255, g + 12)].map(v => v.toString(16).padStart(2, '0')).join('');
+      };
+    r.ln = R.lanes.map((L, li) => ({
+      t: (old && old.ln && old.ln[li] && old.ln[li].t) || String(li + 1),
+      sp: L.sp
+        .filter(p => !p.ex)
+        .map(p => {
+          const bw = ((p.box[2] - p.box[0]) / PH.W) * plW,
+            bh = p.box[3] - p.box[1],
+            below = p.ext[3] - p.box[3],
+            s = { rf: p.rf, c: shade(p), r: 1 },
+            z = Math.round((bw / 2 / G0.rx0) * 10) / 10;
+          /* sizes kept within what a drawn plate shows clearly, so the Rf beside them still fits */
+          if (Math.abs(z - 1) > 0.1) s.z = Math.max(0.5, Math.min(1.2, z));
+          if (p.prom < 0.3 * top) {
+            /* a faint spot's dashed outline drawn dark enough to be seen */
+            s.o = 2;
+            if (PH.ch !== 'color') s.c = '#85858c';
+          }
+          /* a spot smeared down further than it is tall: a tail down to where the smear ends */
+          if (below > Math.max(bh, 0.03 * PH.H)) s.tl = Math.max(0, Math.round(((R.yO - p.ext[3]) / (R.yO - R.yF || 1)) * 100) / 100);
+          return s;
+        })
+    }));
+    r.ph = phSettings();
+    PH.plateId = r.id;
+    commit();
+  }
+  /* the plate's own colour on the photo: the median of the straightened plate */
+  function phPlateColour() {
+    const n = PH.W * PH.H;
+    return [0, 1, 2].map(k => {
+      const a = [];
+      for (let i = 0; i < n; i += 11) a.push(PH.px[i * 3 + k]);
+      a.sort((p, q) => p - q);
+      return a[a.length >> 1];
+    });
+  }
+  function phMakeTable() {
+    const rows = phRows(),
+      at = phWhere(),
+      old = PH.plateId != null && mol.arrows.find(q => q.id === PH.plateId),
+      y = old ? Math.max(old.y1, old.y2) + (STY().text || 13) * 3 : at.y;
+    snap();
+    const g = gridNew(at.x, y, rows.length, rows[0].length);
+    rows.forEach((row, i) => row.forEach((t, j) => (g.cells[i][j].t = t)));
+    mol.arrows.push(g);
+    commit();
+  }
+  /* a plate's photo: the one it was made from, if still on the sheet; else one chosen, put on the sheet to its left */
+  function tlcFromPhoto(r) {
+    const im = r.ph && r.ph.imgId != null && mol.arrows.find(q => q.id === r.ph.imgId && q.kind === 'img');
+    if (im) return openTlcPhoto(im.src, { ...r.ph, plateId: r.id });
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = async () => {
+        const B = tlcBox(r),
+          h = Math.abs(r.y2 - r.y1),
+          im0 = await phImg(fr.result).catch(() => null);
+        if (!im0) return alert('The photo could not be read');
+        const w = (h * im0.naturalWidth) / im0.naturalHeight,
+          a = await ReactioAPI.run('addImage', { data: fr.result, x: B.x0 - 30 - w, y: Math.min(r.y1, r.y2), width: w });
+        openTlcPhoto(fr.result, { imgId: a.id, plateId: r.id });
+      };
+      fr.readAsDataURL(f);
+    };
+    inp.click();
+  }
+  /* an image right-clicked: a TLC plate from it */
+  const tlcImgPop = document.createElement('div');
+  tlcImgPop.className = 'pop filepop';
+  tlcImgPop.hidden = true;
+  tlcImgPop.innerHTML = '<button type="button" data-tip="1" title="Find the spots on this photo of a plate: their Rf, sizes and amounts; draw the plate">TLC plate from this photo…</button>';
+  document.body.appendChild(tlcImgPop);
+  let tlcImgAt = null;
+  $('mol').addEventListener(
+    'contextmenu',
+    e => {
+      const q = pt(e),
+        im = [...mol.arrows].reverse().find(r => r.kind === 'img' && r.src && q.x >= Math.min(r.x1, r.x2) && q.x <= Math.max(r.x1, r.x2) && q.y >= Math.min(r.y1, r.y2) && q.y <= Math.max(r.y1, r.y2));
+      if (!im) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      tlcImgAt = im.id;
+      tlcImgPop.hidden = false;
+      tlcImgPop.style.position = 'fixed';
+      tlcImgPop.style.left = Math.min(e.clientX + 4, innerWidth - 230) + 'px';
+      tlcImgPop.style.top = Math.min(e.clientY + 4, innerHeight - 60) + 'px';
+    },
+    true
+  );
+  tlcImgPop.addEventListener('click', () => {
+    tlcImgPop.hidden = true;
+    const im = mol.arrows.find(r => r.id === tlcImgAt);
+    if (!im) return;
+    const plate = mol.arrows.find(r => r.kind === 'tlc' && r.ph && r.ph.imgId === im.id);
+    openTlcPhoto(im.src, plate ? { ...plate.ph, plateId: plate.id } : { imgId: im.id });
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!tlcImgPop.hidden && !e.target.closest('.filepop')) tlcImgPop.hidden = true;
+  });
   /* ===== Energy diagram of a reaction: states and their energies from a table, drawn to scale =====
    The diagram is made of ordinary objects (level lines, joins, a smooth curve and its dots, texts, an energy axis), so
    each can be moved, recoloured or deleted by hand and goes to CDXML and the pictures as any other. Each part carries
@@ -94238,6 +95413,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     smartsTarget,
     jabParts,
     tlcParts,
+    TLCP,
+    openTlcPhoto,
+    tlcPhState: () => PH,
+    tlcPhRun: () => phRun(),
     tlcGeo,
     openTlcEd,
     pkaSites,

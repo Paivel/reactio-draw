@@ -1,3 +1,10 @@
+# Reactio Draw 1.19.1
+
+## Added
+
+- **An inventory kept in an Excel file stays up to date**: in the apps, the file taken with Import Excel… on the LabSuit tab is watched. Before each search the app looks whether it changed since it was taken — saved again by you or a colleague, or brought by OneDrive, Dropbox or Google Drive into its folder — and takes it again first. A file moved or deleted is said, and the copy taken from it is still used.
+- **TLC plates from a photo.** Right-click a photo of a plate on the sheet (or From a photo… in the plate's window): four corners put on the plate's corners straighten it, the origin is found from the spots put on the plate (and can be dragged), the front is dragged into place, and the spots are found by themselves — dark spots, dark under UV (the green channel) or coloured by a stain, the plate's own shading taken away. For each spot: its lane, Rf, area, volume and its part of its lane. A co-spot lane can be named: it is fitted as shares of the two lanes beside it, so spots that ran into one another in it come apart. The lanes can be compared at one Rf against a standard: a known amount in one lane gives the others in proportion, in two or more a straight calibration line with its R². Draw the plate puts a plate drawn from the spots beside the photo (grey by their strength, a stain's in its colour, very faint ones dashed, smears as tails), and it opens the photo again with the same settings; the numbers go to a table on the sheet or are copied for a spreadsheet.
+
 # Reactio Draw 1.19.0
 
 A new minor version: 1.18.6 already brought many changes (the PowerPoint tab, presentations from Pages, repeat units, brackets that follow their structures, ONLYOFFICE drawings with a transparent background), too many for a patch release, so the next one is 1.19.0. It adds TLC plates.

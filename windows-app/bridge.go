@@ -36,6 +36,8 @@ type request struct {
 	Port   int             `json:"port"`
 	Boxes  json.RawMessage `json:"boxes"`
 	EID    string          `json:"eid"`
+	MTime  float64         `json:"mtime"`
+	Stat   bool            `json:"stat"`
 }
 
 func reply(id string, v interface{}) {
@@ -95,6 +97,8 @@ func handle(s string) {
 		path := fileDialog(true, r.Name, "drawings")
 		allowPath(path)
 		reply(r.ID, map[string]interface{}{"path": path})
+	case "fileIf":
+		reply(r.ID, fileIf(r.Path, r.MTime, r.Stat))
 	case "texHead":
 		// whether the .tex or .pdf next to a chosen .reactio exists, and a .tex's first line, which says whether it is that drawing's figure
 		line, exists := "", false

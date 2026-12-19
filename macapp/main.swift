@@ -375,6 +375,18 @@ final class Bridge: NSObject, WKScriptMessageHandler, NSWindowDelegate {
             guard let path = m["path"] as? String, !path.isEmpty, let d = Data(base64Encoded: m["b64"] as? String ?? "") else { reply(id, ["ok": false, "err": "no file"]); return }
             if !pathAllowed(path) { reply(id, ["ok": false, "ask": true]); return }
             do { try d.write(to: URL(fileURLWithPath: path), options: .atomic); reply(id, ["ok": true]) } catch { reply(id, ["ok": false, "err": "\(error.localizedDescription)"]) }
+        case "fileIf":
+            // the Excel file of the lab's inventory, watched: its time, or the file again once it changed; only an .xlsx
+            // chosen in the Open panel
+            let path = m["path"] as? String ?? "", was = (m["mtime"] as? NSNumber)?.doubleValue ?? 0, stat = m["stat"] as? Bool ?? false
+            guard !path.isEmpty, path.lowercased().hasSuffix(".xlsx"), pathAllowed(path) else { reply(id, ["ok": false, "err": "not a file chosen here"]); return }
+            var isDir: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir), !isDir.boolValue,
+                  let at = (try? FileManager.default.attributesOfItem(atPath: path))?[.modificationDate] as? Date else { reply(id, ["ok": false, "gone": true]); return }
+            let mt = (at.timeIntervalSince1970 * 1000).rounded()
+            if stat || mt == was { reply(id, ["ok": true, "same": mt == was, "mtime": mt]); return }
+            guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)) else { reply(id, ["ok": false, "busy": true]); return }
+            reply(id, ["ok": true, "mtime": mt, "name": (path as NSString).lastPathComponent, "b64": data.base64EncodedString()])
         case "texHead":
             // whether the .tex or .pdf next to a chosen .reactio exists, and a .tex's first line, which says whether it is that drawing's figure
             guard let path = m["path"] as? String, path.hasSuffix(".tex") || path.hasSuffix(".pdf"), pathAllowed(path) else { reply(id, ["line": "", "exists": false]); return }

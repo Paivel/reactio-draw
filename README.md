@@ -76,7 +76,8 @@ SERIAL_NUMBER or CAS_NUMBER; SMILES for the search by structure; LOCATION and th
   computer, the whole of it the first time and then only what changed since the last update; every search asks for
   those changes first. **Full update** copies it all again and drops the items deleted in LabSuit; **Import Excel…**
   takes it from the file LabSuit exports instead, quick for a large inventory; Update then asks only what changed
-  since.
+  since. The Excel file stays watched: before each search the app looks whether it changed (saved again, or synced by
+  OneDrive, Dropbox or Google Drive) and takes it again first.
 - Search the copy by name, CAS or serial number, or select a structure on the sheet: **Same structure** (by InChIKey,
   SMILES or CAS number) or **Substructure**, where an atom drawn with its H or written as a label (NH2, CH3) takes
   nothing more. A selected text (MeCN, K2CO3, the reagents over an arrow) is searched compound by compound.
