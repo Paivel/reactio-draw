@@ -1,3 +1,16 @@
+# Reactio Draw 1.19.3
+
+## Added
+
+- **Curved arrows stay on what they were drawn on**: a mechanism arrow's ends are tied to the atom, the bond's middle or a lone pair they were drawn from or to, and follow them when they move (an atom dragged, a structure turned, a lone pair moving round its atom); copied with the structure, the copy is tied to the copies. An arrow can start (or end) on a lone pair drawn on an atom, just off its dots. A new gap in Settings → Drawing → Ends of curved arrows goes to the arrows already drawn (the selected ones, or all of them).
+- **Smart curved arrows** (marked A in the arrow menu: an electron pair, one electron, a long head): the side and bend are chosen to cross no bond, no letters and no other arrow, inside a ring rather than round its corner; with ends close together (a bond's middle to its own atom) the arrow loops out; when every arc runs into something, an S-curve. Chosen again when the atoms move; bent by hand, the arrow keeps its bend. Right-click a curved arrow tied at both ends: Side → smart or as drawn.
+- **Bond level** (after the rotations): click a bond and its structure turns until that bond is horizontal; Shift+click: vertical. It stays on for more bonds until Esc.
+
+## Changed
+
+- **The arrow button** works as the bond buttons: a first click takes the arrow tool (the arrow chosen last), a second click, or one on the small triangle in its corner, opens the arrows. The triangle in the corner of the bond and symbol buttons opens their choice at once too.
+- Lone pairs (and radicals) drawn on an atom keep off a charge written at the top right of its letters.
+
 # Reactio Draw 1.19.2
 
 ## Changed
