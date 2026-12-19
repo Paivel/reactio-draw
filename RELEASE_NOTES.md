@@ -1,3 +1,13 @@
+# Reactio Draw 1.19.2
+
+## Changed
+
+- **TLC plate from a photo**: while the four corners are put on the plate, a grid is drawn inside them, in the plate's perspective, to line them up with the origin or the front drawn on the plate and with its sides.
+
+## Fixed
+
+- **TLC plates**: a spot dragged up or down no longer has its own Rf written under the Rf shown while it moves. The checkboxes of the plate's window (tail, Rf, origin, front), of the photo's window and of a spot's menu no longer cover their words on the Mac.
+
 # Reactio Draw 1.19.1
 
 ## Added
