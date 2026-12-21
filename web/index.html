@@ -4748,7 +4748,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.19.3';
+  const RD_VERSION = '1.19.4';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -5828,8 +5828,9 @@ function kdOf(st) {
    OEt → EtO, CO2Me → MeO2C, NHBoc → BocHN, OTBS → TBSO. It is cut into known abbreviations and elements
    (with their counts); a label that does not cut cleanly, or has brackets or a charge, stays as typed */
   let REV_TOK = null;
+  /* (a group's whole short name is one part: DTBS is di-tert-butylsilyl(ene), not D + TBS turned round to TBSD) */
   const REV_ABBR = new Set([
-    ...'Me Et Pr iPr nPr cPr Bu nBu tBu iBu sBu Pent Hex Cy Ph Bn Bz Ac Piv Boc Cbz Fmoc Alloc Troc Ts Ms Tf Ns Tr Trt TMS TES TBS TBDMS TIPS TBDPS PMB PMP MOM SEM THP Mes Tol Ar Np Py Bpin Vin All R X Alk Het HetAr'.split(' '),
+    ...'Me Et Pr iPr nPr cPr Bu nBu tBu iBu sBu Pent Hex Cy Ph Bn Bz Ac Piv Boc Cbz Fmoc Alloc Troc Ts Ms Tf Ns Tr Trt TMS TES TBS TBDMS TIPS TBDPS DTBS DEIPS TDS PMB PMP DMB DMT MMT MOM MEM BOM SEM THP Mes Tol Ar Np Py Bpin Vin All R X Alk Het HetAr'.split(' '),
     "R'",
     "R''",
     'R′',
@@ -10778,16 +10779,203 @@ function kdOf(st) {
           a.y += uy * (want - d);
         }
       });
-      let clash = false;
-      for (let i = 0; i < n && !clash; i++)
-        for (let j = i + 1; j < n && !clash; j++)
-          for (const a of branch[i])
-            if (branch[j].some(b => Math.hypot(a.x - b.x, a.y - b.y) < L * 0.5)) {
-              clash = true;
-              break;
-            }
-      if (clash) saved.flat().forEach(([a, x, y]) => ((a.x = x), (a.y = y)));
+      /* bulky ligands (Rh(PPh3)3Cl, Pd(PPh3)4) whose rings meet: each such branch moved out from the metal, turned about
+         its own donor atom and, with no wedges in it, mirrored across its bond to the metal, one branch at a time, keeping
+         what leaves the branches farthest apart; the first layout back if even that leaves them closer than half a bond */
+      const minGap = () => {
+        let g = Infinity;
+        for (let i = 0; i < n; i++)
+          for (let j = i + 1; j < n; j++)
+            for (const a of branch[i]) for (const b of branch[j]) g = Math.min(g, Math.hypot(a.x - b.x, a.y - b.y));
+        return g;
+      };
+      if (minGap() < L * 0.9) {
+        const R0 = 1.7 * L,
+          energy = () => {
+            let e = 0;
+            for (let i = 0; i < n; i++)
+              for (let j = i + 1; j < n; j++)
+                for (const a of branch[i])
+                  for (const b of branch[j]) {
+                    const d = Math.hypot(a.x - b.x, a.y - b.y);
+                    if (d < R0) e += (R0 - d) * (R0 - d);
+                  }
+            return e;
+          },
+          base = branch.map(b => b.map(a => [a.x, a.y])),
+          par = branch.map(() => ({ k: 1, t: 0, f: 0 })),
+          noStereo = branch.map(b => {
+            const ids = new Set(b.map(a => a.id));
+            return !mol.bonds.some(q => q.stereo && q.stereo !== 'plain' && (ids.has(q.a) || ids.has(q.b)));
+          }),
+          put = i => {
+            const s0 = base[i][0],
+              d0 = Math.hypot(s0[0] - m.x, s0[1] - m.y) || 1,
+              ux = (s0[0] - m.x) / d0,
+              uy = (s0[1] - m.y) / d0,
+              { k, t, f } = par[i],
+              /* the donor's place out along its bond (bulky branches only go out), then the rest turned about it */
+              sx = m.x + ux * d0 * k,
+              sy = m.y + uy * d0 * k,
+              c = Math.cos(t),
+              sn = Math.sin(t);
+            branch[i].forEach((a, q) => {
+              let x = base[i][q][0] - s0[0],
+                y = base[i][q][1] - s0[1];
+              if (f) {
+                /* mirrored across the line metal–donor */
+                const p = x * ux + y * uy;
+                x = 2 * p * ux - x;
+                y = 2 * p * uy - y;
+              }
+              a.x = sx + x * c - y * sn;
+              a.y = sy + x * sn + y * c;
+            });
+          };
+        const bulky = branch.map(b => b.length > 3);
+        let eBest = energy();
+        for (let round = 0; round < 3; round++) {
+          let moved = false;
+          for (let i = 0; i < n; i++) {
+            if (!bulky[i]) continue;
+            const keep = { ...par[i] };
+            let best = { ...keep, e: eBest };
+            for (const k of [1, 1.2, 1.4, 1.6, 1.8])
+              for (let td = -60; td <= 60; td += 15)
+                for (const f of noStereo[i] ? [0, 1] : [0]) {
+                  par[i] = { k, t: (td * Math.PI) / 180, f };
+                  put(i);
+                  /* a little against going far out or turning much, so of two alike the nearer, straighter one */
+                  const e = energy() + 0.02 * L * L * ((k - 1) * 4 + Math.abs(td) / 30);
+                  if (e < best.e - 1e-6) best = { ...par[i], e };
+                }
+            par[i] = { k: best.k, t: best.t, f: best.f };
+            put(i);
+            if (best.k !== keep.k || best.t !== keep.t || best.f !== keep.f) moved = true;
+            eBest = best.e;
+          }
+          if (!moved) break;
+        }
+      }
+      if (minGap() < L * 0.5) saved.flat().forEach(([a, x, y]) => ((a.x = x), (a.y = y)));
     }
+  }
+  /* a metal with two bulky phosphines or more (Rh(PPh3)3Cl, Pd(PPh3)4, Grubbs' PCy3): each PR3 written as its label (PPh3,
+     PCy3, P(t-Bu)3, P(i-Pr)3), as chemists draw these complexes; four ligands, three of them phosphines, all now labels or
+     single atoms, set out as Pavel draws Wilkinson's catalyst: one phosphine to the left and the odd ligand (Cl) to the
+     right in the plane, one phosphine hashed up to the right and one wedged down to the left; others evenly round the metal.
+     Answers whether anything changed */
+  function metalLigandLabels(atoms) {
+    let did = false;
+    const live = () => new Set(mol.atoms.map(a => a.id));
+    /* a substituent on P (the branch beyond c, coming from P): its label part, or null */
+    const subOf = (P, c) => {
+      const br = [c],
+        seen = new Set([P.id, c.id]);
+      for (let k = 0; k < br.length; k++)
+        for (const o of neighbors(br[k]))
+          if (!seen.has(o.id)) {
+            seen.add(o.id);
+            br.push(o);
+            if (br.length > 8) return null;
+          }
+      if (br.some(a => a.label || a.el !== 'C' || a.chg || a.iso || a.rad)) return null;
+      const ids = new Set(br.map(a => a.id)),
+        bs = mol.bonds.filter(b => ids.has(b.a) && ids.has(b.b)),
+        deg = a => neighbors(a).filter(o => ids.has(o.id)).length;
+      if (br.length === 6 && bs.length === 6 && br.every(a => deg(a) === 2)) {
+        const dbl = bs.filter(b => b.order === 2).length;
+        if (dbl === 3 || bs.every(b => b.stereo === 'deloc' || b.order === 4)) return { t: 'Ph', br };
+        if (bs.every(b => b.order === 1)) return { t: 'Cy', br };
+        return null;
+      }
+      if (bs.some(b => b.order !== 1)) return null;
+      if (br.length === 4 && deg(c) === 3) return { t: 't-Bu', br };
+      if (br.length === 3 && deg(c) === 2) return { t: 'i-Pr', br };
+      return null;
+    };
+    for (const m of atoms.slice()) {
+      if (!live().has(m.id) || !STAR_METALS.has(m.el) || m.label || m.multi || m.z !== undefined) continue;
+      const nb = neighbors(m);
+      const phos = [];
+      for (const P of nb) {
+        if (P.el !== 'P' || P.label || P.chg || bondBetween(m, P).order !== 1) continue;
+        const rs = neighbors(P).filter(o => o !== m);
+        if (rs.length !== 3) continue;
+        const S = rs.map(c => subOf(P, c));
+        if (S.some(x => !x) || S.some(x => x.t !== S[0].t)) continue;
+        phos.push({ P, S, name: S[0].t.length > 2 ? 'P(' + S[0].t + ')3' : 'P' + S[0].t + '3' });
+      }
+      /* phosphines already written as labels count too (Clean Up on a drawing made so) */
+      const labP = nb.filter(o => o.label && /^(P(Ph|Cy|Cy|\((t|i)-(Bu|Pr)\))3|(Ph|Cy)3P)$/.test(o.label) && neighbors(o).length === 1);
+      if (phos.length + labP.length < 2) continue;
+      for (const { P, S, name } of phos) {
+        const drop = new Set(S.flatMap(x => x.br.map(a => a.id)));
+        mol.bonds = mol.bonds.filter(b => !drop.has(b.a) && !drop.has(b.b));
+        mol.atoms = mol.atoms.filter(a => !drop.has(a.id));
+        drop.forEach(id => sel.delete(id));
+        delete P.hExp;
+        delete P.hUsed;
+        setLabel(P, name);
+        did = true;
+      }
+      /* the metal's ligands now: all single atoms (labels, halides, H)? then laid round it afresh */
+      const lig = neighbors(m);
+      if (lig.some(o => neighbors(o).length !== 1)) {
+        /* a ligand bigger than one atom (Grubbs' benzylidene): the branches spread evenly round the metal, the labels
+           brought in to a bond and a half */
+        const fr = fragments().find(f => f.includes(m));
+        if (fr) {
+          for (const o of lig)
+            if (o.label && neighbors(o).length === 1) {
+              const d = Math.hypot(o.x - m.x, o.y - m.y) || 1;
+              o.x = m.x + ((o.x - m.x) / d) * 1.4 * L;
+              o.y = m.y + ((o.y - m.y) / d) * 1.4 * L;
+            }
+          metalStar(fr);
+        }
+        continue;
+      }
+      const ph = new Set([...phos.map(x => x.P.id), ...labP.map(o => o.id)]),
+        R = 1.4 * L,
+        put = (o, deg) => {
+          const t = (deg * Math.PI) / 180;
+          o.x = m.x + R * Math.cos(t);
+          o.y = m.y + R * Math.sin(t);
+        };
+      for (const o of lig) {
+        const b = bondBetween(m, o);
+        if (b && (b.stereo === 'wedge' || b.stereo === 'hash')) b.stereo = null;
+      }
+      if (lig.length === 4 && ph.size >= 3) {
+        /* the odd ligand (not a phosphine) to the right; the phosphines left, hashed up-right, wedged down-left */
+        const odd = lig.filter(o => !ph.has(o.id)),
+          P3 = lig.filter(o => ph.has(o.id)),
+          right = odd[0] || P3.pop(),
+          [left, up, down] = P3;
+        put(left, 180);
+        put(right, 0);
+        put(up, -38);
+        put(down, 132);
+        for (const [o, st] of [
+          [up, 'hash'],
+          [down, 'wedge']
+        ]) {
+          const b = bondBetween(m, o);
+          /* the narrow end at the metal */
+          if (b.a !== m.id) [b.a, b.b] = [b.b, b.a];
+          b.stereo = st;
+        }
+      } else {
+        const n = lig.length,
+          start = n === 4 || n === 2 ? 0 : -90;
+        /* the phosphines across from each other where they can be (trans, as Pd(PPh3)2Cl2 is drawn) */
+        const ord = [...lig.filter(o => ph.has(o.id)), ...lig.filter(o => !ph.has(o.id))],
+          slot = n === 4 ? [180, 0, 270, 90] : null;
+        ord.forEach((o, i) => put(o, slot ? slot[i] : start + (i * 360) / n));
+      }
+    }
+    return did;
   }
   /* ===== a metal complex written as separate pieces (Cl[Ru]Cl.Cl[Ru]Cl.cymene.cymene, [Fe+2].[cH-]1cccc1.[cH-]1cccc1): the
      arene, Cp and Cp* pieces are put on their metal through the ring centre (η6, η5), one to each metal (two on a lone metal: a
@@ -11257,8 +11445,20 @@ function kdOf(st) {
     const pos = Array(g.nodes.length).fill(null);
     let ox = 0,
       rowY = 0,
-      rowH = 0;
-    for (const comp of compsG(g)) {
+      rowH = 0,
+      /* the last piece when it was a lone atom with letters (BH4−, Na+): where it stands and what it writes */
+      prevOne = null;
+    /* the letters of a lone atom of the row, in character widths: the symbol, its H and their count, its charge */
+    const labCh = nd => (nd.el || 'C').length + ((nd.hb || 0) > 0 ? 1 + ((nd.hb || 0) > 1 ? 0.7 * String(nd.hb).length : 0) : 0) + (nd.chg ? 0.8 : 0);
+    let CW = 9;
+    try {
+      CW = ((S.doc && S.doc.label) || STY().label || 15) * 0.62;
+    } catch (e) {}
+    let COMPS = compsG(g);
+    /* a salt of lone atoms only (NaBH4 written [BH4-].[Na+], LiAlH4, NaCl): the cation first, as its name and formula */
+    if (COMPS.length > 1 && COMPS.every(c => c.length === 1 && g.nodes[c[0]].chg))
+      COMPS = COMPS.slice().sort((p, q) => (g.nodes[q[0]].chg > 0) - (g.nodes[p[0]].chg > 0));
+    for (const comp of COMPS) {
       {
         const { g: sg, ix } = subGraph(g, comp),
           sc = comp.map((v, i) => i),
@@ -11337,7 +11537,11 @@ function kdOf(st) {
         rowH = 0;
       }
       rowH = Math.max(rowH, y1 - y0);
+      /* a lone atom with letters after a lone atom's letters (Na+ beside BH4−): past its H, their count and its charge, and
+         half a letter more, not on them */
+      if (prevOne && comp.length === 1 && rowY === prevOne.y) ox = Math.max(ox, prevOne.x + (labCh(prevOne.nd) - 0.5) * CW + 1.5 * CW);
       for (const i of comp) pos[i] = { x: pos[i].x - x0 + ox, y: pos[i].y - (y0 + y1) / 2 + rowY };
+      prevOne = comp.length === 1 ? { x: ox, y: rowY, nd: g.nodes[comp[0]] } : null;
       ox += x1 - x0 + (comp.some(i => g.nodes[i].chg) ? 45 : 70);
     }
     /* a one-atom ion (Na+ of sodium acetate, Cl− of a hydrochloride) set beside the atom of opposite charge, as if a
@@ -12824,6 +13028,12 @@ function kdOf(st) {
           try {
             dropRingWedges(g);
           } catch (e) {}
+          /* bulky phosphines on a metal as labels, the metal's ligands set out as it is drawn */
+          try {
+            metalLigandLabels(g);
+          } catch (e) {
+            console.warn('metalLigandLabels', e);
+          }
         }
       }
     return r;
@@ -15362,6 +15572,14 @@ function kdOf(st) {
   /* the arrows' width: a width set for the whole sheet (S.doc.lw) is the bonds' and the arrows' alike, as before */
   const docALW = () => (S.doc && S.doc.lw) || STY().alw || STY().lw;
   const labPx = a => a.fs || (a.sty ? STYo(a).label : (S.doc && S.doc.label) || STY().label);
+  /* half an element symbol's width at 15 px, from Helvetica's (Arial's) advance widths per 1000: the letters an H follows */
+  const EL_W = { A: 667, B: 667, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, K: 667, L: 556, M: 833, N: 722, O: 778, P: 667, R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611, a: 556, b: 556, c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, k: 500, l: 222, m: 833, n: 556, o: 556, r: 333, s: 500, t: 278, u: 556, v: 500, y: 500 };
+  const elHalfW = el => {
+    let w = 0;
+    for (const ch of String(el)) w += EL_W[ch] || 600;
+    /* (one capital keeps the old 4.7: B, N, O and their H stay where they were) */
+    return String(el).length === 1 ? 4.7 : (w * 15) / 2000;
+  };
   const labK = a => labPx(a) / 15;
   /* how much larger an atom is drawn than the document's: its size (a.ss), or, for letters made larger on their own
      (a.fs alone), their size against the document's */
@@ -18384,6 +18602,20 @@ function kdOf(st) {
           t1 = Math.max(t1, (ballR(A) * l) / l3);
           t2 = Math.max(t2, (ballR(B) * l) / l3);
         }
+        /* a wedge or hash too short to read between letters (N–Me, B–H on a short bond): its narrow end brought nearer the
+           letters (its point is thin, so it does not run into them), its wide end a little, only as far as it needs to
+           show about half a bond; with room enough both keep the usual gap (Pavel: not right at the letters) */
+        if ((b.stereo === 'wedge' || b.stereo === 'hash' || b.stereo === 'hashplain') && ((t1 && labeled(A)) || (t2 && labeled(B)))) {
+          const want = 0.55 * L,
+            short = want - (l - t1 - t2);
+          if (short > 0) {
+            const c1 = t1 && labeled(A) ? 0.35 * t1 : 0,
+              c2 = t2 && labeled(B) ? 0.1 * t2 : 0,
+              f = Math.min(1, short / (c1 + c2 || 1));
+            t1 -= c1 * f;
+            t2 -= c2 * f;
+          }
+        }
         const x1 = A.x + ux * t1,
           y1 = A.y + uy * t1,
           x2 = B.x - ux * t2,
@@ -18459,9 +18691,16 @@ function kdOf(st) {
           if (!t1 && !t2) for (let i = 0; i < kF; i++) D.push(firstF + i * sp);
           else {
             const end = t2 ? l - t2 - bw * 0.6 : lastF,
-              start = Math.max(firstF * 0.85, t1 ? t1 + bw * 0.5 : 0),
-              n = Math.max(1, Math.floor((end - start) / sp + 1e-6) + 1);
-            for (let i = 0; i < n; i++) D.push(end - (n - 1 - i) * sp);
+              start = Math.max(firstF * 0.85, t1 ? t1 + bw * 0.5 : 0);
+            let n = Math.max(1, Math.floor((end - start) / sp + 1e-6) + 1),
+              sp2 = sp;
+            /* too short for three at the spacing (between two labels): three or more strokes closer together, as long as
+               they stay apart */
+            if (n < 3) {
+              n = Math.max(n, Math.min(3, Math.floor((end - start) / (hw * 2.2) + 1e-6) + 1));
+              if (n > 1) sp2 = Math.min(sp, (end - start) / (n - 1));
+            }
+            for (let i = 0; i < n; i++) D.push(end - (n - 1 - i) * sp2);
           }
           D.forEach((d, i) => {
             const w = D.length < 2 ? wLast : wFirst + ((wLast - wFirst) * i) / (D.length - 1),
@@ -18840,7 +19079,8 @@ function kdOf(st) {
         const K = labK(a),
           h = implicitH(a),
           col = a.col || elColor(a.el),
-          half = a.el.length * 4.7 * K,
+          /* half the element's letters by their own widths (Al, Li, Cl narrower than Na, Mg): the H right after them */
+          half = elHalfW(a.el) * K,
           q = chgHidden(a) ? 0 : a.chg || 0; /* a charge shown once for the whole species (a charge corner) is not drawn at the atom */
         const font = `style="fill:${col};font:${atomFont(a, 15 * K)}"`;
         s += `<text x="${a.x}" y="${a.y + 5.3 * K}" text-anchor="middle" ${font}>${a.el}</text>`;
@@ -29140,7 +29380,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         drag.moved = true;
         snap();
       }
-      if (drag.moved) dragHandle(drag, p, e.shiftKey, e.altKey);
+      /* Shift on an end of a curved arrow: the end goes freely where it is dragged (as Alt), not round its circle */
+      const ce = (drag.k === 'e1' || drag.k === 'e2') && drag.r && (drag.r.curve || drag.r.bz || drag.arc);
+      if (drag.moved) dragHandle(drag, p, e.shiftKey && !ce, e.altKey || (e.shiftKey && !!ce));
       return;
     }
     if (drag.mode === 'r3d') {
@@ -33184,8 +33426,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       lastPtr.y >= view.y &&
       lastPtr.y <= view.y + view.h;
     snap();
-    const m = placeGraph(g, inView ? lastPtr : null);
+    let m = placeGraph(g, inView ? lastPtr : null);
     if (!useDepiction(text, m)) applySmilesStereo(text, m);
+    /* bulky phosphines on a metal written as labels (Rh(PPh3)3Cl) */
+    if (metalLigandLabels(m)) {
+      const lv = new Set(mol.atoms.map(a => a.id));
+      m = m.filter(a => lv.has(a.id));
+    }
     clearSel();
     m.forEach(a => sel.add(a.id));
     setTool('select', true);
@@ -46415,7 +46662,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
        written as its charge sign and its dot (ReShiki writes them so too); the second point turns the pair outwards */
       for (const a of fr) {
         if (inG.has(a.id) || !a.rad) continue;
-        const c = cdxRadSpot(m, a, fb),
+        /* the atom's single electron drawn in one of its orbitals' lobes: written there (a CDXML reader shows it in the lobe,
+           Reactio Draw reads it back into the lobe) */
+        const ob = a.rad === 1 && (m.arrows || []).find(r => r.kind === 'orb' && r.at === a.id && r.el === 1 && r.orb !== 's');
+        const c = ob ? orbElAt(ob) : cdxRadSpot(m, a, fb),
           l = Math.hypot(c.x - a.x, c.y - a.y) || 1,
           ux = (c.x - a.x) / l,
           uy = (c.y - a.y) / l;
@@ -46733,7 +46983,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             y2 = r.y1 + (r.y2 - r.y1) * 0.55;
           }
           out.push(
-            `<graphic id="${i}" BoundingBox="${P(x2, y2)} ${P(r.x1, r.y1)}" GraphicType="Orbital" OrbitalType="${t}"/>`
+            `<graphic id="${i}" BoundingBox="${P(x2, y2)} ${P(r.x1, r.y1)}"${colAt(r.col, 'color')} GraphicType="Orbital" OrbitalType="${t}"/>`
           );
         }
         continue;
@@ -49322,7 +49572,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* one line of a text with marks as LaTeX: the marks as \cmpd, sub- and superscripts, bold and italic kept */
   function texLine(s, N) {
     const RX =
-      /\[\[#[^\]]*\]\]|\[\[((?:[AaIi]:)?[A-Za-z0-9_-]+)(?:\.([A-Za-z0-9_-]+)(?:\.(letter|num|dash))?)?\]\]|([_^]|\\[biu]|\\f\[[^\]{}]*\]|\\c\[[^\]{}]*\])\{([^{}]*)\}/g;
+      /\[\[#[^\]]*\]\]|\[\[((?:[AaIi]:)?[A-Za-z0-9_-]+)(?:\.(\{[A-Za-z0-9_.-]+\}|[A-Za-z0-9_-]+)(?:\.(letter|num|dash))?)?\]\]|([_^]|\\[biu]|\\f\[[^\]{}]*\]|\\c\[[^\]{}]*\])\{([^{}]*)\}/g;
     let out = '',
       last = 0;
     for (const m of String(s).matchAll(RX)) {
@@ -49330,7 +49580,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       last = m.index + m[0].length;
       if (m[1]) {
         const key = m[1],
-          sub = m[2] || '';
+          /* a braced substituent ({NO2}) as its name: chemnum gives its letters in its own order */
+          sub = (m[2] || '').replace(/^\{(?:subs[A-Za-z0-9_]*\.)?(.*)\}$/, '$1');
         /* the mark's own text: the drawing and the document write the same thing */
         out += '\\rcmpd{' + key + (sub ? '.' + sub : '') + (m[3] ? '.' + m[3] : '') + '}';
       } else if (m[4]) {
@@ -49354,7 +49605,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   /* a text's font as a LaTeX family (psnfss, in every TeX distribution): Helvetica for Arial and other sans fonts, Times, Courier */
   const texFamily = fn => (/times/i.test(fn) ? 'ptm' : /courier/i.test(fn) ? 'pcr' : 'phv');
-  const hasMark = s => /\[\[(?:[AaIi]:)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+(?:\.(?:letter|num|dash))?)?\]\]/.test(String(s || ''));
+  const hasMark = s => /\[\[(?:[AaIi]:)?[A-Za-z0-9_-]+(?:\.(?:\{[A-Za-z0-9_.-]+\}|[A-Za-z0-9_-]+)(?:\.(?:letter|num|dash))?)?\]\]/.test(String(s || ''));
   /* name: the figure's file name without extension (name.pdf, name.tex); src: the drawing's file name for the first line */
   /* the .tex's first line names the drawing it is made from; a line break or ^ in a file name (^^5c is a backslash to
      TeX) would put commands in the figure, so those become _ */
@@ -49446,7 +49697,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (!T.length)
       return { pdf, tex: head + figNeedsLines(['graphicx']) + fit + fitted + '%\n\\endgroup%\n', packages: ['graphicx'] };
     /* the numbers the series and the 7.1-style subs get on this drawing, in the order of its marks */
-    const N = cmpdNumberer('{n}', 1);
+    const N = cmpdSheetNumberer();
     for (const t of cmpdTexts()) for (const m of String(t.ctpl || t.text).matchAll(CMPD_RX)) N.take(m[1], m[2] || '');
     /* the numbers when the figure is shrunk to the line: with it (the whole picture scaled, so it looks as drawn), or at
        the document's text size, centred where they were (S.doc.texMarks 'text', kept in the drawing); a figure that fits
@@ -54347,13 +54598,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   });
   /* ===== compound numbers in a Word file =====
      Marks in the text and in Reactio Draw's drawings: [[key]] (the compound's number, 7), [[key.sub.letter]] (7a, 7b… in the
-     order the subs first come), [[key.sub.num]] (7.1, 7.2…); [[#format S{n}]] and [[#start 5]] anywhere set the style.
+     order the subs first come), [[key.sub.num]] (7.1, 7.2…); [[#format S{n}]] and [[#start 5]] anywhere set the style;
+     [[#subs NO2=a, MeO=b]] fixes the letters of substituents written in braces, [[key.{NO2}]] (7a whatever else is drawn).
      Numbers go by first appearance in the drawings, in their order in the document, each read line by line; compounds
      only in the text come after them, in its order. In the text a mark becomes a content control (tag
      rdcmpd:<mark>) holding the number, so a second run finds it again; in a drawing the text keeps its marks (t.ctpl) and
      shows the numbers. The file written is a copy. */
-  const CMPD_RX = /\[\[((?:[AaIi]:)?[A-Za-z0-9_-]+)(?:\.([A-Za-z0-9_-]+)(?:\.(letter|num|dash))?)?\]\]/g,
-    CMPD_SET = /\[\[#(format|start)\s+([^\]]+?)\s*\]\]/g;
+  const CMPD_RX = /\[\[((?:[AaIi]:)?[A-Za-z0-9_-]+)(?:\.(\{[A-Za-z0-9_.-]+\}|[A-Za-z0-9_-]+)(?:\.(letter|num|dash))?)?\]\]/g,
+    CMPD_SET = /\[\[#(format|start|subs[A-Za-z0-9_]*)\s+([^\]]+?)\s*\]\]/g;
   /* a series of its own, written before the key: [[A:cat]] A, B, C…; [[a:…]] a, b, c…; [[I:…]] I, II, III…; [[i:…]] i, ii, iii… */
   const romanOf = n => {
     let r = '';
@@ -54365,11 +54617,55 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     return r;
   };
   const seriesLabel = (p, n) => (p === 'A' ? cnumLetter(n).toUpperCase() : p === 'a' ? cnumLetter(n) : p === 'I' ? romanOf(n) : romanOf(n).toLowerCase());
+  /* the letters given to substituents for the whole document: [[#subs NO2=a, MeO=b]] (a letter, or its place: 2 = b) */
+  const cmpdSubsParse = txt => {
+    const out = [];
+    for (const part of String(txt).split(/[,;]/)) {
+      const m = /^\s*([A-Za-z0-9_-]+)\s*[=:]\s*([A-Za-z]|\d+)\s*$/.exec(part);
+      if (m) out.push([m[1], /\d/.test(m[2]) ? parseInt(m[2], 10) : m[2].toLowerCase().charCodeAt(0) - 96]);
+    }
+    return out;
+  };
+  /* the [[#subs …]] lines of a text (a document's, or the sheet's texts): [library, list]; several libraries, [[#subs1 …]],
+     [[#subs2 …]], each its own letters ({subs1.MeO}), [[#subs …]] the one {MeO} uses */
+  const cmpdSubsLines = txt => [...String(txt).matchAll(/\[\[#(subs[A-Za-z0-9_]*)\s+([^\]]+?)\s*\]\]/g)].map(m => [m[1], m[2]]);
   function cmpdNumberer(tpl, start) {
     const main = new Map(),
       subs = new Map(),
       series = new Map(),
-      keyTpl = new Map();
+      keyTpl = new Map(),
+      /* a substituent in braces ([[amine.{NO2}]]) takes its letter from the document's [[#subs]] list, whatever else is
+         drawn: 2a and 3b with no 2b or 3a anywhere; one not in the list the next letter after the list's, the same for
+         every compound */
+      libs = new Map(),
+      libOut = new Map(),
+      /* the lists each compound takes letters from (its braced marks, anywhere in the document: hint() before numbering) */
+      libUse = new Map();
+    const braced = sub => /^\{.*\}$/.test(sub);
+    const libIdOf = inner => {
+      const d = /^(subs[A-Za-z0-9_]*)\./.exec(inner);
+      return d ? d[1] : 'subs';
+    };
+    const noteUse = (key, sub) => {
+      if (!braced(sub)) return;
+      if (!libUse.has(key)) libUse.set(key, new Set());
+      libUse.get(key).add(libIdOf(sub.slice(1, -1)));
+    };
+    const libOf = id => {
+      if (!libs.has(id)) libs.set(id, new Map());
+      return libs.get(id);
+    };
+    /* {MeO} in the library [[#subs]], {subs1.MeO} in [[#subs1]] */
+    const libNo = inner => {
+      const d = /^(subs[A-Za-z0-9_]*)\.(.+)$/.exec(inner),
+        id = d ? d[1] : 'subs',
+        name = d ? d[2] : inner,
+        lib = libOf(id);
+      if (lib.has(name)) return lib.get(name);
+      const k = id + '.' + name;
+      if (!libOut.has(k)) libOut.set(k, Math.max(0, ...lib.values(), ...[...libOut].filter(([q]) => q.startsWith(id + '.')).map(([, v]) => v)) + 1);
+      return libOut.get(k);
+    };
     let next = start,
       curTpl = tpl;
     const keyNo = key => {
@@ -54395,20 +54691,54 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         curTpl = t;
         next = s0;
       },
+      /* the [[#subs …]] list (several lines add up; a later letter for the same name wins) */
+      defSubs(txt, id) {
+        const lib = libOf(id || 'subs');
+        for (const [n, i] of cmpdSubsParse(txt)) if (i > 0) lib.set(n, i);
+      },
+      /* braced substituents not in their list (a typo, {N02} for {NO2}), as written ({subs1.N02}, or {N02} for [[#subs]]) */
+      unlisted: () => [...libOut.keys()].map(k => k.replace(/^subs\./, '')),
+      /* a compound that takes letters from a list in one mark and has subs without braces in others ([[amine.{NO2}]] and
+         [[amine.OMe]]): the second should use the list too; as key.sub */
+      mixed: () => {
+        const out = [];
+        for (const [key, m] of subs) if (libUse.has(key)) for (const x of m.keys()) if (!braced(x)) out.push(key + '.' + x);
+        return out;
+      },
       reset() {
         main.clear();
         subs.clear();
+        libOut.clear();
         series.clear();
         keyTpl.clear();
         next = start;
         curTpl = tpl;
       },
+      /* a mark seen before the numbering, so a compound's subs without braces know the lists its braced ones use */
+      hint(key, sub) {
+        if (sub) noteUse(key, sub);
+      },
       take(key, sub) {
         keyNo(key);
         if (sub) {
+          noteUse(key, sub);
           if (!subs.has(key)) subs.set(key, new Map());
           const m = subs.get(key);
-          if (!m.has(sub)) m.set(sub, m.size + 1);
+          if (!m.has(sub)) {
+            /* a sub without braces on a compound that uses a list, named in that list: the list's letter (and named by the
+               check all the same) */
+            const fromLib = !braced(sub) && [...(libUse.get(key) || [])].map(id => libs.get(id) && libs.get(id).get(sub)).find(v => v);
+            if (braced(sub)) m.set(sub, libNo(sub.slice(1, -1)));
+            else if (fromLib) m.set(sub, fromLib);
+            else {
+              /* by first appearance, past the letters the [[#subs]] list holds (so never one a braced substituent has or
+                 will have) and those already taken */
+              const used = new Set([...m.values(), ...[...libs.values()].flatMap(l => [...l.values()])]);
+              let i = 1;
+              while (used.has(i)) i++;
+              m.set(sub, i);
+            }
+          }
         }
       },
       text(key, sub, fmt) {
@@ -54422,7 +54752,28 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
     };
   }
-  /* the settings written in a Word file ([[#format …]], [[#start …]]) */
+  /* what stands in [[ ]] but is read neither as a mark nor as a settings line (a space, a stray character): each once */
+  const cmpdUnread = txt => {
+    const out = [];
+    for (const m of String(txt).matchAll(/\[\[[^\[\]\n]{0,80}\]\]/g)) {
+      const x = m[0];
+      CMPD_RX.lastIndex = 0;
+      CMPD_SET.lastIndex = 0;
+      const ok = (CMPD_RX.exec(x) || [''])[0] === x || (CMPD_SET.exec(x) || [''])[0] === x;
+      CMPD_RX.lastIndex = 0;
+      CMPD_SET.lastIndex = 0;
+      if (!ok && !out.includes(x)) out.push(x);
+    }
+    return out;
+  };
+  /* numbering on the sheet alone: its texts' [[#subs …]] lines give the substituents' letters */
+  function cmpdSheetNumberer() {
+    const N = cmpdNumberer('{n}', 1);
+    for (const t of mol.texts) for (const [id, l] of cmpdSubsLines(t.ctpl || t.text || '')) N.defSubs(l, id);
+    for (const t of cmpdTexts()) for (const m of String(t.ctpl || t.text).matchAll(CMPD_RX)) N.hint(m[1], m[2] || '');
+    return N;
+  }
+  /* the settings written in a Word file ([[#format …]], [[#start …]], [[#subs …]]) */
   function cmpdSettings(docXml, setXml) {
     /* the document's own style and first number: the lines before its first drawing and its first compound; a line further
        on starts a chapter of its own (wordNumber), it does not set the whole document */
@@ -54436,7 +54787,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     for (const m of plain.matchAll(CMPD_SET)) if (!(m[1] in o)) o[m[1]] = m[2];
     /* the same kept out of sight as content controls (rdset:#format S{n}, from the ONLYOFFICE plugin) */
     const cut = Math.min(...[head.search(/<w:tag w:val="rdcmpd:/), head.search(/\[\[(?!#)/)].map(i => (i < 0 ? head.length : i)));
-    for (const m of head.slice(0, cut).matchAll(/<w:tag w:val="rdset:#(format|start)\s+([^"]+)"\/>/g)) if (!(m[1] in o)) o[m[1]] = m[2].replace(/&amp;/g, '&').trim();
+    for (const m of head.slice(0, cut).matchAll(/<w:tag w:val="rdset:#(format|start|subs[A-Za-z0-9_]*)\s+([^"]+)"\/>/g)) if (!(m[1] in o)) o[m[1]] = m[2].replace(/&amp;/g, '&').trim();
     /* the style and first number set on the Word tab (kept in the document as its variables rdFormat, rdStart) come before
        the [[#format …]] and [[#start …]] lines */
     if (setXml) {
@@ -54503,6 +54854,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       'Write a mark where a number goes, in the text and in Reactio Draw drawings; Number compounds (Word tab, or File → Word files) puts the numbers in. The same key gets the same number everywhere.<ul style="margin:6px 0 6px 18px;padding:0">' +
       `<li>${c('[[aldehyde]]')} → 1, 2, 3…</li>` +
       `<li>${c('[[aldehyde.OMe]]')} or ${c('[[aldehyde.OMe.letter]]')} → 1a, 1b…; ${c('[[aldehyde.OMe.num]]')} → 1.1, 1.2…; ${c('[[aldehyde.OMe.dash]]')} → 1-1, 1-2…</li>` +
+      `<li>${c('[[#subs NO2=a, MeO=b]]')} at the start fixes a substituent's letter for every compound: ${c('[[amine.{NO2}]]')} → 2a, ${c('[[acid.{MeO}]]')} → 3b, even with no 2b or 3a anywhere; several lists, ${c('[[#subs1 NO2=a, MeO=b]]')} and ${c('[[#subs2 MeO=a, Cl=b]]')}, each by its name: ${c('[[amine.{subs1.MeO}]]')} → 1b, ${c('[[aniline.{subs2.MeO}]]')} → 2a; subs without braces take letters no list holds, in order</li>` +
       `<li>${c('[[A:catalyst]]')} → A, B, C…, a series of its own (catalysts, intermediates); ${c('[[a:…]]')} → a, b, c…; ${c('[[I:…]]')} → I, II, III…; ${c('[[i:…]]')} → i, ii, iii…</li>` +
       '<li>Keys: letters, digits, _ and -.</li></ul>' +
       'Order: the drawings first, in their order in the document, each read line by line; compounds only in the text come after. Set the order on a drawing by hand with the button at the end of the Text group (Ctrl+Shift+O).<br>' +
@@ -54603,7 +54955,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         }
     }
     if (!hit) return null;
-    const N = cmpdNumberer('{n}', 1);
+    const N = cmpdSheetNumberer();
     for (const t of cmpdTexts()) if (!t.cell) for (const m of String(t.ctpl || t.text).matchAll(CMPD_RX)) N.take(m[1], m[2] || '');
     const out = new Map();
     for (const t of T) out.set(t.id, t.text.replace(CMPD_RX, (m0, a, b, c) => N.text(a, b || '', c || (b ? 'letter' : ''))));
@@ -54722,6 +55074,17 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     /* the plain text runs of each paragraph, with the marks in them: [[…]] in a run (or across runs) becomes a content control */
     const N = cmpdNumberer(tpl, start),
       order = [];
+    /* the [[#subs …]] list, wherever its line stands (as text, or kept out of sight as a content control rdset:#subs …) */
+    for (const [id, l] of cmpdSubsLines(doc.replace(/<[^>]+>/g, ''))) N.defSubs(l, id);
+    /* every mark of the text (and of the content controls a numbering before left) seen first: the lists each compound uses */
+    for (const m of doc.replace(/<[^>]+>/g, '').matchAll(CMPD_RX)) N.hint(m[1], m[2] || '');
+    for (const m of doc.matchAll(/<w:tag w:val="rdcmpd:([^"]+)"\/>/g)) {
+      const q = /^((?:[AaIi]:)?[A-Za-z0-9_-]+)\.(\{[^}]*\})/.exec(m[1]);
+      if (q) N.hint(q[1], q[2]);
+    }
+    /* text in [[ ]] that is not a mark nor a settings line ([[amine .OMe]], [[a.{NO 2}]]): left as it is, and named */
+    const unread = cmpdUnread(doc.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'));
+    for (const m of doc.matchAll(/<w:tag w:val="rdset:#(subs[A-Za-z0-9_]*)\s+([^"]+)"\/>/g)) N.defSubs(m[2].replace(/&amp;/g, '&'), m[1]);
     const PIECE = /<w:sdt>(?:(?!<\/w:sdt>)[\s\S])*?<w:tag w:val="(rdcmpd|rdset):([^"]+)"\/>[\s\S]*?<\/w:sdt>|<w:r(?:\s[^>]*)?>(?:(?!<\/w:r>)[\s\S])*?<\/w:r>|<\/w:p>|\u0000D\d+\u0000|<w:(?:proofErr|bookmarkStart|bookmarkEnd)\b[^>]*\/>/g;
     /* first pass: what comes where (marks, existing content controls, drawings), to number by first appearance */
     const pieces = [];
@@ -54729,13 +55092,28 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     for (const m of doc.matchAll(PIECE)) {
       if (m.index > last) pieces.push({ xml: doc.slice(last, m.index), other: true });
       /* rdset: a settings line an editor kept out of sight as a content control (the ONLYOFFICE plugin) */
-      pieces.push({ xml: m[0], sdt: m[1] === 'rdcmpd' ? m[2] : null, set: m[1] === 'rdset' ? m[2] : null });
+      /* a numbered mark whose text was edited in Word into another mark ([[amine.H.letter]] made [[amine]] with the marks
+         shown): the mark written there, not the one the control was made from */
+      let sd = m[1] === 'rdcmpd' ? m[2] : null;
+      if (sd) {
+        const inner = (/<w:sdtContent>([\s\S]*)<\/w:sdtContent>/.exec(m[0]) || [, ''])[1]
+          .replace(/<w:tab\/>/g, ' ')
+          .replace(/<[^>]+>/g, '')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&quot;/g, '"')
+          .replace(/&apos;/g, "'")
+          .replace(/&amp;/g, '&');
+        const w = /^\s*\[\[([^\[\]]+)\]\]\s*$/.exec(inner);
+        if (w && w[1] !== sd && /^((?:[AaIi]:)?[A-Za-z0-9_-]+)(?:\.(\{[A-Za-z0-9_.-]+\}|[A-Za-z0-9_-]+)(?:\.(letter|num|dash))?)?$/.test(w[1])) sd = w[1];
+      }
+      pieces.push({ xml: m[0], sdt: sd, set: m[1] === 'rdset' ? m[2] : null });
       last = m.index + m[0].length;
     }
     if (last < doc.length) pieces.push({ xml: doc.slice(last), other: true });
     const spec = (k, s, f) => k + (s ? '.' + s + (f ? '.' + f : '') : '');
     const parseSpec = x => {
-      const m = /^((?:[AaIi]:)?[A-Za-z0-9_-]+)(?:\.([A-Za-z0-9_-]+)(?:\.(letter|num|dash))?)?$/.exec(x);
+      const m = /^((?:[AaIi]:)?[A-Za-z0-9_-]+)(?:\.(\{[A-Za-z0-9_.-]+\}|[A-Za-z0-9_-]+)(?:\.(letter|num|dash))?)?$/.exec(x);
       return m ? { key: m[1], sub: m[2] || '', fmt: m[3] || (m[2] ? 'letter' : '') } : null;
     };
     /* groups of plain runs (a mark can run across runs Word split) between other pieces */
@@ -54950,7 +55328,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
        hidden too, and in a copy without marks the paragraph goes */
     body = body.replace(/<w:p\b[^>]*?(?:\/>|>(?:(?!<w:p[\s>])[\s\S])*?<\/w:p>)/g, P => {
       /* its paragraph mark as it was before (shown), so it is hidden once below, or shown with the marks */
-      if (/\[\[#(?:format|start)\b/.test(P.replace(/<[^>]+>/g, '')))
+      if (/\[\[#(?:format|start|subs[A-Za-z0-9_]*)\b/.test(P.replace(/<[^>]+>/g, '')))
         P = P.replace(/<w:pPr>[\s\S]*?<\/w:pPr>/, x => x.replace(/<w:vanish\/>/g, '').replace('<w:rPr></w:rPr>', '')).replace(
           /<w:r>(<w:rPr>(?:(?!<\/w:rPr>)[\s\S])*<\/w:rPr>)(<w:t(?:\s[^>]*)?>\s*<\/w:t>)<\/w:r>/g,
           (x, rp, t) => '<w:r>' + rp.replace(/<w:vanish\/>/g, '').replace('<w:rPr></w:rPr>', '') + t + '</w:r>'
@@ -55081,7 +55459,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       marks: textMarks.length,
       drawings: nDraw,
       list: [...N.main].map(([key]) => [key, N.text(key, '', '')]),
-      once
+      once,
+      /* substituents in braces the [[#subs]] list does not name */
+      unlisted: N.unlisted(),
+      mixed: N.mixed(),
+      unread
     };
   }
   /* File → Word files → Number the compounds: the file, then its style (from the file when it says, else the last one) */
@@ -55106,7 +55488,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     d.className = 'pop';
     d.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;width:min(440px,calc(100vw - 32px));padding:12px 14px;display:block';
     d.innerHTML = `<div style="font-weight:600;margin-bottom:6px">Number the compounds of ${esc(f.name)}</div>
-<div class="note" style="margin-bottom:8px">Marks in the text and in Reactio Draw drawings: <b>[[key]]</b> → 7, <b>[[key.sub.letter]]</b> → 7a, <b>[[key.sub.num]]</b> → 7.1. Numbers go by first appearance in the drawings (in their order, each read line by line); compounds only in the text come after. A copy of the file is written; the marks stay in it, so it can be numbered again.</div>
+<div class="note" style="margin-bottom:8px">Marks in the text and in Reactio Draw drawings: <b>[[key]]</b> → 7, <b>[[key.sub.letter]]</b> → 7a, <b>[[key.sub.num]]</b> → 7.1; <b>[[#subs NO2=a]]</b> with <b>[[key.{NO2}]]</b> → 7a always. Numbers go by first appearance in the drawings (in their order, each read line by line); compounds only in the text come after. A copy of the file is written; the marks stay in it, so it can be numbered again.</div>
 <div style="display:flex;gap:6px;align-items:center"><span class="note">Number</span><input id="wnumTpl" style="width:96px" aria-label="Number style"><span class="note">from</span><input id="wnumStart" style="width:52px" aria-label="First number"><span class="note" style="flex:1">{n} the number, e.g. S{n}</span></div>
 <div style="display:flex;gap:14px;align-items:center;margin-top:6px"><label class="note"><input type="checkbox" id="wnumBT"> Bold in the text</label><label class="note"><input type="checkbox" id="wnumBD"> Bold in the drawings</label></div>
 <div class="note" id="wnumFrom" style="margin-top:4px"></div>
@@ -55142,7 +55524,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         await job.pause();
         const r = await wordNumber(u, tpl, st, job, mk, { boldText: BT.checked, boldDraw: BD.checked });
         if (!r.compounds) {
-          toast('No [[key]] marks in ' + f.name, true);
+          toast('No [[key]] marks in ' + f.name + (r.unread && r.unread.length ? '. Not read as marks: ' + r.unread.slice(0, 6).join(', ') : ''), true);
           return;
         }
         offerFile(
@@ -55152,7 +55534,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         );
         toast(
           r.compounds + ' compound' + (r.compounds > 1 ? 's' : '') + (mk === 'strip' ? ' numbered, marks removed: ' : mk ? ' with their marks shown: ' : ' numbered: ') + r.marks + ' mark(s) in the text, ' + r.drawings + ' drawing(s)' +
-            (r.once.length ? '. Met only once (a typing slip?): ' + r.once.slice(0, 6).join(', ') : '')
+            (r.once.length ? '. Met only once (a typing slip?): ' + r.once.slice(0, 6).join(', ') : '') +
+            (r.unlisted && r.unlisted.length ? '. Not in the [[#subs]] list (letters after it): ' + r.unlisted.slice(0, 6).map(x => '{' + x + '}').join(', ') : '') +
+            (r.mixed && r.mixed.length ? '. Without braces where the compound uses a [[#subs]] list (its letter taken where the list names it): ' + r.mixed.slice(0, 6).map(x => '[[' + x + ']]').join(', ') : '') +
+            (r.unread && r.unread.length ? '. Not read as marks (left as written): ' + r.unread.slice(0, 6).join(', ') : '')
         );
       } catch (er) {
         if (!(er && er.stopped)) {
@@ -56145,6 +56530,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (marks && marks.length) draws.push({ sl, it, d, marks });
       }
     let nMarks = 0;
+    /* the [[#subs …]] list from any slide's text (a hidden slide or the first one), before anything is numbered */
+    for (const sl of P.slides)
+      for (const it of sl.items)
+        if (it.kind === 'text') for (const par of it.bodies.flatMap(b => kids(b, PNS.a, 'p'))) for (const [id, l] of cmpdSubsLines(pptxParText(par))) N.defSubs(l, id);
+    for (const x of draws) for (const [k, s] of x.marks) N.hint(k, s);
+    for (const sl of use)
+      for (const it of sl.items)
+        if (it.kind === 'text') for (const par of it.bodies.flatMap(b => kids(b, PNS.a, 'p'))) for (const m of pptxParText(par).matchAll(CMPD_RX)) N.hint(m[1], m[2] || '');
     for (const x of draws) for (const [k, s] of x.marks) N.take(k, s);
     for (const sl of use)
       for (const it of sl.items) {
@@ -56205,7 +56598,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       });
       if (ok) nDraw++;
     }
-    return { bytes: pptxSave(P), compounds: N.main.size, marks: nMarks, drawings: nDraw, list: [...N.main].map(([k]) => [k, N.text(k, '', '')]) };
+    /* text in [[ ]] on the slides that is not a mark */
+    const unread = [];
+    for (const sl of P.slides)
+      for (const it of sl.items)
+        if (it.kind === 'text') for (const par of it.bodies.flatMap(b => kids(b, PNS.a, 'p'))) for (const x of cmpdUnread(pptxParText(par))) if (!unread.includes(x)) unread.push(x);
+    return { bytes: pptxSave(P), compounds: N.main.size, marks: nMarks, drawings: nDraw, list: [...N.main].map(([k]) => [k, N.text(k, '', '')]), unlisted: N.unlisted(), mixed: N.mixed(), unread };
   }
   /* ----- every drawing of the presentation in a drawing style ----- */
   async function pptxStyle(u, style) {
@@ -59938,8 +60336,30 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const r = { id: mol.next++, kind: 'orb', orb: o.orb, x1, y1, x2, y2 };
       if (o.fill) r.fill = o.fill;
       {
+        const c = colOf(g.getAttribute('color'));
+        if (c && !/^#?0{3}(0{3})?$/.test(c)) r.col = c;
+      }
+      {
         const at = findAtom({ x: x1, y: y1 }, 1.5);
         if (at) r.at = at.id;
+      }
+      /* the atom's radical dot written inside this lobe (as Reactio Draw writes an orbital's electron): the lobe's electron */
+      if (r.at && o.orb !== 's') {
+        const a = atomById(r.at),
+          L = Math.hypot(x2 - x1, y2 - y1) || 1;
+        if (a && a.rad === 1 && a.dpos && a.dpos.rad) {
+          const px = a.x + a.dpos.rad.dx,
+            py = a.y + a.dpos.rad.dy,
+            ux = (x2 - x1) / L,
+            uy = (y2 - y1) / L,
+            t = (px - x1) * ux + (py - y1) * uy,
+            w = Math.abs((px - x1) * uy - (py - y1) * ux);
+          if (t > L * 0.2 && t < L * 1.6 && w < L * 0.45) {
+            r.el = 1;
+            delete a.dpos.rad;
+            if (!Object.keys(a.dpos).length) delete a.dpos;
+          }
+        }
       }
       mol.arrows.push(r);
     }
@@ -64779,19 +65199,99 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     return k;
   }
+  /* an orbital's lobe as an end (Pavel's schemes: the arrow from the lobe holding the electron): its tip, or its side at the
+     widest place, left or right seen from the atom along the lobe; m = {t: 'ob', id, lobe, at, side} */
+  function mechObPt(m) {
+    const o = mol.arrows.find(x => x.id === m.id && x.kind === 'orb');
+    if (!o) return null;
+    const lobe = m.lobe === 2 ? 2 : 1;
+    if (m.at === 'end' && o.orb !== 's') {
+      /* beside the lobe's end, a little to one side of its axis (where Pavel starts his arrows off a lobe) */
+      const A = orbLobeAxis(o, lobe),
+        sg = m.side === 'right' ? -1 : 1;
+      return { x: A.sx + A.ux * A.len * 0.97 + A.uy * A.len * 0.28 * sg, y: A.sy + A.uy * A.len * 0.97 - A.ux * A.len * 0.28 * sg };
+    }
+    if (m.at !== 'side' || o.orb === 's') return orbTipAt(o, lobe);
+    const A = orbLobeAxis(o, lobe),
+      f = o.orb === 'sp3' ? (lobe === 2 ? 1.3 : 1.15) : 1,
+      w = A.len * 0.28 * f,
+      sg = m.side === 'right' ? -1 : 1;
+    return { x: A.sx + A.ux * A.len * 0.67 + A.uy * w * sg, y: A.sy + A.uy * A.len * 0.67 - A.ux * w * sg };
+  }
+  const mechObSnap = m => {
+    const P = mechObPt(m);
+    const at = m.at === 'side' || m.at === 'end' ? m.at : 'tip';
+    return P && { x: P.x, y: P.y, obj: true, gap: mechGap(), anc: { t: 'ob', id: m.id, lobe: m.lobe === 2 ? 2 : 1, at, ...(at !== 'tip' ? { side: m.side === 'right' ? 'right' : 'left' } : {}) } };
+  };
+  /* the three places on a lobe, for a smart arrow to choose among */
+  function mechObAlts(m) {
+    if (!m || m.t !== 'ob') return null;
+    return [
+      { ...m, at: 'end', side: 'left' },
+      { ...m, at: 'end', side: 'right' },
+      { ...m, at: 'tip' },
+      { ...m, at: 'side', side: 'left' },
+      { ...m, at: 'side', side: 'right' }
+    ]
+      .map(mechObSnap)
+      .filter(Boolean);
+  }
+  const mechAlts = (m, P) => mechLpAlts(m, P) || mechObAlts(m);
+  /* an arrow from a single electron (a radical's dot, or a lobe holding one electron) moves one electron: a fishhook, the
+     half head, three quarters the size, its barb on the outside of the bend, as Pavel draws radical mechanisms */
+  function mechFishhook(r, A, W) {
+    const m = A && A.anc;
+    if (!m) return;
+    let one = m.t === 'lp' && m.k === 'rad';
+    if (m.t === 'ob') {
+      const o = mol.arrows.find(x => x.id === m.id && x.kind === 'orb');
+      one = !!o && (o.el === 1 || mol.texts.some(t => t.orb && t.orb.id === o.id && t.fsym === 'rad'));
+    }
+    /* a mechanism already drawn in fishhooks (another one within three bonds of this start): this one too (B–H broken one
+       electron each way beside the lobe's arrow, as in Pavel's scheme) */
+    if (!one) {
+      let L = 0;
+      for (const x of mol.bonds) {
+        const u = atomById(x.a),
+          v = atomById(x.b);
+        if (u && v) L += Math.hypot(u.x - v.x, u.y - v.y);
+      }
+      L = mol.bonds.length ? L / mol.bonds.length : 30;
+      one = mol.arrows.some(
+        o => o !== r && !o.kind && o.head === 'half' && (o.curve || o.bz) && Math.min(Math.hypot(o.x1 - A.x, o.y1 - A.y), Math.hypot(o.x2 - A.x, o.y2 - A.y)) < 3 * L
+      );
+    }
+    if (!one) return;
+    r.head = 'half';
+    r.hs = 0.75;
+    const sd = W && W.t && W.t.archSide;
+    r.hside = sd ? -sd : r.curve > 0 ? 1 : -1;
+  }
   function mechSnap(p, other) {
-    /* a lone pair drawn on an atom: the arrow starts (or ends) off its two dots by the gap of Settings, as off an atom */
+    /* an orbital's lobe under the point (not right at its atom): the tip if the point is near it, else the nearer side */
+    for (const o of mol.arrows) {
+      if (o.kind !== 'orb' || o.orb === 's' || o.orb === 'dxy' || o.orb === 'dz2') continue;
+      for (const lobe of o.orb === 'lobe' ? [1] : [1, 2]) {
+        const A = orbLobeAxis(o, lobe),
+          t = (p.x - A.sx) * A.ux + (p.y - A.sy) * A.uy,
+          w = (p.x - A.sx) * A.uy - (p.y - A.sy) * A.ux;
+        if (t < A.len * 0.3 || t > A.len * 1.15 || Math.abs(w) > A.len * 0.42) continue;
+        return mechObSnap(t > A.len * 0.85 ? { id: o.id, lobe, at: 'tip' } : { id: o.id, lobe, at: 'side', side: w >= 0 ? 'left' : 'right' });
+      }
+    }
+    /* a lone pair (or a radical's dot) drawn on an atom: the arrow starts (or ends) off its dots by the gap of Settings, as
+       off an atom */
     let lp = null,
       ld = 7;
     for (const d of DECPOS)
-      if (d.k === 'lp' && atomById(d.id)) {
+      if ((d.k === 'lp' || d.k === 'rad') && atomById(d.id)) {
         const q = Math.hypot(d.x - p.x, d.y - p.y);
         if (q < ld) {
           ld = q;
           lp = d;
         }
       }
-    if (lp) return { x: lp.x, y: lp.y, obj: true, gap: mechGap(), box: { x0: lp.x - 3.5, x1: lp.x + 3.5, y0: lp.y - 3.5, y1: lp.y + 3.5 }, anc: { t: 'lp', id: lp.id, i: lp.i } };
+    if (lp) return { x: lp.x, y: lp.y, obj: true, gap: mechGap(), box: { x0: lp.x - 3.5, x1: lp.x + 3.5, y0: lp.y - 3.5, y1: lp.y + 3.5 }, anc: { t: 'lp', id: lp.id, i: lp.i, ...(lp.k === 'rad' ? { k: 'rad' } : {}) } };
     const b = mol.bonds.find(x => {
       const A = atomById(x.a),
         B = atomById(x.b);
@@ -64800,26 +65300,73 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const a = findAtom(p, 14);
     /* an atom, unless the point is nearer the middle of a bond under it (a labelled atom's hit box reaches far along its bonds) */
     if (a) {
-      const bm = b && (q => q && { x: (q.x + atomById(b.b).x) / 2, y: (q.y + atomById(b.b).y) / 2 })(atomById(b.a));
+      const bm = b && mechBondMid(b);
       if (!(bm && Math.hypot(p.x - bm.x, p.y - bm.y) < Math.hypot(p.x - a.x, p.y - a.y)))
         return { x: a.x, y: a.y, obj: true, gap: mechGap(), box: mechGlyphBox(a), anc: { t: 'at', id: a.id } };
     }
     if (b) {
       const A = atomById(b.a),
         B = atomById(b.b);
-      return { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2, obj: true, gap: mechGap(), anc: { t: 'bd', id: b.id } };
+      const M = mechBondMid(b) || { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+      return { x: M.x, y: M.y, obj: true, gap: mechBondGap(b), anc: { t: 'bd', id: b.id } };
     }
     return { x: p.x, y: p.y };
+  }
+  /* the middle of what is seen of a bond: a bond to an atom with letters (NH2, OMe) stops short of them, so its middle
+     is taken between where its line starts and ends, not between the atoms' centres */
+  function mechBondMid(b) {
+    const A = atomById(b.a),
+      B = atomById(b.b);
+    if (!A || !B) return null;
+    const L = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+    const cut = (a, o) => {
+      const G = mechGlyphBox(a);
+      if (!G) return 0;
+      const ux = (o.x - a.x) / L,
+        uy = (o.y - a.y) / L;
+      let k = 0;
+      while (k < L * 0.45) {
+        const x = a.x + ux * k,
+          y = a.y + uy * k;
+        if (!(x > G.x0 - 1 && x < G.x1 + 1 && y > G.y0 - 1 && y < G.y1 + 1)) break;
+        k += 0.5;
+      }
+      return k;
+    };
+    /* where the drawing itself stops the line (trimBox, as the bond is drawn), else just off the letters */
+    const ux = (B.x - A.x) / L,
+      uy = (B.y - A.y) / L,
+      tr = (a, o, sx, sy) => {
+        if (!labeled(a)) return 0;
+        try {
+          const k = trimBox(a, sx, sy);
+          if (isFinite(k) && k > 0) return Math.min(k, L * 0.45);
+        } catch (e) {}
+        return cut(a, o);
+      };
+    const ka = tr(A, B, ux, uy),
+      kb = tr(B, A, ux, uy),
+      t = (ka + (L - kb)) / 2 / L;
+    return { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
+  }
+  /* the gap off the middle of a bond: off its outer line, for a double or triple bond (its second line lies a
+     bond-spacing away from the middle), so an arrow on a C=O does not touch the line beside */
+  function mechBondGap(b) {
+    const g = mechGap();
+    if (!b || !(b.order >= 2 || b.arom)) return g;
+    const st = STYo(b);
+    return g + (+st.dbl || 0) * (b.order >= 3 ? 1 : 1);
   }
   /* where a curved arrow's end is tied: an atom (or a lone pair on it: it moves with its atom) or a bond's middle; null when
      that atom or bond is gone */
   function mechAncPos(m) {
+    if (m.t === 'ob') return mechObPt(m);
     if (m.t === 'bd') {
       const b = mol.bonds.find(x => x.id === m.id);
       if (!b) return null;
       const A = atomById(b.a),
         B = atomById(b.b);
-      return A && B ? { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 } : null;
+      return A && B ? mechBondMid(b) : null;
     }
     const a = atomById(m.id);
     return a ? { x: a.x, y: a.y } : null;
@@ -64843,12 +65390,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   function mechSnapOf(m) {
     const P = mechAncPos(m);
     if (!P) return null;
+    if (m.t === 'ob') return mechObSnap(m);
     if (m.t === 'lp') {
       const x = P.x + (+m.lx || 0),
         y = P.y + (+m.ly || 0);
-      return { x, y, obj: true, gap: mechGap(), box: { x0: x - 3.5, x1: x + 3.5, y0: y - 3.5, y1: y + 3.5 }, anc: { t: 'lp', id: m.id, ...(m.i != null ? { i: m.i } : {}) } };
+      return { x, y, obj: true, gap: mechGap(), box: { x0: x - 3.5, x1: x + 3.5, y0: y - 3.5, y1: y + 3.5 }, anc: { t: 'lp', id: m.id, ...(m.i != null ? { i: m.i } : {}), ...(m.k ? { k: m.k } : {}) } };
     }
-    if (m.t === 'bd') return { x: P.x, y: P.y, obj: true, gap: mechGap(), anc: { t: 'bd', id: m.id } };
+    if (m.t === 'bd') return { x: P.x, y: P.y, obj: true, gap: mechBondGap(mol.bonds.find(x => x.id === m.id)), anc: { t: 'bd', id: m.id } };
     const a = atomById(m.id);
     return { x: a.x, y: a.y, obj: true, gap: mechGap(), box: mechGlyphBox(a), anc: { t: 'at', id: m.id } };
   }
@@ -64861,7 +65409,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     for (const k of ['m1', 'm2']) {
       const m = o[k];
       if (!m) continue;
-      if (m.t === 'bd') {
+      /* (a lobe's orbital is not among the copies: the end comes free) */
+      if (m.t === 'ob') delete o[k];
+      else if (m.t === 'bd') {
         const b = bonds.find(x => x.id === m.id),
           a1 = b && am(b.a),
           a2 = b && am(b.b);
@@ -64882,7 +65432,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       for (const k of ['m1', 'm2']) {
         const m = r[k];
         if (!m || m.t !== 'lp' || !isFinite(m.qx)) continue;
-        const L = DECPOS.filter(d => d.k === 'lp' && d.id === m.id);
+        const L = DECPOS.filter(d => d.k === (m.k || 'lp') && d.id === m.id);
         if (!L.length) continue;
         const d = (m.i != null && L.find(q => q.i === m.i)) || L.reduce((u, q) => (Math.hypot(q.x - m.qx, q.y - m.qy) < Math.hypot(u.x - m.qx, u.y - m.qy) ? q : u)),
           dx = d.x - m.qx,
@@ -64893,10 +65443,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           o = r[k === 'm1' ? 'm2' : 'm1'];
         if (r.smart && o) {
           const P = mechAncPos(m),
-            A = { x: d.x, y: d.y, obj: true, gap: mechGap(), box: { x0: d.x - 3.5, x1: d.x + 3.5, y0: d.y - 3.5, y1: d.y + 3.5 }, anc: { t: 'lp', id: m.id, i: d.i } },
+            A = { x: d.x, y: d.y, obj: true, gap: mechGap(), box: { x0: d.x - 3.5, x1: d.x + 3.5, y0: d.y - 3.5, y1: d.y + 3.5 }, anc: { t: 'lp', id: m.id, i: d.i, ...(m.k ? { k: m.k } : {}) } },
             Bo = mechSnapOf(o);
           if (P && Bo) {
-            const As = L.map(q => ({ x: q.x, y: q.y, obj: true, gap: mechGap(), box: { x0: q.x - 3.5, x1: q.x + 3.5, y0: q.y - 3.5, y1: q.y + 3.5 }, anc: { t: 'lp', id: m.id, i: q.i } })),
+            const As = L.map(q => ({ x: q.x, y: q.y, obj: true, gap: mechGap(), box: { x0: q.x - 3.5, x1: q.x + 3.5, y0: q.y - 3.5, y1: q.y + 3.5 }, anc: { t: 'lp', id: m.id, i: q.i, ...(m.k ? { k: m.k } : {}) } })),
               A0 = As.find(q => q.anc.i === d.i) || A,
               W = k === 'm1' ? mechSmart(r, A0, Bo, As, null) : mechSmart(r, Bo, A0, null, As);
             mechTie(r, 'm1', W.a);
@@ -64954,8 +65504,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           const A = mechSnapOf(r.m1),
             B = mechSnapOf(r.m2);
           if (A && B) {
-            const As = mechLpAlts(r.m1, mechAncPos(r.m1)),
-              Bs = mechLpAlts(r.m2, mechAncPos(r.m2));
+            const As = mechAlts(r.m1, mechAncPos(r.m1)),
+              Bs = mechAlts(r.m2, mechAncPos(r.m2));
             /* the pair it was on among them (the nearest), so keeping it costs nothing */
             const near = (L, X) => L && L.reduce((u, q) => (Math.hypot(q.x - X.x, q.y - X.y) < Math.hypot(u.x - X.x, u.y - X.y) ? q : u));
             const A0 = near(As, A) || A,
@@ -65112,7 +65662,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   /* a mechanism arrow put between two ends A and B (from mechSnap): its ends on them, then slid back along its own arc by
      their gaps (clear of an atom's letters), its bow kept */
-  function mechFit(r, A, B) {
+  function mechFit(r, A, B, clear) {
     r.x1 = A.x;
     r.y1 = A.y;
     r.x2 = B.x;
@@ -65133,6 +65683,43 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
          (instead of the gap from the atom's centre) */
       if (A.box) ca = arcClear(C, A.box, ga, 0);
       if (B.box) cb = arcClear(C, B.box, gb, 1);
+      /* an end at an atom slides on along the arc until it is clear of the atom's other bonds by the gap too: an arrow
+         that starts on a bond seems to start from the bond, past the atom */
+      /* (smart arrows only: an arrow drawn as it is keeps the gap of Settings off the atom itself) */
+      const off = (e, o, c, end) => {
+        const m = e.anc;
+        if (!clear || !m || m.t !== 'at') return c;
+        const a0 = atomById(m.id);
+        if (!a0) return c;
+        const S = [];
+        for (const bd of mol.bonds) {
+          if (bd.a !== a0.id && bd.b !== a0.id) continue;
+          const q = o.anc;
+          if (q && ((q.t === 'bd' && q.id === bd.id) || (q.t !== 'bd' && (bd.a === q.id || bd.b === q.id)))) continue;
+          const u = atomById(bd.a === a0.id ? bd.b : bd.a);
+          if (u) S.push(u);
+        }
+        if (!S.length) return c;
+        const clr = Math.max(2, e.gap || 0);
+        const dist = ang => {
+          const x = C.cx + C.R * Math.cos(ang),
+            y = C.cy + C.R * Math.sin(ang);
+          let d = 1e9;
+          for (const u of S) {
+            const vx = u.x - a0.x,
+              vy = u.y - a0.y,
+              tt = Math.max(0, Math.min(1, ((x - a0.x) * vx + (y - a0.y) * vy) / (vx * vx + vy * vy || 1)));
+            d = Math.min(d, Math.hypot(x - a0.x - tt * vx, y - a0.y - tt * vy));
+          }
+          return d;
+        };
+        const at = k => (end ? C.a1 + C.D - sg * k : C.a1 + sg * k),
+          lim = sweep * 0.45;
+        while (c < lim && dist(at(c)) < clr) c += 0.02;
+        return c;
+      };
+      ca = off(A, B, ca, false);
+      cb = off(B, A, cb, true);
       const a1 = C.a1 + sg * ca,
         a2 = C.a1 + C.D - sg * cb,
         am = (a1 + a2) / 2,
@@ -65162,7 +65749,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
      keeps off the atoms it passes (inside a ring rather than round its corner) and bends about a quarter circle */
   function mechSmartScore(t, A, B) {
     const P = arrowPts(t, 40),
-      skipAt = new Set([A.anc, B.anc].filter(m => m && m.t !== 'bd').map(m => m.id)),
+      skipAt = new Set([A.anc, B.anc].filter(m => m && m.t === 'at').map(m => m.id)),
+      /* a pair's own atom: its letters count past the first few points (a loop back round them is as bad as over any) */
+      lpAt = new Set([A.anc, B.anc].filter(m => m && m.t === 'lp').map(m => m.id)),
       skipBd = new Set([A.anc, B.anc].filter(m => m && m.t === 'bd').map(m => m.id));
     let L = 0;
     for (const b of mol.bonds) {
@@ -65197,8 +65786,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (skipAt.has(a.id) || a.x < bx0 || a.x > bx1 || a.y < by0 || a.y > by1) continue;
       const G = mechGlyphBox(a);
       let dm = 1e9;
-      for (const q of P) {
-        dm = Math.min(dm, Math.hypot(q.x - a.x, q.y - a.y));
+      const own = lpAt.has(a.id);
+      for (const [qi, q] of P.entries()) {
+        if (own && (qi < 6 || qi > P.length - 4)) continue;
+        if (!own) dm = Math.min(dm, Math.hypot(q.x - a.x, q.y - a.y));
         if (G && q.x > G.x0 - 2 && q.x < G.x1 + 2 && q.y > G.y0 - 2 && q.y < G.y1 + 2) {
           sc += 20;
           break;
@@ -65207,10 +65798,40 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const th = 0.6 * L;
       if (dm < th) sc += 8 * ((th - dm) / th) ** 2;
     }
+    /* off an atom's own bonds where it leaves or reaches the atom: an arrow running along a bond seems to start from the
+       bond, not from the atom */
+    for (const [m, near] of [
+      [A.anc, P.slice(0, Math.ceil(P.length * 0.35))],
+      [B.anc, P.slice(Math.floor(P.length * 0.65))]
+    ]) {
+      if (!m || m.t === 'bd') continue;
+      const a0 = atomById(m.id);
+      if (!a0) continue;
+      /* (not the bond the other end is on, nor the one between the two ends: the arrow goes along it by design) */
+      const oth = m === A.anc ? B.anc : A.anc;
+      for (const bd of mol.bonds) {
+        if (bd.a !== a0.id && bd.b !== a0.id) continue;
+        if (oth && ((oth.t === 'bd' && oth.id === bd.id) || (oth.t !== 'bd' && (bd.a === oth.id || bd.b === oth.id)))) continue;
+        const o = atomById(bd.a === a0.id ? bd.b : bd.a);
+        if (!o) continue;
+        const vx = o.x - a0.x,
+          vy = o.y - a0.y,
+          vv = vx * vx + vy * vy || 1;
+        let dm = 1e9;
+        for (const q of near) {
+          if (Math.hypot(q.x - a0.x, q.y - a0.y) > 0.7 * L) continue;
+          const tt = Math.max(0, Math.min(1, ((q.x - a0.x) * vx + (q.y - a0.y) * vy) / vv));
+          dm = Math.min(dm, Math.hypot(q.x - a0.x - tt * vx, q.y - a0.y - tt * vy));
+        }
+        const th = 0.12 * L + 1;
+        /* (Pavel's own shapes are left to his judgement here, and below: how they leave a bond and where the head lands) */
+        if (dm < th && !t.arch) sc += 12 * ((th - dm) / th);
+      }
+    }
     /* nor over the lone pairs, radicals and charges drawn (the pair it starts from excepted) */
-    const own = m => m && m.t === 'lp' && m.i != null ? m.id + ':' + m.i : '';
+    const own = m => (m && m.t === 'lp' ? m.id + ':' + (m.k || 'lp') + ':' + m.i : '');
     const keep = new Set([own(A.anc), own(B.anc)]);
-    const dots = DECPOS.filter(d => !(d.k === 'lp' && keep.has(d.id + ':' + d.i))).map(d => [d.x, d.y]);
+    const dots = DECPOS.filter(d => !((d.k === 'lp' || d.k === 'rad') && keep.has(d.id + ':' + d.k + ':' + d.i))).map(d => [d.x, d.y]);
     for (const q of CHGPOS.values()) dots.push([q.x, q.y]);
     for (const [x, y] of dots) {
       if (x < bx0 || x > bx1 || y < by0 || y > by1) continue;
@@ -65235,16 +65856,156 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     for (let i = 1; i < P.length; i++) len += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y);
     /* ends close together (a bond's middle to its own atom) loop out round, as long as an arrow between two bonds */
     /* a long head takes its own length off the line: the arrow bends more to make it up */
-    const need = 0.9 * L + (t.hL ? Math.max(0, t.hL * lwOf(t) - 10) * 1.2 : 0);
+    /* a bond onto its own atom loops out wide (Pavel's pictures: the loop about a bond and a half long) */
+    const own1 = (m, o) => {
+        if (!m || !o || m.t !== 'bd' || o.t !== 'at') return false;
+        const b = mol.bonds.find(x => x.id === m.id);
+        return !!b && (b.a === o.id || b.b === o.id);
+      },
+      need = (own1(A.anc, B.anc) || own1(B.anc, A.anc) ? 1.5 : 0.9) * L + (t.hL ? Math.max(0, t.hL * lwOf(t) - 10) * 1.2 : 0);
     if (len < need) sc += 14 * (1 - len / need);
-    /* an S-curve only when no arc is clear */
-    return sc + (t.bz ? 1.5 : 0.00012 * (Math.abs(t.curve) - 90) ** 2);
+    /* nor a long way round (a loop all round an atom's letters) */
+    /* (an arch no longer than about two and a half times the way between its ends, nor a loop than three and a half bonds) */
+    const lmax = t.arch ? Math.max(2.4 * L, (1.6 + t.archK) * t.arch) : (t.loop ? 3.6 : 2.4) * L;
+    if (len > lmax) sc += 4 * (len / lmax - 1);
+    /* and an arch as short as reads well: Pavel's run about 1.3 times the way between their ends */
+    if (t.arch) sc += t.shapeCost || 0;
+    /* an S-curve without a kink or a loop in itself */
+    if (t.bz) {
+      for (let i = 2; i < P.length; i++) {
+        const a1 = Math.atan2(P[i - 1].y - P[i - 2].y, P[i - 1].x - P[i - 2].x),
+          a2 = Math.atan2(P[i].y - P[i - 1].y, P[i].x - P[i - 1].x);
+        let d = Math.abs(a2 - a1);
+        if (d > Math.PI) d = 2 * Math.PI - d;
+        if (d > 0.45) {
+          sc += 15;
+          break;
+        }
+      }
+      for (let i = 1; i < P.length; i++)
+        for (let j = i + 2; j < P.length; j++)
+          if (cross(P[i - 1], P[i], P[j - 1], P[j])) {
+            sc += 30;
+            i = P.length;
+            break;
+          }
+    }
+    /* an end on a bond leaves it or reaches it across, not along it; a head reaching an atom comes in clear of the atom's
+       bonds (not along one of them) and the head itself keeps off the letters, as Pavel draws a pair onto its bond or a bond
+       onto its own atom */
+    if (P.length > 4) {
+      const n = P.length,
+        dir = (p, q) => {
+          const l = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+          return { x: (q.x - p.x) / l, y: (q.y - p.y) / l };
+        },
+        ends = [
+          [A.anc, P[0], dir(P[2], P[0])],
+          [B.anc, P[n - 1], dir(P[n - 3], P[n - 1])]
+        ];
+      for (const [m, , u] of ends) {
+        if (!m) continue;
+        if (m.t === 'bd') {
+          const b = mol.bonds.find(x => x.id === m.id),
+            p = b && atomById(b.a),
+            q = b && atomById(b.b);
+          if (!p || !q) continue;
+          const v = dir(p, q),
+            c = Math.abs(u.x * v.x + u.y * v.y);
+          if (!t.arch) sc += 6 * c * c;
+        } else if (m.t === 'at') {
+          const a0 = atomById(m.id);
+          if (!a0) continue;
+          for (const o of neighbors(a0)) {
+            const v = dir(a0, o),
+              c = -(u.x * v.x + u.y * v.y);
+            /* u points into the atom: along a bond means u against the bond's way out */
+            if (c > 0.7) sc += 8 * (c - 0.7) / 0.3;
+          }
+        }
+      }
+      /* the head's corners off the letters of any atom (the one it points at excepted) */
+      const aw = lwOf(t),
+        hs = t.hs || 1,
+        hl = t.hL ? t.hL * aw : (9 + aw) * hs,
+        hw = t.hW ? t.hW * aw : (3.2 + aw) * hs,
+        tip = P[n - 1],
+        u = ends[1][2],
+        H = [
+          { x: tip.x - u.x * hl * 0.5, y: tip.y - u.y * hl * 0.5 },
+          { x: tip.x - u.x * hl - u.y * hw, y: tip.y - u.y * hl + u.x * hw },
+          { x: tip.x - u.x * hl + u.y * hw, y: tip.y - u.y * hl - u.x * hw }
+        ],
+        tgt = B.anc && B.anc.t === 'at' ? B.anc.id : null;
+      for (const a of mol.atoms) {
+        if (a.id === tgt || Math.hypot(a.x - tip.x, a.y - tip.y) > 2 * L) continue;
+        const G = mechGlyphBox(a);
+        if (G && H.some(q => q.x > G.x0 - 1 && q.x < G.x1 + 1 && q.y > G.y0 - 1 && q.y < G.y1 + 1)) sc += 12;
+      }
+      /* nor on any bond's line (a head into the corner of an atom without letters) */
+      for (const b of mol.bonds) {
+        const p = atomById(b.a),
+          q = atomById(b.b);
+        if (!p || !q || Math.hypot((p.x + q.x) / 2 - tip.x, (p.y + q.y) / 2 - tip.y) > 1.5 * L) continue;
+        const vx = q.x - p.x,
+          vy = q.y - p.y,
+          vv = vx * vx + vy * vy || 1,
+          dd = b.order >= 2 ? 4 : 0;
+        for (const h of [tip, ...H]) {
+          const s = Math.max(0, Math.min(1, ((h.x - p.x) * vx + (h.y - p.y) * vy) / vv));
+          if (Math.hypot(h.x - p.x - s * vx, h.y - p.y - s * vy) < 1.5 + dd) {
+            if (!t.arch) sc += 6;
+            break;
+          }
+        }
+      }
+    }
+    /* an S-curve only when no arc is clear; ends next to each other loop round, as Pavel draws them: a bond onto its own atom
+       about two thirds of a circle, an atom's pair onto its bond less, the rest about a quarter */
+    const nextTo = (m, o) => {
+      if (!m || !o || m.t !== 'bd' || o.t === 'bd') return false;
+      const b = mol.bonds.find(x => x.id === m.id);
+      return !!b && (b.a === o.id || b.b === o.id);
+    };
+    const adj = nextTo(A.anc, B.anc) || nextTo(B.anc, A.anc),
+      pair = (A.anc && A.anc.t === 'lp') || (B.anc && B.anc.t === 'lp'),
+      bend = adj ? (pair ? 150 : 200) : 90;
+    /* nor through an orbital's lobe (its own included, past the first few points): the lobe is drawn, the arrow goes round it */
+    for (const o of mol.arrows) {
+      if (o.kind !== 'orb' || o.orb === 's') continue;
+      for (const lobe of o.orb === 'lobe' ? [1] : [1, 2]) {
+        const Ax = orbLobeAxis(o, lobe);
+        let hit = 0;
+        for (let i = 3; i < P.length - 2; i++) {
+          const q = P[i],
+            tt = (q.x - Ax.sx) * Ax.ux + (q.y - Ax.sy) * Ax.uy,
+            ww = Math.abs((q.x - Ax.sx) * Ax.uy - (q.y - Ax.sy) * Ax.ux);
+          if (tt > Ax.len * 0.1 && tt < Ax.len * 0.95 && ww < Ax.len * 0.27) hit++;
+        }
+        if (hit) sc += 10 + hit;
+      }
+    }
+    /* off a lobe, its tip first (the electron goes out of the lobe's end, as Pavel draws it), a side when the tip will not do */
+    for (const e of [A, B]) if (e.anc && e.anc.t === 'ob') sc += e.anc.at === 'side' ? 0.8 : e.anc.at === 'tip' ? 0.3 : 0;
+    /* an arc's round a little against where Pavel's shapes are drawn (a lobe onto its nearest bond, a bond onto its own atom), as before elsewhere */
+    return sc + (t.bz ? (t.loop ? 0 : 1.5) : (mechTplPair(A, B) ? 1.5 : 0) + 0.00012 * (Math.abs(t.curve) - bend) ** 2);
   }
   /* the ways out of an end for an S-curve: off a lone pair straight away from its atom; off an atom along the middle of
      its widest free angles; off a bond's middle to either side */
   function mechOuts(e) {
     const m = e.anc;
     if (!m) return [];
+    if (m.t === 'ob') {
+      const o = mol.arrows.find(x => x.id === m.id && x.kind === 'orb');
+      if (!o) return [];
+      const A = orbLobeAxis(o, m.lobe === 2 ? 2 : 1),
+        g = Math.atan2(A.uy, A.ux);
+      /* off the tip along the lobe; off a side straight out from it (and a little toward the tip) */
+      const s = m.side === 'right' ? 1 : -1;
+      if (m.at === 'end') return [g, g + (s * Math.PI) / 3, g + (s * Math.PI) / 2];
+      if (m.at !== 'side') return [g];
+      return [g + (s * Math.PI) / 2, g + (s * Math.PI) / 3];
+    }
     if (m.t === 'lp') {
       const a = atomById(m.id);
       const g = a ? Math.atan2(e.y - a.y, e.x - a.x) : 0;
@@ -65289,8 +66050,17 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   /* S-curves (one cubic) from a to b, leaving and arriving along their ways out */
   function mechSCurves(r, a, b) {
+    let L = 0;
+    for (const q of mol.bonds) {
+      const u = atomById(q.a),
+        v = atomById(q.b);
+      if (u && v) L += Math.hypot(u.x - v.x, u.y - v.y);
+    }
+    L = mol.bonds.length ? L / mol.bonds.length : 30;
+    /* ends close together (an atom and its own bond's middle): the handles as long as for ends a bond apart, so the
+       curve swings out rather than a tight hook */
     const out = [],
-      ch = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      ch = Math.max(Math.hypot(b.x - a.x, b.y - a.y), 0.9 * L) || 1;
     for (const g0 of mechOuts(a))
       for (const g1 of mechOuts(b))
         for (const f of [0.35, 0.6]) {
@@ -65307,6 +66077,143 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         }
     return out;
   }
+  /* a bond onto its own atom (or the atom onto its bond): a tall loop, one cubic, as Pavel draws it (C=C onto its CH,
+     B–C onto its CH2): out from the bond's middle to one side, round and down onto the atom from the same side; its two
+     handles both point out that side, a little apart, so the loop stands taller than an arc's round */
+  function mechLoops(r, a, b) {
+    const own = (m, o) => {
+      if (!m || !o || m.t !== 'bd' || o.t !== 'at') return null;
+      const q = mol.bonds.find(x => x.id === m.id);
+      return q && (q.a === o.id || q.b === o.id) ? q : null;
+    };
+    const q = own(a.anc, b.anc) || own(b.anc, a.anc);
+    if (!q) return [];
+    const bdE = a.anc.t === 'bd' ? a : b,
+      atE = bdE === a ? b : a,
+      P = atomById(q.a),
+      Q = atomById(q.b),
+      At = atomById(atE.anc.id);
+    if (!P || !Q || !At) return [];
+    let L = 0;
+    for (const x of mol.bonds) {
+      const u = atomById(x.a),
+        v = atomById(x.b);
+      if (u && v) L += Math.hypot(u.x - v.x, u.y - v.y);
+    }
+    L = mol.bonds.length ? L / mol.bonds.length : 30;
+    const mx = (P.x + Q.x) / 2,
+      my = (P.y + Q.y) / 2,
+      ul = Math.hypot(At.x - mx, At.y - my) || 1,
+      ux = (At.x - mx) / ul,
+      uy = (At.y - my) / ul,
+      out = [];
+    for (const side of [1, -1])
+      for (const sp of [-0.25, 0])
+        for (const lean of [0.5, 0.9])
+        for (const hk of [1.0, 1.4]) {
+          const nx = -uy * side,
+            ny = ux * side,
+            /* the bond's handle leans back from the atom, the atom's beyond it: the loop's top wide enough to turn; the
+               whole loop leaning over toward the atom, as in Pavel's pictures (B–C onto CH2 stands over the CH2) */
+            d0 = Math.atan2(ny + uy * (lean - sp), nx + ux * (lean - sp)),
+            d1 = Math.atan2(ny + uy * (lean + sp), nx + ux * (lean + sp)),
+            pB = mechOff(bdE, d0),
+            pA = mechOff(atE, d1),
+            h = hk * L,
+            hB = { x: pB.x + Math.cos(d0) * h, y: pB.y + Math.sin(d0) * h },
+            hA = { x: pA.x + Math.cos(d1) * h, y: pA.y + Math.sin(d1) * h },
+            p0 = bdE === a ? pB : pA,
+            h0 = bdE === a ? hB : hA,
+            p3 = bdE === a ? pA : pB,
+            h3 = bdE === a ? hA : hB,
+            t = { ...r, loop: 1 };
+          delete t.curve;
+          delete t.sq;
+          penStore(t, [
+            { p: p0, i: p0, o: h0 },
+            { p: p3, i: h3, o: p3 }
+          ]);
+          out.push(t);
+        }
+    return out;
+  }
+  /* any two ends: arches, one cubic each, as Pavel's schemes draw their arrows (not an arc's round): out from the start to
+     one side, over, and down onto the end from the same side; the two handles both point that side, splayed or pinched,
+     the arch leaning one way or the other, each handle short or long */
+  function mechArches(r, a, b) {
+    const ax = b.x - a.x,
+      ay = b.y - a.y,
+      l = Math.hypot(ax, ay);
+    if (l < 1) return [];
+    let L = 0;
+    for (const x of mol.bonds) {
+      const u = atomById(x.a),
+        v = atomById(x.b);
+      if (u && v) L += Math.hypot(u.x - v.x, u.y - v.y);
+    }
+    L = mol.bonds.length ? L / mol.bonds.length : 30;
+    const cx = ax / l,
+      cy = ay / l,
+      /* the handles by the chord (Pavel's arrows: from half the chord to twice it), never under half a bond */
+      base = Math.max(l, 0.5 * L),
+      out = [];
+    /* the shapes of Pavel's own arrows (his scheme of IIa and VII, as he set them by hand): each the start's handle and
+       the end's, by the chord (x along it, y across, the arch to the −y side), the first the usual one, the others a little
+       against: over a bond (B–H onto the alkene), leaning back off a lobe, tall and narrow (the C=C onto its CH), the hook
+       under (the lobe of VII onto N–B), the teardrop (B–C onto its CH2); each also turned end for end */
+    const SH0 = [
+      [0.3287, -0.5089, -0.2974, -0.5165, 0],
+      [-0.2161, -0.3679, -0.5665, -0.4695, 0.3],
+      [0.5521, -1.4349, 0.1897, -1.4003, 0.4],
+      [-0.2111, -0.3754, -0.7316, -0.6665, 0.3],
+      [1.3659, -1.5366, 0.451, -1.361, 0.6]
+    ];
+    const SHAPES = [...SH0, ...SH0.map(([ox, oy, ix, iy, c]) => [-ix, iy, -ox, oy, c])],
+      qx = -cy,
+      qy = cx;
+    for (const side of [1, -1])
+      for (const [ox, oy, ix, iy, cost] of SHAPES)
+        for (const kk of [0.8, 1, 1.25]) {
+          const vo = { x: (ox * cx + oy * side * qx) * kk, y: (ox * cy + oy * side * qy) * kk },
+            vi = { x: (ix * cx + iy * side * qx) * kk, y: (ix * cy + iy * side * qy) * kk },
+            d0 = Math.atan2(vo.y, vo.x),
+            d1 = Math.atan2(vi.y, vi.x),
+            p0 = mechOff(a, d0),
+            p3 = mechOff(b, d1),
+            h0 = { x: p0.x + vo.x * base, y: p0.y + vo.y * base },
+            h3 = { x: p3.x + vi.x * base, y: p3.y + vi.y * base },
+            t = { ...r, loop: 1, arch: Math.hypot(p3.x - p0.x, p3.y - p0.y), shapeCost: cost + (kk !== 1 ? 0.15 : 0), archK: (Math.hypot(ox, oy) + Math.hypot(ix, iy)) / 2, archSide: side };
+          delete t.curve;
+          delete t.sq;
+          penStore(t, [
+            { p: p0, i: p0, o: h0 },
+            { p: p3, i: h3, o: p3 }
+          ]);
+          out.push(t);
+        }
+    return out;
+  }
+  /* the two cases drawn in Pavel's shapes (his scheme of IIa and VII): an orbital's lobe onto the nearest bond (a bond of
+     the lobe's own atom), and a bond onto its own atom; every other smart arrow keeps its arcs as before */
+  function mechTplPair(a, b) {
+    const ma = a && a.anc,
+      mb = b && b.anc;
+    if (!ma || !mb) return false;
+    const bondOf = m => m.t === 'bd' && mol.bonds.find(x => x.id === m.id);
+    for (const [p, q] of [
+      [ma, mb],
+      [mb, ma]
+    ]) {
+      const bd = bondOf(q);
+      if (!bd) continue;
+      if (p.t === 'ob') {
+        const o = mol.arrows.find(x => x.id === p.id && x.kind === 'orb');
+        if (o && (bd.a === o.at || bd.b === o.at)) return true;
+      }
+      if (p.t === 'at' && (bd.a === p.id || bd.b === p.id)) return true;
+    }
+    return false;
+  }
   /* As and Bs: other places for the ends (the atom's other lone pairs); the one taken is returned, with its end */
   function mechSmart(r, A, B, As, Bs) {
     let best = null;
@@ -65319,11 +66226,20 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             delete t.bz;
             delete t.pen;
             delete t.penFrame;
+            /* (the ends at the atom's centre gap; an arc that would run along the atom's bonds loses to an S-curve that
+               leaves the atom between them, as Pavel draws it) */
             mechFit(t, a, b);
             /* another lone pair than the one drawn to: a little worse, so it is taken only to cross less */
             const v = mechSmartScore(t, a, b) + (a !== A ? 0.5 : 0) + (b !== B ? 0.5 : 0);
             if (!best || v < best.v - 1e-6) best = { v, t, a, b, cw: sg * m };
           }
+    /* a bond onto its own atom: the tall loops, which an arc's round does not draw; any other ends: arches */
+    for (const a of As || [A])
+      for (const b of Bs || [B])
+        for (const t of mechTplPair(a, b) ? [...mechLoops(r, a, b), ...mechArches(r, a, b)] : mechLoops(r, a, b)) {
+          const v = mechSmartScore(t, a, b) + (a !== A ? 0.5 : 0) + (b !== B ? 0.5 : 0);
+          if (v < best.v - 1e-6) best = { v, t, a, b };
+        }
     /* every arc runs into something: S-curves too */
     if (best.v >= 4)
       for (const a of As || [A])
@@ -65356,12 +66272,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
      anchor was at px, py then), P where the atom is now */
   function mechLpAlts(m, P) {
     if (m.t !== 'lp') return null;
-    const L = DECPOS.filter(d => d.k === 'lp' && d.id === m.id);
+    const L = DECPOS.filter(d => d.k === (m.k || 'lp') && d.id === m.id);
     if (L.length < 2) return null;
     return L.map(d => {
       const x = P.x + d.x - m.px,
         y = P.y + d.y - m.py;
-      return { x, y, obj: true, gap: mechGap(), box: { x0: x - 3.5, x1: x + 3.5, y0: y - 3.5, y1: y + 3.5 }, anc: { t: 'lp', id: m.id, i: d.i } };
+      return { x, y, obj: true, gap: mechGap(), box: { x0: x - 3.5, x1: x + 3.5, y0: y - 3.5, y1: y + 3.5 }, anc: { t: 'lp', id: m.id, i: d.i, ...(m.k ? { k: m.k } : {}) } };
     });
   }
   function makeArrow(s, e) {
@@ -65384,10 +66300,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (t.curve) {
       /* mechanism arrows: the ends sit on the atom or the bond's middle itself (the tip touches it);
        only an atom with a label keeps the end off its letters */
-      const A = mechSnap(s),
+      let A = mechSnap(s),
         B = mechSnap(e);
-      if (t.smart && A.obj && B.obj && Math.abs(t.curve) <= 300) mechSmart(r, A, B);
-      else {
+      if (t.smart && A.obj && B.obj && Math.abs(t.curve) <= 300) {
+        /* (on a lobe: its tip or a side, whichever the arrow is best from) */
+        const W = mechSmart(r, A, B, mechObAlts(A.anc), mechObAlts(B.anc));
+        if (W && W.a) A = W.a;
+        if (W && W.b) B = W.b;
+        mechFishhook(r, A, W);
+      } else {
         /* the bend between the atoms themselves, kept to fit the arrow again (another gap in Settings) */
         if ((A.obj || B.obj) && Math.abs(r.curve) <= 300) r.cw = r.curve;
         mechFit(r, A, B);
@@ -72971,7 +73892,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         ['he', 'half-', '◣ half, down'],
         ['he', 'open', '> open'],
         ['he', 'none', 'none'],
-        ['he', 'dot', '● dot']
+        ['he', 'dot', '● dot'],
+        ['he', 'long', '▶ long'],
+        ['he', 'longhalf+', '◤ long half, up'],
+        ['he', 'longhalf-', '◣ long half, down']
       ]
     ],
     [
@@ -73032,7 +73956,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   const aeGapPt = r => aeGapBase(r) * (r.bw > 0 ? r.bw : 1);
   function aeState(r) {
     const st = {
-      he: r.head === 'half' ? ((r.hside || 1) > 0 ? 'half+' : 'half-') : r.head || 'full',
+      he:
+        (r.hL && (!r.head || r.head === 'full' || r.head === 'half') ? 'long' : '') +
+        (r.head === 'half' ? ((r.hside || 1) < 0 ? 'half+' : 'half-') : r.hL && (!r.head || r.head === 'full') ? '' : r.head || 'full'),
       ht:
         !r.tail || r.tail === 'none'
           ? 'none'
@@ -73122,8 +74048,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const b = e.target.closest('[data-ae]');
     if (!b || !arrEdR) return;
     const r = arrEdR,
-      k = b.dataset.ae,
-      v = b.dataset.v;
+      k = b.dataset.ae;
+    let v = b.dataset.v;
     snap();
     if (k === 'fit') {
       if (v === '1') {
@@ -73139,7 +74065,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const A = r.m1 && mechSnapOf(r.m1),
         B = r.m2 && mechSnapOf(r.m2);
       if (v === '1' && A && B) {
-        mechSmart(r, A, B);
+        const W = mechSmart(r, A, B, mechObAlts(A.anc), mechObAlts(B.anc));
+        if (W && W.a) Object.assign(A, W.a);
+        if (W && W.b) Object.assign(B, W.b);
         mechTie(r, 'm1', A);
         mechTie(r, 'm2', B);
       } else {
@@ -73181,6 +74109,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return;
     }
     if (k === 'he') {
+      /* a long head (as the palette's Long head arrows: ten line widths long, a quarter of that wide), full or half; the
+         other heads their usual size */
+      const lg = v.startsWith('long');
+      if (lg) v = v.slice(4) || 'full';
+      if (lg) {
+        r.hL = 10;
+        r.hW = 2.5;
+        r.hN = 0.125;
+      } else if (v === 'full' || v.startsWith('half')) {
+        delete r.hL;
+        delete r.hW;
+        delete r.hN;
+      }
       if (v.startsWith('half')) {
         r.head = 'half';
         r.hside = v.endsWith('+') ? -1 : 1;
@@ -73190,8 +74131,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     } else if (k === 'ht') {
       if (v === 'none') delete r.tail;
       else if (v.startsWith('half')) {
+        /* (hside 1 draws a half tail's barb below the line, as the head's) */
         r.tail = 'half';
-        r.hside = v.endsWith('+') ? 1 : -1;
+        r.hside = v.endsWith('+') ? -1 : 1;
       } else r.tail = v;
     } else if (k === 'sh') {
       delete r.eq;
@@ -77766,6 +78708,16 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       for (const k of dots) s += `<circle cx="${(px - uy * sp * k).toFixed(2)}" cy="${(py + ux * sp * k).toFixed(2)}" r="${dr.toFixed(2)}" style="fill:${ec}"/>`;
     }
     return s;
+  }
+  /* where an orbital's electron is drawn (its middle; r.el 1): on the lobe's axis two thirds out, as orbital drawing has it */
+  function orbElAt(r) {
+    const L = Math.hypot(r.x2 - r.x1, r.y2 - r.y1) || 1,
+      sg = r.elLobe === 2 ? -1 : 1,
+      ux = ((r.x2 - r.x1) / L) * sg,
+      uy = ((r.y2 - r.y1) / L) * sg,
+      len = r.elLobe === 2 && r.orb === 'sp3' ? L * 0.32 : L,
+      along = (r.gap || 0) + len * (r.elAt || 0.67);
+    return { x: r.x1 + ux * along, y: r.y1 + uy * along };
   }
   /* where a lobe of an orbital ends as drawn (lobe 1 the way it points, 2 the other way), its start pushed out by r.gap */
   function orbTipAt(r, lobe) {
@@ -86661,8 +87613,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (!(a.depiction !== false && X.smiles === String(a.smiles || '').trim() && !a.alias && useDepiction(X.smiles, at)))
         applySmilesStereo(X.smiles, at);
       X.fix(at);
+      /* bulky phosphines on a metal written as labels (a.labels false keeps every atom) */
+      let at2 = at;
+      if (!(a && a.labels === false) && metalLigandLabels(at)) {
+        const lv = new Set(mol.atoms.map(q => q.id));
+        at2 = at.filter(q => lv.has(q.id));
+      }
       commit();
-      const i = fragments().findIndex(f => f.includes(at[0]));
+      const i = fragments().findIndex(f => f.includes(at2[0]));
       return apiDescribe(fragments()[i], i);
     },
     addReaction: a => apiAddReaction(a || {}),
@@ -91217,7 +92175,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   reactio smiles  <name…>      SMILES from a name (common names built in; others need Java for OPSIN)
   reactio word-clean <file.docx> [-o <out.docx>]                   the Word file with plain vector pictures (no Reactio Draw data)
   reactio word-number <file.docx> [-o <out.docx>] [--number S{n}] [--start 1]
-                               the compounds numbered from their marks: [[key]] 7, [[key.sub.letter]] 7a, [[key.sub.num]] 7.1
+                               the compounds numbered from their marks: [[key]] 7, [[key.sub.letter]] 7a, [[key.sub.num]] 7.1, [[key.{NO2}]] by the [[#subs NO2=a]] line
                                (--marks: the marks shown instead of the numbers, to see which key is which)
                                (--strip: the numbers as plain text, no marks left: a copy to send; word-clean --strip also
                                makes the pictures plain)
@@ -91476,7 +92434,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         res.writes.push({ path, b64: window.rdNative ? window.rdNative.b64(bu) : '' });
         res.err +=
           'wrote ' + path + ' (' + r.compounds + ' compounds: ' + r.marks + ' marks in the text, ' + r.drawings + ' drawings)' +
-          (r.once.length ? '; met only once: ' + r.once.join(', ') : '') + '\n';
+          (r.once.length ? '; met only once: ' + r.once.join(', ') : '') +
+          (r.unlisted && r.unlisted.length ? '; not in the [[#subs]] list: ' + r.unlisted.map(x => '{' + x + '}').join(', ') : '') +
+          (r.mixed && r.mixed.length ? '; without braces where the compound uses a [[#subs]] list (its letter taken where the list names it): ' + r.mixed.map(x => '[[' + x + ']]').join(', ') : '') +
+          (r.unread && r.unread.length ? '; not read as marks: ' + r.unread.join(', ') : '') +
+          '\n';
         return res;
       }
       /* PowerPoint's tab: the compounds of a presentation numbered (--marks, --strip as for Word; --hidden: hidden slides
@@ -91496,7 +92458,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           if (r.compounds || r.drawings) {
             u = r.bytes;
             changed = true;
-            note = r.compounds + ' compounds, ' + r.marks + ' marks in the text, ' + r.drawings + ' drawings';
+            note =
+              r.compounds + ' compounds, ' + r.marks + ' marks in the text, ' + r.drawings + ' drawings' +
+              (r.unlisted.length ? '; not in the [[#subs]] list: ' + r.unlisted.map(x => '{' + x + '}').join(', ') : '') +
+              (r.mixed.length ? '; without braces where the compound uses a [[#subs]] list (its letter taken where the list names it): ' + r.mixed.map(x => '[[' + x + ']]').join(', ') : '') +
+              (r.unread.length ? '; not read as marks: ' + r.unread.join(', ') : '');
           } else if (cmd === 'pptx-number') {
             say('nothing to number: no [[key]] marks in ' + f.name);
             return res;

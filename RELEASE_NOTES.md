@@ -1,3 +1,27 @@
+# Reactio Draw 1.19.4
+
+## Added
+
+- **Long heads** in the arrow menu, full and half (Head at end: long, long half up, long half down).
+- **Substituent letters fixed in a document**: a list such as [[#subs NO2=a, MeO=b]] gives each substituent its letter, so [[amine.{MeO}]] is always 1b. Several lists can be kept ([[#subs1 …]], [[#subs2 …]]) and named in the mark: [[amine.{subs1.MeO}]]. A substituent written without braces on a compound that uses a list takes the list's letter when the list names it. In Word, ONLYOFFICE and PowerPoint.
+- **Number compounds checks the marks**: it names text in [[ ]] it could not read as a mark ([[amine .OMe]]), substituents not in their list, and a compound written with a list in one mark and without braces in another.
+- **Metal complexes**: bulky phosphines (PPh3, PCy3, P(t-Bu)3, P(i-Pr)3) are written as labels when a SMILES is pasted, in Clean Up and from the API; Wilkinson-type complexes are drawn in perspective, a hashed and a wedged ligand, and the branches kept apart.
+- **Curved arrows tied to an orbital's lobe**: a curved arrow drawn from a lobe starts at it and follows it.
+- **Fishhooks by themselves**: a smart curved arrow from one electron (a radical's dot, or the electron in a lobe) gets a half head; so does a half-headed arrow drawn close to its start.
+
+## Changed
+
+- **Smart curved arrows** from a lobe onto its nearest bond, and from a bond onto its own atom, are drawn in the shapes of hand-drawn mechanism arrows (a bond onto its own atom as a tall loop); the others as before. They start clear of the atom's bonds, leave a ring between its bonds as an S-curve, start from a radical's dot, and go round a lobe rather than through it. On a bond to an atom with letters they take the middle of the bond seen. Shift frees a curved arrow's end.
+- **Wedges and hashes at letters** keep the usual gap and are brought nearer only when too short to read; a hashed bond between two labels (N and Me) has at least three strokes.
+- **Salts of lone ions** (NaBH4, LiAlH4) are drawn apart, the cation first, spaced by their letters; H after a two-letter element (SiH3, AlH4) by the letters' width.
+- **A numbered mark in Word or ONLYOFFICE can be changed in place**: with the marks shown, write another mark over it and Number compounds takes the one written there.
+
+## Fixed
+
+- An orbital's colour and the electron in its lobe are kept through CDXML.
+- Protecting groups' short names (DTBS and the like) stay whole when their structure is turned round.
+- The gap of a curved arrow off a double bond is counted from its second line.
+
 # Reactio Draw 1.19.3
 
 ## Added
