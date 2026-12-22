@@ -124,7 +124,7 @@ describes each):
 - **Reading the sheet:** `objects` (every structure, text, arrow and shape with its id and box), `analyze`
 - **Drawing:** `addPeptide`, `addArrow`, `addBracket`, `addShape`, `addOrbital`, `addSymbol`, `addImage`, `addScheme` (a whole scheme in one step)
 - **Changing what is drawn:** `move`, `flip`, `rotate`, `moveAtoms`, `flipBond`, `flipPart`, `stretch`, `rotateGroups`, `setAtom`, `setBond`, `setLabel`, `bondAtoms`, `duplicate`, `key`, `keys`, `order`, `scale`, `setText`, `setArrow`, `setShape`, `setOrbital`, `setSymbol`, `setImage`, `setColor`, `mark`, `ring`, `uiTheme`
-- **Compound numbers:** `compoundMarks`, `showCompoundNumbers`
+- **Compound numbers:** `compoundMarks`, `showCompoundNumbers`, `compoundList`, `addCompoundMarks`
 - **Copying a figure:** `findStructures`, `recognizeText`, `recognizeStructures` (needs MolScribe: desktop apps only), `calibrateReference`, `placeLike`, `fitToReference`, `compareReference`, `wedgesFromReference`, `history`
 - **Templates:** `saveTemplate`, `listTemplates`, `deleteTemplate`
 
