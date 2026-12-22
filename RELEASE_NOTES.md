@@ -1,3 +1,31 @@
+# Reactio Draw 1.19.5
+
+## Added
+
+- **The same compound found wherever it is drawn**: Number compounds looks for copies of each compound across the sheet, whichever way they are written (atoms or labels, turned, mirrored, drawn with R or Ar groups that have no SMILES), and shows each pair it found with a picture for a yes or no — with Accept all and Reject all — before they share a number.
+- **The whole document numbered in Word and in the ONLYOFFICE plugin**: every compound in every drawing gets a number, and copies are looked for across the whole file, not inside one drawing.
+- **The drawings checked against their marks**: a compound carrying two different numbers, and one number on two different compounds, are reported before numbering.
+- **Water solubility, melting point and boiling point (estimates)** in the properties panel and from the API, each with the spread of the fit, from the measured sets of OPERA (US EPA data).
+- **In front at a crossing** in a bond's right-click menu: the bond is drawn over the one it crosses.
+- **API**: compoundList and addCompoundMarks; waterSolubility, meltingPointC and boilingPointC in analyze.
+
+## Changed
+
+- **pKa is fitted to measured values**, each kind of group on its own, with the ring, the groups nearby and the conjugation around the site read as well: the mean error at the measured atom falls from 1.14 to 0.82 on the Novartis set and from 0.76 to 0.47 on a literature set.
+- **cLogP is fitted the same way** and comes to 0.44 of mean error on OPERA's test part, against 0.62 for the atom contributions alone. All four estimates are sets of small decision trees added up.
+- **The worked-out numbers wait for Calculate** in the properties panel (with an "always" box to keep them on), while the SMILES, InChI, InChIKey and CAS number are filled in by themselves for an ordinary structure.
+- **NMR leaves an atom without a shift** where the tables hold nothing close enough to say anything, instead of giving a wrong one; among the shifts shown, ¹⁹F comes to 4.3 ppm of mean error against 7.2 before.
+- **Open-chain centres with one wedge or hash** are drawn square (Mosher's acid as chemists draw it).
+- **A file opened from outside** takes only an empty untitled tab, never one being worked in.
+- **LabSuit cards** keep their structure in proportion, and a large one has its groups written as labels (Ph, OMe, CF₃, CO₂H).
+
+## Fixed
+
+- The selection box takes in everything drawn: the letters of a label (OH), an orbital's lobes, the lone pairs, charge and other symbols at an atom, and the mark the selection itself puts on the atoms, which grows with the symbol size.
+- Clearing the typed query in LabSuit no longer wipes out what a structure search found, so In stock only still works on it.
+- The SMILES, InChI and CAS number are not worked out while the panel is on another tab.
+- A structure the NMR tables have nothing for says so instead of an empty list of shifts.
+
 # Reactio Draw 1.19.4
 
 ## Added
