@@ -57398,8 +57398,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   const kids = (el, ns, name) => [...el.children].filter(c => c.namespaceURI === ns && (!name || c.localName === name));
   const kid = (el, ns, name) => kids(el, ns, name)[0] || null;
   const descs = (el, ns, name) => [...el.getElementsByTagNameNS(ns, name)];
-  /* the presentation read: its slides (in order) with their shapes as items (text, drawing), each with its place */
-  async function pptxOpen(u) {
+  /* the presentation read: its slides (in order) with their shapes as items (text, drawing), each with its place;
+     any: ChemDraw's objects too (to be read only: numbering, styles and clean-up leave them alone) */
+  async function pptxOpen(u, any) {
     const z = await unzipAll(u),
       td = new TextDecoder();
     if (!z.get('ppt/presentation.xml')) throw new Error('not a PowerPoint presentation (.pptx)');
@@ -57421,12 +57422,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         root = doc.documentElement;
       slides.push({ part, doc, rels: relsOf(part), hidden: root.getAttribute('show') === '0', items: [] });
     }
-    for (const sl of slides) sl.items = pptxItems(sl);
+    for (const sl of slides) sl.items = pptxItems(sl, any);
     return { z, slides };
   }
   /* the shapes of a slide that matter here, each with its place on the slide (EMU): texts (a shape's text, a table's cells)
-     and drawings (a picture with a drawing in its alt text, a Reactio Draw object) */
-  function pptxItems(sl) {
+     and drawings (a picture with a drawing in its alt text, a Reactio Draw object; any: a ChemDraw object too) */
+  function pptxItems(sl, any) {
     const tree = descs(sl.doc, PNS.p, 'spTree')[0];
     if (!tree) return [];
     const out = [];
@@ -57445,7 +57446,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           const inner = ch && ch.firstElementChild;
           if (!inner) continue;
           const r = T(xf(inner));
-          const it = pptxItem(sl, inner, r, e);
+          const it = pptxItem(sl, inner, r, e, any);
           if (it) out.push(it);
           continue;
         }
@@ -57473,7 +57474,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           continue;
         }
         if (!['sp', 'pic', 'graphicFrame'].includes(e.localName)) continue;
-        const it = pptxItem(sl, e, T(xf(e)), e);
+        const it = pptxItem(sl, e, T(xf(e)), e, any);
         if (it) out.push(it);
       }
     };
@@ -57489,7 +57490,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     return rows.flatMap(r => r.sort((a, b) => a.box.x - b.box.x));
   }
-  function pptxItem(sl, el, box, outer) {
+  function pptxItem(sl, el, box, outer, any) {
     const nv = el.firstElementChild,
       cNvPr = nv && kid(nv, PNS.p, 'cNvPr');
     if (el.localName === 'pic') {
@@ -57498,7 +57499,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return null;
     }
     if (el.localName === 'graphicFrame') {
-      const ole = descs(outer, PNS.p, 'oleObj').find(o => /^ReactioDraw\./.test(o.getAttribute('progId') || ''));
+      const own = any ? /^(ReactioDraw\.|ChemDraw)/ : /^ReactioDraw\./,
+        ole = descs(outer, PNS.p, 'oleObj').find(o => own.test(o.getAttribute('progId') || ''));
       if (ole) return { kind: 'ole', el, outer, box, ole };
       const tbl = descs(el, PNS.a, 'tbl')[0];
       if (tbl) return { kind: 'text', el, box, bodies: descs(tbl, PNS.a, 'txBody') };
@@ -57526,9 +57528,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return null;
     }
   }
-  /* every drawing of a presentation (for Open and Export to CDXML), slide by slide */
+  /* every drawing of a presentation, ChemDraw's too (for Open and Export to CDXML), slide by slide */
   async function pptxDrawings(u) {
-    const P = await pptxOpen(u),
+    const P = await pptxOpen(u, true),
       out = [];
     for (const sl of P.slides) for (const it of sl.items) if (it.kind !== 'text') {
       const d = await pptxDrawingOf(P, sl, it);
