@@ -14805,6 +14805,23 @@ function kdOf(st) {
     o.w || (isArrObj(o) ? (o.sty ? STYo(o).alw || STYo(o).lw : docALW()) : o.sty ? STYo(o).lw : docLW());
   /* px of the drawing per printed pt: the style's own, else the scale prints and exports use (a 40 px bond = 14.4 pt) */
   const ptK = () => STY().ptPx || 40 / 14.4;
+  /* the same for what is drawn (m: the sheet, or the part of it that is copied), by the objects' own styles: a style chosen
+     for a selection is only theirs, and one chosen with nothing selected is for what comes next, so the sheet's style may be
+     another. The style most bonds have counts (without bonds: atoms, texts, arrows); 0 for a style without a printed size */
+  const drawnPtPx = (m = mol) => {
+    for (const L of [m.bonds, m.atoms, m.texts, m.arrows]) {
+      if (!L || !L.length) continue;
+      const n = new Map();
+      for (const o of L) {
+        const k = STYo(o).ptPx || 0;
+        n.set(k, (n.get(k) || 0) + 1);
+      }
+      const top = Math.max(...n.values()),
+        own = STY().ptPx || 0;
+      return n.get(own) === top ? own : [...n].find(e => e[1] === top)[0];
+    }
+    return STY().ptPx || 0;
+  };
   const docFontName = () => (S.doc && S.doc.font) || (STY0().pt && STY0().pt.font) || 'Arial';
   /* '=style' keeps the drawing style's own font on an object drawn before the sheet font changed */
   const objFont = o =>
@@ -48965,10 +48982,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     render();
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${w} ${h}" width="${Math.round(w)}" height="${Math.round(h)}">${noBg ? '' : `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${LIGHT['--panel']}"/>`}${body}</svg>`;
   }
-  /* SVG file at the journal's physical size (pt) when a journal style is active */
+  /* SVG file at the journal's physical size (pt) when it is drawn in a journal style */
   function svgFileOf() {
     let s = svgOf();
-    const k = STY().ptPx;
+    const k = drawnPtPx();
     if (!k) return s;
     return s.replace(
       /width="(\d+)" height="(\d+)"/,
@@ -49437,7 +49454,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
      /RDU-<family>-<style> with the letter's code in hex, instead of as ? */
   async function epsOf(svgIn, uni) {
     const s = svgIn || svgOf();
-    const k = 1 / printPtPx();
+    const k = 1 / (svgIn ? printPtPx() : drawnPtPx() || 40 / 14.4);
     const vb = /viewBox="([^"]+)"/.exec(s)[1].split(/\s+/).map(Number),
       [X0, Y0, VW, VH] = vb,
       W = VW * k,
@@ -50364,7 +50381,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const vb = /viewBox="([^"]+)"/.exec(s)[1].split(/\s+/).map(Number),
       VW = vb[2],
       VH = vb[3];
-    let sc = dpi / 72 / printPtPx();
+    const ptPx = drawnPtPx() || 40 / 14.4;
+    let sc = dpi / 72 / ptPx;
     const MAXS = 16000,
       MAXP = 6e7;
     let used = dpi;
@@ -50372,7 +50390,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const f = Math.min(MAXS / (VW * sc), MAXS / (VH * sc), Math.sqrt(MAXP / (VW * VH * sc * sc)));
       sc *= f;
       used = Math.floor(dpi * f);
-      sc = used / 72 / printPtPx();
+      sc = used / 72 / ptPx;
     }
     const Wp = Math.max(1, Math.round(VW * sc)),
       Hp = Math.max(1, Math.round(VH * sc));
@@ -53362,7 +53380,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const m = /width="(\d+)" height="(\d+)"/.exec(s),
       W = +m[1],
       H = +m[2],
-      ptPx = 40 / 14.4,
+      ptPx = drawnPtPx() || 40 / 14.4,
       sc = Math.min(3, 8000 / Math.max(W, H));
     blob = await new Promise((res, rej) => {
       const img = new Image();
@@ -53430,14 +53448,16 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
    a wider drawing is given to Word at that width, keeping its proportions (Word shows an object at the size the program gives it) */
   const FIT_PT = 450,
     fitPt = (w, h) => (w > FIT_PT ? [FIT_PT, (h * FIT_PT) / w] : [w, h]);
-  /* Word shows the vector picture at its own size, so a wider one is drawn smaller: same viewBox, smaller width and height */
+  /* Word shows the vector picture at its own size (emfOf: 40 units are 14.4 pt), so one that is wPt wide, and at most FIT_PT,
+     is drawn so much larger or smaller: same viewBox, another width and height */
   function emfFit(svg, wPt) {
-    if (!svg || !(wPt > FIT_PT)) return svg;
-    const k = FIT_PT / wPt;
+    if (!svg) return svg;
     return svg.replace(/<svg\b[^>]*>/, t => {
       const w = /\swidth="([\d.]+)"/.exec(t),
         h = /\sheight="([\d.]+)"/.exec(t);
       if (!w || !h) return t;
+      const k = (Math.min(wPt, FIT_PT) * (40 / 14.4)) / +w[1];
+      if (Math.abs(k - 1) < 1e-6) return t;
       if (!/\sviewBox=/.test(t)) t = t.replace(/^<svg/, `<svg viewBox="0 0 ${w[1]} ${h[1]}"`);
       return t
         .replace(/\swidth="[\d.]+"/, ` width="${+w[1] * k}"`)
@@ -53522,7 +53542,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const m = /width="(\d+)" height="(\d+)"/.exec(svg),
       W = +m[1],
       H = +m[2],
-      ptPx = 40 / 14.4;
+      ptPx = drawnPtPx(sub) || 40 / 14.4;
     /* the Windows app: the vector picture (EMF) first. Word shows the object with it, so the PNG kept beside it is only a
        stand-in, made at 1× (about 200 dpi): making it at 1.5× was most of the time a large copy took */
     let emfW = null;
@@ -53716,7 +53736,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         W = +m[1],
         H = +m[2],
         sc = Math.min(1.5, 8000 / Math.max(W, H)),
-        ptPx = 40 / 14.4,
+        ptPx = drawnPtPx() || 40 / 14.4,
         hm = v => Math.round((v * 2540) / 72);
       const png = await new Promise((res, rej) => {
         const img = new Image();
