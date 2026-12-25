@@ -9647,7 +9647,7 @@ function kdOf(st) {
       } catch (e) {}
       if (bs >= 0.4 * comp.length)
         try {
-          ezRelaxG(g, pos, adj, comp, use, (P, bent) => (take(P, bent), bs < 0.4 * comp.length), () => !!best);
+          ezRelaxG(g, pos, adj, comp, use, (P, bent) => (take(P, bent), bs < 0.4 * comp.length), t => !!best && (bs < comp.length || t >= 24));
         } catch (e) {}
       if (!best) continue;
       laid.set(comp[0], best);
@@ -9800,6 +9800,44 @@ function kdOf(st) {
       const v = [...c];
       v.forEach((i, a) => v.slice(a + 1).forEach(j => put(i, j, Math.max(0.5 * L, Math.hypot(pos[comp[i]].x - pos[comp[j]].x, pos[comp[i]].y - pos[comp[j]].y)), 1)));
     }
+    /* rings fused together (a naphthalene with its furan) are one flat piece: held whole in the shape they were drawn with,
+       when that is regular, or the pull of the large ring folds one over the other */
+    const fused = [];
+    for (const r of rings) {
+      const all = new Set(r);
+      let k = 1;
+      for (let i = fused.length - 1; i >= 0; i--)
+        if (r.filter(v => fused[i].all.has(v)).length > 1) (fused[i].all.forEach(v => all.add(v)), (k += fused[i].k), fused.splice(i, 1));
+      fused.push({ all, k });
+    }
+    const far0 = (i, j) => Math.hypot(pos[comp[i]].x - pos[comp[j]].x, pos[comp[i]].y - pos[comp[j]].y),
+      regular = r =>
+        r.every((i, a) =>
+          r.every((j, b) => {
+            const d = (L * Math.sin((Math.PI * Math.abs(b - a)) / r.length)) / Math.sin(Math.PI / r.length);
+            return a === b || Math.abs(far0(i, j) - d) < 0.12 * L;
+          })
+        );
+    for (const { all, k } of fused) {
+      if (k < 2) continue;
+      const v = [...all];
+      let D = rings.filter(r => r.every(v => all.has(v))).every(regular) ? far0 : null;
+      /* already folded in the first layout: the piece laid out by itself */
+      if (!D)
+        try {
+          const O = oclLoad(),
+            m = new O.Molecule(v.length + 2, v.length * 2 + 2),
+            at = new Map(v.map((i, a) => [i, a]));
+          v.forEach(() => m.addAtom(6));
+          v.forEach(i => nb[i].forEach(j => at.has(j) && i < j && m.addBond(at.get(i), at.get(j))));
+          m.inventCoordinates();
+          let sum = 0;
+          for (let b = 0; b < m.getAllBonds(); b++) sum += Math.hypot(m.getAtomX(m.getBondAtom(0, b)) - m.getAtomX(m.getBondAtom(1, b)), m.getAtomY(m.getBondAtom(0, b)) - m.getAtomY(m.getBondAtom(1, b)));
+          const f = (L * m.getAllBonds()) / (sum || 1);
+          D = (i, j) => f * Math.hypot(m.getAtomX(at.get(i)) - m.getAtomX(at.get(j)), m.getAtomY(at.get(i)) - m.getAtomY(at.get(j)));
+        } catch (e) {}
+      if (D) v.forEach((i, a) => v.slice(a + 1).forEach(j => put(i, j, D(i, j), 1)));
+    }
     comp.forEach((v, i) => nb[i].forEach(j => put(i, j, L, 1)));
     for (const r of rings)
       r.forEach((i, a) =>
@@ -9882,54 +9920,81 @@ function kdOf(st) {
       );
     let seed = 1;
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647 - 0.5;
-    /* (more starts while none has come out right) */
-    for (let t = 0; t < 40 && (t < 10 || !found()); t++) {
-      const X = comp.map(v => [pos[v].x + rnd() * L * (t % 20) * 0.15, pos[v].y + rnd() * L * (t % 20) * 0.15, rnd() * L * 3]),
-        at = v => ({ x: X[ix.get(v)][0], y: X[ix.get(v)][1] }),
+    /* (more starts while none has come out right, or only a poor one) */
+    /* the pairs as flat arrays: this loop runs millions of times */
+    const nS = S.length,
+      nF = far.length,
+      Si = Int32Array.from(S, q => 3 * q[0]),
+      Sj = Int32Array.from(S, q => 3 * q[1]),
+      Sd = Float64Array.from(S, q => q[2]),
+      Sw = Float64Array.from(S, q => 0.5 * q[3]),
+      Fi = Int32Array.from(far, q => 3 * q[0]),
+      Fj = Int32Array.from(far, q => 3 * q[1]),
+      Fr = Float64Array.from(far, q => q[2]);
+    for (let t = 0; t < 40 && (t < 10 || !found(t)); t++) {
+      const x = new Float64Array(3 * n),
+        at = v => ({ x: x[3 * ix.get(v)], y: x[3 * ix.get(v) + 1] }),
         N = 600;
+      comp.forEach((v, i) => {
+        x[3 * i] = pos[v].x + rnd() * L * (t % 20) * 0.15;
+        x[3 * i + 1] = pos[v].y + rnd() * L * (t % 20) * 0.15;
+        x[3 * i + 2] = rnd() * L * 3;
+      });
       for (let s = 0; s < N; s++) {
         if (s >= 0.5 * N && s < 0.9 * N && s % 20 === 0)
           use.forEach((w, k) => {
             if (!turns[k].length || !ezWrong({ [w.A]: at(w.A), [w.B]: at(w.B), [w.x]: at(w.x), [w.y]: at(w.y) }, [w])) return;
             const { B, p, who } = turns[k][Math.floor((rnd() + 0.5) * turns[k].length)],
-              [px, py] = X[p],
-              dx = X[B][0] - px,
-              dy = X[B][1] - py,
+              px = x[3 * p],
+              py = x[3 * p + 1],
+              dx = x[3 * B] - px,
+              dy = x[3 * B + 1] - py,
               l2 = dx * dx + dy * dy || 1;
             for (const i of who) {
-              const f = (2 * ((X[i][0] - px) * dx + (X[i][1] - py) * dy)) / l2;
-              X[i] = [2 * px + f * dx - X[i][0], 2 * py + f * dy - X[i][1], 0];
+              const f = (2 * ((x[3 * i] - px) * dx + (x[3 * i + 1] - py) * dy)) / l2;
+              x[3 * i] = 2 * px + f * dx - x[3 * i];
+              x[3 * i + 1] = 2 * py + f * dy - x[3 * i + 1];
+              x[3 * i + 2] = 0;
             }
           });
         const flat = s >= 0.5 * N,
-          pull = (i, j, d, w) => {
-            const a = X[i],
-              b = X[j],
-              dx = b[0] - a[0],
-              dy = b[1] - a[1],
-              dz = b[2] - a[2],
-              f = 0.5 * w * (1 - d / (Math.hypot(dx, dy, dz) || 0.01));
-            a[0] += dx * f;
-            a[1] += dy * f;
-            a[2] += dz * f;
-            b[0] -= dx * f;
-            b[1] -= dy * f;
-            b[2] -= dz * f;
-          },
-          wide = (flat ? 1.7 : 2.4) * L;
-        for (const [i, j, near] of far) {
-          const room = near || wide,
-            a = X[i],
-            b = X[j],
-            dx = b[0] - a[0],
-            dy = b[1] - a[1],
-            dz = b[2] - a[2];
-          if (dx * dx + dy * dy + dz * dz < room * room) pull(i, j, room, flat && s < 0.9 * N ? 0.3 : 0.1);
+          wide = (flat ? 1.7 : 2.4) * L,
+          push = 0.5 * (flat && s < 0.9 * N ? 0.3 : 0.1);
+        for (let q = 0; q < nF; q++) {
+          const a = Fi[q],
+            b = Fj[q],
+            room = Fr[q] || wide,
+            dx = x[b] - x[a],
+            dy = x[b + 1] - x[a + 1],
+            dz = x[b + 2] - x[a + 2],
+            d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= room * room) continue;
+          const f = push * (1 - room / (Math.sqrt(d2) || 0.01));
+          x[a] += dx * f;
+          x[a + 1] += dy * f;
+          x[a + 2] += dz * f;
+          x[b] -= dx * f;
+          x[b + 1] -= dy * f;
+          x[b + 2] -= dz * f;
         }
-        for (const [i, j, d, w] of S) pull(i, j, d, w);
+        for (let q = 0; q < nS; q++) {
+          const a = Si[q],
+            b = Sj[q],
+            dx = x[b] - x[a],
+            dy = x[b + 1] - x[a + 1],
+            dz = x[b + 2] - x[a + 2],
+            f = Sw[q] * (1 - Sd[q] / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.01));
+          x[a] += dx * f;
+          x[a + 1] += dy * f;
+          x[a + 2] += dz * f;
+          x[b] -= dx * f;
+          x[b + 1] -= dy * f;
+          x[b + 2] -= dz * f;
+        }
         const z = flat ? 0 : s < 0.2 * N ? 1 : 0.97;
-        for (const p of X) p[2] *= z;
+        for (let q = 2; q < 3 * n; q += 3) x[q] *= z;
       }
+      const X = comp.map((_, i) => [x[3 * i], x[3 * i + 1]]);
       const P = pos.slice();
       comp.forEach((v, i) => (P[v] = { x: X[i][0], y: X[i][1] }));
       if (
@@ -10868,6 +10933,38 @@ function kdOf(st) {
   }
   const COMP_LAID = new Map(),
     LAID_FROM = new Map();
+  /* a numbering of a graph's atoms by what they are and what they are bonded to (Morgan's way: the neighbours' numbers taken
+     in until nothing more tells atoms apart, then one of the like ones put first and again) */
+  function atomRanksG(g) {
+    const n = g.nodes.length,
+      nb = g.nodes.map(() => []);
+    g.edges.forEach(e => (nb[e.a].push([e.b, e.order || 1]), nb[e.b].push([e.a, e.order || 1])));
+    const rank = keys => {
+      const u = [...new Set(keys)].sort(),
+        m = new Map(u.map((k, i) => [k, i]));
+      return keys.map(k => m.get(k));
+    };
+    const pad = q => String(q).padStart(5, '0');
+    let c = rank(g.nodes.map((nd, i) => [nd.el, nd.chg || 0, nd.iso || 0, nb[i].length].join('|'))),
+      k = new Set(c).size;
+    for (;;) {
+      for (;;) {
+        const d = rank(c.map((q, i) => pad(q) + ':' + nb[i].map(([v, o]) => pad(c[v]) + '/' + o).sort().join(','))),
+          m = new Set(d).size;
+        c = d;
+        if (m === k) break;
+        k = m;
+      }
+      if (k === n) return c;
+      /* the first of the largest group of like atoms */
+      const cnt = new Map();
+      c.forEach(q => cnt.set(q, (cnt.get(q) || 0) + 1));
+      const [g0] = [...cnt].sort((p, q) => q[1] - p[1] || p[0] - q[0])[0],
+        one = c.indexOf(g0);
+      c = rank(c.map((q, i) => pad(q) + (i === one ? '0' : '1')));
+      k = new Set(c).size;
+    }
+  }
   function layoutCompNew(sg, sc) {
     const st0 = layoutStart(sg, sc) ?? 0;
     let R = layoutFromG(sg, sc, st0);
@@ -10886,9 +10983,14 @@ function kdOf(st) {
         cleanFlat = false;
       }
     }
-    if (R.macro || R.rows || sc.length < 40 || sc.length > 140) return R;
+    if (R.macro || R.rows || sc.length > 200) return R;
+    /* a double bond that did not come out E or Z as it should counts most: other starts are tried for it at any size */
+    const ez = ezWants(sg).filter(w => !ezSmallRing(sg, w)),
+      score = P => drawScoreG(sg, P, sc) + 1000 * ezWrong(P, ez, 0.02);
     let best = R,
-      b = drawScoreG(sg, R.sp, sc);
+      b = score(R.sp);
+    const ringEZ = ez.some(w => ezSmallRing(sg, w, 80));
+    if (b < 1000 && (sc.length > 140 || (sc.length < 40 && !(ringEZ && b >= 0.7 * sc.length)))) return R;
     if (b < 0.4 * sc.length) return R;
     const step = sc.length / 5;
     for (let k = 1; k <= 5 && b >= 0.4 * sc.length; k++) {
@@ -10896,10 +10998,44 @@ function kdOf(st) {
       if (st === st0) continue;
       try {
         const T = layoutFromG(sg, sc, st),
-          c = drawScoreG(sg, T.sp, sc);
+          c = score(T.sp);
         if (c < b - 4) ((best = T), (b = c));
       } catch (e) {}
     }
+    /* a large ring with E or Z in it that still reads badly: the atoms taken in another order, as another SMILES of the
+       same molecule would have them (the same orders every time) */
+    if (b >= 0.7 * sc.length && ringEZ && !layoutCompNew.again) {
+      layoutCompNew.again = true;
+      try {
+        let seed = 7;
+        const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+        /* counted from one order that does not depend on the SMILES, so every way of writing the molecule gets the same
+           drawings to choose from */
+        const base = atomRanksG(sg);
+        /* (fewer for a large molecule: each takes a second there) */
+        for (let k = 0; k < (sc.length > 90 ? 3 : 10) && b >= 0.7 * sc.length; k++) {
+          const mix = sc.map((_, i) => i);
+          for (let i = mix.length - 1; k && i > 0; i--) {
+            const j = Math.floor(rnd() * (i + 1));
+            [mix[i], mix[j]] = [mix[j], mix[i]];
+          }
+          const to = base.map(q => mix[q]);
+          const nodes = [];
+          sg.nodes.forEach((nd, i) => (nodes[to[i]] = nd));
+          const g2 = { ...sg, nodes, edges: sg.edges.map(e => ({ ...e, a: to[e.a], b: to[e.b] })).sort((p, q) => Math.min(p.a, p.b) - Math.min(q.a, q.b) || Math.max(p.a, p.b) - Math.max(q.a, q.b)) },
+            T = layoutFromG(g2, sc.map((_, i) => i), layoutStart(g2, sc.map((_, i) => i)) ?? 0),
+            back = sc.map((_, i) => T.sp[to[i]]);
+          if (T.sp.cageAtoms) back.cageAtoms = new Set(sc.filter(i => T.sp.cageAtoms.has(to[i])));
+          const c = score(back);
+          if (c < b - 4) ((best = { ...T, sp: back }), (b = c));
+        }
+      } catch (e) {
+        console.warn('layoutCompNew', e);
+      } finally {
+        layoutCompNew.again = false;
+      }
+    }
+    layoutCompNew.score = b / sc.length;
     return best;
   }
   function layoutFromG(sg, sc, st) {
