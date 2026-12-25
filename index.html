@@ -59684,6 +59684,25 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     sl.rels[id] = target;
     return id;
   }
+  /* a file a slide no longer shows (an object's data): its link goes, and the file with the last link to it */
+  function pptxDropPart(P, sl, id) {
+    const rp = relsPathOf(sl.part),
+      read = u => new DOMParser().parseFromString(new TextDecoder().decode(u), 'application/xml'),
+      links = d => [...d.getElementsByTagName('*')].filter(e => e.localName === 'Relationship' && e.getAttribute('TargetMode') !== 'External'),
+      target = (from, e) => pptPath(from, e.getAttribute('Target') || '').toLowerCase();
+    if (!P.z.get(rp)) return;
+    const doc = read(P.z.get(rp)),
+      rel = links(doc).find(e => e.getAttribute('Id') === id);
+    /* still shown by something else on the slide */
+    if (!rel || [...sl.doc.getElementsByTagName('*')].some(e => [...e.attributes].some(a => a.namespaceURI === PNS.r && a.value === id))) return;
+    const part = target(sl.part, rel);
+    rel.remove();
+    P.z.set(rp, new TextEncoder().encode(new XMLSerializer().serializeToString(doc)));
+    delete sl.rels[id];
+    for (const [name, u] of P.z)
+      if (u && /\.rels$/i.test(name) && links(read(u)).some(e => target(name.replace(/_rels\/([^/]*)\.rels$/i, '$1'), e) === part)) return;
+    for (const name of [...P.z.keys()]) if (name.toLowerCase() === part) P.z.delete(name);
+  }
   /* the Reactio Draw drawings of a slide taken off it (its other shapes are left alone) */
   function pptxDropRD(P, sl) {
     let n = 0;
@@ -60222,6 +60241,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             `<p:spPr><a:xfrm><a:off x="${off ? off.getAttribute('x') : Math.round(x.x)}" y="${off ? off.getAttribute('y') : Math.round(x.y)}"/><a:ext cx="${ext ? ext.getAttribute('cx') : Math.round(x.w)}" cy="${ext ? ext.getAttribute('cy') : Math.round(x.h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
           const node = doc.importNode(new DOMParser().parseFromString(xml, 'application/xml').documentElement, true);
           it.outer.parentNode.replaceChild(node, it.outer);
+          pptxDropPart(P, sl, it.ole.getAttributeNS(PNS.r, 'id'));
           sl.dirty = true;
           n++;
         }
