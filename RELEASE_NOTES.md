@@ -8,6 +8,9 @@
 - **A presentation opened on its own slides**: File → Open with a .pptx sets Pages to the size of its slides, one under another and numbered, and puts every drawing on the page of its slide, where it stands there and as large. Into a presentation of mine puts them back onto the same slides.
 - **Structures of other chemistry editors in a presentation**: opening a .pptx and Export to CDXML read them as they do in a Word file. Whatever writes a presentation back leaves those objects untouched. (Found and first solved by Hweddeling, #16.)
 - **Charges put on an atom** (Settings → Drawing): as it suits the atom, always in a circle, or always plain.
+- **Cobalamins from their names**: methylcobalamin, cyanocobalamin (vitamin B12), hydroxocobalamin and adenosylcobalamin come with cobalt bonded to the four N of the corrin, to the benzimidazole and to the upper ligand, all four in one pose. The configuration of methylcobalamin at the aminopropanol is corrected (R).
+- **What a warning means**: right-click a marked atom or bond and the kind of warning is written beside the menu (a wedge not at a stereocentre, a bond too many, a label not understood…), with **Ignore here** for this mark alone and **Ignore on the whole sheet** for the check. **Turn off all warnings on the sheet** is a box of its own in Settings → Warnings.
+- **Drawing styles Beilstein and Cell Press**, with the values of their instructions for authors. (Suggested by Hweddeling, #21.)
 
 ## Changed
 
@@ -25,6 +28,11 @@
 - Rings pressed out of shape, groups drawn inside rings and branches lying on each other in large structures (issue #19).
 - Clean Up 2D puts the wedges in order as Clean Up does. A ring CH whose other two bonds came out in a straight line gets its H drawn with the wedge, so that other programs read the centre (artemisinin).
 - 3D rotate of an isomer that no 3D shape can be made of turned its hashes into wedges; such a structure now stays as drawn, and a message says so.
+- A wedge from a metal to a ligand above the plane (the CH3 on the cobalt of a cobalamin) is no longer marked as a wedge at an atom that is no stereocentre, nor a long bond to a metal as unusually long.
+- **E and Z as the SMILES has them.** Double bonds in large rings (rifamycin, geldanamycin, amphotericin, macrolactin) were often drawn as the other isomer (found and solved by Hweddeling, #22); so were some in chains, where a later step of the layout turned them (docosahexaenoic acid, fosbretabulin, okadaic acid). Checked on every stereo structure of the names dictionary. One that cannot be drawn right is drawn crossed, with a message, never as the other isomer.
+- **SMILES written from a drawing** carried two marks at a double bond with three or four groups (CC/C(\C)=C/C), which other programs read as no E/Z at all or as the other one. Each end now has one mark, and ring closures theirs the right way.
+- Centres of a SMILES with hydrogens written as atoms ([C@]3([H])C), a sulfoxide written first ([S@@](=O)…) and some centres of cages came out as the mirror centre. Aromatic [n-] no longer gets a double bond.
+- **Plain pictures for PowerPoint** (a copy to send) left the editable drawing inside the file though the slide showed a picture; the object's file is now taken out unless another slide uses it. (Found by Hweddeling, #24.)
 - Undo sometimes seemed to do nothing at the first press: the stoichiometry table filling in its rows after something was drawn counted as a step of its own.
 
 # Reactio Draw 1.19.5

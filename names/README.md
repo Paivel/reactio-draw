@@ -24,7 +24,7 @@ after asking. A name is read in this order: Reactio Draw's own list of about 600
 dictionary's names marked to be read before OPSIN; OPSIN; the rest of the dictionary (names, CAS numbers,
 InChIKeys); in the apps, the OPSIN Java program as before.
 
-`depictions.txt`: drawings of 89 natural products and drugs (strychnine, paclitaxel, morphine, quinine, artemisinin, the
+`depictions.txt`: drawings of 92 natural products and drugs (strychnine, paclitaxel, morphine, quinine, artemisinin, the
 steroids, the opioids, penicillins, statins and others from the tables) as ChEBI (EMBL-EBI, CC BY 4.0) draws them: per
 line the OpenChemLib idcode of the structure (and of the drawing, where it reads a tautomer or a bridgehead N
 differently), the ChEBI number, the atoms (element, x and y × 100, charge), the bonds (atoms, order, MDL stereo) and the
@@ -33,4 +33,4 @@ included) was checked to be that one. A structure added from a name or a SMILES 
 places, wedges and drawn H; the configuration is checked again when it is used. Adamantanes (amantadine, memantine)
 keep Reactio Draw's own drawing.
 
-The entries whose id begins with `PS-` (strychnine, vancomycin, methylcobalamin, the four pinenes) are Pavel Sakharov's own drawings.
+The entries whose id begins with `PS-` (strychnine, vancomycin, methylcobalamin and, drawn in its pose, the three other cobalamins, the four pinenes) are Pavel Sakharov's own drawings.

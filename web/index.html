@@ -3558,7 +3558,7 @@ html {
           <button class="tb" data-act="style3D" title="3D style: draw the selected 3D structures (or all) as ball and stick, tubes or spheres, shaded and fading with depth; Lines draws them as before. A structure that is still flat gets its 3D shape first"><svg viewBox="0 0 22 22"><line x1="6" y1="15" x2="15" y2="7" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="15" r="3.6" fill="currentColor" opacity=".55"/><circle cx="15.5" cy="6.5" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14.2" cy="5.2" r="1.2" fill="currentColor"/></svg></button>
         </div>
         <div class="tbg" aria-label="Text style">
-          <select id="docStyle" title="Drawing style: the selection, or what you draw next" aria-label="Drawing style"><option value="journal">ACS</option><option value="screen">Large (screen)</option><option value="nature">Nature</option><option value="rsc">RSC</option><option value="angew">Angewandte</option><option value="synth">Synthesis / Synlett</option><option value="acsslides">ACS for slides</option><option value="present">Presentation</option><option value="custom">Custom…</option></select><button class="tb" data-act="styleEd" title="Edit the drawing style: font, sizes and widths in pt or mm"><svg viewBox="0 0 22 22"><path d="M3 5.5h2.3M9.7 5.5H19M3 11h9.3M16.7 11H19M3 16.5h4.3M11.7 16.5H19" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="7.5" cy="5.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="14.5" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9.5" cy="16.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><select id="docTheme" title="Color theme for the drawing" aria-label="Color theme"><option value="">Reactio colors</option><option value="publication">Publication</option><option value="presentation">Presentation</option><option value="pastel">Pastel</option><option value="jmol">Jmol</option></select><button class="tb" data-act="paper" title="Paper color: white, grey, dark grey, night blue, black or blueprint" aria-pressed="false"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 4a7 7 0 010 14z" fill="currentColor"/></svg></button>
+          <select id="docStyle" title="Drawing style: the selection, or what you draw next" aria-label="Drawing style"><option value="journal">ACS</option><option value="screen">Large (screen)</option><option value="nature">Nature</option><option value="rsc">RSC</option><option value="angew">Angewandte</option><option value="synth">Synthesis / Synlett</option><option value="beilstein">Beilstein</option><option value="cell">Cell Press</option><option value="acsslides">ACS for slides</option><option value="present">Presentation</option><option value="custom">Custom…</option></select><button class="tb" data-act="styleEd" title="Edit the drawing style: font, sizes and widths in pt or mm"><svg viewBox="0 0 22 22"><path d="M3 5.5h2.3M9.7 5.5H19M3 11h9.3M16.7 11H19M3 16.5h4.3M11.7 16.5H19" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="7.5" cy="5.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="14.5" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9.5" cy="16.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><select id="docTheme" title="Color theme for the drawing" aria-label="Color theme"><option value="">Reactio colors</option><option value="publication">Publication</option><option value="presentation">Presentation</option><option value="pastel">Pastel</option><option value="jmol">Jmol</option></select><button class="tb" data-act="paper" title="Paper color: white, grey, dark grey, night blue, black or blueprint" aria-pressed="false"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 4a7 7 0 010 14z" fill="currentColor"/></svg></button>
           <select id="tSize" title="Font size of text, atom labels and their charge/radical symbols: the selection, or what you draw next" aria-label="Font size, pt"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>36</option><option>48</option><option value="custom">Custom…</option></select><select id="tFont" title="Font of text and atom labels: the selection, or what you draw next. More fonts… lists and searches the fonts on this computer" aria-label="Font"><option value="">Style font</option><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Calibri</option><option>Cambria</option><option>Georgia</option><option>Verdana</option><option>Courier New</option><option value="custom">More fonts…</option></select>
         </div>
         <div class="tbg" aria-label="Text">
@@ -3742,7 +3742,7 @@ html {
           <li>The editor itself (drawing, reading labels, layout, files, the reagent table, NMR prediction) is code written for this project. Parts made by others are listed here with their licenses; their full license texts are under <a href="#" data-licenses>Licenses</a>. <a href="https://github.com/cheminfo/openchemlib-js" target="_blank" rel="noopener">OpenChemLib</a> 9.25.1 (openchemlib-js, the JavaScript build of Thomas Sander's OpenChemLib), included unchanged except for packaging as a plain script, is used for 3D shapes and rotation (a likely conformer from its torsion data, then relaxed with its MMFF94s+ force field, the MMFF94s variant of MMFF94: T. A. Halgren, J. Comput. Chem. 1996, 17, 490; MMFF94s: J. Comput. Chem. 1999, 20, 720), for stereochemistry in SMILES (reading @/@@, writing stereo SMILES) and for comparing structures; licensed BSD-3-Clause.</li>
           <li>The journal drawing styles, the color themes Publication, Presentation, Pastel and Jmol, and the CDX property table are taken from <a href="https://github.com/Ameyanagi/ReShiki" target="_blank" rel="noopener">ReShiki</a> (© 2026 Ameyanagi and ReShiki contributors, MIT OR Apache-2.0, used under MIT; ReShiki takes the CDX table from the published CDX documentation of CambridgeSoft); the Jmol element colors come from <a href="https://jmol.sourceforge.net/jscolors/" target="_blank" rel="noopener">Jmol</a>.</li>
           <li>The look of the 3D styles (Ball and stick, Tubes, Spheres: ball, bond and outline sizes, shading and depth fog) follows the presets of <a href="https://github.com/aligfellow/xyzrender" target="_blank" rel="noopener">xyzrender</a> (© 2026 Alister S. Goodfellow, MIT); only these values were taken, the drawing is this project's own code.</li>
-          <li>Journal style values (ACS, Nature, RSC, Angewandte, Synthesis / Synlett) follow the publishers' guidelines for authors.</li>
+          <li>Journal style values (ACS, Nature, RSC, Angewandte, Synthesis / Synlett, Beilstein, Cell Press) follow the publishers' guidelines for authors.</li>
           <li>More abbreviations (OTES, DMTr, Lev, 2-py, C6F13…) and reagent names (AIBN, t-BuOK, KOAc…): the <a href="https://github.com/Beilstein-Institut/BChemLookup" target="_blank" rel="noopener">Beilstein Chemical Lookup Collection</a> (BChemLookup, Beilstein-Institut, CC0 1.0); Reactio Draw's own labels come first.</li>
           <li>The color theme Color-blind safe uses the colors of Okabe and Ito (M. Okabe, K. Ito, Color Universal Design, 2002), recommended for figures by B. Wong, Nat. Methods 2011, 8, 441.</li>
           <li>Paste name: names are read by <a href="https://github.com/dan2097/opsin" target="_blank" rel="noopener">OPSIN</a> 2.8.0 compiled to JavaScript, with name tables, the Wikidata dictionary of names, CAS numbers and InChIKeys (CC0) and a reader of condensed formulas (CH3CH2OH, PhCH2OH), all taken unchanged (Apache-2.0; OPSIN © Daniel Lowe, MIT; TeaVM Apache-2.0); they run in the page, nothing is sent anywhere. Reactio Draw's own list of names is read first.</li>
@@ -3846,6 +3846,9 @@ html {
           <select id="dblSub" style="width:100%;padding:4px 6px;font-size:13px"><option value="offset">Second line inside the angle (default)</option><option value="centre">Centred</option><option value="keep">Leave as it was</option></select>
           <p class="note">A bond drawn on an end of a double bond outside a ring (a methyl put on the CH2 of a C=CH2): inside the angle moves the second line to the side where the groups on both ends meet (centred when they are on opposite sides, or when there is no such side); centred puts it in the middle; leave as it was keeps the line where it was. Double bonds already drawn and their files do not change.</p></div>
         <h3 class="shead">Warnings</h3>
+        <div class="setg"><label class="row" style="font-size:12.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="warnNone" style="width:auto;flex:none;margin-top:3px"> Turn off all warnings on the sheet</label>
+          <p class="note">Nothing is marked on the drawing. The boxes below keep what they say for when this one is unticked, and the Analysis tab goes on reporting. Right-click a marked atom or bond to read what is marked there and to ignore it there or on the whole sheet.</p>
+          <button type="button" class="btn ghost sm" id="warnBack" style="margin-top:4px">Show ignored marks again</button></div>
         <div class="setg"><label class="row" style="font-size:12.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="valMarks" style="width:auto;flex:none;margin-top:3px"> Mark valence errors on the structure</label>
           <p class="note">On by default: an atom over or short of its normal valence gets a red dashed ring. Turned off, the rings are gone from the sheet, but the Analysis tab and the API op check still report the errors. The rings never appear in copies or exports either way.</p></div>
         <div class="setg"><label class="row" style="font-size:12.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="chkNoWedge" style="width:auto;flex:none;margin-top:3px"> Mark stereocentres drawn without a wedge or hash</label>
@@ -7356,7 +7359,8 @@ function kdOf(st) {
           const r = rings[num];
           if (r.atom === prv) return null;
           const re = addEdge(prv, r.atom, pend || r.bond);
-          delete re.dir;
+          /* a / or \\ written where the ring was opened is seen from that atom: turned over for the bond's other direction */
+          if (!pend && re.dir) re.dir = re.dir === '/' ? '\\' : '/';
           delete rings[num];
         } else rings[num] = { atom: prv, bond: pend };
         pend = null;
@@ -7470,7 +7474,8 @@ function kdOf(st) {
       if (n.el === 'C') return n.chg === 0;
       if (n.el === 'N' || n.el === 'P') {
         if (n.chg === 1) return true;
-        if (n.hb > 0) return false;
+        /* ([n-] gives the ring its lone pair, as [nH] does) */
+        if (n.hb > 0 || n.chg === -1) return false;
         return deg[i] <= 2;
       } /* [nH+] (pyridinium) takes a double bond like [n+] */
       if (n.el === 'O' || n.el === 'S' || n.el === 'Se') return n.chg === 1;
@@ -9545,8 +9550,9 @@ function kdOf(st) {
     });
     if (ringWrong.length) ezRingLayout(g, pos, adj, want, ringWrong);
   }
-  /* a ring double bond drawn Z that should be E ((E)-cyclooctene and larger): no flip can turn it, so the piece is laid out
-     again by OpenChemLib with the E/Z of every double bond set; kept only when every / and \\ is then honoured */
+  /* a double bond in a ring of eight atoms or more drawn with the wrong E/Z: no flip can turn it, so the piece is laid out
+     again by OpenChemLib with the E/Z of every double bond set, and by ezRelaxG where OpenChemLib does not keep them (rings
+     of more than about thirty atoms, ansa bridges) or draws the ring badly; kept only when every / and \\ is then honoured */
   function ezRingLayout(g, pos, adj, want, wrong) {
     const ringLen = w => {
       const d = new Map([[w.A, 0]]),
@@ -9565,7 +9571,43 @@ function kdOf(st) {
     for (const comp of comps) {
       const inC = new Set(comp);
       if (comp.length > 300 || comp.some(v => !pos[v])) continue;
-      if (!wrong.some(w => inC.has(w.A) && w.trans && ringLen(w) >= 8)) continue;
+      if (!wrong.some(w => inC.has(w.A) && ringLen(w) >= 8)) continue;
+      /* (in a smaller ring there is only one way to draw it) */
+      const use = want.filter(w => {
+        const r = inC.has(w.A) ? ringLen(w) : 1;
+        return r === 0 || r >= 8;
+      });
+      /* (a large structure is begun from several atoms, the ring comes out the same each time: kept) */
+      const laid = EZ_LAID.get(g) || new Map();
+      EZ_LAID.set(g, laid);
+      let best = laid.get(comp[0]) || null,
+        bs = best ? 0 : 1e9;
+      /* a group of one atom (=CH2, CH3) that stands inside a ring of eight to twelve atoms, where there is no room for it
+         (caryophyllene): such a layout is taken only when no other comes out */
+      let medium = null;
+      const ezInside = P => {
+        medium = medium || findRingsG(g.nodes.length, g.edges, adj).filter(r => r.length >= 8 && r.length <= 12 && inC.has(r[0]));
+        let k = 0;
+        for (const r of medium)
+          for (const v of r)
+            for (const [u] of adj[v]) {
+              if (adj[u].length !== 1) continue;
+              const q = P[u];
+              let ins = false;
+              r.forEach((a, i) => {
+                const A = P[a],
+                  B = P[r[(i + 1) % r.length]];
+                if (A.y > q.y !== B.y > q.y && q.x < ((B.x - A.x) * (q.y - A.y)) / (B.y - A.y) + A.x) ins = !ins;
+              });
+              if (ins) k++;
+            }
+        return k * (3 + 0.4 * comp.length);
+      };
+      const take = (P, bent) => {
+        if (ezWrong(P, use)) return;
+        const s = drawScoreG(g, P, comp) + (bent ? 100 : 0) + ezInside(P);
+        if (s < bs) ((best = P), (bs = s));
+      };
       try {
         const O = oclLoad(),
           ix = new Map(comp.map((v, i) => [v, i])),
@@ -9586,11 +9628,10 @@ function kdOf(st) {
         m.ensureHelperArrays(31);
         /* OpenChemLib's parity 1 is E for the lowest-numbered neighbour on each side */
         const lowest = (at, other) => Math.min(...adj[at].map(([n]) => n).filter(n => n !== other));
-        for (const w of want)
-          if (inC.has(w.A)) {
-            const same = (w.x === lowest(w.A, w.B)) === (w.y === lowest(w.B, w.A));
-            m.setBondParity(bix.get(w.k), w.trans === same ? 1 : 2, false);
-          }
+        for (const w of use) {
+          const same = (w.x === lowest(w.A, w.B)) === (w.y === lowest(w.B, w.A));
+          m.setBondParity(bix.get(w.k), w.trans === same ? 1 : 2, false);
+        }
         m.setParitiesValid(0);
         m.inventCoordinates();
         let sum = 0;
@@ -9600,22 +9641,304 @@ function kdOf(st) {
           sum += Math.hypot(m.getAtomX(a) - m.getAtomX(c), m.getAtomY(a) - m.getAtomY(c));
         }
         const k = m.getAllBonds() ? L / (sum / m.getAllBonds()) : 1,
-          p2 = new Map(comp.map((v, i) => [v, { x: m.getAtomX(i) * k, y: -m.getAtomY(i) * k }])),
-          ok = want
-            .filter(w => inC.has(w.A))
-            .every(w => {
-              const P = p2.get(w.A),
-                Q = p2.get(w.B),
-                sd = R => Math.sign((Q.x - P.x) * (R.y - P.y) - (Q.y - P.y) * (R.x - P.x));
-              return (sd(p2.get(w.x)) !== sd(p2.get(w.y))) === w.trans;
-            });
-        if (!ok) continue;
-        const cx = comp.reduce((t, v) => t + pos[v].x, 0) / comp.length,
-          cy = comp.reduce((t, v) => t + pos[v].y, 0) / comp.length,
-          nx = comp.reduce((t, v) => t + p2.get(v).x, 0) / comp.length,
-          ny = comp.reduce((t, v) => t + p2.get(v).y, 0) / comp.length;
-        for (const v of comp) pos[v] = { x: p2.get(v).x - nx + cx, y: p2.get(v).y - ny + cy };
+          p2 = pos.slice();
+        comp.forEach((v, i) => (p2[v] = { x: m.getAtomX(i) * k, y: -m.getAtomY(i) * k }));
+        take(p2);
       } catch (e) {}
+      if (bs >= 0.4 * comp.length)
+        try {
+          ezRelaxG(g, pos, adj, comp, use, (P, bent) => (take(P, bent), bs < 0.4 * comp.length), () => !!best);
+        } catch (e) {}
+      if (!best) continue;
+      laid.set(comp[0], best);
+      const mid = P => [0, 1].map(k => comp.reduce((t, v) => t + (k ? P[v].y : P[v].x), 0) / comp.length),
+        c = mid(pos),
+        d = mid(best);
+      for (const v of comp) pos[v] = { x: best[v].x - d[0] + c[0], y: best[v].y - d[1] + c[1] };
+    }
+  }
+  const EZ_LAID = new WeakMap();
+  /* the double bonds whose E/Z the SMILES gives: {A, B, k, x, y, trans}, x at A and y at B on opposite sides or not */
+  function ezWants(g) {
+    const adj = g.nodes.map(() => []),
+      out = [];
+    g.edges.forEach((e, k) => (adj[e.a].push([e.b, k]), adj[e.b].push([e.a, k])));
+    g.edges.forEach((db, k) => {
+      if (db.order !== 2) return;
+      const pick = (at, not) => {
+          const q = adj[at].find(([n, ek]) => n !== not && g.edges[ek].dir);
+          return q && { n: q[0], e: g.edges[q[1]] };
+        },
+        x = pick(db.a, db.b),
+        y = pick(db.b, db.a);
+      if (x && y) out.push({ A: db.a, B: db.b, k, x: x.n, y: y.n, trans: ((x.e.a === x.n) === (y.e.a === db.b)) === (x.e.dir === y.e.dir) });
+    });
+    return out;
+  }
+  /* a double bond outside a ring that is still the wrong way or drawn with a group in line with it (on a bridged ring, where
+     the ring's bond runs on in line): the branch on one end turned about it, mirrored or not, the place with most room taken */
+  function ezRepairG(g, pos, comp, want) {
+    if (!want.length || !ezWrong(pos, want)) return;
+    const adj = g.nodes.map(() => []);
+    g.edges.forEach((e, k) => (adj[e.a].push([e.b, k]), adj[e.b].push([e.a, k])));
+    for (const w of want) {
+      if (!ezWrong(pos, [w])) continue;
+      const n0 = ezWrong(pos, want);
+      let best = null,
+        bs = 1e9;
+      const cand = [];
+      for (const [A, B] of [
+        [w.A, w.B],
+        [w.B, w.A]
+      ]) {
+        const seen = new Set([B]),
+          q = [B];
+        while (q.length) for (const [v, ek] of adj[q.shift()]) if (ek !== w.k && !seen.has(v)) (seen.add(v), q.push(v));
+        if (seen.has(A)) break;
+        const T = [0, 10, -10, 20, -20, 30, -30, 45, -45, 60, -60, 90, -90, 120, -120],
+          turn = (P, c, vs, deg) => {
+            const co = Math.cos((deg * Math.PI) / 180),
+              sn = Math.sin((deg * Math.PI) / 180),
+              o = P[c];
+            for (const v of vs) {
+              const x = P[v].x - o.x,
+                y = P[v].y - o.y;
+              P[v] = { x: o.x + x * co - y * sn, y: o.y + x * sn + y * co };
+            }
+          },
+          rest = [...seen].filter(v => v !== B),
+          ux = pos[B].x - pos[A].x,
+          uy = pos[B].y - pos[A].y,
+          l2 = ux * ux + uy * uy || 1;
+        for (const mir of [0, 1])
+          for (const d1 of T)
+            for (const d2 of T) {
+              const P = pos.slice();
+              if (mir)
+                for (const v of rest) {
+                  const x = pos[v].x - pos[A].x,
+                    y = pos[v].y - pos[A].y,
+                    t = (2 * (x * ux + y * uy)) / l2;
+                  P[v] = { x: pos[A].x + t * ux - x, y: pos[A].y + t * uy - y };
+                }
+              /* all behind the double bond turned about its near end, then what hangs on its far end about that */
+              if (d2) turn(P, B, rest, d2);
+              if (d1) turn(P, A, seen, d1);
+              if (!ezWrong(P, [w])) cand.push([Math.abs(d1) + Math.abs(d2), P]);
+            }
+      }
+      cand.sort((p, q) => p[0] - q[0]);
+      for (const [deg, P] of cand.slice(0, 60)) {
+        if (ezWrong(P, want) >= n0) continue;
+        const c = drawScoreG(g, P, comp) + deg * 0.02;
+        if (c < bs) ((best = P), (bs = c));
+      }
+      if (best) for (const v of comp) pos[v] = best[v];
+    }
+  }
+  /* the double bond in a ring of at most max atoms (seven, where there is only one way to draw it) */
+  function ezSmallRing(g, w, max = 7) {
+    let at = new Set([w.A]);
+    const seen = new Set([w.A]);
+    for (let d = 1; d < max; d++) {
+      const nx = new Set();
+      g.edges.forEach((e, k) => {
+        if (k === w.k) return;
+        for (const [a, b] of [
+          [e.a, e.b],
+          [e.b, e.a]
+        ])
+          if (at.has(a) && !seen.has(b)) (seen.add(b), nx.add(b));
+      });
+      if (nx.has(w.B)) return true;
+      at = nx;
+    }
+    return false;
+  }
+  /* how many of the double bonds of fixEZ's list are drawn the other way, or so straight that it cannot be told */
+  function ezWrong(P, want, tol = 0.3) {
+    return want.filter(w => {
+      const A = P[w.A],
+        B = P[w.B],
+        side = q => ((B.x - A.x) * (q.y - A.y) - (B.y - A.y) * (q.x - A.x)) / (Math.hypot(B.x - A.x, B.y - A.y) || 1),
+        x = side(P[w.x]),
+        y = side(P[w.y]);
+      return Math.min(Math.abs(x), Math.abs(y)) < tol * L || x * y < 0 !== w.trans;
+    }).length;
+  }
+  /* a layout from distances alone: bonds of one length, small rings regular, 120° at the other atoms, the ends of a double
+     bond as far apart as E or Z has them, everything else kept apart. It starts in space, where a ring can turn a double
+     bond over, and is pressed flat step by step; one that came down on the wrong side is then turned over by putting the
+     one to three ring atoms next to it across the line between their neighbours, and the ring settles again. Several
+     starts, the same ones every time; each result goes to keep(P, bent) (bent: a bond or a small ring ended out of shape),
+     which answers true when it is good enough */
+  function ezRelaxG(g, pos, adj, comp, use, keep, found) {
+    const n = comp.length,
+      ix = new Map(comp.map((v, i) => [v, i])),
+      nb = comp.map(v => adj[v].map(([u]) => ix.get(u))),
+      T = new Map(),
+      put = (i, j, d, w) => {
+        const k = Math.min(i, j) * n + Math.max(i, j);
+        if (i !== j && !T.has(k)) T.set(k, [Math.min(i, j), Math.max(i, j), d, w]);
+      },
+      rings = findRingsG(g.nodes.length, g.edges, adj)
+        .filter(r => r.length < 8 && r.every(v => ix.has(v)))
+        .map(r => r.map(v => ix.get(v)));
+    if (n > 200) return;
+    /* small bridged rings have no flat regular shape: such a cage keeps the shape it was drawn with */
+    const bridged = [];
+    rings.forEach((r, i) =>
+      rings.forEach((q, j) => {
+        if (j <= i || r.filter(v => q.includes(v)).length <= 2) return;
+        const all = new Set([...r, ...q]);
+        for (let k = bridged.length - 1; k >= 0; k--) if ([...bridged[k]].some(v => all.has(v))) (bridged[k].forEach(v => all.add(v)), bridged.splice(k, 1));
+        bridged.push(all);
+      })
+    );
+    for (let k = rings.length - 1; k >= 0; k--) if (bridged.some(c => rings[k].every(v => c.has(v)))) rings.splice(k, 1);
+    for (const c of bridged) {
+      const v = [...c];
+      v.forEach((i, a) => v.slice(a + 1).forEach(j => put(i, j, Math.max(0.5 * L, Math.hypot(pos[comp[i]].x - pos[comp[j]].x, pos[comp[i]].y - pos[comp[j]].y)), 1)));
+    }
+    comp.forEach((v, i) => nb[i].forEach(j => put(i, j, L, 1)));
+    for (const r of rings)
+      r.forEach((i, a) =>
+        r.forEach((j, b) => {
+          if (b > a) put(i, j, (L * Math.sin((Math.PI * (b - a)) / r.length)) / Math.sin(Math.PI / r.length), 1);
+        })
+      );
+    comp.forEach((v, i) => {
+      const N = nb[i],
+        pairs = N.flatMap((a, k) => N.slice(k + 1).map(b => [a, b])),
+        inRing = pairs.map(([a, b]) => {
+          const r = rings.find(r => r.includes(i) && r.includes(a) && r.includes(b));
+          return r ? Math.PI - (2 * Math.PI) / r.length : 0;
+        }),
+        sum = inRing.reduce((t, a) => t + a, 0),
+        open = inRing.filter(a => !a).length,
+        ord = adj[v].reduce((t, [, k]) => Math.max(t, g.edges[k].order || 1), 1),
+        line = N.length === 2 && (ord === 3 || adj[v].every(([, k]) => g.edges[k].order === 2));
+      if (N.length === 2 || N.length === 3)
+        pairs.forEach(([a, b], k) => {
+          const t = line ? Math.PI : N.length === 2 ? (2 * Math.PI) / 3 : (2 * Math.PI - sum) / open;
+          if (!inRing[k]) put(a, b, 2 * L * Math.sin(Math.min(t, Math.PI) / 2), 0.5);
+        });
+    });
+    /* what a small ring carries (another ring fused to it as well) points away from its middle */
+    for (const r of rings) {
+      const R = L / (2 * Math.sin(Math.PI / r.length));
+      r.forEach((i, a) => {
+        const out = nb[i].filter(v => !r.includes(v));
+        if (out.length === 1)
+          r.forEach((j, b) =>
+            put(out[0], j, Math.sqrt(R * R + (R + L) ** 2 - 2 * R * (R + L) * Math.cos((2 * Math.PI * (a - b)) / r.length)), 0.5)
+          );
+      });
+    }
+    for (const w of use) {
+      const A = ix.get(w.A),
+        B = ix.get(w.B),
+        x = ix.get(w.x),
+        y = ix.get(w.y);
+      for (const p of nb[A])
+        for (const q of nb[B])
+          if (p !== B && q !== A) put(p, q, ((p === x) === (q === y)) === w.trans ? Math.sqrt(7) * L : 2 * L, 1);
+    }
+    /* (at an atom with four neighbours or more the bonds stand closer) */
+    const S = [...T.values()],
+      far = [];
+    for (let i = 0; i < n; i++)
+      for (let j = i + 1; j < n; j++) if (!T.has(i * n + j)) far.push([i, j, nb[i].some(k => nb[k].includes(j)) ? 1.15 * L : 0]);
+    /* the ways to turn over a double bond A=B: A and up to two ring atoms behind it, with all they carry, across the line from
+       B to the next ring atom p (the double bonds inside stay as they are); without a ring, all behind A across the bond */
+    const reach = (from, ...without) => {
+        const seen = new Set([from]),
+          q = [from];
+        while (q.length) for (const v of nb[q.shift()]) if (!seen.has(v) && !without.includes(v)) (seen.add(v), q.push(v));
+        return seen;
+      },
+      ringPath = (A, B) => {
+        const from = new Map([[A, -1]]),
+          q = [A];
+        while (q.length && !from.has(B)) {
+          const u = q.shift();
+          for (const v of nb[u]) if (!from.has(v) && !(u === A && v === B)) (from.set(v, u), q.push(v));
+        }
+        const path = [];
+        if (from.has(B)) for (let v = B; v >= 0; v = from.get(v)) path.unshift(v);
+        return path;
+      },
+      turns = use.map(w =>
+        [
+          [ix.get(w.A), ix.get(w.B)],
+          [ix.get(w.B), ix.get(w.A)]
+        ].flatMap(([A, B]) => {
+          const path = ringPath(A, B);
+          if (!path.length) return [{ B, p: A, who: [...reach(A, B)].filter(v => v !== A) }];
+          return [1, 2, 3]
+            .map(k => ({ B, p: path[k], next: path[k + 1], who: [...reach(A, B, path[k])] }))
+            .filter(o => o.next !== undefined && !o.who.includes(o.next));
+        })
+      );
+    let seed = 1;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647 - 0.5;
+    /* (more starts while none has come out right) */
+    for (let t = 0; t < 40 && (t < 10 || !found()); t++) {
+      const X = comp.map(v => [pos[v].x + rnd() * L * (t % 20) * 0.15, pos[v].y + rnd() * L * (t % 20) * 0.15, rnd() * L * 3]),
+        at = v => ({ x: X[ix.get(v)][0], y: X[ix.get(v)][1] }),
+        N = 600;
+      for (let s = 0; s < N; s++) {
+        if (s >= 0.5 * N && s < 0.9 * N && s % 20 === 0)
+          use.forEach((w, k) => {
+            if (!turns[k].length || !ezWrong({ [w.A]: at(w.A), [w.B]: at(w.B), [w.x]: at(w.x), [w.y]: at(w.y) }, [w])) return;
+            const { B, p, who } = turns[k][Math.floor((rnd() + 0.5) * turns[k].length)],
+              [px, py] = X[p],
+              dx = X[B][0] - px,
+              dy = X[B][1] - py,
+              l2 = dx * dx + dy * dy || 1;
+            for (const i of who) {
+              const f = (2 * ((X[i][0] - px) * dx + (X[i][1] - py) * dy)) / l2;
+              X[i] = [2 * px + f * dx - X[i][0], 2 * py + f * dy - X[i][1], 0];
+            }
+          });
+        const flat = s >= 0.5 * N,
+          pull = (i, j, d, w) => {
+            const a = X[i],
+              b = X[j],
+              dx = b[0] - a[0],
+              dy = b[1] - a[1],
+              dz = b[2] - a[2],
+              f = 0.5 * w * (1 - d / (Math.hypot(dx, dy, dz) || 0.01));
+            a[0] += dx * f;
+            a[1] += dy * f;
+            a[2] += dz * f;
+            b[0] -= dx * f;
+            b[1] -= dy * f;
+            b[2] -= dz * f;
+          },
+          wide = (flat ? 1.7 : 2.4) * L;
+        for (const [i, j, near] of far) {
+          const room = near || wide,
+            a = X[i],
+            b = X[j],
+            dx = b[0] - a[0],
+            dy = b[1] - a[1],
+            dz = b[2] - a[2];
+          if (dx * dx + dy * dy + dz * dz < room * room) pull(i, j, room, flat && s < 0.9 * N ? 0.3 : 0.1);
+        }
+        for (const [i, j, d, w] of S) pull(i, j, d, w);
+        const z = flat ? 0 : s < 0.2 * N ? 1 : 0.97;
+        for (const p of X) p[2] *= z;
+      }
+      const P = pos.slice();
+      comp.forEach((v, i) => (P[v] = { x: X[i][0], y: X[i][1] }));
+      if (
+        keep(
+          P,
+          S.some(([i, j, d, w]) => w === 1 && Math.abs(Math.hypot(X[i][0] - X[j][0], X[i][1] - X[j][1]) / d - 1) > 0.2)
+        )
+      )
+        return;
     }
   }
   function compsG(g) {
@@ -10632,37 +10955,51 @@ function kdOf(st) {
       } catch (e) {}
     }
     fixEZ(sg, sp);
+    /* from here on a step that would leave a double bond the other way (or so straight that it cannot be told) is undone */
+    const ezW = ezWants(sg),
+      keepEZ = step => {
+        if (!ezW.length) return step();
+        const n0 = ezWrong(sp, ezW),
+          P0 = sp.map(q => q && { x: q.x, y: q.y }),
+          res = step();
+        if (ezWrong(sp, ezW) <= n0) return res;
+        P0.forEach((q, k) => (sp[k] = q));
+        return false;
+      };
+    try {
+      ezRepairG(sg, sp, sc, ezW);
+    } catch (e) {}
     /* a chain laid in rows keeps them: only its side groups are turned over where their letters meet */
     if (rows) {
       try {
-        ringPolishG(sg, sp, sc);
+        keepEZ(() => ringPolishG(sg, sp, sc));
       } catch (e) {}
       try {
-        flipArmsG(sg, sp, sc, 14);
+        keepEZ(() => flipArmsG(sg, sp, sc, 14));
       } catch (e) {}
       sp.rows = true;
       return { sp, rows };
     }
     /* turning a double bond the way the SMILES has it can swing a whole branch onto another: driven apart again */
     try {
-      pushOutSubsG(sg, sp, sc);
+      keepEZ(() => pushOutSubsG(sg, sp, sc));
     } catch (e) {}
     try {
-      spreadG(sg, sp, sc);
+      keepEZ(() => spreadG(sg, sp, sc));
     } catch (e) {}
     try {
       for (let k = 0; k < 3; k++) {
-        if (!swingBranchG(sg, sp, sc)) break;
-        spreadG(sg, sp, sc);
+        if (!keepEZ(() => swingBranchG(sg, sp, sc, ezW))) break;
+        keepEZ(() => spreadG(sg, sp, sc));
       }
     } catch (e) {}
     try {
-      if (!rows) flipArmsG(sg, sp, sc);
+      if (!rows) keepEZ(() => flipArmsG(sg, sp, sc));
     } catch (e) {}
     /* touched up after IUPAC (see iupacTouchG): once the double bonds stand as the SMILES has them */
     if (!rows)
       try {
-        iupacTouchG(sg, sp);
+        keepEZ(() => iupacTouchG(sg, sp));
       } catch (e) {}
     /* a cage laid from a template that keeps its orientation (adamantane upright, a morphinan): turned to it */
     if (sp.cages) cageToTemplate(sp);
@@ -11946,6 +12283,9 @@ function kdOf(st) {
     'Li Na K Rb Cs Be Mg Ca Sr Ba Sc Ti V Cr Mn Fe Co Ni Cu Zn Y Zr Nb Mo Tc Ru Rh Pd Ag Cd Hf Ta W Re Os Ir Pt Au Hg Al Ga In Tl Sn Pb Bi La Ce Pr Nd Sm Eu Gd Tb Dy Ho Er Tm Yb Lu U'.split(' ')
   );
   let METAL_PREV = null;
+  /* a metal with four or more bonds: a wedge or hash there shows a ligand above or below the plane (the CH3 on the cobalt of
+     a cobalamin), and a ligand may be drawn far away from it; neither is a slip of the drawing */
+  const metalHub = a => !!a && STAR_METALS.has(a.el) && !a.label && !a.multi && neighbors(a).length >= 4;
   /* an open-chain centre with four bonds, one of them a wedge or hash (Mosher's acid): its bonds set as it is drawn, three in
      the plane 120° apart and the wedge or hash between two of them (60° from each); the branches keep their order round
      the centre and turn as a whole, the heavier ones least; kept only if the molecule reads the same and nothing comes
@@ -12936,7 +13276,12 @@ function kdOf(st) {
     for (const comp of COMPS) {
       {
         const { g: sg, ix } = subGraph(g, comp),
-          sp = layoutCompG(sg, comp.map((v, i) => i)).sp;
+          sc = comp.map((v, i) => i),
+          sp = layoutCompG(sg, sc).sp;
+        /* the last word on E and Z */
+        try {
+          ezRepairG(sg, sp, sc, ezWants(sg));
+        } catch (e) {}
         for (const v of comp) pos[v] = sp[ix.get(v)];
       }
       let x0 = 1e9,
@@ -13059,6 +13404,16 @@ function kdOf(st) {
         stereo: e.stereo || null
       })
     );
+    /* a double bond that could not be drawn as the SMILES has it (a tight cage over a large ring) is never drawn as the
+       other isomer: it is crossed, E/Z not said, and a message says so */
+    try {
+      /* (a porphyrin's bridges have one way round only, whatever the marks in the SMILES say) */
+      const metal = g.nodes.some(nd => STAR_METALS.has(nd.el)),
+        lost = ezWants(g).filter(w => ezWrong(pos, [w], 0.02) && !ezSmallRing(g, w, metal ? 24 : 7));
+      for (const w of lost) mol.bonds[mol.bonds.length - g.edges.length + w.k].dx = 1;
+      if (lost.length)
+        setTimeout(() => toast((lost.length > 1 ? lost.length + ' double bonds' : 'A double bond') + ' could not be drawn E or Z as the SMILES has it: drawn crossed (E/Z not said). Turn it by hand if you need it', true, 9000), 0);
+    } catch (e) {}
     /* ethane, ethene, ethyne from a SMILES (two carbons and their bond, nothing else): both carbons written out, H3C–CH3
        (IUPAC GR-2.1.2: a bare line could be any bond). A bond drawn by hand stays a bare line */
     for (const comp of compsG(g))
@@ -16292,6 +16647,31 @@ function kdOf(st) {
       margin: 0.9070866141732284,
       hash: 1.75748031496063,
       sp: 0.18
+    },
+    /* Beilstein journals: Instructions for Authors, section 6.3 (https://www.beilstein-journals.org/bjoc/authorInstructions) */
+    beilstein: {
+      name: 'Beilstein',
+      font: 'Arial',
+      fs: 8,
+      bond: 11.5,
+      line: 0.5,
+      bold: 1.6,
+      margin: 1.3,
+      hash: 2,
+      sp: 0.18
+    },
+    /* Cell Press: figure guidelines (https://www.cell.com/chem/figureguidelines), in cm there: bond 0.45, line 0.015, bold
+       0.05, hash 0.065. Arial stands for their Avenir, which few computers have; the label margin is not given: as in ACS */
+    cell: {
+      name: 'Cell Press',
+      font: 'Arial',
+      fs: 7,
+      bond: 12.755905511811,
+      line: 0.4251968503937,
+      bold: 1.4173228346457,
+      margin: 1.6,
+      hash: 1.8425196850394,
+      sp: 0.2
     },
     /* ACS for slides: the ACS drawing twice as large (bond 28.8 pt, letters 20 pt), so a structure reads from the back of a
        room on a 16:9 or 4:3 slide at its true size */
@@ -20797,7 +21177,7 @@ function kdOf(st) {
         s += `<text x="${x.toFixed(1)}" y="${(y + fs * 0.36).toFixed(1)}" text-anchor="middle" style="fill:${a.col || 'var(--ink)'};font:italic ${atomFont(a, fs)}">${a.esr.replace('&', '&amp;')}</text>`;
       }
     }
-    if (!renderPlain && STRUCTW.bonds.size)
+    if (!renderPlain && !WARN_NONE && STRUCTW.bonds.size)
       for (const b of mol.bonds) {
         const w = STRUCTW.bonds.get(b.id);
         if (!w) continue;
@@ -20823,9 +21203,9 @@ function kdOf(st) {
         return `cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"`;
       };
       do {
-        if (errAtoms.has(a.id) && !renderPlain && valMarksOn())
+        if (errAtoms.has(a.id) && !renderPlain && !WARN_NONE && valMarksOn() && !(a.noWarn && ignW(a, valKey(a))))
           s += `<circle ${mk()} fill="none" style="stroke:var(--err)" stroke-width="2.8" stroke-dasharray="4.5 2.5"/>`;
-        else if (STRUCTW.atoms.has(a.id) && !renderPlain) {
+        else if (STRUCTW.atoms.has(a.id) && !renderPlain && !WARN_NONE) {
           const w = STRUCTW.atoms.get(a.id);
           s += `<circle ${mk()} fill="none" style="stroke:var(--chk-${w.lvl})" stroke-width="2.4" stroke-dasharray="${w.lvl === 'hint' ? '2 3' : '4.5 2.5'}"><title>${w.msg}</title></circle>`;
         }
@@ -20880,10 +21260,7 @@ function kdOf(st) {
             w = (a.label.length * 8.6 + 6) * K,
             x0 = one ? a.x - w / 2 : labX0(a, right, w);
           const bad =
-            !renderPlain &&
-            (a.grp
-              ? grpBonds(a) > grpRoom(a) && !labMetalF(a.label) && !flCounts(a)
-              : !labCountsOK(a) && !flCounts(a));
+            !renderPlain && !WARN_NONE && labBad(a) && !ignW(a, 'lab');
           /* two boxes in Settings → Warnings: 'lab' the dashed frame, 'labred' the red text */
           const badRed = bad && warnOn('labred');
           if (bad && warnOn('lab'))
@@ -21065,7 +21442,7 @@ function kdOf(st) {
         s += `<text x="${sb.hx + 12}" y="${sb.hy + 4}" style="fill:var(--accent);font:600 12px var(--mono)">${Math.round(drag.deg)}°</text>`;
     }
     for (const t of mol.texts)
-      if (t.fchg != null && !renderPlain && warnOn('chg') && !fchgOwner(t))
+      if (t.fchg != null && !renderPlain && !WARN_NONE && warnOn('chg') && !ignW(t, 'chg') && !fchgOwner(t))
         s += `<rect x="${t.x + textW(t) / 2 - 10 * (t.ss || 1)}" y="${t.y - tSize(t) * 0.35 - 10 * (t.ss || 1)}" width="${20 * (t.ss || 1)}" height="${20 * (t.ss || 1)}" rx="4" fill="none" style="stroke:var(--err)" stroke-width="2.4" stroke-dasharray="4.5 2.5"><title>Free charge: not attached to any atom, not counted. Drag it next to an atom to attach it</title></rect>`;
     if (chgHint) {
       const n = chgHint.to != null && atomById(chgHint.to);
@@ -25938,7 +26315,27 @@ function kdOf(st) {
   try {
     WARN_OFF = new Set(JSON.parse(localStorage.getItem('rd-warn-off') || '[]'));
   } catch (e) {}
+  /* one mark ignored (right-click it → Ignore here): the kinds are kept on the atom, bond or text itself (noWarn), so they go
+     into the file and undo takes them back; a valence error is ignored as it stands, another number of bonds is marked anew */
+  const ignW = (o, k) => !!o && Array.isArray(o.noWarn) && o.noWarn.includes(k),
+    valKey = a => 'val:' + (a.label || a.el) + (a.chg || 0) + '/' + usedVal(a);
+  /* a label not counted: too many bonds for its group, or not understood */
+  const labBad = a =>
+    !!a.label && (a.grp ? grpBonds(a) > grpRoom(a) && !labMetalF(a.label) && !flCounts(a) : !labCountsOK(a) && !flCounts(a));
   const warnOn = k => !WARN_OFF.has(k);
+  /* Settings → Warnings → Turn off all warnings on the sheet: nothing is marked, the boxes of the kinds keep what they say;
+     the Analysis tab and the API op check report as before */
+  let WARN_NONE = false;
+  try {
+    WARN_NONE = localStorage.getItem('rd-warn-none') === 'on';
+  } catch (e) {}
+  function setWarnNone(on) {
+    WARN_NONE = !!on;
+    try {
+      localStorage.setItem('rd-warn-none', on ? 'on' : 'off');
+    } catch (e) {}
+    syncWarnBoxes();
+  }
   function setWarn(k, on) {
     if (on) WARN_OFF.delete(k);
     else WARN_OFF.add(k);
@@ -26186,7 +26583,7 @@ function kdOf(st) {
           ring.delete(t);
           atoms[at].nb[slot] = prev;
           a.nb.push(at);
-          bonds.push({ p: at, q: prev, c: c || bc, at: bc ? bk : k0, ring: true });
+          bonds.push({ p: at, q: prev, c: c || bc, at: bc ? bk : k0, ring: true, k0, k1: bc ? bk : k, kd: k });
         } else {
           ring.set(t, { at: prev, slot: a.nb.length, c: bc, k0: bc ? bk : k });
           a.nb.push(null);
@@ -26222,7 +26619,8 @@ function kdOf(st) {
       P = smilesAtoms(sm),
       Q = smilesAtoms(mapped);
     if (!P || !Q || P.atoms.length !== Q.atoms.length) return null;
-    const skel = S => S.toks.map(t => (/^(\[|[A-Za-z*])/.test(t) ? 'A' : t)).join('');
+    /* (the / and \ may have been written anew) */
+    const skel = S => S.toks.map(t => (/^(\[|[A-Za-z*])/.test(t) ? 'A' : /^[/\\]$/.test(t) ? '' : t)).join('');
     if (skel(P) !== skel(Q)) return null;
     const ocl = Q.atoms.map(a => {
       const m = /:(\d+)\]$/.exec(a.t);
@@ -26370,6 +26768,100 @@ function kdOf(st) {
       }
     }
     return toks.join('');
+  }
+  /* ===== the / and \ of the double bonds written anew: OpenChemLib marks both groups on an end that has two (CC/C(\C)=C/C),
+     one of them often the wrong way, and a ring closure too, so that other programs drop the E/Z or read the other one.
+     Here an end gets one mark, two only where the second also serves the next double bond; a bond between two double bonds
+     has one mark that is right for both (OpenSMILES). What is E and what is Z comes from OpenChemLib's parities. ===== */
+  function smilesEZ(O, om, sm) {
+    if (!/[/\\]/.test(sm)) return sm;
+    const M = O.Molecule,
+      R = smilesOclOrder(om, sm);
+    if (!R) return sm;
+    om.ensureHelperArrays(M.cHelperParities);
+    const X = i => om.getAtomX(i),
+      Y = i => om.getAtomY(i),
+      /* x at A and y at B on one side of the double bond A=B, as drawn; null when it cannot be told */
+      sameSide = (A, B, x, y) => {
+        const dx = X(B) - X(A),
+          dy = Y(B) - Y(A),
+          l = Math.hypot(dx, dy),
+          s = v => (dx * (Y(v) - Y(A)) - dy * (X(v) - X(A))) / (l * l);
+        return !l || Math.min(Math.abs(s(x)), Math.abs(s(y))) < 0.1 ? null : s(x) > 0 === s(y) > 0;
+      };
+    let flat = true;
+    for (let i = 0; i < om.getAllAtoms() && flat; i++) if (Math.abs(om.getAtomZ(i)) > 1e-6) flat = false;
+    const { P, ocl } = R,
+      inv = new Map(ocl.map((o, i) => [o, i])),
+      at = P.atoms.map(() => []);
+    let inRingOnly = false;
+    P.bonds.forEach(b => (at[b.p].push(b), at[b.q].push(b)));
+    const other = (b, i) => (b.p === i ? b.q : b.p),
+      dbl = [];
+    for (let k = 0; k < om.getAllBonds(); k++) {
+      const par = om.getBondParity(k);
+      if (om.getBondOrder(k) !== 2 || (par !== M.cBondParityEor1 && par !== M.cBondParityZor2)) continue;
+      const rs = om.getBondRingSize(k);
+      if (rs && rs < 8) {
+        inRingOnly = true;
+        continue;
+      }
+      const A = om.getBondAtom(0, k),
+        B = om.getBondAtom(1, k),
+        ends = [
+          [A, B],
+          [B, A]
+        ].map(([e, o]) => {
+          const n = [];
+          for (let j = 0; j < om.getConnAtoms(e); j++) if (om.getConnAtom(e, j) !== o) n.push(om.getConnAtom(e, j));
+          return { e: inv.get(e), low: inv.get(Math.min(...n)), can: n.map(v => at[inv.get(e)].find(b => other(b, inv.get(e)) === inv.get(v))) };
+        });
+      if (ends.some(e => e.e === undefined || !e.can.length || e.can.some(b => !b))) return sm;
+      dbl.push({ ends, trans: par === M.cBondParityEor1 });
+    }
+    if (!dbl.length) return P.toks.some((t, k) => /^[/\\]$/.test(t)) && inRingOnly ? P.toks.filter(t => !/^[/\\]$/.test(t)).join('') : sm;
+    /* the bonds that get a mark: one already marked for the next double bond, else one of the chain, else a ring closure */
+    const use = new Map(dbl.flatMap(d => d.ends.flatMap(e => e.can)).map(b => [b, 0]));
+    dbl.forEach(d => d.ends.forEach(e => e.can.forEach(b => use.set(b, use.get(b) + 1))));
+    const marks = new Set(),
+      rank = b => (marks.has(b) ? 0 : 4) + (b.ring ? 2 : 0) - (use.get(b) > 1 ? 1 : 0);
+    for (const d of dbl) for (const e of d.ends) e.ref = e.can.slice().sort((x, y) => rank(x) - rank(y))[0], marks.add(e.ref);
+    /* up: +1 when q stands above p (written p/q). For the end e of a double bond the group at b is above when up says so */
+    const link = new Map([...marks].map(b => [b, []])),
+      join = (b, c, same) => (link.get(b).push([c, same]), link.get(c).push([b, same]));
+    for (const d of dbl) {
+      const [x, y] = d.ends,
+        /* the marked groups on one side of the double bond? the parity is that of the lowest-numbered ones */
+        seen = flat ? sameSide(ocl[x.e], ocl[y.e], ocl[other(x.ref, x.e)], ocl[other(y.ref, y.e)]) : null,
+        cis = seen !== null ? seen : d.trans === ((other(x.ref, x.e) === x.low) !== (other(y.ref, y.e) === y.low)),
+        turn = (x.ref.p === x.e) !== (y.ref.p === y.e);
+      if (x.ref === y.ref) return sm;
+      join(x.ref, y.ref, cis !== turn);
+      for (const e of d.ends) for (const b of e.can) if (b !== e.ref && marks.has(b)) join(e.ref, b, (e.ref.p === e.e) !== (b.p === e.e));
+    }
+    const up = new Map();
+    for (const b0 of [...marks].sort((x, y) => x.q - y.q)) {
+      if (up.has(b0)) continue;
+      up.set(b0, 1);
+      const q = [b0];
+      while (q.length) {
+        const b = q.pop();
+        for (const [c, same] of link.get(b)) {
+          const v = same ? up.get(b) : -up.get(b);
+          if (!up.has(c)) (up.set(c, v), q.push(c));
+          else if (up.get(c) !== v) return sm;
+        }
+      }
+    }
+    const T = P.toks.map(t => (/^[/\\]$/.test(t) ? '' : t));
+    for (const [b, v] of up) {
+      /* a ring closure's mark stands at its second digit and is seen from there */
+      const k = b.ring ? b.kd : P.atoms[b.q].tok;
+      if (T[b.at] === '-') T[b.at] = '';
+      if (b.ring && T[b.k1] === '-') T[b.k1] = '';
+      T[k] = ((v > 0) !== b.ring ? '/' : '\\') + T[k];
+    }
+    return T.join('');
   }
   function smilesAddCentres(O, om, f, fb, sm, all) {
     const M = O.Molecule;
@@ -26915,8 +27407,11 @@ function kdOf(st) {
       const lv = { err: 3, warn: 2, hint: 1 };
       if (!o || lv[CHK_LVL[k]] > lv[CHK_LVL[o.k]]) M.set(id, { k, lvl: CHK_LVL[k], msg: CHK_MSG[k] });
     };
+    const bAll = mol.bonds.some(b => b.noWarn) ? new Map(mol.bonds.map(b => [b.id, b])) : null,
+      igAny = !!bAll || mol.atoms.some(a => a.noWarn);
     const add = (k, atoms, bonds) => {
       if (!warnOn(k)) return;
+      if (igAny && (atoms || []).every(id => ignW(atomById(id), k)) && (bonds || []).every(id => bAll && ignW(bAll.get(id), k)) && (atoms || []).length + (bonds || []).length) return;
       list.push({ k, atoms: atoms || [], bonds: bonds || [] });
       (atoms || []).forEach(id => mark(A, id, k));
       (bonds || []).forEach(id => mark(B, id, k));
@@ -27054,6 +27549,7 @@ function kdOf(st) {
       for (const b of bs) {
         if (ringB.has(b.id)) continue;
         const l = ln(b);
+        if (l > m * 2.1 && (metalHub(atomById(b.a)) || metalHub(atomById(b.b)))) continue;
         if (l < m * 0.5 || l > m * 2.1) add('blen', [], [b.id]);
       }
     }
@@ -27117,7 +27613,7 @@ function kdOf(st) {
             par = om.getAtomParity(i);
           if (esrOk(a.esr) && (!sc || par === M.cAtomParityUnknown)) add('esrbad', [a.id]);
           const idle = starts.length && !sc && !binap.has(i) ? starts.filter(w => !wedgeCounts(f, fb, w)) : [];
-          if (idle.length)
+          if (idle.length && !metalHub(atomById(a.id)))
             add(
               'wedge',
               [a.id],
@@ -27232,6 +27728,7 @@ function kdOf(st) {
     /* what the IUPAC hints read besides: the style, sizes and colors, the ring circles, the fills */
     for (const a of mol.atoms)
       if (a.col || a.hl || a.fs || a.showC || a.cs || a.chgHide || a.font) s += a.id + (a.col || '') + (a.hl || '') + (a.hlc || '') + (a.fs || '') + (a.showC ? 'c' : '') + (a.cs || '') + (a.chgHide || '') + (a.font || '') + ';';
+    for (const o of [...mol.atoms, ...mol.bonds]) if (o.noWarn) s += 'w' + o.id + o.noWarn + ';';
     for (const t of mol.texts) if (t.font) s += 't' + t.id + t.font + ';';
     for (const b of mol.bonds) if (b.hl) s += 'h' + b.id + b.hl + (b.hlc || '') + ';';
     s += JSON.stringify([(S.doc && S.doc.style) || '', (S.doc && S.doc.custom) || '', (S.doc && S.doc.chgStyle) || '', (S.doc && S.doc.font) || '', mol.rings || [], (mol.fills || []).map(f => f.color)]);
@@ -34683,8 +35180,131 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     out.centres = centres;
     return out;
   }
+  /* a centre whose hydrogen is drawn as an atom (it was written as one, [C@]([H])…): the wedge or hash goes on the bond to
+     that H, as chemists draw it. A wedge set for the centre without its H would say the other configuration once the H
+     stands among its neighbours */
+  function smilesHWedges(smi, map) {
+    const P = smilesAtoms(smi);
+    if (!P || P.atoms.length !== map.length) return;
+    P.atoms.forEach((A, k) => {
+      const m = /^\[\d*[A-Za-z][a-z]?(@@?)(?!H)/.exec(A.t),
+        hk = A.nb.find(x => x != null && P.atoms[x].t === '[H]'),
+        c = map[k];
+      if (!m || hk === undefined || A.nb.length !== 4 || A.nb.some(x => x == null) || c.z !== undefined) return;
+      const nbA = A.nb.map(x => map[x]),
+        bs = nbA.map(o => mol.bonds.find(b => (b.a === c.id && b.b === o.id) || (b.b === c.id && b.a === o.id))),
+        hb = bs[A.nb.indexOf(hk)];
+      if (bs.some(b => !b || b.order !== 1)) return;
+      const tag = kind => smilesTagFrom(c, nbA.map((o, i) => ({ x: o.x, y: o.y, z3: bs[i] === hb ? (kind === 'wedge' ? 1 : -1) : 0 }))),
+        kind = tag('wedge') === m[1] ? 'wedge' : tag('hash') === m[1] ? 'hash' : null;
+      if (!kind) return;
+      for (const b of bs) if (b.a === c.id && (b.stereo === 'wedge' || b.stereo === 'hash')) b.stereo = null;
+      hb.a = c.id;
+      hb.b = map[hk].id;
+      hb.stereo = kind;
+    });
+  }
+  /* a centre with three drawn bonds, two of them nearly in line (in a cage), and its wedge on the third: which way it is
+     meant changes at 180°, and programs read it differently. The wedge goes on one of the two outer bonds, where every
+     program reads the same; the kind is the one the SMILES asks for */
+  function smilesClearWedges(smi, map) {
+    const P = smilesAtoms(smi);
+    if (!P || P.atoms.length !== map.length) return;
+    const st = b => b.stereo === 'wedge' || b.stereo === 'hash',
+      centre = i => /@/.test(P.atoms[i].t);
+    /* four drawn bonds, two of them wedges of one kind (a centre of a cage): InChI reads some of these the other way. One
+       is enough where the three plain bonds go round the centre */
+    P.atoms.forEach((A, k) => {
+      const m = /^\[\d*[A-Za-z][a-z]?(@@?)(?!H)/.exec(A.t),
+        c = map[k];
+      if (!m || A.nb.length !== 4 || A.nb.some(x => x == null) || c.z !== undefined) return;
+      const nbA = A.nb.map(x => map[x]),
+        bs = nbA.map(o => mol.bonds.find(b => (b.a === c.id && b.b === o.id) || (b.b === c.id && b.a === o.id)));
+      if (bs.some(b => !b || b.order !== 1)) return;
+      const own = bs.filter(b => b.a === c.id && st(b));
+      if (own.length !== 2 || own[0].stereo !== own[1].stereo) return;
+      const ang = nbA.map(o => Math.atan2(o.y - c.y, o.x - c.x)),
+        i = [0, 1, 2, 3].find(j => {
+          if (!own.includes(bs[j])) return false;
+          const q = ang.filter((_, n) => n !== j).sort((x, y) => x - y);
+          if (Math.max(q[1] - q[0], q[2] - q[1], q[0] + 2 * Math.PI - q[2]) > (172 * Math.PI) / 180) return false;
+          return smilesTagFrom(c, nbA.map((o, n) => ({ x: o.x, y: o.y, z3: n === j ? (bs[j].stereo === 'wedge' ? 1 : -1) : 0 }))) === m[1];
+        });
+      if (i !== undefined) own.forEach(b => b !== bs[i] && (b.stereo = null));
+    });
+    P.atoms.forEach((A, k) => {
+      /* (a sulfoxide's S, a phosphine's P: the lone pair stands where the H would) */
+      const m = /^\[\d*(?:[A-Za-z][a-z]?(@@?)H(?![2-9])|(?:S|Se|P|As)(@@?)(?!H))/.exec(A.t),
+        want = m && (m[1] || m[2]),
+        c = map[k];
+      if (!m || A.nb.length !== 3 || A.nb.some(x => x == null) || c.z !== undefined) return;
+      const nbA = A.nb.map(x => map[x]),
+        bs = nbA.map(o => mol.bonds.find(b => (b.a === c.id && b.b === o.id) || (b.b === c.id && b.a === o.id)));
+      if (bs.some(b => !b || (b.order !== 1 && !m[2]))) return;
+      const own = bs.filter(b => b.a === c.id && st(b));
+      if (!own.length) return;
+      const ang = nbA.map(o => Math.atan2(o.y - c.y, o.x - c.x)),
+        ord = [0, 1, 2].sort((i, j) => ang[i] - ang[j]),
+        gap = ord.map((i, n) => (n < 2 ? ang[ord[n + 1]] - ang[i] : ang[ord[0]] + 2 * Math.PI - ang[i])),
+        g = gap.indexOf(Math.max(...gap)),
+        /* (well past 180° the third bond lies between the other two, as a pinane's bridge does, and is read as such) */
+        wide = gap[g] >= (155 * Math.PI) / 180 && gap[g] <= (205 * Math.PI) / 180,
+        outer = [ord[g], ord[(g + 1) % 3]],
+        mid = ord[(g + 2) % 3],
+        /* (a lone pair is counted last, which is the same as second) */
+        h = m[2] || (k > 0 && A.nb[0] < k && P.bonds.some(b => !b.ring && b.p === A.nb[0] && b.q === k)) ? 1 : 0,
+        kindAt = (i, H) => {
+          for (const kind of ['wedge', 'hash']) {
+            const z = kind === 'wedge' ? 1 : -1,
+              l = nbA.map((o, j) => ({ x: o.x, y: o.y, z3: j === i ? z : 0 }));
+            l.splice(h, 0, H ? { x: H.x, y: H.y, z3: z } : 'H');
+            if (smilesTagFrom(c, l) === want) return kind;
+          }
+          return null;
+        },
+        put = (i, kind) => {
+          own.forEach(b => (b.stereo = null));
+          bs[i].a = c.id;
+          bs[i].b = nbA[i].id;
+          bs[i].stereo = kind;
+        };
+      if (m[2]) {
+        /* OpenChemLib takes a SMILES that begins with such an atom the other way round */
+        const kind = own.length === 1 && !wide && kindAt(bs.indexOf(own[0]));
+        if (kind) own[0].stereo = kind;
+        return;
+      }
+      if (own.length === 2 && own[0].stereo !== own[1].stereo && gap[g] < (155 * Math.PI) / 180) {
+        /* a wedge and a hash that say opposite things: the one that is right stays */
+        const i = [0, 1, 2].find(j => own.includes(bs[j]) && kindAt(j) === bs[j].stereo);
+        if (i !== undefined) put(i, bs[i].stereo);
+        return;
+      }
+      if (!wide || !own.includes(bs[mid])) return;
+      const i = outer
+        .filter(j => !st(bs[j]) || own.includes(bs[j]))
+        .sort((x, y) => centre(A.nb[x]) - centre(A.nb[y]) || (nbA[x].el === 'C') - (nbA[y].el === 'C'))[0];
+      if (i !== undefined) {
+        const kind = kindAt(i);
+        if (kind) put(i, kind);
+        return;
+      }
+      /* both outer bonds carry their other ends' wedges: the H is drawn, in the wide gap */
+      if (c.el !== 'C' || c.label) return;
+      const at = hOutPlace(c),
+        kind = kindAt(-1, at);
+      if (!kind) return;
+      const H = { id: mol.next++, x: at.x, y: at.y, el: 'H', chg: 0 };
+      own.forEach(b => (b.stereo = null));
+      mol.atoms.push(H);
+      mol.bonds.push({ id: mol.next++, a: c.id, b: H.id, order: 1, stereo: kind });
+    });
+  }
   function applySmilesStereo(smi0, map, clear) {
     const r = applySmilesWedges(smi0, map, clear);
+    try {
+      if (map && /@/.test(smi0) && /\[H\]/.test(smi0)) smilesHWedges(cxSplit(smi0).smi, map);
+    } catch (e) {}
     /* a pinane drawn from above (its bridge inside the hexagon): the wedges on the bridge, as pinenes are drawn */
     try {
       if (map && map.length >= 6 && map.length <= 80 && /@/.test(smi0)) {
@@ -34693,11 +35313,71 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           if (f.length >= 6 && f.length <= 80 && f.some(a => ids.has(a.id)) && drawnFlatBridged(f)) wedgeFlatBridges(f, fragSmilesS(f));
       }
     } catch (e) {}
+    try {
+      if (map && /@/.test(smi0)) smilesClearWedges(cxSplit(smi0).smi, map);
+    } catch (e) {}
     return r;
   }
+  /* a SMILES with hydrogens written as atoms ([C@]3([H])C): the same with each H in its atom's own brackets, and @ turned
+     where that puts the H at another place among the neighbours. OpenChemLib leaves such hydrogens out, takes some of
+     these centres the wrong way round and numbers the atoms anew. {smi, keep: which atoms are left} or null */
+  function smilesFoldH(smi) {
+    if (!/\[H\]/.test(smi)) return null;
+    const P = smilesAtoms(smi);
+    if (!P) return null;
+    const isH = i => P.atoms[i].t === '[H]',
+      T = P.toks.slice(),
+      keep = [],
+      odd = p => p.reduce((t, v, i) => t + p.slice(i + 1).filter(w => w < v).length, 0) % 2 === 1;
+    for (let i = 0; i < P.atoms.length; i++) {
+      const a = P.atoms[i];
+      if (isH(i)) {
+        if (a.nb.length !== 1 || a.nb[0] === null || isH(a.nb[0])) return null;
+        const b = P.bonds.find(x => x.p === i || x.q === i);
+        if (!b || b.ring || (b.c && b.c !== '-' && b.c !== '/' && b.c !== '\\')) return null;
+        T[a.tok] = '';
+        if (b.c) T[b.at] = '';
+        continue;
+      }
+      keep.push(i);
+      const hs = a.nb.filter(v => v !== null && isH(v));
+      if (!hs.length || a.t[0] !== '[') continue;
+      const m = /^\[(\d*)([A-Za-z][a-z]?|\*)(@{0,2})(H\d*)?(.*)\]$/.exec(a.t);
+      if (!m || /^(TH|AL|SP|TB|OH)\d/.test(m[5])) return null;
+      let at = m[3];
+      const h0 = m[4] ? +(m[4].slice(1) || 1) : 0,
+        n = h0 + hs.length;
+      if (at) {
+        if (hs.length > 1 || h0) at = '';
+        else {
+          /* the order the neighbours are read in: the atom before, the H of the brackets, ring closures, the rest */
+          const before = a.nb.findIndex(v => v < i && P.bonds.some(b => !b.ring && b.p === v && b.q === i)),
+            rest = a.nb.filter(v => v !== hs[0]),
+            now = before === 0 && a.nb[0] !== hs[0] ? [a.nb[0], hs[0], ...rest.slice(1)] : [hs[0], ...rest];
+          if (odd(now.map(v => a.nb.indexOf(v)))) at = at === '@' ? '@@' : '@';
+        }
+      }
+      T[a.tok] = '[' + m[1] + m[2] + at + 'H' + (n > 1 ? n : '') + m[5] + ']';
+    }
+    /* (the brackets that held an H alone) */
+    let out = T.join('');
+    while (/\(\)/.test(out)) out = out.replace(/\(\)/g, '');
+    /* a branch at the very start or after a dropped first H is a plain chain again only when nothing stands before it */
+    if (/^\(|\.\(/.test(out)) return null;
+    return { smi: out, keep };
+  }
   function applySmilesWedges(smi0, map, clear) {
-    const cxs = cxSplit(smi0),
-      smi = cxs.smi;
+    const cxs = cxSplit(smi0);
+    let smi = cxs.smi;
+    if (map && /@/.test(smi) && !cxs.groups.length) {
+      const F = smilesFoldH(smi);
+      /* (hydrogens already left out of the drawing) */
+      if (F && map.length === F.keep.length && map.every(a => a.el !== 'H')) smi = F.smi;
+      else if (F && Math.max(...F.keep) < map.length && F.keep.length === map.filter(a => a.el !== 'H').length && F.keep.every(i => map[i].el !== 'H')) {
+        smi = F.smi;
+        map = F.keep.map(i => map[i]);
+      }
+    }
     /* clear: the wedges and hashes there now taken off first (set again for new places) */
     if (clear && map && /@/.test(smi)) {
       const ids = new Set(map.map(q => q.id));
@@ -40876,6 +41556,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* trivial names and abbreviations (reagents, solvents, amino acids, sugars, common drugs): our own list, works offline and without Java.
    Every entry was checked when the list was made: its systematic name was read by OPSIN, or for salts and complexes the SMILES was written by hand, and the formula was compared with the expected one. */
   const TRIVIAL = [
+    /* the cobalamins with cobalt bonded to its ligands (the dictionary writes them as ions apart, and one centre of the
+       aminopropanol of methylcobalamin as S; it is R) */
+    ["methylcobalamin|mecobalamin|MeCbl", "C[C@H](CNC(CC[C@](C)([C@@H](CC(N)=O)[C@H]([C@@](C)([C@@](C)(CC(N)=O)[C@@H]1CCC(N)=O)[N+]2=C1C(C)=C1[C@@](C)(CC(N)=O)[C@@H]3CCC(N)=O)N45)C4=C(C)C4=[N+]6[Co-3]25(C)([n+]2c[n]([C@H]([C@@H]5O)O[C@H](CO)[C@H]5O5)c7cc(C)c(C)cc27)[N+]1=C3C=C6C(C)(C)[C@@H]4CCC(N)=O)=O)OP5([O-])=O"],
+    ["cyanocobalamin|vitamin B12|vitamin B-12|CNCbl", "C[C@H](CNC(CC[C@](C)([C@@H](CC(N)=O)[C@H]([C@@](C)([C@@](C)(CC(N)=O)[C@@H]1CCC(N)=O)[N+]2=C1C(C)=C1[C@@](C)(CC(N)=O)[C@@H]3CCC(N)=O)N45)C4=C(C)C4=[N+]6[Co-3]25(C#N)([n+]2c[n]([C@H]([C@@H]5O)O[C@H](CO)[C@H]5O5)c7cc(C)c(C)cc27)[N+]1=C3C=C6C(C)(C)[C@@H]4CCC(N)=O)=O)OP5([O-])=O"],
+    ["hydroxocobalamin|hydroxycobalamin|vitamin B12a|OHCbl", "C[C@H](CNC(CC[C@](C)([C@@H](CC(N)=O)[C@H]([C@@](C)([C@@](C)(CC(N)=O)[C@@H]1CCC(N)=O)[N+]2=C1C(C)=C([C@@](C)(CC(N)=O)[C@@H]1CCC(N)=O)[N+]3=C1C=C1C(C)(C)[C@@H]4CCC(N)=O)N56)C5=C(C)C4=[N+]1[Co-3]236([n+]1c[n]([C@H]([C@@H]2O)O[C@H](CO)[C@H]2O2)c3cc(C)c(C)cc13)O)=O)OP2([O-])=O"],
+    ["adenosylcobalamin|cobamamide|coenzyme B12|5'-deoxyadenosylcobalamin|AdoCbl", "C[C@H](CNC(CC[C@](C)([C@@H](CC(N)=O)[C@H]([C@@](C)([C@@](C)(CC(N)=O)[C@@H]1CCC(N)=O)[N+]2=C1C(C)=C1[C@@](C)(CC(N)=O)[C@@H]3CCC(N)=O)N45)C4=C(C)C4=[N+]6[Co-3]25(C[C@H]([C@H]([C@H]2O)O)O[C@H]2[n]2c5ncnc(N)c5nc2)([n+]2c[n]([C@H]([C@@H]5O)O[C@H](CO)[C@H]5O5)c7cc(C)c(C)cc27)[N+]1=C3C=C6C(C)(C)[C@@H]4CCC(N)=O)=O)OP5([O-])=O"],
     ['DCM|dichloromethane|methylene chloride', 'ClCCl'],
     ['chloroform', 'ClC(Cl)Cl'],
     ['carbon tetrachloride', 'ClC(Cl)(Cl)Cl'],
@@ -45868,6 +46554,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           let sm = om.toIsomericSmiles();
           try {
             sm = smilesAddCentres(O, om, f, fragBonds(m, f).filter(b => !isDative(b)), sm);
+          } catch (e) {}
+          try {
+            sm = smilesEZ(O, om, sm);
           } catch (e) {}
           try {
             sm = smilesAddCumulenes(om, f, fragBonds(m, f).filter(b => !isDative(b)), sm);
@@ -60205,6 +60894,33 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
     return { bytes: n ? pptxSave(P) : null, drawings: n };
   }
+  /* files of a presentation that a slide has stopped using (ids: relationships of that slide): each link the slide's XML no
+     longer names goes, then each file no other part links to, and its line in the list of content types */
+  function pptxForget(P, sl, ids) {
+    const td = new TextDecoder(),
+      te = new TextEncoder(),
+      rp = relsPathOf(sl.part),
+      xml = new XMLSerializer().serializeToString(sl.doc),
+      links = name => (P.z.get(name) ? relsMap(td.decode(P.z.get(name))) : {}),
+      R = links(rp),
+      gone = ids.filter(id => id && R[id] && !xml.includes('"' + id + '"'));
+    if (!gone.length) return;
+    P.z.set(rp, te.encode(td.decode(P.z.get(rp)).replace(/<Relationship\b[^>]*?\/>|<Relationship\b[^>]*>\s*<\/Relationship>/g, x => (gone.includes((/\bId="([^"]+)"/.exec(x) || [])[1]) ? '' : x))));
+    gone.forEach(id => delete sl.rels[id]);
+    const used = new Set();
+    for (const name of P.z.keys())
+      if (P.z.get(name) && /_rels\/[^/]*\.rels$/i.test(name)) {
+        const from = name.replace(/_rels\/([^/]*)\.rels$/i, '$1');
+        for (const t of Object.values(links(name))) used.add(pptPath(from, t).toLowerCase());
+      }
+    for (const id of gone) {
+      const part = pptPath(sl.part, R[id]);
+      if (used.has(part.toLowerCase())) continue;
+      for (const name of [...P.z.keys()]) if (name.toLowerCase() === part.toLowerCase()) P.z.delete(name);
+      const ct = td.decode(P.z.get('[Content_Types].xml'));
+      P.z.set('[Content_Types].xml', te.encode(ct.replace(/<Override\b[^>]*?\/>/g, x => ((/PartName="([^"]+)"/.exec(x) || [])[1] || '').toLowerCase() === '/' + part.toLowerCase() ? '' : x)));
+    }
+  }
   /* ----- plain pictures: the drawings' data taken out (a picture keeps its look; an object becomes its picture) ----- */
   async function pptxClean(u) {
     const P = await pptxOpen(u);
@@ -60236,6 +60952,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             `<p:spPr><a:xfrm><a:off x="${off ? off.getAttribute('x') : Math.round(x.x)}" y="${off ? off.getAttribute('y') : Math.round(x.y)}"/><a:ext cx="${ext ? ext.getAttribute('cx') : Math.round(x.w)}" cy="${ext ? ext.getAttribute('cy') : Math.round(x.h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
           const node = doc.importNode(new DOMParser().parseFromString(xml, 'application/xml').documentElement, true);
           it.outer.parentNode.replaceChild(node, it.outer);
+          const pic = pptPath(sl.part, sl.rels[bl.getAttributeNS(PNS.r, 'embed')] || '');
+          if (/\.png$/i.test(pic) && P.z.get(pic)) P.z.set(pic, pngNoText(P.z.get(pic)));
+          /* the object itself, with the drawing in it */
+          pptxForget(P, sl, descs(it.outer, PNS.p, 'oleObj').map(o => o.getAttributeNS(PNS.r, 'id')));
           sl.dirty = true;
           n++;
         }
@@ -83002,7 +83722,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       resizeText: resizeTextMode(),
       resizeLines: resizeLineMode(),
       chars: MYCH,
-      checks: { valenceMarks: valMarksOn(), noWedge: chkNoWedgeOn(), off: [...WARN_OFF] }
+      checks: { valenceMarks: valMarksOn(), noWedge: chkNoWedgeOn(), off: [...WARN_OFF], none: WARN_NONE }
     };
     offerFile('reactio-settings.json', JSON.stringify(data, null, 1));
   }
@@ -83049,6 +83769,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (d.checks && typeof d.checks === 'object') {
       put('rd-valmarks', d.checks.valenceMarks === false ? 'off' : 'on');
       put('rd-chk-nowedge', d.checks.noWedge === true ? 'on' : 'off');
+      if (typeof d.checks.none === 'boolean') setWarnNone(d.checks.none);
       if (Array.isArray(d.checks.off)) {
         WARN_OFF = new Set(d.checks.off.filter(x => typeof x === 'string'));
         put('rd-warn-off', JSON.stringify([...WARN_OFF]));
@@ -83331,6 +84052,17 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   function syncWarnBoxes() {
     const el = $('warnBoxes');
     if (!el) return;
+    /* all off: the boxes under it stay as they are, greyed */
+    for (const [id, on] of [['warnNone', WARN_NONE], ['valMarks'], ['chkNoWedge']]) {
+      const c = $(id);
+      if (!c) continue;
+      if (id === 'warnNone') c.checked = on;
+      else {
+        c.disabled = WARN_NONE;
+        c.closest('label').style.opacity = WARN_NONE ? 0.5 : '';
+      }
+    }
+    el.style.opacity = WARN_NONE ? 0.5 : '';
     const kinds = [
       ...Object.keys(CHK_MSG)
         .filter(k => k !== 'nowedge')
@@ -83342,11 +84074,160 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     el.innerHTML = kinds
       .map(
         ([k, l]) =>
-          `<label class="row" style="font-size:12.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" data-warn="${k}" style="width:auto;flex:none;margin-top:3px"${warnOn(k) ? ' checked' : ''}> ${esc(l[0].toUpperCase() + l.slice(1))}</label>`
+          `<label class="row" style="font-size:12.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" data-warn="${k}" style="width:auto;flex:none;margin-top:3px"${warnOn(k) ? ' checked' : ''}${WARN_NONE ? ' disabled' : ''}> ${esc(l[0].toUpperCase() + l.slice(1))}</label>`
       )
       .join('');
   }
   syncWarnBoxes();
+  $('warnNone').addEventListener('change', e => {
+    setWarnNone(e.target.checked);
+    render();
+  });
+  $('warnBack').addEventListener('click', () => {
+    const o = [...mol.atoms, ...mol.bonds, ...mol.texts].filter(x => x.noWarn);
+    if (!o.length) return toast('No mark is ignored in this document');
+    snap();
+    o.forEach(x => delete x.noWarn);
+    commit();
+    runChecks(true);
+  });
+  /* ===== a marked atom or bond right-clicked: what is marked there, beside the usual menu, each kind with two buttons:
+     Ignore here (this mark alone, kept in the file) and Ignore on the whole sheet (the check turned off) ===== */
+  const warnPop = document.createElement('div');
+  warnPop.className = 'pop';
+  warnPop.id = 'warnpop';
+  warnPop.hidden = true;
+  warnPop.style.cssText = 'display:flex;flex-direction:column;gap:4px;padding:8px;max-width:340px;font-size:12.5px';
+  document.body.appendChild(warnPop);
+  let warnNow = [];
+  /* the kinds marked at the point p of the sheet: [{k, lvl, msg, on}], the worst first */
+  function warnAt(p) {
+    if (WARN_NONE) return [];
+    const out = new Map(),
+      /* on: what the mark stands on, [object, the key it is ignored by] */
+      put = (k, lvl, msg, on) => (out.has(k) ? out.get(k).on.push(...on) : out.set(k, { k, lvl, msg, on })),
+      tb = a => {
+        const B = atomTextBox(a);
+        return !!B && p.x >= B.x0 - 5 && p.x <= B.x1 + 5 && p.y >= B.y0 - 5 && p.y <= B.y1 + 5;
+      };
+    let at = null,
+      bd = null;
+    for (const a of mol.atoms) {
+      const d = Math.hypot(a.x - p.x, a.y - p.y),
+        v = errAtoms.has(a.id) && valMarksOn() && !ignW(a, valKey(a));
+      if (!(v || STRUCTW.atoms.has(a.id) || (labBad(a) && !ignW(a, 'lab') && (warnOn('lab') || warnOn('labred'))))) continue;
+      if ((d <= labPx(a) * 0.7 + 8 || tb(a)) && (!at || d < at.d)) at = { a, d, v };
+    }
+    for (const b of mol.bonds) {
+      if (!STRUCTW.bonds.has(b.id)) continue;
+      const A = atomById(b.a),
+        B = atomById(b.b),
+        d = A && B ? segDist(p, A.x, A.y, B.x, B.y) : 99;
+      if (d <= 7 && (!bd || d < bd.d)) bd = { b, d };
+    }
+    if (at && at.v) {
+      const m = maxVal(at.a);
+      const u = usedVal(at.a) - coordVal(at.a);
+      put('val', 'err', (at.a.label || at.a.el) + (m !== undefined && u > m ? ': more bonds than its valence allows' : underVal(at.a) ? ': fewer bonds than its valence asks for' : ': more bonds than this group has room for'), [[at.a, valKey(at.a)]]);
+    }
+    if (at && labBad(at.a) && !ignW(at.a, 'lab') && (warnOn('lab') || warnOn('labred')))
+      put('lab', 'err', at.a.label + (at.a.grp ? ': too many bonds for this group, not counted in formula or mass' : ': label not understood, not counted in formula or mass'), [[at.a, 'lab']]);
+    for (const x of STRUCTW.list) if ((at && x.atoms.includes(at.a.id)) || (bd && x.bonds.includes(bd.b.id))) put(x.k, CHK_LVL[x.k], CHK_MSG[x.k], [...x.atoms.map(id => [atomById(id), x.k]), ...x.bonds.map(id => [mol.bonds.find(b => b.id === id), x.k])]);
+    for (const t of mol.texts)
+      if (t.fchg != null && warnOn('chg') && !ignW(t, 'chg') && !fchgOwner(t) && Math.abs(p.x - t.x - textW(t) / 2) < 12 * (t.ss || 1) && Math.abs(p.y - t.y + tSize(t) * 0.35) < 12 * (t.ss || 1))
+        put('chg', 'err', 'charge that belongs to no atom', [[t, 'chg']]);
+    const lv = { err: 0, warn: 1, hint: 2 };
+    return [...out.values()].sort((x, y) => lv[x.lvl] - lv[y.lvl]);
+  }
+  /* taken at the document before the sheet's own menus, some of which let nothing through; it leaves the click alone for them */
+  document.addEventListener(
+    'contextmenu',
+    e => {
+      warnPop.hidden = true;
+      if (lastPtrType === 'touch' || lastPtrType === 'pen' || tool === 'erase' || !(e.target instanceof Element) || !$('mol').contains(e.target)) return;
+      const W = (warnNow = warnAt(pt(e)));
+      if (!W.length) return;
+      const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+      warnPop.innerHTML = W.map(
+        w =>
+          `<div style="display:flex;gap:7px;align-items:flex-start"><span style="flex:none;width:9px;height:9px;margin-top:4px;border-radius:50%;background:var(--chk-${w.lvl})"></span><span style="flex:1">${esc(w.k === 'val' || w.k === 'lab' ? w.msg : cap(w.msg))}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;padding-left:16px"><button type="button" class="btn ghost sm" data-warnhere="${w.k}" title="This mark alone is taken off and stays off in this file; Undo, or Settings → Warnings → Show ignored marks again, brings it back">Ignore here</button><button type="button" class="btn ghost sm" data-warnoff="${w.k}" title="This check is turned off for the whole sheet; its box in Settings → Warnings turns it on again">Ignore on the whole sheet</button></div>`
+      ).join('');
+      const x = e.clientX,
+        y = e.clientY;
+      setTimeout(() => {
+        warnPop.hidden = false;
+        Object.assign(warnPop.style, { position: 'fixed', zIndex: 61, left: '0px', top: '0px' });
+        const w = warnPop.offsetWidth,
+          h = warnPop.offsetHeight;
+        /* above the menu that opened at this point, or under it when there is no room above */
+        const m = [...document.querySelectorAll('.pop')]
+            .filter(el => el !== warnPop && !el.hidden && el.offsetWidth && el.offsetHeight)
+            .map(el => el.getBoundingClientRect())
+            .filter(R => R.left < x + w + 20 && R.right > x - 20 && R.top < y + 60 && R.bottom > y - 60),
+          top = Math.min(y, ...m.map(R => R.top)) - h - 6,
+          under = Math.max(y, ...m.map(R => R.bottom)) + 6,
+          left = m.length ? m[0].left : x + 2;
+        let X = Math.max(4, Math.min(left, innerWidth - w - 4)),
+          /* a menu that had to open upwards ends at the pointer: the note goes under it, near the mark */
+          up = m.some(R => R.top < y - 60) && under + 24 + h <= innerHeight - 4,
+          Y = up ? under + 24 : top >= 4 ? top : under + h <= innerHeight - 4 ? under : 4;
+        if (Y === 4 && m.length) X = m[0].left - w - 6 >= 4 ? m[0].left - w - 6 : Math.min(m[0].right + 6, innerWidth - w - 4);
+        warnPop.style.left = X + 'px';
+        warnPop.style.top = Y + 'px';
+      }, 0);
+    },
+    true
+  );
+  /* nothing else opens here: no menu of the browser over the note */
+  document.addEventListener('contextmenu', e => {
+    if (warnPop.innerHTML && !(lastPtrType === 'touch' || lastPtrType === 'pen') && e.target instanceof Element && $('mol').contains(e.target) && warnAt(pt(e)).length) e.preventDefault();
+  });
+  warnPop.addEventListener('click', e => {
+    const h = e.target.closest('[data-warnhere]'),
+      w = h && warnNow.find(x => x.k === h.dataset.warnhere);
+    if (w) {
+      snap();
+      for (const [o, k] of w.on) if (o && !ignW(o, k)) o.noWarn = [...(o.noWarn || []), k];
+      warnPop.hidden = true;
+      commit();
+      runChecks(true);
+      return;
+    }
+    const b = e.target.closest('[data-warnoff]');
+    if (!b) return;
+    const k = b.dataset.warnoff,
+      keep = (key, v, box) => {
+        try {
+          localStorage.setItem(key, v);
+        } catch (x) {}
+        if ($(box)) $(box).checked = false;
+      };
+    if (k === 'val') keep('rd-valmarks', 'off', 'valMarks');
+    else if (k === 'nowedge') keep('rd-chk-nowedge', 'off', 'chkNoWedge');
+    else {
+      setWarn(k, false);
+      if (k === 'lab') setWarn('labred', false);
+      syncWarnBoxes();
+    }
+    warnPop.hidden = true;
+    runChecks(true);
+    render();
+    toast('This check is off: its box in Settings → Warnings turns it on again');
+  });
+  document.addEventListener(
+    'pointerdown',
+    e => {
+      if (!warnPop.hidden && !(e.target instanceof Element && e.target.closest('#warnpop'))) warnPop.hidden = true;
+    },
+    true
+  );
+  document.addEventListener(
+    'keydown',
+    e => {
+      if (e.key === 'Escape') warnPop.hidden = true;
+    },
+    true
+  );
   document.addEventListener('change', e => {
     const c = e.target.closest && e.target.closest('[data-warn]');
     if (!c) return;
@@ -88618,8 +89499,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       };
     } catch (e) {}
     for (const b of sb) {
-      if (!C.has(b.a) && C.has(b.b)) put(b, b.b, 'the wide end is at the stereocentre (atom ' + N(b.b) + '): the narrow end belongs there');
-      else if (!C.has(b.a) && !C.has(b.b) && !counts(b)) put(b, b.a, 'a ' + b.stereo + ' at an atom that is no stereocentre');
+      if (!C.has(b.a) && C.has(b.b) && !metalHub(atomById(b.a))) put(b, b.b, 'the wide end is at the stereocentre (atom ' + N(b.b) + '): the narrow end belongs there');
+      else if (!C.has(b.a) && !C.has(b.b) && !metalHub(atomById(b.a)) && !counts(b)) put(b, b.a, 'a ' + b.stereo + ' at an atom that is no stereocentre');
       const nx = sb.find(c => c !== b && c.a === b.b);
       if (nx) put(b, b.b, 'stereo bonds in a chain: this ' + b.stereo + ' ends where the ' + nx.stereo + ' ' + N(nx.a) + '–' + N(nx.b) + ' starts');
     }
@@ -95475,7 +96356,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       nmr: { d: 'predicted NMR shifts: per signal shift, typicalError, atoms (how many) and atomNumbers (which, numbered as atoms gives them), hydrogens, sphere (how many bonds round the atom matched the database: 1 to 5, more is surer) and references (how many measured shifts it is the median of)', a: { nucleus: '1H, 13C (default), 19F or 31P', index: IX, smiles: 'or a SMILES' } },
       calc: { d: 'formula, charge, MW, exact mass, [M+H]+ of a SMILES (nothing drawn)', a: { smiles: 'the SMILES (required)' } },
       prefixStyle: { d: 't, i, s, n of tBu, iPr… plain, italic or italic superscript', a: { mode: 'plain, italic or sup', index: IX } },
-      setStyle: { d: 'the drawing style (help {"op": "setStyle"} lists each style\'s font and line width against its bond, to match a figure)', a: { preset: 'the same as style', existing: 'true: what is drawn takes it too (otherwise it is for what is drawn next)', labelsOnly: 'true: only the atom labels of what is drawn take it (texts keep their size)', style: 'journal (ACS), nature, rsc, angew, synth, acsslides (ACS twice as large, for slides), present (Presentation: thick bonds, arrows a little thinner)…', theme: 'a colour theme', atomColors: 'false: every atom black', fontPerBond: 'letter size against the bond, as measured on a figure (e.g. 0.635); atom labels, and texts unless textFontPerBond', labelFontPerBond: 'the same as fontPerBond', textFontPerBond: 'texts apart from atom labels (fromReference measures both: labels are letters alone or in short groups by a bond, texts rows of letters)', linePerBond: 'line width against the bond (e.g. 0.042)', labelGap: 'room between an atom label and its bonds against the letter size (e.g. 0.15)', orbitalGap: 'the hair between an atom\'s letters and its orbitals\' lobes, against the letter height (0.05)', chargeStyle: 'plain (+), circled (⊕) or auto: how charges are drawn where an atom does not say', symbolSize: 'charges, radical dots, lone pairs and δ of every atom this many times their usual size (1.6: ⊖ as tall as a capital); an atom\'s own setAtom symbolSize wins', hashSpacing: 'room between the strokes of a hashed bond against the bond (e.g. 0.06)', fromReference: 'a figure\'s id (true: the last one): its own letter size and line width, measured on it (its bond known: calibrated or laid with bond)' } },
+      setStyle: { d: 'the drawing style (help {"op": "setStyle"} lists each style\'s font and line width against its bond, to match a figure)', a: { preset: 'the same as style', existing: 'true: what is drawn takes it too (otherwise it is for what is drawn next)', labelsOnly: 'true: only the atom labels of what is drawn take it (texts keep their size)', style: 'journal (ACS), nature, rsc, angew, synth, beilstein, cell, acsslides (ACS twice as large, for slides), present (Presentation: thick bonds, arrows a little thinner)…', theme: 'a colour theme', atomColors: 'false: every atom black', fontPerBond: 'letter size against the bond, as measured on a figure (e.g. 0.635); atom labels, and texts unless textFontPerBond', labelFontPerBond: 'the same as fontPerBond', textFontPerBond: 'texts apart from atom labels (fromReference measures both: labels are letters alone or in short groups by a bond, texts rows of letters)', linePerBond: 'line width against the bond (e.g. 0.042)', labelGap: 'room between an atom label and its bonds against the letter size (e.g. 0.15)', orbitalGap: 'the hair between an atom\'s letters and its orbitals\' lobes, against the letter height (0.05)', chargeStyle: 'plain (+), circled (⊕) or auto: how charges are drawn where an atom does not say', symbolSize: 'charges, radical dots, lone pairs and δ of every atom this many times their usual size (1.6: ⊖ as tall as a capital); an atom\'s own setAtom symbolSize wins', hashSpacing: 'room between the strokes of a hashed bond against the bond (e.g. 0.06)', fromReference: 'a figure\'s id (true: the last one): its own letter size and line width, measured on it (its bond known: calibrated or laid with bond)' } },
       setRole: { d: 'the role of a compound in the reagent table (id, name or formula with kind); or of a structure on the sheet (index or the id of one of its atoms, with role) as list tells it', a: { id: 'its table id, or the id of an atom of a structure on the sheet', name: 'or its name', formula: 'or its formula', kind: 'reactant, reagent, catalyst, solvent, product…', index: IX, role: 'a structure on the sheet: reactant, product, reagent, intermediate, or "auto" (by the arrows again)' } },
       setAmount: { d: 'an amount in the reagent table', a: { id: 'its table id', name: 'or its name', formula: 'or its formula', field: 'eq, mass, mmol, volume…', value: 'the value', limiting: 'true: the limiting reagent' } },
       readOnly: { d: 'view only', a: { on: 'true or false' } },
@@ -114446,6 +115327,9 @@ eiSTJH@AIaeh^QPICHhdlhhhdheDdhXcmEDlmJFEKNcbVX@JZj`j`Zb`hHXPPjct@@	39548	C,304,-
 ehRVBH@LKHdmchDLi`@cIICEDdeieEdeDdh]eKCOJnmcej`hJIjiffjb`@@	9139	C,1430,-1056;C,1501,-1014;C,1430,-1139;C,1358,-1015;N,1572,-1055;N,1501,-932;C,1358,-1180;O,1501,-1179;C,1287,-1056;C,1644,-1014;C,1572,-890;C,1287,-1138;C,1572,-1138;S,1216,-1014;C,1648,-932;C,1723,-1040;C,1642,-1179;N,1145,-1055;O,1274,-956;O,1157,-956;N,1722,-906;N,1771,-973;C,1748,-1118;C,1145,-1138;C,1073,-1014;C,1748,-827;C,1828,-1134;C,1073,-1179;C,1002,-1055;C,1853,-1213;N,1002,-1138;C,931,-1179;O,1572,-809	1,2,1;1,3,1;1,4,2;2,5,2;2,6,1;3,7,2;3,8,1;4,9,1;5,10,1;6,11,1;7,12,1;8,13,1;9,14,1;10,15,2;10,16,1;13,17,1;14,18,1;14,19,2;14,20,2;15,21,1;16,22,2;16,23,1;18,24,1;18,25,1;21,26,1;23,27,1;24,28,1;25,29,1;27,30,1;28,31,1;31,32,1;9,12,2;11,15,1;21,22,1;29,31,1;11,33,2
 gj[nPLP@HdryJUXQMdZPLNB`qY|qB`qZ\nwH^OgKuvwT^Lf@bHtQdTTRRTtTVbTRTTVbfRbbTtRbRbVRRRaLtTJRbcbbaRZabbrbvtS@PDjPnQJufoT]HdJeZkSovGAADEPUQSUTuTDuUU@uUTUSULEUPUCATDMAQQBRQKDrIiMbAJDdTIJtoRkPbjLXsR`jNp@@	PS-vancomycin	C,861,-696;C,946,-746;C,774,-746;C,861,-895;C,774,-846;C,946,-846;O,1031,-696;O,689,-696;C,344,-895;C,1376,-895;C,430,-846;C,1291,-846;C,602,-746;C,1119,-746;C,602,-846;C,1204,-696;C,1291,-746;C,1204,-895;C,430,-746;C,517,-696;C,1119,-846;Cl,1204,-596;O,257,-846;Cl,689,-895;O,1463,-846;C,774,-449;C,774,-547;C,689,-397;O,689,-596;C,946,-150;C,602,-449;C,861,-299;C,602,-547;C,946,-250;O,774,-250;C,861,-100;O,861,-397;C,774,-150;N,1045,-150;O,689,-299;O,517,-397;O,861,0;C,996,-64;C,689,-100;O,861,-596;C,517,-596;O,430,-547;C,517,-895;C,1376,-1094;N,946,-1143;C,1291,-1143;C,774,-1143;N,1204,-1094;C,861,-1094;C,1031,-1094;C,1119,-1143;O,1291,-1243;O,774,-1243;O,1031,-994;C,1119,-1243;C,1031,-1293;N,946,-1243;O,1031,-1391;N,1463,-1143;C,1548,-1094;C,1635,-1143;O,1548,-994;C,1720,-1094;N,1635,-1243;C,1807,-1143;C,1720,-1293;C,1807,-1243;C,1893,-1094;C,344,-1094;N,689,-1094;C,602,-1143;O,172,-1094;N,430,-1143;C,517,-1094;O,517,-994;C,85,-1243;O,85,-1143;O,0,-1293;C,172,-1293;N,257,-1243;C,257,-1143;C,515,-1442;C,600,-1493;C,602,-1295;C,515,-1344;C,687,-1442;C,687,-1344;O,600,-1592;C,172,-1391;C,85,-1442;C,172,-1590;C,257,-1442;C,85,-1541;O,0,-1590;C,257,-1541;O,344,-1590	1,45,1;1,2,2;1,3,1;2,7,1;2,6,1;3,8,1;3,5,2;4,54,1;4,5,1;4,6,2;7,14,1;8,13,1;9,11,1;9,23,1,6;9,74,1;10,25,1,1;10,12,1;10,49,1;11,48,1;11,19,2;12,18,1;12,17,2;13,20,2;13,15,1;14,16,2;14,21,1;15,48,2;15,24,1;16,17,1;16,22,1;18,21,2;19,20,1;26,27,1;26,28,1;26,37,1,1;27,45,1,6;27,29,1;28,40,1,6;28,31,1;29,33,1;30,34,1;30,39,1;30,43,1,6;30,36,1;31,33,1;31,41,1,1;32,37,1,6;32,34,1;32,35,1;33,46,1,6;35,38,1;36,38,1;36,42,1,1;38,44,1,1;46,47,1;49,51,1;49,64,1,1;54,50,1,1;50,55,1;51,53,1;51,57,2;52,75,1;52,54,1;52,58,2;53,56,1;55,56,1;55,59,2;56,60,1,1;60,61,1;61,63,2;61,62,1;64,65,1;65,66,1;65,67,2;66,68,1,1;66,69,1;68,70,1;69,71,1;70,72,1;70,73,1;74,78,1;74,86,1,6;75,76,1;76,89,1,6;76,79,1;77,86,2;78,79,1;79,80,2;81,82,2;81,83,1;84,81,1,1;84,94,1;84,85,1;85,86,1;87,88,1;87,90,2;87,97,1;88,91,2;88,93,1;89,92,2;89,90,1;91,92,1;94,95,1;94,97,2;95,98,2;96,98,1;96,100,2;97,100,1;98,99,1;100,101,1	
 gcoNpxPLHBC@PhKGsFSilq\kZ|ahbUIgrERe^hvZ@vJo`@jAJB\DdIf|TQDQBPdIBPdYBPdHdHbPbYBHbPbHbIFPeYbHdHfXbPbXdHdHdIAQfIAPJUdPeJHebhxB^LbPhtzCEfpx|~RbtGBMVuUSLmSTtEUUUUAUUUEUUMUTtsMSMTuUSUQSaq@dJIhnbvHxgd~QUNr`sCEj@@	PS-methylcobalamin	Co,517,-540;C,433,-746;N,418,-649;N,418,-443;C,433,-345;C,345,-300;C,607,-345;N,621,-443;C,722,-461;C,772,-545;C,722,-631;N,621,-649;C,607,-746;C,696,-791;C,710,-890;C,804,-926;C,819,-1025;C,767,-722;C,845,-785;C,861,-686;C,787,-258;C,522,-295;C,522,-196;C,522,-796;C,522,-895;C,321,-631;H,224,-605;C,321,-457;C,224,-483;C,345,-892;C,767,-370;C,855,-319;C,941,-370;C,1027,-319;O,1027,-221;N,1114,-370;C,696,-199;C,782,-149;O,782,-50;N,869,-199;C,696,-300;C,188,-420;C,101,-370;O,101,-269;N,15,-420;C,274,-722;C,188,-772;C,101,-722;O,101,-621;N,15,-772;C,717,-1208;C,556,-1184;C,673,-1297;N,645,-1138;N,574,-1283;C,504,-1354;O,474,-1450;C,373,-1450;C,315,-1531;O,355,-1622;C,423,-1296;O,423,-1197;C,342,-1354;O,247,-1323;C,259,-941;C,174,-991;O,86,-941;N,174,-1091;C,86,-1142;C,259,-842;C,345,-791;C,86,-1241;O,174,-1291;C,0,-1291;O,73,-1392;P,174,-1392;O,222,-1477;O,741,-1088;N,911,-1062;C,274,-370;C,196,-310;C,728,-1380;C,873,-1284;C,345,-199;C,258,-151;C,258,-50;O,170,-2;N,344,0;C,827,-1374;C,816,-1202;C,882,-1458;C,971,-1278;C,517,-410	1,3,1;1,8,1;1,4,1;1,12,1;1,93,1,1;1,54,1;2,24,2;2,3,1;2,71,1;3,26,1;4,28,1;4,5,2;5,6,1;5,22,1;6,84,1,6;6,80,1;7,22,2;7,8,1;7,41,1;8,9,2;9,10,1;9,31,1;10,11,2;11,12,1;11,18,1;12,13,2;13,14,1;13,24,1;14,15,1,6;14,18,1;15,16,1;16,17,1;17,78,2;17,79,1;18,19,1;18,20,1;21,41,1;22,23,1;24,25,1;26,46,1;26,28,1;26,27,1,1;28,80,1;28,29,1,6;71,30,1,1;31,41,1;31,32,1,6;32,33,1;33,34,1;34,35,2;34,36,1;37,38,1;41,37,1,1;38,40,1;38,39,2;80,42,1,1;42,43,1;43,44,2;43,45,1;46,71,1;46,47,1,1;47,48,1;48,49,2;48,50,1;51,90,2;51,54,1;51,53,1;52,55,1;52,54,2;53,82,2;53,55,1;56,55,1,1;56,61,1;56,57,1;57,58,1;58,63,1;58,59,1,6;59,60,1;61,63,1;61,62,1,1;63,64,1,1;64,76,1;65,70,1;65,66,1;66,67,2;66,68,1;68,69,1;69,72,1;70,71,1;72,73,1;72,74,1,6;73,76,1;75,76,2;76,77,1;80,81,1;82,89,1;83,89,2;83,90,1;83,92,1;84,85,1;85,86,1;86,88,1;86,87,2;89,91,1	
+gkhmpxPLHBC@PhQMg{biLnTiWl~plYNfrEbyZhvZm@[CWp@U@eANBRDk^JHbHaHRDaHRDRDaHQHQDaDJDQDaDQDRLaJsDQHQLqDaDqHQHQHRBcLRB`TkHaJTIKCQpD|ELeShLf[CesxBUUdIF[mjjfYZmjZBjjjj`jjjbjjfjjZYfifjZjijhipx`RUEtPqGE\Wr@ij`yHXQfu@@	PS-cyanocobalamin	Co,517,-540;C,433,-746;N,418,-649;N,418,-443;C,433,-345;C,345,-300;C,607,-345;N,621,-443;C,722,-461;C,772,-545;C,722,-631;N,621,-649;C,607,-746;C,696,-791;C,710,-890;C,804,-926;C,819,-1025;C,767,-722;C,845,-785;C,861,-686;C,787,-258;C,522,-295;C,522,-196;C,522,-796;C,522,-895;C,321,-631;H,224,-605;C,321,-457;C,224,-483;C,345,-892;C,767,-370;C,855,-319;C,941,-370;C,1027,-319;O,1027,-221;N,1114,-370;C,696,-199;C,782,-149;O,782,-50;N,869,-199;C,696,-300;C,188,-420;C,101,-370;O,101,-269;N,15,-420;C,274,-722;C,188,-772;C,101,-722;O,101,-621;N,15,-772;C,717,-1208;C,556,-1184;C,673,-1297;N,645,-1138;N,574,-1283;C,504,-1354;O,474,-1450;C,373,-1450;C,315,-1531;O,355,-1622;C,423,-1296;O,423,-1197;C,342,-1354;O,247,-1323;C,259,-941;C,174,-991;O,86,-941;N,174,-1091;C,86,-1142;C,259,-842;C,345,-791;C,86,-1241;O,174,-1291;C,0,-1291;O,73,-1392;P,174,-1392;O,222,-1477;O,741,-1088;N,911,-1062;C,274,-370;C,196,-310;C,728,-1380;C,873,-1284;C,345,-199;C,258,-151;C,258,-50;O,170,-2;N,344,0;C,827,-1374;C,816,-1202;C,882,-1458;C,971,-1278;C,517,-447;N,517,-374	1,3,1;1,8,1;1,4,1;1,12,1;1,93,1,1;1,54,1;2,24,2;2,3,1;2,71,1;3,26,1;4,28,1;4,5,2;5,6,1;5,22,1;6,84,1,6;6,80,1;7,22,2;7,8,1;7,41,1;8,9,2;9,10,1;9,31,1;10,11,2;11,12,1;11,18,1;12,13,2;13,14,1;13,24,1;14,15,1,6;14,18,1;15,16,1;16,17,1;17,78,2;17,79,1;18,19,1;18,20,1;21,41,1;22,23,1;24,25,1;26,46,1;26,28,1;26,27,1,1;28,80,1;28,29,1,6;71,30,1,1;31,41,1;31,32,1,6;32,33,1;33,34,1;34,35,2;34,36,1;37,38,1;41,37,1,1;38,40,1;38,39,2;80,42,1,1;42,43,1;43,44,2;43,45,1;46,71,1;46,47,1,1;47,48,1;48,49,2;48,50,1;51,90,2;51,54,1;51,53,1;52,55,1;52,54,2;53,82,2;53,55,1;56,55,1,1;56,61,1;56,57,1;57,58,1;58,63,1;58,59,1,6;59,60,1;61,63,1;61,62,1,1;63,64,1,1;64,76,1;65,70,1;65,66,1;66,67,2;66,68,1;68,69,1;69,72,1;70,71,1;72,73,1;72,74,1,6;73,76,1;75,76,2;76,77,1;80,81,1;82,89,1;83,89,2;83,90,1;83,92,1;84,85,1;85,86,1;86,88,1;86,87,2;89,91,1;93,94,3	
+gcoNqxPLDF@aPXKGsFSilq\lAm^PtQJdsyBiRoT[M@[EWp@T`gAIBZDs^JHbHcHRDaHRDaHRDRDQHQLaDQHQDQDcHRlqDRDSLQHQLRDRDRD`hsD`hEJrHReDRqT\AOFQHTZ]AbsX\^_IQZCaFkZjifVijZBjjjj`jjjbjjfjjZYfifjZjijhipx`REDtWQ[D\Sr_HjgYPYabu@@	PS-hydroxocobalamin	Co,517,-540;C,433,-746;N,418,-649;N,418,-443;C,433,-345;C,345,-300;C,607,-345;N,621,-443;C,722,-461;C,772,-545;C,722,-631;N,621,-649;C,607,-746;C,696,-791;C,710,-890;C,804,-926;C,819,-1025;C,767,-722;C,845,-785;C,861,-686;C,787,-258;C,522,-295;C,522,-196;C,522,-796;C,522,-895;C,321,-631;H,224,-605;C,321,-457;C,224,-483;C,345,-892;C,767,-370;C,855,-319;C,941,-370;C,1027,-319;O,1027,-221;N,1114,-370;C,696,-199;C,782,-149;O,782,-50;N,869,-199;C,696,-300;C,188,-420;C,101,-370;O,101,-269;N,15,-420;C,274,-722;C,188,-772;C,101,-722;O,101,-621;N,15,-772;C,717,-1208;C,556,-1184;C,673,-1297;N,645,-1138;N,574,-1283;C,504,-1354;O,474,-1450;C,373,-1450;C,315,-1531;O,355,-1622;C,423,-1296;O,423,-1197;C,342,-1354;O,247,-1323;C,259,-941;C,174,-991;O,86,-941;N,174,-1091;C,86,-1142;C,259,-842;C,345,-791;C,86,-1241;O,174,-1291;C,0,-1291;O,73,-1392;P,174,-1392;O,222,-1477;O,741,-1088;N,911,-1062;C,274,-370;C,196,-310;C,728,-1380;C,873,-1284;C,345,-199;C,258,-151;C,258,-50;O,170,-2;N,344,0;C,827,-1374;C,816,-1202;C,882,-1458;C,971,-1278;O,517,-410	1,3,1;1,8,1;1,4,1;1,12,1;1,93,1,1;1,54,1;2,24,2;2,3,1;2,71,1;3,26,1;4,28,1;4,5,2;5,6,1;5,22,1;6,84,1,6;6,80,1;7,22,2;7,8,1;7,41,1;8,9,2;9,10,1;9,31,1;10,11,2;11,12,1;11,18,1;12,13,2;13,14,1;13,24,1;14,15,1,6;14,18,1;15,16,1;16,17,1;17,78,2;17,79,1;18,19,1;18,20,1;21,41,1;22,23,1;24,25,1;26,46,1;26,28,1;26,27,1,1;28,80,1;28,29,1,6;71,30,1,1;31,41,1;31,32,1,6;32,33,1;33,34,1;34,35,2;34,36,1;37,38,1;41,37,1,1;38,40,1;38,39,2;80,42,1,1;42,43,1;43,44,2;43,45,1;46,71,1;46,47,1,1;47,48,1;48,49,2;48,50,1;51,90,2;51,54,1;51,53,1;52,55,1;52,54,2;53,82,2;53,55,1;56,55,1,1;56,61,1;56,57,1;57,58,1;58,63,1;58,59,1,6;59,60,1;61,63,1;61,62,1,1;63,64,1,1;64,76,1;65,70,1;65,66,1;66,67,2;66,68,1;68,69,1;69,72,1;70,71,1;72,73,1;72,74,1,6;73,76,1;75,76,2;76,77,1;80,81,1;82,89,1;83,89,2;83,90,1;83,92,1;84,85,1;85,86,1;86,88,1;86,87,2;89,91,1	
+gk^}IDPLHBC@Ph[DKEsEj}]muzCUzxUX}ahj[HTjufkSlMgsE`MaGx@J`R`gAIBQ_YIIHhhhhheEEDhdhdihdeDddihdi]deDmedheeDheEMCMeCCDuTcHdjhRVFc`IxJYJgPYLvGKgpDZWEftgS}Atu_NWUULruSTtEUUUUTEUUUTUUUSUUMMSMSLCTCTUTuTUDd\PIHdjKhabNJxodAQEKTKIlkrdsSIZ@@	PS-adenosylcobalamin	Co,519,-541;C,434,-748;N,419,-650;N,419,-444;C,434,-346;C,346,-301;C,608,-346;N,623,-444;C,723,-462;C,774,-546;C,723,-632;N,623,-650;C,608,-748;C,697,-793;C,712,-892;C,806,-928;C,821,-1027;C,769,-723;C,847,-787;C,863,-688;C,788,-258;C,523,-296;C,523,-197;C,523,-798;C,523,-897;C,322,-632;H,224,-606;C,322,-458;C,224,-484;C,346,-894;C,769,-371;C,857,-320;C,943,-371;C,1029,-320;O,1029,-221;N,1117,-371;C,697,-200;C,783,-150;O,783,-50;N,871,-200;C,697,-301;C,189,-421;C,101,-371;O,101,-270;N,15,-421;C,275,-723;C,189,-774;C,101,-723;O,101,-623;N,15,-774;C,718,-1211;C,558,-1187;C,675,-1300;N,647,-1141;N,575,-1286;C,506,-1357;O,475,-1453;C,374,-1453;C,315,-1534;O,356,-1625;C,424,-1299;O,424,-1200;C,343,-1357;O,247,-1326;C,260,-943;C,174,-993;O,86,-943;N,174,-1094;C,86,-1144;C,260,-844;C,346,-793;C,86,-1244;O,174,-1294;C,0,-1294;O,73,-1395;P,174,-1395;O,223,-1481;O,743,-1091;N,914,-1065;C,275,-371;C,197,-310;C,730,-1383;C,875,-1287;C,346,-200;C,258,-151;C,258,-50;O,171,-2;N,345,0;C,829,-1377;C,818,-1204;C,884,-1461;C,974,-1281;C,1027,-932;N,1064,-1022;C,1160,-1036;C,1220,-959;C,1184,-869;N,1087,-855;N,1258,-806;C,1341,-858;N,1317,-952;C,1251,-709;C,1326,-647;C,1289,-556;C,1192,-563;O,1169,-658;C,1130,-489;O,1341,-474;O,1420,-670;N,1197,-1126	1,3,1;1,8,1;1,4,1;1,12,1;1,54,1;2,24,2;2,3,1;2,71,1;3,26,1;4,28,1;4,5,2;5,6,1;5,22,1;6,84,1,6;6,80,1;7,22,2;7,8,1;7,41,1;8,9,2;9,10,1;9,31,1;10,11,2;11,12,1;11,18,1;12,13,2;13,14,1;13,24,1;14,15,1,6;14,18,1;15,16,1;16,17,1;17,78,2;17,79,1;18,19,1;18,20,1;21,41,1;22,23,1;24,25,1;26,46,1;26,28,1;26,27,1,1;28,80,1;28,29,1,6;71,30,1,1;31,41,1;31,32,1,6;32,33,1;33,34,1;34,35,2;34,36,1;37,38,1;41,37,1,1;38,40,1;38,39,2;80,42,1,1;42,43,1;43,44,2;43,45,1;46,71,1;46,47,1,1;47,48,1;48,49,2;48,50,1;51,90,2;51,54,1;51,53,1;52,55,1;52,54,2;53,82,2;53,55,1;56,55,1,1;56,61,1;56,57,1;57,58,1;58,63,1;58,59,1,6;59,60,1;61,63,1;61,62,1,1;63,64,1,1;64,76,1;65,70,1;65,66,1;66,67,2;66,68,1;68,69,1;69,72,1;70,71,1;72,73,1;72,74,1,6;73,76,1;75,76,2;76,77,1;80,81,1;82,89,1;83,89,2;83,90,1;83,92,1;84,85,1;85,86,1;86,88,1;86,87,2;89,91,1;93,94,2;94,95,1;95,96,2;96,97,1;97,98,2;97,99,1;99,100,1;100,101,2;102,99,1,6;102,103,1;103,104,1;104,105,1;105,106,1;105,107,1,6;1,107,1;104,108,1,1;103,109,1,1;95,110,1;98,93,1;101,96,1;106,102,1	
 det@@DjVvkfyjjjdQ]@@	PS-1R-alpha-pinene	C,191,-118;C,105,-167;C,105,-267;C,191,-318;C,279,-267;C,279,-167;C,191,-215;C,191,-18;C,378,-267;C,329,-353	1,2,2;2,3,1;3,4,1;4,5,1;5,6,1;6,1,1;6,7,1,1;4,7,1,1;1,8,1;5,9,1;5,10,1	
 det@@DjVvkfyjjjdR\`@	PS-1S-alpha-pinene	C,191,-118;C,105,-167;C,105,-267;C,191,-318;C,279,-267;C,279,-167;C,191,-215;C,191,-18;C,378,-267;C,329,-353	1,2,2;2,3,1;3,4,1;4,5,1;5,6,1;6,1,1;6,7,1,6;4,7,1,6;1,8,1;5,9,1;5,10,1	
 det@@DjyZkfyjjjdQ]@@	PS-1R-beta-pinene	C,191,-118;C,105,-167;C,105,-267;C,191,-318;C,279,-267;C,279,-167;C,191,-215;C,191,-18;C,378,-267;C,329,-353	1,2,1;2,3,1;3,4,1;4,5,1;5,6,1;6,1,1;6,7,1,1;4,7,1,1;1,8,2;5,9,1;5,10,1	
