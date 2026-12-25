@@ -1,3 +1,30 @@
+# Reactio Draw 1.19.6
+
+## Added
+
+- **More cages drawn the way textbooks draw them**: prismane and pentaprismane, bicyclobutane, housane, propellanes, cuneane, basketane, quadricyclane, twistane, diamantane and triamantane, bullvalene, barbaralane, dodecahedrane, triptycene and pentiptycene, tropane and granatane, and icosahedral carboranes. Bicyclobutane, housane and [1.1.1]propellane are at the end of the bridged rings' menu too.
+- **Pinenes and their relatives** (verbenone, myrtenol, pinanediol) are drawn from above with the wedges on the bridge; strychnine, vancomycin and methylcobalamin have drawings of their own.
+- **Into a presentation of mine** (Export as): what stands on the slides of Pages goes onto the slides of a .pptx of yours, each in its place, with the titles and text already there left as they are.
+- **Structures of other chemistry editors in a presentation**: opening a .pptx and Export to CDXML read them as they do in a Word file. Whatever writes a presentation back leaves those objects untouched. (Found and first solved by Hweddeling, #16.)
+- **Charges put on an atom** (Settings → Drawing): as it suits the atom, always in a circle, or always plain.
+
+## Changed
+
+- **Clean Up and Clean Up 2D share one list of layouts.** The first press gives the one that reads best (Clean Up 2D: the best flat one), and every further press the next, each different drawing once. A chair or a projection stays at the first press and is laid flat at the second.
+- **Large structures**: Clean Up compares several layouts and takes the best; long peptides lie in level rows and take seconds; metals in porphyrins, corrins and phthalocyanines stand square in the ring.
+- **A structure with a cage stands upright**: cocaine keeps the N of its tropane on top.
+- **Word and PowerPoint**: a drawing arrives at the bond length of its own style (17 pt for Angewandte, 12.2 for RSC, 10.8 for Nature), not always 14.4 pt, and keeps it when edited from Word. SVG, EPS, PDF and TIFF files take the style the drawing has too, not the one chosen for the sheet. (Found and first solved by Hweddeling, #20.)
+- **Triple bonds** have three lines of one length; a double or triple bond between two labels (HN≡C, MeN=NMe) keeps room for its lines; a charged carbon at the end of a triple bond is written C.
+- **Ball and stick**: bonds end on the outline of the balls, without round caps, and short bonds between close balls are no longer lost.
+
+## Fixed
+
+- Prismane from a SMILES collapsed into crossing lines (issue #19, reported by LeeWish999).
+- Rings pressed out of shape, groups drawn inside rings and branches lying on each other in large structures (issue #19).
+- Clean Up 2D puts the wedges in order as Clean Up does. A ring CH whose other two bonds came out in a straight line gets its H drawn with the wedge, so that other programs read the centre (artemisinin).
+- 3D rotate of an isomer that no 3D shape can be made of turned its hashes into wedges; such a structure now stays as drawn, and a message says so.
+- Undo sometimes seemed to do nothing at the first press: the stoichiometry table filling in its rows after something was drawn counted as a step of its own.
+
 # Reactio Draw 1.19.5
 
 ## Added

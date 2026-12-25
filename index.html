@@ -3524,7 +3524,7 @@ html {
           <button class="tb" id="freeBond" aria-pressed="false" title="Free bonds: any length and angle (or hold Alt while dragging)"><svg viewBox="0 0 22 22"><line x1="3" y1="18" x2="17" y2="6" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M13 3.5l1 1.5M20 9l-1.6-.6M3 13h4M5 11v4" stroke="currentColor" stroke-width="1.2"/></svg></button>
           <button class="tb" data-act="stereoGrp" title="Stereo group: mark the selected stereocentres abs (absolute configuration), &amp; (racemate: both configurations present) or or (relative configuration: one of the two, not known which)"><svg viewBox="0 0 22 22"><path d="M3 15l6-4" stroke="currentColor" stroke-width="1.5"/><path d="M9 11l6 3.2-1 1.6z" fill="currentColor"/><path d="M9 11V4" stroke="currentColor" stroke-width="1.5"/><text x="13.5" y="9" font-size="7.5" font-style="italic" font-weight="600" fill="currentColor" font-family="sans-serif">&amp;1</text></svg></button>
           <button class="tb" data-act="merge" title="Merge structures: atoms lying on top of each other become one (with two structures selected and none overlapping, their two closest atoms)"><svg viewBox="0 0 22 22"><polygon points="2,9 6,5 10,9 6,13" fill="none" stroke="currentColor" stroke-width="1.5"/><polygon points="10,9 14,5 18,9 14,13" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="9" r="2.3" fill="currentColor"/><path d="M6 17h8" stroke="currentColor" stroke-width="1.5"/></svg></button>
-          <button class="tb" data-act="clean2d" title="Clean Up 2D: lays the selected structures out flat — a structure turned in 3D becomes a flat drawing again (its configuration kept as wedges and hashes), and bridged rings such as norbornane are drawn flat, the bridge inside the ring"><svg viewBox="0 0 22 22"><polygon points="11,1.5 16,4.4 16,10.2 11,13.1 6,10.2 6,4.4" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="11" y="21" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="7.5" font-weight="700" fill="currentColor">2D</text></svg></button>
+          <button class="tb" data-act="clean2d" title="Clean Up 2D: goes straight to the flat layouts of Clean Up — a structure turned in 3D becomes a flat drawing again (its configuration kept as wedges and hashes), and bridged rings such as norbornane are drawn flat, the bridge inside the ring"><svg viewBox="0 0 22 22"><polygon points="11,1.5 16,4.4 16,10.2 11,13.1 6,10.2 6,4.4" fill="none" stroke="currentColor" stroke-width="1.4"/><text x="11" y="21" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="7.5" font-weight="700" fill="currentColor">2D</text></svg></button>
           <button class="tb" data-act="mirrorLab" title="Mirror label: the selected labels written the other way round, the attachment atom at the bond (OtBu ↔ tBuO, OTBS ↔ TBSO, CO2Me ↔ MeO2C)"><svg viewBox="0 0 22 22"><text x="11" y="10" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor">OR</text><path d="M4 15h14M6 13l-2 2 2 2M16 13l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
           <button class="tb" data-act="newman" title="Newman projection: the selected structure (or the one pointed at) seen along a bond — the bond pointed at, the two selected atoms', or its central one; every bond seen end-on becomes a circle (a chair: two). Its 3D shape keeps the configuration. Right-click it to turn the back carbon by 30° or 60° or to make it a sawhorse; click again (or Clean Up 2D) for the drawing back"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M11 11V3.5M11 11l-6.5 3.75M11 11l6.5 3.75M7.5 8L3.6 5.8M14.5 8l3.9-2.2M11 16v4.5" stroke="currentColor" stroke-width="1.3" fill="none"/></svg></button>
           <button class="tb" data-act="sawhorse" title="Sawhorse projection: the selected structure (or the one pointed at) drawn along a bond seen from the side, the back carbon up and to the left — from a drawing, or from its Newman projection. The configuration is kept. Right-click it to turn the back carbon by 30° or 60° (staggered, eclipsed) or to make it a Newman projection; click again (or Clean Up 2D) for the drawing back"><svg viewBox="0 0 22 22"><path d="M7 7l9 9M7 7V2.5M7 7L3 9.5M7 7l4 2.5M16 16v-4.5M16 16l-4 2.5M16 16l4 2.5" stroke="currentColor" stroke-width="1.3" fill="none"/></svg></button>
@@ -3825,6 +3825,9 @@ html {
         <div class="setg"><label class="tlabel" for="rsLines">Resizing an energy diagram: line width</label>
           <select id="rsLines" style="width:100%;padding:4px 6px;font-size:13px"><option value="ask">Ask each time (default)</option><option value="scale">Change it with the size</option><option value="keep">Keep it</option></select>
           <p class="note">An energy diagram selected whole and resized with the handles: whether its lines get thicker or thinner with it. Asked together with its text size.</p></div>
+        <div class="setg"><label class="tlabel" for="chgForm">Charges put on an atom</label>
+          <select id="chgForm" style="width:100%;padding:4px 6px;font-size:13px"><option value="auto">As it suits the atom (default): plain by a label, in a circle on a bare one</option><option value="circled">Always in a circle: ⊕ ⊖</option><option value="plain">Always plain: + −</option></select>
+          <p class="note">How the + and − keys and the two charge buttons write a charge. The two buttons beside them always write a plain charge, and a charge already drawn keeps the form it was given.</p></div>
         <div class="setg"><label class="tlabel" for="dblSub">A double bond given a new group</label>
           <select id="dblSub" style="width:100%;padding:4px 6px;font-size:13px"><option value="offset">Second line inside the angle (default)</option><option value="centre">Centred</option><option value="keep">Leave as it was</option></select>
           <p class="note">A bond drawn on an end of a double bond outside a ring (a methyl put on the CH2 of a C=CH2): inside the angle moves the second line to the side where the groups on both ends meet (centred when they are on opposite sides, or when there is no such side); centred puts it in the middle; leave as it was keeps the line where it was. Double bonds already drawn and their files do not change.</p></div>
@@ -4741,7 +4744,7 @@ function kdOf(st) {
     SMI_WAIT = 300;
   const $ = id => document.getElementById(id);
   /* the version of this release: shown in Info, given by the API (version) and by reactio --version; the Windows and Mac builds take theirs from here */
-  const RD_VERSION = '1.19.5';
+  const RD_VERSION = '1.19.6';
   {
     const e = document.getElementById('rdVerLine');
     if (e)
@@ -5329,14 +5332,36 @@ function kdOf(st) {
     redoSt.length = 0;
     snapPend = true;
   }
-  function memoOnlyGrew(was, now) {
+  /* only what the table fills in by itself has changed: rows for structures just drawn, which atoms a row stands for, its
+     formula and mass, the order of any of them, the first limiting reagent, 1 equivalent where none was entered. A row whose
+     structure is another now (its formula changed) had its name and density filled in anew the same way */
+  const TBL_AUTO = new Set(['id', 'txtId', 'src', 'role', 'formula', 'mw', 'exact']);
+  function tblAutoOnly(was, now) {
     try {
       const A = JSON.parse(was),
-        B = JSON.parse(now);
-      if (UNDO_TF.some(k => k !== 'memo' && JSON.stringify(A[k]) !== JSON.stringify(B[k]))) return false;
+        B = JSON.parse(now),
+        same = (a, b) => {
+          if (a === b) return true;
+          if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+          const k = Object.keys(a);
+          return k.length === Object.keys(b).length && k.every(x => x in b && same(a[x], b[x]));
+        };
+      for (const k of UNDO_TF) {
+        if (k === 'memo' || k === 'fmap' || k === 'fNext') continue;
+        if (k === 'limiting' && !A[k]) continue;
+        if (!same(A[k], B[k])) return false;
+      }
       const a = A.memo || {},
         b = B.memo || {};
-      return Object.keys(a).every(k => k in b && JSON.stringify(a[k]) === JSON.stringify(b[k]));
+      return Object.keys(a).every(id => {
+        const x = a[id],
+          y = b[id];
+        if (!y) return false;
+        if (x.formula !== y.formula) return true;
+        return [...new Set([...Object.keys(x), ...Object.keys(y)])].every(
+          f => TBL_AUTO.has(f) || same(x[f], y[f]) || (f === 'eq' && (x.eq === '' || x.eq == null) && y.eq === 1)
+        );
+      });
     } catch (e) {
       return false;
     }
@@ -5351,9 +5376,9 @@ function kdOf(st) {
       snapPend = false;
       return;
     }
-    /* the table filling in a row for a structure just drawn (its memo gaining an entry, nothing else changed) is part of
-       the drawing's step, not one of its own: else Ctrl+Z after a change took that row back first and seemed to do nothing */
-    if (t !== undoT && memoOnlyGrew(undoT, t)) {
+    /* what the table fills in by itself after something is drawn is part of the drawing's step, not one of its own: else
+       Ctrl+Z after a change took that back first and seemed to do nothing */
+    if (t !== undoT && tblAutoOnly(undoT, t)) {
       undoT = t;
       return;
     }
@@ -7451,7 +7476,24 @@ function kdOf(st) {
   }
 
   /* ===== 2D layout ===== */
+  /* (the rings of a graph are asked for again and again while it is laid out: the last few answers are kept) */
+  const RINGS_KEPT = new Map();
   function findRingsG(n, edges, adj) {
+    if (edges.length < 24) return findRingsNew(n, edges, adj);
+    let k = n + '|';
+    for (const e of edges) k += e.a + ',' + e.b + ';';
+    for (const l of adj) {
+      k += '/';
+      for (const x of l) k += x[0] + '.' + x[1] + ',';
+    }
+    let r = RINGS_KEPT.get(k);
+    if (r) RINGS_KEPT.delete(k);
+    else r = findRingsNew(n, edges, adj);
+    RINGS_KEPT.set(k, r);
+    if (RINGS_KEPT.size > 12) RINGS_KEPT.delete(RINGS_KEPT.keys().next().value);
+    return r.map(q => q.slice());
+  }
+  function findRingsNew(n, edges, adj) {
     const par = [...Array(n).keys()],
       f = x => (par[x] === x ? x : (par[x] = f(par[x])));
     let comps = n;
@@ -7571,6 +7613,12 @@ function kdOf(st) {
       xy: [[-2.246,-0.438],[-2.715,0.402],[-2.246,1.254],[-1.234,1.254],[-0.74,0.402],[-1.234,-0.438],[-0.333,1.908],[0.741,1.254],[1.766,1.254],[2.235,0.402],[1.766,-0.438],[0.741,-0.438],[0.26,-1.302],[-0.74,-1.302],[0.741,-2.228],[1.766,-2.351],[1.211,0.402],[0.26,0.402]]
     },
     {
+      k: 'strychnane',
+      /* the seven rings of strychnine (brucine and the rest of its family), as Pavel Sakharov draws it */
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[2,6],[6,7],[7,8],[1,8],[6,9],[9,10],[10,11],[11,12],[12,7],[12,13],[13,14],[14,15],[15,8],[15,16],[8,17],[17,18],[18,16],[16,19],[19,20],[13,20],[20,21],[21,22],[22,23],[23,11]],
+      xy: [[-2.574,-1.459],[-1.721,-0.951],[-1.721,0.033],[-2.574,0.541],[-3.443,0.033],[-3.443,-0.951],[-0.852,0.541],[0.0,0.033],[0.0,-0.951],[-0.852,1.541],[0.0,2.049],[0.869,1.541],[0.869,0.541],[1.721,0.033],[1.721,-0.951],[0.869,-1.459],[0.869,-2.443],[-0.607,-1.836],[-0.082,-2.705],[2.623,-1.705],[2.623,0.197],[3.049,1.049],[2.623,1.902],[1.639,2.18]]
+    },
+    {
       k: 'morphinan',
       /* dextromethorphan, levorphanol: the same drawing without the 4,5-epoxy bridge */
       e: [[0,1],[1,2],[2,3],[3,4],[4,5],[0,5],[6,7],[7,8],[8,9],[9,10],[10,16],[6,16],[4,16],[5,12],[11,12],[10,11],[11,13],[13,14],[14,15],[15,16]],
@@ -7655,6 +7703,26 @@ function kdOf(st) {
       ]
     },
     {
+      k: 'tropane',
+      /* the skeleton of tropane (atropine, cocaine) as Pavel Sakharov gave it; only with N as the one-atom bridge */
+      n: 0,
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[5,6],[6,7],[7,1]],
+      xy: [[-1.088,-0.738],[-0.032,-0.458],[1.045,-0.458],[1.303,0.512],[0.355,-0.081],[-0.765,-0.081],[-1.303,0.738],[-0.474,0.436]]
+    },
+    {
+      k: 'granatane',
+      /* the skeleton of granatane, the same */
+      n: 0,
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[5,6],[6,7],[7,8],[8,1]],
+      xy: [[-0.032,-1.147],[0.204,-0.3],[1.147,0.054],[1.169,1.019],[0.847,0.354],[-0.257,0.118],[-1.169,0.418],[-0.815,1.147],[-0.772,-0.075]]
+    },
+    {
+      k: 'icosahedron',
+      /* a closo-carborane or a dodecaborate: an icosahedron, a carbon on top; larger than the others for its letters */
+      e: [[0,1],[0,2],[0,3],[0,4],[0,5],[1,2],[2,3],[3,4],[4,5],[5,1],[11,6],[11,7],[11,8],[11,9],[11,10],[6,7],[7,8],[8,9],[9,10],[10,6],[5,6],[5,10],[4,10],[4,9],[3,9],[3,8],[2,8],[2,7],[1,7],[1,6]],
+      xy: [[0.0,-3.256],[-2.75,-1.616],[0.0,-1.954],[2.75,-1.664],[1.737,-1.134],[-1.737,-1.134],[-2.75,1.567],[-1.737,0.989],[1.737,0.989],[2.75,1.567],[0.0,1.954],[0.0,3.256]]
+    },
+    {
       k: 'b321',
       e: [
         [0, 1],
@@ -7681,29 +7749,9 @@ function kdOf(st) {
     },
     {
       k: 'b331',
-      e: [
-        [0, 1],
-        [1, 2],
-        [2, 3],
-        [3, 4],
-        [4, 5],
-        [5, 6],
-        [6, 7],
-        [0, 7],
-        [6, 8],
-        [2, 8]
-      ],
-      xy: [
-        [1.113, 1.013],
-        [0.543, 0.656],
-        [-0.442, -0.198],
-        [-1.445, 0.349],
-        [-1.113, 0.668],
-        [-0.543, -0.333],
-        [0.442, -0.866],
-        [1.445, -0.025],
-        [-0.0, -1.264]
-      ]
+      /* adamantane without one of its CH2, drawn as adamantane is */
+      e: [[0,1],[1,2],[2,3],[0,4],[4,5],[5,6],[6,7],[1,7],[6,8],[3,8]],
+      xy: [[1.163,-0.891],[1.163,0.111],[0.68,0.954],[-0.301,0.712],[0.196,-1.174],[-0.771,-0.891],[-0.771,0.111],[0.196,0.388],[-1.255,0.968]]
     },
     {
       k: 'cubane',
@@ -7733,6 +7781,13 @@ function kdOf(st) {
       ]
     },
     {
+      k: 'prismane',
+      /* the triangular prism as it is drawn: a triangle in front, the same behind, the three rungs between them a little
+         shorter, which is how the depth shows */
+      e: [[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]],
+      xy: [[0,-0.577],[0.5,0.289],[-0.5,0.289],[0.476,-0.852],[0.976,0.014],[-0.024,0.014]]
+    },
+    {
       k: 'b211',
       /* bicyclo[2.1.1]hexane, as chemists draw it */
       e: [[0,1],[1,2],[2,3],[0,4],[3,4],[3,5],[0,5]],
@@ -7750,6 +7805,115 @@ function kdOf(st) {
          right, the other behind below on the left (its bond broken where the front one crosses) */
       e: [[0,1],[0,2],[1,2],[0,3],[1,3]],
       xy: [[-0.456,-0.261],[0.382,-0.413],[0.761,0.311],[-0.687,0.363]]
+    },
+    {
+      k: 'cuneane',
+      /* a prism of two triangles, two squares and two pentagons */
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[2,0],[4,0],[6,1],[7,3],[7,5]],
+      xy: [[0.313,-0.002],[-0.059,0.99],[0.984,0.366],[0.704,-0.586],[-0.031,-0.99],[-0.984,-0.699],[-0.939,0.518],[-0.313,-0.331]]
+    },
+    {
+      k: 'quadricyclane',
+      /* norbornadiene closed on itself, seen from the front */
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[3,1],[6,4],[5,2]],
+      xy: [[-0.026,-0.957],[0.981,-0.297],[0.669,0.909],[0.642,0.261],[-0.606,0.308],[-0.579,0.957],[-0.981,-0.223]]
+    },
+    {
+      k: 'triptycene',
+      /* the three benzene rings as the blades of a propeller */
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[16,17],[17,18],[18,19],[5,0],[19,6],[13,3],[19,14],[12,7]],
+      xy: [[2.837,-2.612],[2.111,-2.604],[0.966,-2.052],[0.559,-1.508],[1.299,-1.516],[2.434,-2.066],[0.691,-0.867],[0.389,0.429],[0.762,1.51],[0.397,2.604],[-0.329,2.612],[-0.708,1.525],[-0.35,0.435],[-0.669,-0.854],[-1.285,-1.499],[-2.429,-2.034],[-2.837,-2.578],[-2.111,-2.585],[-0.959,-2.048],[-0.546,-1.505]]
+    },
+    {
+      k: 'twistane',
+      /* as Pavel Sakharov gave it */
+      e: [[0,1],[0,2],[1,3],[2,5],[2,7],[3,4],[3,6],[5,6],[4,7],[6,8],[8,9],[9,7]],
+      xy: [[-0.229,-1.388],[0.269,-1.388],[-0.493,-0.388],[0.513,-0.389],[1.509,-0.037],[-1.509,-0.042],[-0.501,0.393],[0.521,0.393],[-0.242,1.388],[0.284,1.388]]
+    },
+    {
+      k: 'diamantane',
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[8,10],[10,11],[10,12],[12,13],[9,0],[11,1],[12,3],[9,4],[13,6]],
+      xy: [[-1.047,-1.494],[-0.184,-1.319],[-0.335,-0.184],[-0.214,0.696],[-1.083,0.523],[-0.953,1.393],[0.184,1.319],[0.335,0.184],[0.214,-0.696],[-0.931,-0.624],[1.083,-0.523],[0.953,-1.393],[0.931,0.624],[1.047,1.494]]
+    },
+    {
+      k: 'noradamantane',
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[5,0],[7,1],[7,3]],
+      xy: [[0.632,-0.981],[-0.561,-0.795],[-1.119,-0.059],[-0.551,0.878],[0.643,0.981],[1.119,0.075],[0.546,0.237],[-0.572,0.176]]
+    },
+    {
+      k: 'semibullvalene',
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[4,0],[5,2],[7,3]],
+      xy: [[-1.459,-0.414],[-1.452,0.436],[-0.293,0.646],[0.305,0.488],[-0.305,-0.646],[0.295,-0.498],[1.453,-0.339],[1.459,0.308]]
+    },
+    {
+      k: 'benzvalene',
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[4,0],[5,2],[5,3]],
+      xy: [[-0.55,0.851],[0.556,0.857],[0.876,0.04],[-0.007,0.021],[-0.876,0.031],[0.004,-0.857]]
+    },
+    {
+      k: 'b311',
+      /* bicyclo[3.1.1]heptane, the pinane skeleton: a hexagon with the one-atom bridge inside, as pinenes are drawn */
+      e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[5,6],[6,1]],
+      xy: [[0.866,0.5],[0.866,-0.5],[0,-1],[-0.866,-0.5],[-0.866,0.5],[0,1],[0,-0.02]]
+    },
+    {
+      k: 'pentaprismane',
+      /* two pentagons one above the other */
+      e: [[0,1],[5,6],[0,5],[1,2],[6,7],[1,6],[2,3],[7,8],[2,7],[3,4],[8,9],[3,8],[4,0],[9,5],[4,9]],
+      xy: [[0.0,-0.263],[1.004,-0.526],[0.621,-0.951],[-0.621,-0.951],[-1.004,-0.526],[0.0,0.951],[1.004,0.688],[0.621,0.263],[-0.621,0.263],[-1.004,0.688]]
+    },
+    {
+      k: 'barbaralane',
+      /* as the bullvalene, its middle arm one CH2 */
+      e: [[0,1],[1,2],[2,3],[0,7],[0,4],[4,5],[5,6],[3,6],[3,8],[6,8],[7,8]],
+      xy: [[-0.026,-1.181],[-0.868,-0.772],[-1.103,0.183],[-0.782,0.825],[0.938,-0.764],[1.103,0.148],[0.755,0.816],[0.191,-0.026],[-0.008,1.181]]
+    },
+    {
+      k: 'pentiptycene',
+      /* two triptycenes sharing a benzene ring */
+      e: [[0,1],[0,5],[1,2],[2,3],[3,4],[3,13],[4,5],[4,6],[6,7],[6,19],[7,8],[7,12],[8,9],[9,10],[9,26],[10,11],[10,27],[11,12],[12,13],[13,14],[14,15],[14,19],[15,16],[16,17],[17,18],[18,19],[20,21],[20,25],[21,22],[22,23],[23,24],[23,27],[24,25],[24,26],[26,33],[27,28],[28,29],[28,33],[29,30],[30,31],[31,32],[32,33]],
+      xy: [[2.841,-4.137],[2.114,-4.129],[0.967,-3.576],[0.56,-3.031],[1.301,-3.039],[2.437,-3.59],[0.692,-2.389],[0.39,-1.092],[0.763,-0.009],[0.398,1.086],[-0.329,1.094],[-0.709,0.006],[-0.35,-1.086],[-0.67,-2.376],[-1.287,-3.022],[-2.432,-3.558],[-2.841,-4.103],[-2.114,-4.11],[-0.96,-3.572],[-0.547,-3.028],[2.841,4.137],[2.114,4.129],[0.967,3.576],[0.56,3.031],[1.301,3.039],[2.437,3.59],[0.692,2.389],[-0.67,2.376],[-1.287,3.022],[-2.432,3.558],[-2.841,4.103],[-2.114,4.11],[-0.96,3.572],[-0.547,3.028]]
+    },
+    {
+      k: 'triamantane',
+      e: [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[3,7],[3,9],[4,8],[4,10],[5,9],[5,11],[6,10],[6,12],[7,13],[8,13],[9,14],[10,14],[11,15],[12,15],[13,16],[14,16],[14,17],[15,17]],
+      xy: [[0.002,1.744],[-0.887,1.048],[0.89,1.046],[-0.458,0.35],[-1.317,0.351],[1.318,0.348],[0.46,0.349],[-1.347,-0.347],[-2.205,-0.346],[0.429,-0.349],[-0.429,-0.348],[2.205,-0.351],[1.347,-0.35],[-1.777,-1.044],[-0.001,-1.046],[1.776,-1.048],[-0.89,-1.742],[0.887,-1.744]]
+    },
+    {
+      k: 'pcu',
+      /* pentacyclo[5.4.0.0(2,6).0(3,10).0(5,9)]undecane, Cookson's cage without its two C=O */
+      e: [[0,1],[1,2],[2,3],[3,4],[4,0],[4,5],[5,6],[6,1],[6,7],[7,8],[8,2],[8,9],[9,3],[9,10],[10,5],[10,7]],
+      xy: [[0.578,-0.243],[1.066,-0.965],[1.219,0.098],[0.326,0.405],[-0.337,-0.344],[-1.071,-0.799],[0.019,-0.876],[-0.245,0.222],[0.535,0.935],[-0.512,0.965],[-1.219,0.22]]
+    },
+    {
+      k: 'propellane',
+      /* [1.1.1]propellane: bicyclo[1.1.1]pentane with its bridgeheads bonded */
+      e: [[0,1],[1,2],[2,3],[0,4],[2,4],[0,3],[0,2]],
+      xy: [[0,-0.62],[-0.92,0.02],[0,0.36],[0.9,-0.24],[0.42,0.8]]
+    },
+    {
+      k: 'homocubane',
+      /* cubane with a CH2 in one edge, the back one on top */
+      e: [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[4,5],[4,6],[5,7],[6,7],[3,8],[7,8]],
+      xy: [[-0.72,0.67],[-0.27,0.32],[-0.72,-0.33],[-0.27,-0.68],[0.28,0.67],[0.73,0.32],[0.28,-0.33],[0.73,-0.68],[0.23,-1.3]]
+    },
+    {
+      k: 'basketane',
+      /* cubane with a CH2-CH2 handle */
+      e: [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[4,5],[4,6],[5,7],[6,7],[3,8],[8,9],[7,9]],
+      xy: [[-0.72,0.67],[-0.27,0.32],[-0.72,-0.33],[-0.27,-0.68],[0.28,0.67],[0.73,0.32],[0.28,-0.33],[0.73,-0.68],[-0.2,-1.6],[0.66,-1.6]]
+    },
+    {
+      k: 'bullvalene',
+      /* as Pavel Sakharov gave it */
+      e: [[0,1],[1,2],[2,3],[0,7],[7,8],[8,9],[0,4],[4,5],[5,6],[3,6],[3,9],[6,9]],
+      xy: [[-0.028,-1.286],[-0.945,-0.841],[-1.201,0.199],[-0.851,0.898],[1.021,-0.832],[1.201,0.161],[0.822,0.889],[0.208,-0.501],[0.208,0.444],[-0.009,1.286]]
+    },
+    {
+      k: 'dodecahedrane',
+      /* looked at through one of its faces, so no bond crosses another */
+      e: [[0,1],[0,5],[5,10],[10,6],[10,15],[15,16],[1,2],[1,6],[6,11],[11,7],[11,16],[16,17],[2,3],[2,7],[7,12],[12,8],[12,17],[17,18],[3,4],[3,8],[8,13],[13,9],[13,18],[18,19],[4,0],[4,9],[9,14],[14,5],[14,19],[19,15]],
+      xy: [[0.0,-0.781],[0.558,-0.376],[0.345,0.28],[-0.345,0.28],[-0.558,-0.376],[0.0,-1.402],[1.148,-0.568],[0.71,0.783],[-0.71,0.783],[-1.148,-0.568],[0.872,-1.394],[1.411,0.264],[0.0,1.289],[-1.411,0.264],[-0.872,-1.394],[1.196,-1.841],[1.936,0.435],[0.0,1.841],[-1.936,0.435],[-1.196,-1.841]]
     }
   ];
   /* cages made from the ones above: homoadamantane (one bridge of adamantane one atom longer: the lactone of adamantanone
@@ -7780,10 +7944,18 @@ function kdOf(st) {
   }
   /* cages that Clean Up 2D still draws flat (a hexagon with the bridge inside); the others keep their perspective drawing
      there too, as they have no flat drawing without bonds crossing (adamantane, cubane) */
-  const CAGE_FLAT = new Set(['norbornane', 'b321', 'b331']);
+  /* the large rings that hold a metal between four nitrogens, square round it with the pyrroles on the diagonals, as a haem
+     and a cobalamin are always drawn; used only for the ring of such a complex (see layoutMetalMacroG) */
+  let tetraOn = false;
+  const TETRA = [
+    { k: 'porphyrin', e: [[0,1],[1,2],[2,3],[3,4],[4,0],[5,6],[6,7],[7,8],[8,9],[9,5],[10,11],[11,12],[12,13],[13,14],[14,10],[15,16],[16,17],[17,18],[18,19],[19,15],[4,20],[20,6],[9,21],[21,11],[14,22],[22,16],[19,23],[23,1]], xy: [[1.04,-1.04],[2.027,-0.883],[2.481,-1.774],[1.774,-2.481],[0.883,-2.027],[-1.04,-1.04],[-0.883,-2.027],[-1.774,-2.481],[-2.481,-1.774],[-2.027,-0.883],[-1.04,1.04],[-2.027,0.883],[-2.481,1.774],[-1.774,2.481],[-0.883,2.027],[1.04,1.04],[0.883,2.027],[1.774,2.481],[2.481,1.774],[2.027,0.883],[0.0,-2.496],[-2.496,-0.0],[-0.0,2.496],[2.496,0.0]] },
+    { k: 'corrin', e: [[0,1],[1,2],[2,3],[3,4],[4,0],[5,6],[6,7],[7,8],[8,9],[9,5],[10,11],[11,12],[12,13],[13,14],[14,10],[15,16],[16,17],[17,18],[18,19],[19,15],[4,20],[20,6],[9,11],[14,21],[21,16],[19,22],[22,1]], xy: [[0.939,-0.939],[1.934,-0.84],[2.336,-1.756],[1.589,-2.421],[0.726,-1.916],[-0.939,-0.939],[-1.079,-1.929],[-2.064,-2.102],[-2.533,-1.219],[-1.838,-0.5],[-0.939,0.939],[-1.838,0.5],[-2.533,1.219],[-2.064,2.102],[-1.079,1.929],[0.939,0.939],[0.726,1.916],[1.589,2.421],[2.336,1.756],[1.934,0.84],[-0.174,-2.353],[-0.174,2.353],[2.476,0.0]] },
+    { k: 'phthalocyanine', e: [[0,1],[1,2],[2,3],[3,4],[4,0],[5,6],[6,7],[7,8],[8,9],[9,5],[10,11],[11,12],[12,13],[13,14],[14,10],[15,16],[16,17],[17,18],[18,19],[19,15],[4,20],[20,6],[9,21],[21,11],[14,22],[22,16],[19,23],[23,1],[2,24],[24,25],[25,26],[26,27],[27,3],[7,28],[28,29],[29,30],[30,31],[31,8],[12,32],[32,33],[33,34],[34,35],[35,13],[17,36],[36,37],[37,38],[38,39],[39,18]], xy: [[1.063,-1.063],[2.051,-0.907],[2.505,-1.798],[1.798,-2.505],[0.907,-2.051],[-1.063,-1.063],[-0.907,-2.051],[-1.798,-2.505],[-2.505,-1.798],[-2.051,-0.907],[-1.063,1.063],[-2.051,0.907],[-2.505,1.798],[-1.798,2.505],[-0.907,2.051],[1.063,1.063],[0.907,2.051],[1.798,2.505],[2.505,1.798],[2.051,0.907],[-0.0,-2.473],[-2.473,0.0],[0.0,2.473],[2.473,-0.0],[3.471,-2.056],[3.729,-3.022],[3.022,-3.729],[2.056,-3.471],[-2.056,-3.471],[-3.022,-3.729],[-3.729,-3.022],[-3.471,-2.056],[-3.471,2.056],[-3.729,3.022],[-3.022,3.729],[-2.056,3.471],[2.056,3.471],[3.022,3.729],[3.729,3.022],[3.471,2.056]] }
+  ];
+  const CAGE_FLAT = new Set(['norbornane', 'tropane', 'b321', 'b331', 'b110']);
   /* skeletons that Clean Up turns back to the template's own orientation before snapping to the 30° steps (morphinans, drawn
      the one way catalogues and journals draw them) */
-  const CAGE_TURN = new Set(['epoxymorphinan', 'morphinan', 'adamantane', 'homoadamantane', 'b321', 'b211', 'b111', 'b110']);
+  const CAGE_TURN = new Set(['tropane', 'granatane', 'icosahedron', 'strychnane', 'epoxymorphinan', 'morphinan', 'adamantane', 'homoadamantane', 'b321', 'prismane', 'b211', 'b111', 'b110', 'cubane', 'bco', 'b331', 'b311', 'pcu', 'pentaprismane', 'barbaralane', 'pentiptycene', 'triamantane', 'cuneane', 'quadricyclane', 'triptycene', 'twistane', 'diamantane', 'noradamantane', 'semibullvalene', 'benzvalene', 'propellane', 'homocubane', 'basketane', 'bullvalene', 'dodecahedrane']);
   /* find bridged ring systems that match a cage template; returns [{atoms:[graph idx], xy:[template xy in bond lengths]}] */
   /* a cage with no template (the iodolactone of norbornene-2-carboxylic acid, twistane…): its 3D shape from OpenChemLib,
      seen from the direction that draws it best — no bonds crossing, no atoms on top of each other, bonds as even in
@@ -7926,7 +8098,7 @@ function kdOf(st) {
           used = new Set(),
           maps = [];
         (function go(i) {
-          if (maps.length >= 64) return;
+          if (maps.length >= 120) return;
           if (i === core.length) {
             maps.push(new Map(m));
             return;
@@ -8037,8 +8209,10 @@ function kdOf(st) {
       }
       const ne = sys.reduce((t, u) => t + rAdj[u].length, 0) / 2;
       if (ne - sys.length + 1 < 2) continue;
-      for (const T of CAGES) {
+      for (const T of tetraOn ? TETRA : CAGES) {
         if (T.xy.length !== sys.length || T.e.length !== ne) continue;
+        /* the butterfly of a bicyclobutane is too small for letters at its middle bond (azabicyclobutane): two flat triangles */
+        if (T.k === 'b110' && nodes && sys.some(u => rAdj[u].length === 3 && nodes[u] && (nodes[u].el !== 'C' || nodes[u].chg))) continue;
         const tAdj = T.xy.map(() => []);
         T.e.forEach(([a, b]) => {
           tAdj[a].push(b);
@@ -8062,7 +8236,7 @@ function kdOf(st) {
           }
         }
         (function go(i) {
-          if (maps.length >= 64) return;
+          if (maps.length >= 120) return;
           if (i === ord.length) {
             maps.push(new Map(m));
             return;
@@ -8078,6 +8252,11 @@ function kdOf(st) {
             used.delete(t);
           }
         })(0);
+        /* a template for one element at one place (the N of a tropane) */
+        if (T.n !== undefined) {
+          const ok = maps.filter(mp => sys.some(u => mp.get(u) === T.n && nodes && nodes[u] && nodes[u].el === 'N'));
+          maps.splice(0, maps.length, ...ok);
+        }
         if (!maps.length) continue;
         /* prefer the mapping that puts substituted atoms on the outside of the drawing */
         const sub = sys.filter(u =>
@@ -8090,6 +8269,7 @@ function kdOf(st) {
           bs = -1e9;
         for (const mp of maps) {
           const sc =
+            (T.k === 'icosahedron' && nodes ? sys.reduce((t, u) => t + (nodes[u].el === 'C' ? { 0: 1000, 9: 100, 4: 50, 11: 20 }[mp.get(u)] || 0 : 0), 0) : 0) +
             sub.reduce((t, u) => {
               const p = T.xy[mp.get(u)];
               return t + Math.hypot(p[0] - cx, p[1] - cy);
@@ -8669,6 +8849,14 @@ function kdOf(st) {
     if (cages.some(c => CAGE_TURN.has(c.k))) pos.cages = cages.filter(c => CAGE_TURN.has(c.k));
     /* laid from a template: its own crossings (the back bonds of adamantane, the bridge of a norbornane) are meant */
     if (cages.some(c => c.k !== 'auto')) pos.tplCage = true;
+    /* the atoms a template has placed: later touch-ups leave them where the template put them */
+    {
+      const ca = new Set();
+      cages.forEach(c => {
+        if (c.k !== 'auto' || CAGE_TURN.has(c.k)) c.atoms.forEach(u => ca.add(u));
+      });
+      if (ca.size) pos.cageAtoms = ca;
+    }
     cages.forEach(c => {
       c.atoms.forEach(u => (cageOf[u] = c));
       rings.forEach((r, ri) => {
@@ -9685,6 +9873,1088 @@ function kdOf(st) {
     if (!(q1.score < q0.score * 0.7) && !(q0.macro && !q1.bad && q1.close >= 0.6)) return false;
     for (const v of comp) pos[v] = p2[v];
     return true;
+  }
+  /* rings of five and six atoms pulled back into shape. A ring held inside a macrocycle, or between two of them, comes
+     out squeezed — a calixarene's benzene folded to 49°, the biaryl ethers of a glycopeptide drawn as lenses — while
+     every bond keeps its length, so nothing else complains about it. Each such ring is moved towards the regular
+     polygon that fits it best, the bonds are held at their length and the atoms kept apart; the result is taken only
+     when the rings really came out rounder and nothing else got worse. Cages and the systems drawn from a template are
+     left alone: their rings are not regular on purpose */
+  function ringPolishG(g, pos, comp) {
+    if (comp.length < 6 || comp.length > 400) return false;
+    const q0 = layoutQuality(g, pos, comp);
+    if (q0.irr < 0.3) return false;
+    /* a ring system a cage template drew is left alone, the rest of the molecule is still polished */
+    const frozen = pos.cageAtoms || new Set(),
+      inC = new Set(comp),
+      n = g.nodes.length,
+      adj = Array.from({ length: n }, () => []);
+    g.edges.forEach((e, i) => {
+      if (!inC.has(e.a) || !inC.has(e.b)) return;
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+    });
+    const rings = findRingsG(n, g.edges, adj).filter(
+      r => (r.length === 5 || r.length === 6) && r.every(v => inC.has(v) && !frozen.has(v))
+    );
+    if (!rings.length) return false;
+    const p = new Map(comp.map(v => [v, { x: pos[v].x, y: pos[v].y }])),
+      edges = g.edges.filter(e => inC.has(e.a) && inC.has(e.b)),
+      bonded = new Set();
+    for (const e of edges) bonded.add(e.a + ',' + e.b).add(e.b + ',' + e.a);
+    /* which way round each ring is drawn: a mirrored polygon would turn it inside out */
+    const turn = rings.map(r => {
+      let a2 = 0;
+      for (let i = 0; i < r.length; i++) {
+        const A = p.get(r[i]),
+          B = p.get(r[(i + 1) % r.length]);
+        a2 += A.x * B.y - B.x * A.y;
+      }
+      return a2 >= 0 ? 1 : -1;
+    });
+    const near = 0.8 * L,
+      cell = L;
+    /* the last forty rounds settle the bond lengths: the ring pull fades out while the bonds are drawn harder to length,
+       so a ring made regular does not leave its bonds long or short */
+    for (let it = 0; it < 200; it++) {
+      const k = it < 160 ? 0.3 : 0.3 * (1 - (it - 159) / 41),
+        kb = it < 160 ? 0.2 : 0.5;
+      rings.forEach((r, ri) => {
+        const m = r.length,
+          R = L / (2 * Math.sin(Math.PI / m));
+        let cx = 0,
+          cy = 0;
+        for (const v of r) {
+          cx += p.get(v).x;
+          cy += p.get(v).y;
+        }
+        cx /= m;
+        cy /= m;
+        let sx = 0,
+          sy = 0;
+        r.forEach((v, i) => {
+          const q = p.get(v),
+            a = Math.atan2(q.y - cy, q.x - cx) - (turn[ri] * 2 * Math.PI * i) / m;
+          sx += Math.cos(a);
+          sy += Math.sin(a);
+        });
+        const a0 = Math.atan2(sy, sx);
+        r.forEach((v, i) => {
+          const q = p.get(v),
+            a = a0 + (turn[ri] * 2 * Math.PI * i) / m;
+          q.x += k * (cx + R * Math.cos(a) - q.x);
+          q.y += k * (cy + R * Math.sin(a) - q.y);
+        });
+      });
+      /* the bonds back to their length */
+      for (const e of edges) {
+        const A = p.get(e.a),
+          B = p.get(e.b);
+        let dx = B.x - A.x,
+          dy = B.y - A.y,
+          d = Math.hypot(dx, dy) || 1e-6;
+        const f = (kb * (d - L)) / d / 2;
+        dx *= f;
+        dy *= f;
+        A.x += dx;
+        A.y += dy;
+        B.x -= dx;
+        B.y -= dy;
+      }
+      /* atoms that are not bonded kept apart, neighbours looked up on a grid */
+      const grid = new Map();
+      for (const v of comp) {
+        const q = p.get(v),
+          key = Math.floor(q.x / cell) + ':' + Math.floor(q.y / cell);
+        (grid.get(key) || grid.set(key, []).get(key)).push(v);
+      }
+      for (const v of comp) {
+        const A = p.get(v),
+          gx = Math.floor(A.x / cell),
+          gy = Math.floor(A.y / cell);
+        for (let ox = -1; ox <= 1; ox++)
+          for (let oy = -1; oy <= 1; oy++)
+            for (const w of grid.get(gx + ox + ':' + (gy + oy)) || []) {
+              if (w <= v || bonded.has(v + ',' + w)) continue;
+              const B = p.get(w);
+              let dx = B.x - A.x,
+                dy = B.y - A.y,
+                d = Math.hypot(dx, dy);
+              if (!(d < near)) continue;
+              if (d < 1e-6) {
+                dx = 1e-3;
+                dy = 0;
+                d = 1e-3;
+              }
+              const f = (0.25 * (near - d)) / d / 2;
+              dx *= f;
+              dy *= f;
+              A.x -= dx;
+              A.y -= dy;
+              B.x += dx;
+              B.y += dy;
+            }
+      }
+      /* whatever a template placed is put back where it was: it anchors the rest */
+      if (frozen.size)
+        for (const v of comp)
+          if (frozen.has(v)) {
+            const q = p.get(v);
+            q.x = pos[v].x;
+            q.y = pos[v].y;
+          }
+    }
+    const p2 = pos.slice();
+    for (const v of comp) p2[v] = p.get(v);
+    const q1 = layoutQuality(g, p2, comp);
+    if (!(q1.irr < q0.irr - 0.05)) return false;
+    if (q1.dev > Math.max(0.12, q0.dev + 0.01) || q1.close < Math.min(q0.close, 0.5) - 0.01) return false;
+    for (const v of comp) pos[v] = p2[v];
+    return true;
+  }
+  /* a group that was placed before the ring it hangs on can end up inside it (the OH of every phenol of a calixarene
+     sat on its own benzene). Such an atom, and whatever hangs on it, is carried out of the ring, straight out from the
+     ring's middle past the atom it is bonded to. A ring system drawn from a template is left alone: its bridge crosses
+     it on purpose */
+  function pushOutSubsG(g, pos, comp) {
+    const inC = new Set(comp),
+      n = g.nodes.length,
+      adj = Array.from({ length: n }, () => []);
+    g.edges.forEach((e, i) => {
+      if (!inC.has(e.a) || !inC.has(e.b)) return;
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+    });
+    const cage = pos.cageAtoms || new Set(),
+      rings = findRingsG(n, g.edges, adj).filter(r => r.length >= 5 && r.length <= 8 && r.every(v => inC.has(v) && !cage.has(v)));
+    if (!rings.length) return false;
+    let did = false;
+    for (const r of rings) {
+      const poly = r.map(v => pos[v]),
+        cen = { x: 0, y: 0 };
+      for (const q of poly) {
+        cen.x += q.x;
+        cen.y += q.y;
+      }
+      cen.x /= r.length;
+      cen.y /= r.length;
+      let rad = 0;
+      for (const q of poly) rad = Math.max(rad, Math.hypot(q.x - cen.x, q.y - cen.y));
+      const inRing = new Set(r);
+      for (const v of r)
+        for (const [w] of adj[v]) {
+          if (inRing.has(w) || cage.has(w)) continue;
+          const A0 = pos[v];
+          let rx = A0.x - cen.x,
+            ry = A0.y - cen.y;
+          const rl = Math.hypot(rx, ry) || 1;
+          rx /= rl;
+          ry /= rl;
+          const off = Math.abs(
+            Math.atan2((pos[w].x - A0.x) * ry - (pos[w].y - A0.y) * rx, (pos[w].x - A0.x) * rx + (pos[w].y - A0.y) * ry) * (180 / Math.PI)
+          );
+          const inside = Math.hypot(pos[w].x - cen.x, pos[w].y - cen.y) <= 0.75 * rad;
+          /* a group on a ring is drawn straight out from the ring's middle; one left at a wide angle makes a ring of
+             like groups (a calixarene's six OH) look lopsided. Only moved when the place it would take is free */
+          if (!inside && (off < 35 || adj[v].filter(([z]) => !inRing.has(z)).length > 1)) continue;
+          /* the atom and everything past it move together, so nothing it carries is torn off */
+          const move = [w],
+            seen = new Set([v, w]);
+          let loops = false;
+          for (let k = 0; k < move.length && !loops; k++)
+            for (const [z] of adj[move[k]]) {
+              /* back at the ring by another way: this is not a branch but part of a larger ring, and moving it would
+                 drag the molecule with it */
+              if (inRing.has(z) && !(move[k] === w && z === v)) {
+                loops = true;
+                break;
+              }
+              if (!seen.has(z)) {
+                seen.add(z);
+                move.push(z);
+              }
+            }
+          if (loops || move.length > comp.length / 2) continue;
+          const to = { x: A0.x + rx * L, y: A0.y + ry * L },
+            sx = to.x - pos[w].x,
+            sy = to.y - pos[w].y;
+          if (Math.hypot(sx, sy) < 0.2 * L) continue;
+          /* every atom that travels is checked where it would land, not only the first: carrying a whole arm out of a
+             ring can put its far end on top of something else */
+          {
+            let clash = false;
+            for (const q of move) {
+              const nx = pos[q].x + sx,
+                ny = pos[q].y + sy;
+              for (const z of comp)
+                if (!seen.has(z) && Math.hypot(pos[z].x - nx, pos[z].y - ny) < 0.8 * L) {
+                  clash = true;
+                  break;
+                }
+              if (clash) break;
+            }
+            if (clash) continue;
+          }
+          for (const z of move) pos[z] = { x: pos[z].x + sx, y: pos[z].y + sy };
+          did = true;
+        }
+    }
+    return did;
+  }
+  /* labRad of each atom of a graph, the hydrogens a SMILES leaves unsaid counted in (the NH2 of an amide is written NH2) */
+  function labRads(g, comp) {
+    const sum = Array(g.nodes.length).fill(0);
+    g.edges.forEach(e => {
+      const o = e.ar ? 1.5 : e.order || 1;
+      sum[e.a] += o;
+      sum[e.b] += o;
+    });
+    const V = { N: 3, O: 2, S: 2, P: 3 };
+    return new Map(
+      comp.map(v => {
+        const nd = g.nodes[v];
+        if (nd.hb || !V[nd.el]) return [v, labRad(nd)];
+        const free = Math.floor(V[nd.el] + (nd.chg || 0) - sum[v]);
+        return [v, labRad(free > 0 ? { ...nd, hb: free } : nd)];
+      })
+    );
+  }
+  /* How well a layout reads, one number for any structure, the lower the better: atoms on one another, atoms on bonds and
+     bonds crossing first, then letters without room, then rings out of shape and bonds off their length. The bonds and
+     rings of a metal are not measured (they have no length or angle of their own in a drawing) */
+  function drawScoreG(g, P, comp) {
+    const { E, metal, rad, bonded, rings, n } = scoreGraph(g, comp),
+      cage = P.cageAtoms || null,
+      far = 1.95 * L;
+    let s = 0;
+    for (let i = 0; i < comp.length; i++)
+      for (let j = i + 1; j < comp.length; j++) {
+        const a = comp[i],
+          b = comp[j],
+          dx = P[a].x - P[b].x,
+          dy = P[a].y - P[b].y;
+        if (dx > far || dx < -far || dy > far || dy < -far) continue;
+        const d = Math.hypot(dx, dy);
+        if (d > far || bonded.has(a * n + b)) continue;
+        /* (a cage in perspective has its atoms close by design) */
+        if (cage && cage.has(a) && cage.has(b)) continue;
+        if (d < 0.55 * L) s += 100;
+        else {
+          /* letters without room: the deeper they stand in one another, the worse */
+          const ra = rad[a],
+            rb = rad[b];
+          let need = 0.85 * L + ra + rb;
+          /* (a long one beside another on one line: O H2N) */
+          if (Math.max(ra, rb) > 0.3 * L && Math.min(ra, rb) > 0.15 * L && Math.abs(dy) < 0.4 * L) need += 0.25 * L;
+          if (d < need) s += 0.5 + 6 * (1 - d / need);
+        }
+      }
+    const cr = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x),
+      B4 = E.map(e => {
+        const A = P[e.a],
+          B = P[e.b];
+        return [Math.min(A.x, B.x), Math.min(A.y, B.y), Math.max(A.x, B.x), Math.max(A.y, B.y)];
+      }),
+      m = 0.3 * L;
+    for (let i = 0; i < E.length; i++) {
+      const e = E[i],
+        A = P[e.a],
+        B = P[e.b],
+        mt = metal[e.a] || metal[e.b],
+        dx = B.x - A.x,
+        dy = B.y - A.y,
+        l2 = dx * dx + dy * dy || 1,
+        [x0, y0, x1, y1] = B4[i];
+      if (!mt) s += 8 * Math.abs(Math.sqrt(l2) / L - 1);
+      for (const v of comp) {
+        const q = P[v];
+        if (q.x < x0 - m || q.x > x1 + m || q.y < y0 - m || q.y > y1 + m || v === e.a || v === e.b) continue;
+        const t = ((q.x - A.x) * dx + (q.y - A.y) * dy) / l2;
+        if (t < 0.05 || t > 0.95) continue;
+        if (cage && cage.has(v) && cage.has(e.a) && cage.has(e.b)) continue;
+        if (Math.hypot(q.x - A.x - t * dx, q.y - A.y - t * dy) < m) s += mt ? 15 : 60;
+      }
+      for (let j = i + 1; j < E.length; j++) {
+        const f = E[j],
+          b = B4[j];
+        if (b[0] > x1 || b[2] < x0 || b[1] > y1 || b[3] < y0) continue;
+        if (e.a === f.a || e.a === f.b || e.b === f.a || e.b === f.b) continue;
+        const C = P[f.a],
+          D = P[f.b];
+        if (cage && [e.a, e.b, f.a, f.b].every(v => cage.has(v))) continue;
+        if (cr(A, B, C) * cr(A, B, D) < 0 && cr(C, D, A) * cr(C, D, B) < 0) s += mt || metal[f.a] || metal[f.b] ? 5 : 40;
+      }
+    }
+    for (const r of rings) {
+      if (r.length < 5 || r.length > 6 || r.some(v => metal[v] || (cage && cage.has(v)))) continue;
+      let w = 0;
+      for (let i = 0; i < r.length; i++) {
+        const p = P[r[(i + r.length - 1) % r.length]],
+          q = P[r[i]],
+          u = P[r[(i + 1) % r.length]];
+        let a = (Math.abs(Math.atan2(p.y - q.y, p.x - q.x) - Math.atan2(u.y - q.y, u.x - q.x)) * 180) / Math.PI;
+        if (a > 180) a = 360 - a;
+        w = Math.max(w, Math.abs(a - 180 + 360 / r.length));
+      }
+      s += 0.5 * Math.max(0, w - 3);
+    }
+    for (const d of chainBendsG(g, P, comp)) s += 0.2 * Math.max(0, d - 12);
+    return s;
+  }
+  /* what drawScoreG needs of a graph whatever its layout, worked out once: its bonds, metals, label sizes and rings */
+  const SCORE_GRAPH = new WeakMap();
+  function scoreGraph(g, comp) {
+    const old = SCORE_GRAPH.get(g);
+    if (old && old.m === g.edges.length && old.comp.length === comp.length && old.comp.every((v, i) => v === comp[i])) return old;
+    const n = g.nodes.length,
+      inC = new Set(comp),
+      metal = g.nodes.map(nd => ZOF(nd.el) > 0 && !NONMETAL_EL.has(nd.el) && nd.el !== 'H'),
+      adj = Array.from({ length: n }, () => []),
+      bonded = new Set(),
+      E = [],
+      rad = [];
+    g.edges.forEach((e, i) => {
+      if (!inC.has(e.a) || !inC.has(e.b)) return;
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+      bonded.add(e.a * n + e.b).add(e.b * n + e.a);
+      E.push(e);
+    });
+    for (const [v, x] of labRads(g, comp)) rad[v] = x;
+    const rings = findRingsG(n, g.edges, adj),
+      o = { m: g.edges.length, comp: comp.slice(), n, E, metal, adj, rad, bonded, rings, inRing: new Set(rings.flat()) };
+    SCORE_GRAPH.set(g, o);
+    return o;
+  }
+  /* how far, in degrees, the bonds at each atom outside the rings stand from the regular 120° (180° at a triple bond);
+     atoms with two or three neighbours, hydrogens left out */
+  function chainBendsG(g, P, comp) {
+    const { adj, metal, inRing: inR } = scoreGraph(g, comp),
+      out = [];
+    for (const v of comp) {
+      const nb = adj[v].filter(([u]) => g.nodes[u].el !== 'H');
+      if (inR.has(v) || metal[v] || nb.length < 2 || nb.length > 3 || nb.some(([u]) => metal[u])) continue;
+      const lin =
+          nb.length === 2 && (nb.some(([, k]) => g.edges[k].order === 3) || nb.every(([, k]) => g.edges[k].order === 2)),
+        t = nb.map(([u]) => Math.atan2(P[u].y - P[v].y, P[u].x - P[v].x)).sort((a, b) => a - b);
+      let w = 0;
+      for (let i = 0; i < (nb.length === 2 ? 1 : 3); i++) {
+        let d = (i + 1 < t.length ? t[i + 1] : t[0] + 2 * Math.PI) - t[i];
+        if (nb.length === 2 && d > Math.PI) d = 2 * Math.PI - d;
+        w = Math.max(w, Math.abs(d - (lin ? Math.PI : (2 * Math.PI) / 3)));
+      }
+      out.push((w * 180) / Math.PI);
+    }
+    return out;
+  }
+  /* a drawing whose bonds are all of one length and whose chains, but for an atom or two, are regular */
+  function evenDrawingG(g, P, comp) {
+    const metal = v => ZOF(g.nodes[v].el) > 0 && !NONMETAL_EL.has(g.nodes[v].el) && g.nodes[v].el !== 'H';
+    for (const e of g.edges)
+      if (!metal(e.a) && !metal(e.b) && Math.abs(Math.hypot(P[e.a].x - P[e.b].x, P[e.a].y - P[e.b].y) / L - 1) > 0.12)
+        return false;
+    return chainBendsG(g, P, comp).filter(d => d > 15).length <= 0.05 * comp.length;
+  }
+  /* a metal held by four donors of one large ring (a porphyrin, a phthalocyanine, a corrin): { m, don, ring }, or null */
+  function metalMacroG(g, comp) {
+    const inC = new Set(comp);
+    for (const m of comp) {
+      if (!STAR_METALS.has(g.nodes[m].el)) continue;
+      const nb = new Set();
+      g.edges.forEach(e => {
+        if (e.a === m && inC.has(e.b)) nb.add(e.b);
+        if (e.b === m && inC.has(e.a)) nb.add(e.a);
+      });
+      if (nb.size < 4) continue;
+      const E = g.edges.filter(e => e.a !== m && e.b !== m && inC.has(e.a) && inC.has(e.b)),
+        adj = Array.from({ length: g.nodes.length }, () => []);
+      E.forEach((e, i) => {
+        adj[e.a].push([e.b, i]);
+        adj[e.b].push([e.a, i]);
+      });
+      const ring = findRingsG(g.nodes.length, E, adj).find(r => r.length >= 12 && r.length <= 20 && r.filter(v => nb.has(v)).length === 4);
+      if (ring) return { m, don: ring.filter(v => nb.has(v)), ring, nb: [...nb] };
+    }
+    return null;
+  }
+  /* Such a complex is laid out as it is always drawn: the large ring by itself, open and square, then the metal in its
+     middle. A small ligand above or below the plane (CH3, Cl) stands beside the metal in the widest gap; one held by an arm
+     of the ring itself (the benzimidazole of a cobalamin) stays at the end of its arm, the arm folded so that it comes
+     back under the ring, and its bond to the metal is drawn as long as it has to be */
+  function layoutMetalMacroG(g, comp, M) {
+    const { m, don, nb } = M,
+      adj = Array.from({ length: g.nodes.length }, () => []);
+    g.edges.forEach(e => {
+      if (e.a === m || e.b === m) return;
+      adj[e.a].push(e.b);
+      adj[e.b].push(e.a);
+    });
+    const reach = (from, stop) => {
+      const S = new Set([from]),
+        q = [from];
+      while (q.length) for (const w of adj[q.pop()]) if (!S.has(w) && w !== stop) (S.add(w), q.push(w));
+      return S;
+    };
+    const main = reach(don[0]),
+      order = comp.filter(v => main.has(v)),
+      { g: sg, ix } = subGraph(g, order),
+      sp = (() => {
+        tetraOn = true;
+        try {
+          return layoutCompG(sg, order.map((v, i) => i)).sp;
+        } finally {
+          tetraOn = false;
+        }
+      })(),
+      P = Array(g.nodes.length).fill(null);
+    for (const v of order) P[v] = { x: sp[ix.get(v)].x, y: sp[ix.get(v)].y };
+    const c = { x: 0, y: 0 };
+    for (const d of don) ((c.x += P[d].x / 4), (c.y += P[d].y / 4));
+    P[m] = { ...c };
+    /* the arms with a donor at their end, folded back: each bond of the arm may be turned over */
+    const ringSet = new Set(M.ring);
+    for (const ax of nb.filter(v => main.has(v) && !don.includes(v))) {
+      const pr = new Map([[ax, -1]]),
+        q = [ax];
+      let hit = -1;
+      for (let k = 0; k < q.length && hit < 0; k++)
+        for (const w of adj[q[k]])
+          if (!pr.has(w)) {
+            pr.set(w, q[k]);
+            q.push(w);
+            if (ringSet.has(w)) hit = w;
+          }
+      if (hit < 0) continue;
+      const bonds = [];
+      for (let v = hit; pr.get(v) >= 0; v = pr.get(v)) {
+        const u = pr.get(v);
+        /* v is nearer the ring, u nearer the donor */
+        const S = reach(u, v);
+        if (!S.has(hit) && !don.some(d => S.has(d))) bonds.push([v, u, S]);
+      }
+      const seen = new Set(),
+        rest = order.filter(v => !bonds.length || !bonds[0][2].has(v));
+      if (!bonds.length) continue;
+      const arm = [...bonds[0][2]];
+      const cost = Q => {
+        let s = 0;
+        for (let i = 0; i < arm.length; i++) {
+          const a = Q[arm[i]];
+          for (const v of rest) {
+            if (v === bonds[0][0]) continue;
+            const d = Math.hypot(a.x - Q[v].x, a.y - Q[v].y);
+            if (d < 1.6 * L) s += (1.6 * L - d) ** 2 / (L * L) * 20;
+          }
+          for (let j = i + 1; j < arm.length; j++) {
+            const d = Math.hypot(a.x - Q[arm[j]].x, a.y - Q[arm[j]].y);
+            if (d < 0.8 * L) s += 30;
+          }
+        }
+        return s + (2 * Math.hypot(Q[ax].x - Q[m].x, Q[ax].y - Q[m].y)) / L;
+      };
+      /* a beam over the turns of the arm, from the ring outwards; at each bond as it is, turned over, or swung by 60° */
+      let beam = [{ Q: P, s: cost(P) }];
+      for (const [v, u, S] of bonds) {
+        const next = [];
+        for (const { Q } of beam)
+          for (const mode of [0, 1, 2, 3, 4, 5]) {
+            const A = Q[v],
+              B = Q[u],
+              dx = B.x - A.x,
+              dy = B.y - A.y,
+              l2 = dx * dx + dy * dy || 1,
+              th = [0, 0, Math.PI / 3, -Math.PI / 3, Math.PI / 3, -Math.PI / 3][mode],
+              co = Math.cos(th),
+              si = Math.sin(th),
+              fl = mode === 1 || mode > 3,
+              R = Q.slice();
+            if (th && adj[v].length > 3) continue;
+            for (const w of S) {
+              let x = Q[w].x - A.x,
+                y = Q[w].y - A.y;
+              if (fl) {
+                const t = (x * dx + y * dy) / l2;
+                x = 2 * t * dx - x;
+                y = 2 * t * dy - y;
+              }
+              R[w] = { x: A.x + x * co - y * si, y: A.y + x * si + y * co };
+            }
+            /* no angle at v closed below 80° */
+            if (th && adj[v].some(w => w !== u && !S.has(w) && Math.cos((80 * Math.PI) / 180) < ((R[u].x - A.x) * (R[w].x - A.x) + (R[u].y - A.y) * (R[w].y - A.y)) / (Math.hypot(R[u].x - A.x, R[u].y - A.y) * Math.hypot(R[w].x - A.x, R[w].y - A.y) || 1))) continue;
+            next.push({ Q: R, s: cost(R) + (th ? 1.5 : 0) });
+          }
+        next.sort((a, b) => a.s - b.s);
+        beam = [];
+        seen.clear();
+        for (const b of next) {
+          const k = Math.round(b.Q[ax].x) + ',' + Math.round(b.Q[ax].y) + ',' + Math.round(b.Q[u].x) + ',' + Math.round(b.s);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          beam.push(b);
+          if (beam.length >= 40) break;
+        }
+      }
+      for (const v of arm) P[v] = beam[0].Q[v];
+    }
+    /* the ligands not held by the ring */
+    const far = Math.max(...order.map(v => Math.hypot(P[v].x - c.x, P[v].y - c.y)));
+    const taken = nb.filter(v => main.has(v)).map(v => Math.atan2(P[v].y - c.y, P[v].x - c.x));
+    const done = new Set();
+    for (const a of nb) {
+      if (main.has(a) || done.has(a)) continue;
+      const S = reach(a),
+        ids = comp.filter(v => S.has(v));
+      S.forEach(v => done.add(v));
+      taken.sort((x, y) => x - y);
+      let dir = -Math.PI / 2,
+        w = -1;
+      for (let i = 0; i < taken.length; i++) {
+        const gap = (i + 1 < taken.length ? taken[i + 1] : taken[0] + 2 * Math.PI) - taken[i],
+          mid = taken[i] + gap / 2;
+        /* the widest gap; of gaps alike, the one that points up */
+        if (gap - 0.05 * Math.sin(mid) > w + 1e-6) ((w = gap - 0.05 * Math.sin(mid)), (dir = mid));
+      }
+      taken.push(Math.atan2(Math.sin(dir), Math.cos(dir)));
+      const r = ids.length === 1 ? 0.95 * L : far + 1.5 * L;
+      if (ids.length === 1) P[a] = { x: c.x + r * Math.cos(dir), y: c.y + r * Math.sin(dir) };
+      else {
+        const { g: ag, ix: ai } = subGraph(g, ids),
+          ap = layoutCompG(ag, ids.map((v, i) => i)).sp,
+          o = ap[ai.get(a)],
+          mx = ap.reduce((s, q) => s + q.x, 0) / ap.length - o.x,
+          my = ap.reduce((s, q) => s + q.y, 0) / ap.length - o.y,
+          t = dir - Math.atan2(my, mx);
+        for (const v of ids) {
+          const q = ap[ai.get(v)],
+            x = q.x - o.x,
+            y = q.y - o.y;
+          P[v] = { x: c.x + r * Math.cos(dir) + x * Math.cos(t) - y * Math.sin(t), y: c.y + r * Math.sin(dir) + x * Math.sin(t) + y * Math.cos(t) };
+        }
+      }
+    }
+    return P;
+  }
+  /* a side chain whose letters touch a neighbour's (the amides round a cobalamin) is turned over about the bond it hangs
+     on: its angles and lengths stay, only the side it zigzags to changes. Kept when the drawing reads better */
+  function flipArmsG(g, P, comp, most = comp.length / 2) {
+    if (comp.length < 40 || comp.length > 250) return false;
+    const n = g.nodes.length,
+      inC = new Set(comp),
+      adj = Array.from({ length: n }, () => []);
+    g.edges.forEach((e, i) => {
+      if (!inC.has(e.a) || !inC.has(e.b)) return;
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+    });
+    const ringE = new Set();
+    for (const r of findRingsG(n, g.edges, adj))
+      r.forEach((v, i) => {
+        const w = r[(i + 1) % r.length],
+          x = adj[v].find(([u]) => u === w);
+        if (x) ringE.add(x[1]);
+      });
+    const arm = (from, to) => {
+      const S = new Set([to]),
+        st = [to];
+      while (st.length)
+        for (const [v] of adj[st.pop()])
+          if (v !== from && !S.has(v)) {
+            S.add(v);
+            st.push(v);
+          } else if (v === from && S.size > 1 && !adj[to].some(([w]) => w === from)) return null;
+      return S.has(from) ? null : S;
+    };
+    const arms = [];
+    g.edges.forEach((e, i) => {
+      if (!inC.has(e.a) || !inC.has(e.b) || ringE.has(i) || (e.order || 1) !== 1) return;
+      for (const [u, v] of [[e.a, e.b], [e.b, e.a]]) {
+        const S = arm(u, v);
+        if (S && S.size > 1 && S.size <= most && !(P.cageAtoms && [...S].some(x => P.cageAtoms.has(x)))) arms.push([u, v, S]);
+      }
+    });
+    const rad = labRads(g, comp);
+    const crowded = () => {
+      const T = new Set();
+      for (let i = 0; i < comp.length; i++)
+        for (let j = i + 1; j < comp.length; j++) {
+          const a = comp[i],
+            b = comp[j],
+            d = Math.hypot(P[a].x - P[b].x, P[a].y - P[b].y);
+          if (d < 0.85 * L + rad.get(a) + rad.get(b) && !adj[a].some(([v]) => v === b)) T.add(a).add(b);
+        }
+      return T;
+    };
+    let cur = drawScoreG(g, P, comp),
+      did = false;
+    for (let pass = 0; pass < 4; pass++) {
+      const T = crowded();
+      let best = null;
+      if (T.size)
+        for (const [u, v, S] of arms) {
+          if (![...S].some(x => T.has(x))) continue;
+          const A = P[u],
+            dx = P[v].x - A.x,
+            dy = P[v].y - A.y,
+            l2 = dx * dx + dy * dy || 1,
+            Q = P.slice();
+          for (const w of S) {
+            const t = ((P[w].x - A.x) * dx + (P[w].y - A.y) * dy) / l2;
+            Q[w] = { x: 2 * (A.x + t * dx) - P[w].x, y: 2 * (A.y + t * dy) - P[w].y };
+          }
+          Q.cageAtoms = P.cageAtoms;
+          const c = drawScoreG(g, Q, comp);
+          if (c < cur - 0.3 && (!best || c < best.c)) best = { c, Q, S };
+        }
+      if (!best) break;
+      for (const w of best.S) P[w] = best.Q[w];
+      cur = best.c;
+      did = true;
+    }
+    return did;
+  }
+  /* one connected structure laid out from its graph, as an imported SMILES is drawn (Clean Up offers it as one of its
+     layouts). A large one is begun from several of its atoms and the drawing that reads best is kept */
+  function layoutCompG(sg, sc) {
+    /* (Clean Up asks for the same structure's layout several times: the last ones are kept) */
+    const key =
+        sc.length < 40
+          ? ''
+          : (tetraOn ? 't' : '') + (cleanFlat ? 'f' : '') + JSON.stringify([sc, sg.nodes, sg.edges]),
+      had = key && COMP_LAID.get(key),
+      R = had || layoutCompNew(sg, sc);
+    if (!key) return R;
+    COMP_LAID.set(key, R);
+    if (COMP_LAID.size > 6) COMP_LAID.delete(COMP_LAID.keys().next().value);
+    const sp = R.sp.map(q => ({ ...q }));
+    for (const k of Object.keys(R.sp)) if (isNaN(k)) sp[k] = R.sp[k];
+    return { ...R, sp };
+  }
+  const COMP_LAID = new Map(),
+    LAID_FROM = new Map();
+  function layoutCompNew(sg, sc) {
+    const st0 = layoutStart(sg, sc) ?? 0;
+    let R = layoutFromG(sg, sc, st0);
+    /* a small bridged ring somewhere in a very long molecule (palytoxin) is drawn flat: seen in perspective it stands in
+       the way of the chains on either side */
+    if (!cleanFlat && sc.length >= 100 && !R.macro && !R.rows && R.sp.cageAtoms) {
+      cleanFlat = true;
+      try {
+        const T = layoutFromG(sg, sc, st0),
+          Q = T.sp.slice();
+        /* (what lies inside the bridged rings is not compared) */
+        Q.cageAtoms = R.sp.cageAtoms;
+        if (drawScoreG(sg, Q, sc) < drawScoreG(sg, R.sp, sc) + 40) R = T;
+      } catch (e) {
+      } finally {
+        cleanFlat = false;
+      }
+    }
+    if (R.macro || R.rows || sc.length < 40 || sc.length > 140) return R;
+    let best = R,
+      b = drawScoreG(sg, R.sp, sc);
+    if (b < 0.4 * sc.length) return R;
+    const step = sc.length / 5;
+    for (let k = 1; k <= 5 && b >= 0.4 * sc.length; k++) {
+      const st = sc[Math.min(sc.length - 1, Math.floor((k - 0.5) * step))];
+      if (st === st0) continue;
+      try {
+        const T = layoutFromG(sg, sc, st),
+          c = drawScoreG(sg, T.sp, sc);
+        if (c < b - 4) ((best = T), (b = c));
+      } catch (e) {}
+    }
+    return best;
+  }
+  function layoutFromG(sg, sc, st) {
+    const mm = metalMacroG(sg, sc);
+    if (mm)
+      try {
+        const mp = layoutMetalMacroG(sg, sc, mm);
+        flipArmsG(sg, mp, sc);
+        return { sp: mp, rows: false, macro: true };
+      } catch (e) {
+        console.warn('layoutMetalMacroG', e);
+      }
+    const sp = Array(sc.length).fill(null);
+    sp[st] = { x: 0, y: 0 };
+    /* a long open chain goes in rows: its first layout only gives the shapes of its side groups, so the slow untangling
+       of the whole chain is left out (and done after all when the rows do not fit) */
+    let rows = false;
+    if (serpentineChain(sg, null)) {
+      layoutG.noUntangle = true;
+      try {
+        layoutG(sg, sp, st, []);
+      } finally {
+        layoutG.noUntangle = false;
+      }
+      try {
+        rows = !sp.tplCage && !sp.cages && serpentineChain(sg, sp, true);
+      } catch (e) {}
+      if (!rows) {
+        sp.fill(null);
+        delete sp.tplCage;
+        delete sp.cages;
+        sp[st] = { x: 0, y: 0 };
+      }
+    }
+    if (!rows) {
+      layoutG(sg, sp, st, []);
+      /* a ring system the own layout cannot draw well (porphyrins and other large macrocycles): OpenChemLib's
+         layout is taken when it is clearly better */
+      try {
+        if (!sp.tplCage) oclLayoutIfBetter(sg, sp, sc);
+      } catch (e) {}
+      try {
+        oddMacroG(sg, sp);
+      } catch (e) {}
+      try {
+        ringPolishG(sg, sp, sc);
+      } catch (e) {}
+      try {
+        if (!sp.tplCage && !sp.cages) serpentineChain(sg, sp);
+      } catch (e) {}
+      try {
+        if (!sp.tplCage && !sp.cages) quatFan(sg, sp);
+      } catch (e) {}
+    }
+    fixEZ(sg, sp);
+    /* a chain laid in rows keeps them: only its side groups are turned over where their letters meet */
+    if (rows) {
+      try {
+        ringPolishG(sg, sp, sc);
+      } catch (e) {}
+      try {
+        flipArmsG(sg, sp, sc, 14);
+      } catch (e) {}
+      sp.rows = true;
+      return { sp, rows };
+    }
+    /* turning a double bond the way the SMILES has it can swing a whole branch onto another: driven apart again */
+    try {
+      pushOutSubsG(sg, sp, sc);
+    } catch (e) {}
+    try {
+      spreadG(sg, sp, sc);
+    } catch (e) {}
+    try {
+      for (let k = 0; k < 3; k++) {
+        if (!swingBranchG(sg, sp, sc)) break;
+        spreadG(sg, sp, sc);
+      }
+    } catch (e) {}
+    try {
+      if (!rows) flipArmsG(sg, sp, sc);
+    } catch (e) {}
+    /* touched up after IUPAC (see iupacTouchG): once the double bonds stand as the SMILES has them */
+    if (!rows)
+      try {
+        iupacTouchG(sg, sp);
+      } catch (e) {}
+    /* a cage laid from a template that keeps its orientation (adamantane upright, a morphinan): turned to it */
+    if (sp.cages) cageToTemplate(sp);
+    else shareHexTiltG(sg, sp, sc);
+    /* stood as IUPAC orients a structure (see uprightFragment); a chain laid in rows stays as it is */
+    if (!rows)
+      try {
+        uprightG(sg, sp);
+      } catch (e) {}
+    return { sp, rows };
+  }
+  /* how much room an atom's letters take, as a radius: a bare carbon is a point, "OH" or "NH2" is nearly half a bond
+     wide, and two of them side by side must not be driven together as if they were points */
+  function labRad(nd) {
+    const el = (nd && nd.el) || 'C';
+    if (el === 'C' && !(nd && nd.chg)) return 0.1 * L;
+    const hb = (nd && nd.hb) || 0,
+      ch = el.length + (hb > 0 ? 1 + (hb > 1 ? 0.7 * String(hb).length : 0) : 0) + (nd && nd.chg ? 0.8 : 0);
+    return Math.min(0.42 * L, 0.115 * L * ch + 0.07 * L);
+  }
+  /* atoms that have come to sit on top of each other are driven apart. The bonds are held at their length and every
+     distance across one atom is held where it is, so rings, angles and whatever a template drew keep their shape;
+     only parts of the molecule that are not bonded to each other and have come too close are moved. The drawing may
+     grow wider, which is better than a tangle */
+  function spreadG(g, pos, comp) {
+    if (comp.length < 4 || comp.length > 400) return false;
+    const q0 = layoutQuality(g, pos, comp);
+    const inC = new Set(comp),
+      n = g.nodes.length,
+      adj = Array.from({ length: n }, () => []);
+    g.edges.forEach(e => {
+      if (!inC.has(e.a) || !inC.has(e.b)) return;
+      adj[e.a].push(e.b);
+      adj[e.b].push(e.a);
+    });
+    const rad0 = comp.reduce((m, v) => m.set(v, labRad(g.nodes[v])), new Map()),
+      bond0 = new Set();
+    for (const e of g.edges) if (inC.has(e.a) && inC.has(e.b)) bond0.add(e.a * n + e.b).add(e.b * n + e.a);
+    /* how tight the drawing is: the worst gap between two atoms that are not bonded, against the room their letters need */
+    const tightest = P => {
+      let t = 9;
+      for (let i = 0; i < comp.length; i++)
+        for (let j = i + 1; j < comp.length; j++) {
+          const a = comp[i],
+            b = comp[j];
+          /* (too far apart to be the worst) */
+          if (Math.abs(P[a].x - P[b].x) > 9 * L || bond0.has(a * n + b)) continue;
+          t = Math.min(t, Math.hypot(P[a].x - P[b].x, P[a].y - P[b].y) / (0.85 * L + rad0.get(a) + rad0.get(b)));
+        }
+      return t;
+    };
+    const t0 = tightest(pos);
+    if (t0 >= 0.75) return false;
+    /* a small structure keeps the shape its layout gave it unless atoms really stand on one another (the donors of a
+       bis(oxazoline) face each other, close by) */
+    if (comp.length < 24 && q0.close >= 0.55) return false;
+    const p = [],
+      pairs = [],
+      held = new Set();
+    for (const v of comp) p[v] = { x: pos[v].x, y: pos[v].y };
+    const mark = (a, b) => held.add(a * n + b).add(b * n + a);
+    for (const e of g.edges)
+      if (inC.has(e.a) && inC.has(e.b)) {
+        pairs.push([e.a, e.b, L, 0.9]);
+        mark(e.a, e.b);
+      }
+    /* across one atom: the angle at it is kept by holding the distance */
+    for (const v of comp)
+      for (let i = 0; i < adj[v].length; i++)
+        for (let j = i + 1; j < adj[v].length; j++) {
+          const a = adj[v][i],
+            b = adj[v][j];
+          if (held.has(a * n + b)) continue;
+          pairs.push([a, b, Math.hypot(pos[a].x - pos[b].x, pos[a].y - pos[b].y), 0.5]);
+          mark(a, b);
+        }
+    /* across a double bond too: which side each neighbour sits on is the E/Z of the drawing and must not change */
+    for (const e of g.edges) {
+      if (!inC.has(e.a) || !inC.has(e.b) || !(e.order >= 2 || e.ar)) continue;
+      for (const x of adj[e.a])
+        for (const y of adj[e.b]) {
+          if (x === e.b || y === e.a || x === y || held.has(x * n + y)) continue;
+          pairs.push([x, y, Math.hypot(pos[x].x - pos[y].x, pos[x].y - pos[y].y), 0.4]);
+          mark(x, y);
+        }
+    }
+    const rad = g.nodes.map(labRad),
+      cell = 1.8 * L;
+    for (let it = 0; it < 300; it++) {
+      for (const [a, b, want, k] of pairs) {
+        const A = p[a],
+          B = p[b];
+        let dx = B.x - A.x,
+          dy = B.y - A.y,
+          d = Math.hypot(dx, dy) || 1e-6;
+        const f = (k * (d - want)) / d / 2;
+        dx *= f;
+        dy *= f;
+        A.x += dx;
+        A.y += dy;
+        B.x -= dx;
+        B.y -= dy;
+      }
+      const grid = new Map();
+      for (const v of comp) {
+        const q = p[v],
+          key = (Math.floor(q.x / cell) + 5000) * 10007 + Math.floor(q.y / cell);
+        (grid.get(key) || grid.set(key, []).get(key)).push(v);
+      }
+      for (const v of comp) {
+        const A = p[v],
+          gx = Math.floor(A.x / cell),
+          gy = Math.floor(A.y / cell);
+        for (let ox = -1; ox <= 1; ox++)
+          for (let oy = -1; oy <= 1; oy++)
+            for (const w of grid.get((gx + ox + 5000) * 10007 + gy + oy) || []) {
+              if (w <= v) continue;
+              const B = p[w],
+                near = 0.85 * L + rad[v] + rad[w];
+              let dx = B.x - A.x,
+                dy = B.y - A.y,
+                d = Math.hypot(dx, dy);
+              if (!(d < near) || held.has(v * n + w)) continue;
+              if (d < 1e-6) {
+                dx = (v % 7) - 3 || 1;
+                dy = (w % 5) - 2 || 1;
+                d = Math.hypot(dx, dy);
+              }
+              const f = (0.5 * (near - d)) / d / 2;
+              dx *= f;
+              dy *= f;
+              A.x -= dx;
+              A.y -= dy;
+              B.x += dx;
+              B.y += dy;
+            }
+      }
+    }
+    const p2 = pos.slice();
+    for (const v of comp) p2[v] = p[v];
+    const q1 = layoutQuality(g, p2, comp);
+    if (!(tightest(p2) > t0 + 0.03)) return false;
+    if (q1.dev > Math.max(0.15, q0.dev + 0.02) || q1.irr > q0.irr + 0.05) return false;
+    for (const v of comp) pos[v] = p2[v];
+    return true;
+  }
+  /* a branch that has curled back over the rest of the drawing is swung out on the single bond it hangs from. Only turned,
+     never mirrored, so every wedge and hash still means what it did. The branch moves whole, so its own shape is kept */
+  function swingBranchG(g, pos, comp) {
+    if (comp.length < 12 || comp.length > 400) return false;
+    if (comp.length < 24 && layoutQuality(g, pos, comp).close >= 0.55) return false;
+    const inC = new Set(comp),
+      n = g.nodes.length,
+      adj = Array.from({ length: n }, () => []),
+      bonded = new Set();
+    const eIn = [];
+    g.edges.forEach((e, i) => {
+      if (!inC.has(e.a) || !inC.has(e.b)) return;
+      adj[e.a].push([e.b, i]);
+      adj[e.b].push([e.a, i]);
+      bonded.add(e.a + ',' + e.b).add(e.b + ',' + e.a);
+      eIn.push([e.a, e.b, i, e]);
+    });
+    /* bonds inside a ring cannot be turned on */
+    const inRing = new Set();
+    for (const r of findRingsG(n, g.edges, adj))
+      if (r.every(v => inC.has(v)))
+        for (let i = 0; i < r.length; i++) inRing.add(Math.min(r[i], r[(i + 1) % r.length]) + ',' + Math.max(r[i], r[(i + 1) % r.length]));
+    const rad = comp.reduce((m, v) => m.set(v, labRad(g.nodes[v])), new Map()),
+      room = (a, b) => 0.9 * L + rad.get(a) + rad.get(b),
+      pen = (u, a, b) => {
+        const want = room(a, b),
+          d = Math.max(u, 1e-3);
+        return d < want ? (want - d) * (want - d) : 0;
+      },
+      /* two atoms far apart are passed over at once: a long peptide has thousands of such pairs */
+      reach = 0.9 * L + 2 * Math.max(...rad.values()),
+      press = (A, B, a, b) => {
+        const dx = A.x - B.x,
+          dy = A.y - B.y;
+        if (dx > reach || dx < -reach || dy > reach || dy < -reach || bonded.has(a + ',' + b)) return 0;
+        return pen(Math.hypot(dx, dy), a, b);
+      };
+    /* where the drawing is crowded now */
+    const sore = new Set();
+    for (let i = 0; i < comp.length; i++)
+      for (let j = i + 1; j < comp.length; j++) {
+        const a = comp[i],
+          b = comp[j];
+        if (bonded.has(a + ',' + b)) continue;
+        if (Math.hypot(pos[a].x - pos[b].x, pos[a].y - pos[b].y) < room(a, b)) {
+          sore.add(a);
+          sore.add(b);
+        }
+      }
+    if (!sore.size) return false;
+    /* the atoms hanging past a bond, the bond's own side left out */
+    const side = (from, to) => {
+      const out = [to],
+        seen = new Set([from, to]);
+      for (let k = 0; k < out.length; k++)
+        for (const [w] of adj[out[k]])
+          if (!seen.has(w)) {
+            seen.add(w);
+            out.push(w);
+          }
+      return seen.has(from) && out.includes(from) ? null : out;
+    };
+    let best = null;
+    const cand = [];
+    for (const [a, b, , e] of eIn) {
+      if ((e.order || 1) !== 1 || e.ar) continue;
+      if (inRing.has(Math.min(a, b) + ',' + Math.max(a, b))) continue;
+      for (const [u, v] of [
+        [a, b],
+        [b, a]
+      ]) {
+        const S = side(u, v);
+        if (!S || S.length < 3 || S.length > comp.length / 2) continue;
+        if (!S.some(w => sore.has(w))) continue;
+        cand.push([u, S]);
+      }
+    }
+    cand.sort((x, y) => y[1].length - x[1].length);
+    for (const [u, S] of cand.slice(0, 14)) {
+      const inS = new Set(S),
+        rest = comp.filter(w => !inS.has(w)),
+        P = pos[u];
+      let now = 0;
+      for (const w of S)
+        for (const z of rest)
+          now += press(pos[w], pos[z], w, z);
+      if (!now) continue;
+      for (const deg of [20, -20, 40, -40, 60, -60, 90, -90, 120, -120]) {
+        const t = (deg * Math.PI) / 180,
+          co = Math.cos(t),
+          si = Math.sin(t);
+        let sc = 0;
+        const np = new Map();
+        for (const w of S) {
+          const dx = pos[w].x - P.x,
+            dy = pos[w].y - P.y;
+          np.set(w, { x: P.x + dx * co - dy * si, y: P.y + dx * si + dy * co });
+        }
+        for (const w of S) {
+          const A = np.get(w);
+          for (const z of rest) sc += press(A, pos[z], w, z);
+        }
+        if (sc < now * 0.75 && (!best || sc < best.sc)) best = { sc, np, gain: now - sc };
+      }
+    }
+    if (best) {
+      for (const [w, q] of best.np) pos[w] = q;
+      return true;
+    }
+    /* nothing was in the way, but a branch bent back over the molecule still reads badly: it is turned to point away
+       from the middle of the rest, as a chemist draws it, as long as that puts it in nobody's way */
+    for (const [u, S] of cand.slice(0, 14)) {
+      const inS = new Set(S),
+        rest = comp.filter(w => !inS.has(w));
+      if (rest.length < 6) continue;
+      const mid = { x: 0, y: 0 };
+      for (const w of rest) {
+        mid.x += pos[w].x;
+        mid.y += pos[w].y;
+      }
+      mid.x /= rest.length;
+      mid.y /= rest.length;
+      const cen = P2 => {
+          const c = { x: 0, y: 0 };
+          for (const w of S) {
+            const q = P2 ? P2.get(w) : pos[w];
+            c.x += q.x;
+            c.y += q.y;
+          }
+          c.x /= S.length;
+          c.y /= S.length;
+          return c;
+        },
+        out = c => Math.hypot(c.x - mid.x, c.y - mid.y);
+      const now0 = out(cen(null));
+      let pick = null;
+      const P = pos[u];
+      for (const deg of [20, -20, 40, -40, 60, -60, 90, -90, 120, -120]) {
+        const t = (deg * Math.PI) / 180,
+          co = Math.cos(t),
+          si = Math.sin(t),
+          np = new Map();
+        for (const w of S) {
+          const dx = pos[w].x - P.x,
+            dy = pos[w].y - P.y;
+          np.set(w, { x: P.x + dx * co - dy * si, y: P.y + dx * si + dy * co });
+        }
+        let sc = 0;
+        for (const w of S)
+          for (const z of rest) sc += press(np.get(w), pos[z], w, z);
+        if (sc > 0) continue;
+        const o = out(cen(np));
+        if (o > now0 + L && (!pick || o > pick.o)) pick = { o, np };
+      }
+      if (pick) {
+        for (const [w, q] of pick.np) pos[w] = q;
+        return true;
+      }
+    }
+    return false;
   }
   /* a large ring of an odd number of atoms (eleven or more; muscone, a 13-membered lactone): no outline has every angle 120°,
      so it is drawn as the even rings are, two zigzag rows, with the one irregular corner at an end (GR-3.4), not as a round
@@ -11652,61 +12922,7 @@ function kdOf(st) {
     for (const comp of COMPS) {
       {
         const { g: sg, ix } = subGraph(g, comp),
-          sc = comp.map((v, i) => i),
-          sp = Array(comp.length).fill(null),
-          st = layoutStart(sg, sc) ?? 0;
-        sp[st] = { x: 0, y: 0 };
-        /* a long open chain goes in rows: its first layout only gives the shapes of its side groups, so the slow untangling
-           of the whole chain is left out (and done after all when the rows do not fit) */
-        let rows = false;
-        if (serpentineChain(sg, null)) {
-          layoutG.noUntangle = true;
-          try {
-            layoutG(sg, sp, st, []);
-          } finally {
-            layoutG.noUntangle = false;
-          }
-          try {
-            rows = !sp.tplCage && !sp.cages && serpentineChain(sg, sp, true);
-          } catch (e) {}
-          if (!rows) {
-            sp.fill(null);
-            delete sp.tplCage;
-            delete sp.cages;
-            sp[st] = { x: 0, y: 0 };
-          }
-        }
-        if (!rows) {
-          layoutG(sg, sp, st, []);
-          /* a ring system the own layout cannot draw well (porphyrins and other large macrocycles): OpenChemLib's
-             layout is taken when it is clearly better */
-          try {
-            if (!sp.tplCage) oclLayoutIfBetter(sg, sp, sc);
-          } catch (e) {}
-          try {
-            oddMacroG(sg, sp);
-          } catch (e) {}
-          try {
-            if (!sp.tplCage && !sp.cages) serpentineChain(sg, sp);
-          } catch (e) {}
-          try {
-            if (!sp.tplCage && !sp.cages) quatFan(sg, sp);
-          } catch (e) {}
-        }
-        fixEZ(sg, sp);
-        /* touched up after IUPAC (see iupacTouchG): once the double bonds stand as the SMILES has them */
-        if (!rows)
-          try {
-            iupacTouchG(sg, sp);
-          } catch (e) {}
-        /* a cage laid from a template that keeps its orientation (adamantane upright, a morphinan): turned to it */
-        if (sp.cages) cageToTemplate(sp);
-        else shareHexTiltG(sg, sp, sc);
-        /* stood as IUPAC orients a structure (see uprightFragment); a chain laid in rows stays as it is */
-        if (!rows)
-          try {
-            uprightG(sg, sp);
-          } catch (e) {}
+          sp = layoutCompG(sg, comp.map((v, i) => i)).sp;
         for (const v of comp) pos[v] = sp[ix.get(v)];
       }
       let x0 = 1e9,
@@ -12210,6 +13426,11 @@ function kdOf(st) {
     /* Clean Up pressed again on the same structures, unchanged since: the next of the distinct layouts (0 = the best) */
     cleanVariant = 0,
     cleanVariantN = 0,
+    cleanCycling = false, /* a further press of Clean Up: the drawing as it stands is not a choice */
+    cleanKnown = 0, /* how many structures were drawn from the table of known molecules */
+    cleanKnownBig = new Set(), /* and the atoms of those drawn by hand for the table (ids PS-…: vancomycin, methylcobalamin, strychnine): left exactly as they are there */
+    cleanRowed = new Set(), /* the atoms of long chains laid in rows: the rows stay level */
+    cleanCage = new Set(), /* the atoms of cages the layout drew in perspective */
     cleanForce = false,
     cleanFlat = false; /* Clean Up 2D: every ring system flat, bridged ones included (no perspective cage drawings) */
   /* an alkyne carrying two metals (the Co2(CO)6 complex of the Nicholas reaction): the four atoms are all bonded to each other, which no flat layout
@@ -12534,6 +13755,10 @@ function kdOf(st) {
   /* after the layout: labels that cover each other (two CF3 of BArF−) are cleared by turning the whole structure a little,
      the smallest turn that does it */
   function turnForLabels(fr) {
+    /* (rows stay level, and a very long molecule stays lying as it was laid) */
+    if (fr.length >= 150 || fr.some(a => cleanRowed.has(a.id))) return;
+    /* (nor is a cage that is most of the structure: a urotropine) */
+    if (cleanCage && fr.filter(a => cleanCage.has(a.id)).length * 2 >= fr.length) return;
     const s0 = labelOverlap(fr);
     if (s0 < 1) return;
     const mx = fr.reduce((t, a) => t + a.x, 0) / fr.length,
@@ -12605,8 +13830,6 @@ function kdOf(st) {
           return sh.includes(A[(k + 1) % A.length]) && sh.includes(A[(k - 1 + A.length) % A.length]);
         });
         if (!inner) return false;
-        /* the bridge atom belongs to these two rings only (a norbornane's CH2, not a morphinan's ring-fusion carbon) */
-        if (R.some((r, q) => q !== i && q !== j && r.includes(inner))) return false;
         /* the ring round both: A without the bridge atom, then B's other path back */
         const k = A.indexOf(inner),
           pa = [];
@@ -12622,13 +13845,36 @@ function kdOf(st) {
           pb.push(x);
         }
         if (!pb.length || pb.includes(inner)) return false;
-        if (!inPoly(inner, pa.concat(pb))) return false;
+        /* three ways from bridgehead to bridgehead; the bridge drawn inside is a one-atom way within the outline of the other
+           two (of a pinane, with two one-atom ways, whichever the rings found happen to share) */
+        const ways = [[inner], pa.slice(1, -1), pb],
+          k0 = ways.findIndex((w, q) => {
+            if (w.length !== 1) return false;
+            const [u, v] = ways.filter((x, y) => y !== q),
+              up = [e0, ...u, e1],
+              link = bondBetween(up[0], up[1]) ? up : [e0, ...u.slice().reverse(), e1],
+              back = v.length && bondBetween(e1, v[0]) ? v : v.slice().reverse();
+            return inPoly(w[0], link.concat(back));
+          });
+        if (k0 < 0) return false;
+        const mid = ways[k0][0];
+        /* the bridge atom belongs to these two rings only (a norbornane's CH2, not a morphinan's ring-fusion carbon) */
+        if (R.some((r, q) => q !== i && q !== j && r.includes(mid))) return false;
         found = true;
-        drawnFlatBridged.last.push({ inner, ends: sh.filter(x => x !== inner) });
+        drawnFlatBridged.last.push({ inner: mid, ends: sh.filter(x => x !== inner) });
       }
     return found;
   }
   drawnFlatBridged.last = [];
+  /* the two bonds of such a bridge: a wedge on them is how a pinene or a norbornane seen from above is drawn, and stays there */
+  function flatBridgeBonds(fr) {
+    try {
+      if (fr.length > 80 || !drawnFlatBridged(fr)) return new Set();
+      return new Set(drawnFlatBridged.last.flatMap(({ inner, ends }) => ends.map(e => bondBetween(e, inner))).filter(Boolean));
+    } catch (e) {
+      return new Set();
+    }
+  }
   /* a flat bridge with plain bonds gets two wedges (or two hashes) from its bridgeheads, as papers draw a norbornane seen
      from above, when they say the molecule as it is (stereocentres the SMILES already has); otherwise it stays plain */
   function wedgeFlatBridges(fr, smi0) {
@@ -12636,9 +13882,14 @@ function kdOf(st) {
     if (!smi0 || !/@/.test(smi0) || !drawnFlatBridged(fr)) return;
     for (const { inner, ends } of drawnFlatBridged.last) {
       const bs = ends.map(e => bondBetween(e, inner));
-      if (bs.some(b => !b || b.order !== 1 || b.stereo)) continue;
+      if (bs.some(b => !b || b.order !== 1)) continue;
+      /* what shows the bridgeheads now is put aside for the try (a wedge on another ring bond beside them would contradict) */
+      const was = mol.bonds.filter(b => (b.stereo === 'wedge' || b.stereo === 'hash') && (bs.includes(b) || ends.some(e => e.id === b.a))).concat(bs.filter(b => !b.stereo)).map(b => [b, b.a, b.b, b.stereo]);
+      if (was.every(([b, , , st]) => bs.includes(b) && st) && bs[0].stereo === bs[1].stereo) continue;
+      const aside = () => was.forEach(([b]) => (b.stereo = null));
       let ok = false;
       for (const st of ['wedge', 'hash']) {
+        aside();
         bs.forEach((b, k) => {
           b.a = ends[k].id;
           b.b = inner.id;
@@ -12650,7 +13901,22 @@ function kdOf(st) {
         }
       }
       if (!ok) {
-        bs.forEach(b => (b.stereo = null));
+        /* a substituent of a bridgehead keeps its own wedge (the methyl of a camphor) */
+        for (const st of ['wedge', 'hash']) {
+          was.forEach(([b, x, y, t]) => ((b.a = x), (b.b = y), (b.stereo = t)));
+          bs.forEach((b, k) => {
+            b.a = ends[k].id;
+            b.b = inner.id;
+            b.stereo = st;
+          });
+          if (fragSmilesS(fr) === smi0) {
+            ok = true;
+            break;
+          }
+        }
+      }
+      if (!ok) {
+        was.forEach(([b, x, y, t]) => ((b.a = x), (b.b = y), (b.stereo = t)));
         continue;
       }
       /* the bridge's wedges show the bridgeheads: a second wedge or hash at a bridgehead goes when the molecule stays
@@ -12693,10 +13959,12 @@ function kdOf(st) {
         rn = nb.filter(o => ringBond(A, o)),
         sub = nb.filter(o => !rn.includes(o));
       if (sub.length !== 1 || rn.length < 2 || rn.length + sub.length > 4) continue;
-      const S = sub[0],
+      /* (out of its small ring, even where that is the hollow of a macrocycle: the OH of a calixarene) */
+      const small = rs.filter(r => r.length <= 8),
+        S = sub[0],
         insideAt = (dx, dy, k) => {
           const q = { x: A.x + dx * k, y: A.y + dy * k };
-          return rs.some(r => inPoly(q, r));
+          return (small.length ? small : rs).some(r => inPoly(q, r));
         };
       const sl = Math.hypot(S.x - A.x, S.y - A.y) || 1;
       if (!insideAt((S.x - A.x) / sl, (S.y - A.y) / sl, L * 0.45)) continue;
@@ -12726,6 +13994,8 @@ function kdOf(st) {
         }
       }
       if (best === null) continue;
+      /* (where a large ring turns inwards, the room is inside: the C=O of an amide there stays) */
+      if (!small.length && bw < 2.6) continue;
       /* at a junction of two rings: straight on from the shared bond, when that is outside both rings */
       if (rn.length === 3) {
         const B = rn.find(o => rs.filter(r => r.includes(o)).length >= 2);
@@ -12919,6 +14189,159 @@ function kdOf(st) {
      squeezes to keep 120° at the junction, laid as regular polygons on their shared bonds; the groups on the ring atoms
      go along, turned with their atom's outward line (their own shape kept); the molecule kept, else nothing changed.
      Only plain fused systems (rings of 3 to 8 sharing one bond each); bridged, peri-fused and spiro systems are left */
+  /* The rings of a drawing straightened where they stand: every five- and six-ring is drawn toward the regular polygon
+     that fits it best, the bonds held at their length and atoms that are not bonded kept apart. A ring of seven atoms
+     or more (a calixarene's macrocycle, a macrolactone) is left alone, and so is a bridged ring system, which is drawn
+     in perspective on purpose. Kept only when the rings really came out more regular and nothing was stretched for it */
+  function molRingPolish(fr) {
+    if (!fr || fr.length < 6 || fr.length > 400) return false;
+    /* a drawing Clean Up kept as it is (a sandwich, a chair in perspective) */
+    if (cleanSkipped > 0 || fr.some(q => q.multi || q.z !== undefined)) return false;
+    const all = molRings(fr);
+    if (!all.length) return false;
+    /* an atom in three rings, or two rings sharing more than a bond: a bridged system, left as drawn */
+    const cnt = new Map();
+    /* (counted over small rings without a metal: a benzene shared by two macrocycles is still a plain benzene) */
+    const plain = all.filter(r => r.length <= 8 && !r.some(isMetalAtom));
+    for (const r of plain) for (const q of r) cnt.set(q.id, (cnt.get(q.id) || 0) + 1);
+    const bridged = new Set();
+    for (let i = 0; i < plain.length; i++)
+      for (let j = i + 1; j < plain.length; j++)
+        if (plain[i].filter(x => plain[j].includes(x)).length > 2) {
+          plain[i].forEach(q => bridged.add(q.id));
+          plain[j].forEach(q => bridged.add(q.id));
+        }
+    const rings = plain.filter(r => (r.length === 5 || r.length === 6) && r.every(q => (cnt.get(q.id) || 0) < 3 && !bridged.has(q.id)));
+    if (!rings.length) return false;
+    const ids = new Set(fr.map(q => q.id)),
+      all0 = mol.bonds.filter(b => ids.has(b.a) && ids.has(b.b)),
+      /* (a metal's bonds have no length of their own) */
+      bs = all0.filter(b => !isMetalAtom(atomById(b.a)) && !isMetalAtom(atomById(b.b))),
+      p = new Map(fr.map(q => [q.id, { x: q.x, y: q.y }])),
+      bonded = new Set();
+    for (const b of all0) bonded.add(b.a + ',' + b.b).add(b.b + ',' + b.a);
+    const worst = P => {
+      let w = 0;
+      for (const r of rings) {
+        const m = r.length,
+          want = 180 - 360 / m;
+        for (let i = 0; i < m; i++) {
+          const A = P.get(r[(i + m - 1) % m].id),
+            B = P.get(r[i].id),
+            C = P.get(r[(i + 1) % m].id);
+          let a = (Math.abs(Math.atan2(A.y - B.y, A.x - B.x) - Math.atan2(C.y - B.y, C.x - B.x)) * 180) / Math.PI;
+          if (a > 180) a = 360 - a;
+          w = Math.max(w, Math.abs(a - want));
+        }
+      }
+      return w;
+    };
+    const span = P => {
+      let w = 0;
+      for (const b of bs) w = Math.max(w, Math.abs(Math.hypot(P.get(b.a).x - P.get(b.b).x, P.get(b.a).y - P.get(b.b).y) - L));
+      return w;
+    };
+    const w0 = worst(p),
+      s0 = span(p);
+    if (w0 < 3) return false;
+    /* which way round each ring is drawn: a mirrored polygon would turn it inside out */
+    const turn = rings.map(r => {
+      let a2 = 0;
+      for (let i = 0; i < r.length; i++) {
+        const A = p.get(r[i].id),
+          B = p.get(r[(i + 1) % r.length].id);
+        a2 += A.x * B.y - B.x * A.y;
+      }
+      return a2 >= 0 ? 1 : -1;
+    });
+    const near = 0.8 * L,
+      cell = L;
+    for (let it = 0; it < 200; it++) {
+      const k = it < 160 ? 0.3 : 0.3 * (1 - (it - 159) / 41),
+        kb = it < 160 ? 0.2 : 0.5;
+      rings.forEach((r, ri) => {
+        const m = r.length,
+          R = L / (2 * Math.sin(Math.PI / m));
+        let cx = 0,
+          cy = 0;
+        for (const q of r) {
+          cx += p.get(q.id).x;
+          cy += p.get(q.id).y;
+        }
+        cx /= m;
+        cy /= m;
+        let sx = 0,
+          sy = 0;
+        r.forEach((q, i) => {
+          const u = p.get(q.id),
+            a = Math.atan2(u.y - cy, u.x - cx) - (turn[ri] * 2 * Math.PI * i) / m;
+          sx += Math.cos(a);
+          sy += Math.sin(a);
+        });
+        const a0 = Math.atan2(sy, sx);
+        r.forEach((q, i) => {
+          const u = p.get(q.id),
+            a = a0 + (turn[ri] * 2 * Math.PI * i) / m;
+          u.x += k * (cx + R * Math.cos(a) - u.x);
+          u.y += k * (cy + R * Math.sin(a) - u.y);
+        });
+      });
+      for (const b of bs) {
+        const A = p.get(b.a),
+          B = p.get(b.b);
+        let dx = B.x - A.x,
+          dy = B.y - A.y,
+          d = Math.hypot(dx, dy) || 1e-6;
+        const f = (kb * (d - L)) / d / 2;
+        dx *= f;
+        dy *= f;
+        A.x += dx;
+        A.y += dy;
+        B.x -= dx;
+        B.y -= dy;
+      }
+      const grid = new Map();
+      for (const q of fr) {
+        const u = p.get(q.id),
+          key = Math.floor(u.x / cell) + ':' + Math.floor(u.y / cell);
+        (grid.get(key) || grid.set(key, []).get(key)).push(q.id);
+      }
+      for (const q of fr) {
+        const A = p.get(q.id),
+          gx = Math.floor(A.x / cell),
+          gy = Math.floor(A.y / cell);
+        for (let ox = -1; ox <= 1; ox++)
+          for (let oy = -1; oy <= 1; oy++)
+            for (const w of grid.get(gx + ox + ':' + (gy + oy)) || []) {
+              if (w <= q.id || bonded.has(q.id + ',' + w)) continue;
+              const B = p.get(w);
+              let dx = B.x - A.x,
+                dy = B.y - A.y,
+                d = Math.hypot(dx, dy);
+              if (!(d < near)) continue;
+              if (d < 1e-6) {
+                dx = 1e-3;
+                dy = 0;
+                d = 1e-3;
+              }
+              const f = (0.25 * (near - d)) / d / 2;
+              dx *= f;
+              dy *= f;
+              A.x -= dx;
+              A.y -= dy;
+              B.x += dx;
+              B.y += dy;
+            }
+      }
+    }
+    if (!(worst(p) < w0 - 2) || span(p) > Math.max(s0, 0.15 * L)) return false;
+    for (const q of fr) {
+      const u = p.get(q.id);
+      q.x = u.x;
+      q.y = u.y;
+    }
+    return true;
+  }
   function cleanRegularRings(fr) {
     const all = molRings(fr);
     if (!all.length) return false;
@@ -12955,6 +14378,8 @@ function kdOf(st) {
     };
     for (const R of sys) {
       if (R.length < 2 || R.some(r => r.length < 3 || r.length > 8)) continue;
+      /* a cage drawn from its template (the butterfly of a bicyclobutane) is meant as it is */
+      if (R.some(r => r.some(q => cleanCage.has(q.id)))) continue;
       if (!R.some(r => offOf(r) > 3)) continue;
       /* a ring off regular between two others (the seven-membered ring of a BINOL phosphate, closed across a biaryl):
          drawn so on purpose, its neighbours kept regular; left */
@@ -13201,6 +14626,7 @@ function kdOf(st) {
           try {
             flatten3D(f);
           } catch (e) {}
+    if (!CLEAN_DEPTH) cleanCage.clear();
     CLEAN_DEPTH++;
     try {
       r = cleanFragmentsWithH(frs);
@@ -13208,11 +14634,12 @@ function kdOf(st) {
       CLEAN_DEPTH--;
     }
     /* only once the whole Clean Up is done (cleanFragments calls itself on the way) */
-    if (!CLEAN_DEPTH && !cleanFragments.inH && !cleanFlat)
+    if (!CLEAN_DEPTH && !cleanFragments.inH)
       for (const f of frs || []) {
         const live = f && f.find(a => mol.atoms.includes(a)),
           g = live && fragments().find(x => x.includes(live));
         if (g && g.length >= 3) {
+          if (g.some(a => cleanKnownBig.has(a.id))) continue;
           try {
             quatTidy(g);
           } catch (e) {}
@@ -13221,6 +14648,10 @@ function kdOf(st) {
           } catch (e) {}
           try {
             dropRingWedges(g);
+          } catch (e) {}
+          /* the rings straightened last, so a ring hanging on a macrocycle does not stay a lens */
+          try {
+            molRingPolish(g);
           } catch (e) {}
           /* bulky phosphines on a metal as labels, the metal's ligands set out as it is drawn */
           try {
@@ -13251,9 +14682,10 @@ function kdOf(st) {
       SSMI.clear();
       return fragSmilesS(f);
     };
-    const want = key();
+    const want = key(),
+      onBridge = flatBridgeBonds(f);
     for (const b of bs) {
-      if (!st(b) || !inRing.has(b)) continue;
+      if (!st(b) || !inRing.has(b) || onBridge.has(b)) continue;
       const c = b.a;
       if (!bs.some(x => x !== b && st(x) && !inRing.has(x) && x.a === c)) continue;
       const was = b.stereo;
@@ -13271,8 +14703,12 @@ function kdOf(st) {
           if (STAR_METALS.has(m.el)) for (const o of neighbors(m)) METAL_PREV.set(m.id + ':' + o.id, Math.atan2(o.y - m.y, o.x - m.x));
     }
     /* a known molecule (names/depictions.txt) is drawn again as chemists draw it, in place */
-    if (!cleanFragments.inH && !cleanFlat) {
-      frs = frs.filter(fr => !cleanDepiction(fr));
+    /* (not when another layout is asked for; Clean Up 2D: only a large one, a small cage it lays flat itself) */
+    if (!cleanFragments.inH && !cleanVariant && cleanCycling !== true) {
+      const n0 = frs.length;
+      cleanKnownBig.clear();
+      frs = frs.filter(fr => !cleanDepiction(fr, cleanFlat));
+      cleanKnown = n0 - frs.length;
       if (!frs.length) {
         cleanSkipped = 0;
         cleanStereoKept = 0;
@@ -13530,6 +14966,45 @@ function kdOf(st) {
       console.warn('cleanEndsOffBonds', e);
     }
   }
+  /* a ring CH drawn with three bonds, two of them in a straight line and the third its wedge or hash: InChI and other
+     programs do not read a centre from that, so its H is drawn on the free side and carries the wedge instead (artemisinin
+     laid flat); kept only where the molecule reads the same */
+  function straightCentreH(f) {
+    if (!f || f.length < 4 || f.some(a => a.multi || a.z !== undefined)) return 0;
+    let n = 0;
+    const ids = new Set(f.map(a => a.id)),
+      st = b => b.stereo === 'wedge' || b.stereo === 'hash',
+      smi = () => fragSmilesS(fragmentOf(f[0]));
+    for (const b of mol.bonds.filter(x => st(x) && ids.has(x.a))) {
+      const A = atomById(b.a);
+      if (!A || A.el !== 'C' || A.label || implicitH(A) !== 1) continue;
+      const bs = bondsOf(A);
+      if (bs.length !== 3 || bs.some(x => x !== b && (st(x) || x.order !== 1))) continue;
+      const [t0, t1] = bs.filter(x => x !== b).map(x => other(x, A)).map(o => Math.atan2(o.y - A.y, o.x - A.x)),
+        g = Math.abs(Math.atan2(Math.sin(t0 - t1), Math.cos(t0 - t1)));
+      if (g < (165 * Math.PI) / 180) continue;
+      const want = smi(),
+        was = b.stereo,
+        at = hOutPlace(A),
+        H = { id: mol.next++, x: at.x, y: at.y, el: 'H', chg: 0 },
+        h = { id: mol.next++, a: A.id, b: H.id, order: 1, stereo: null };
+      mol.atoms.push(H);
+      mol.bonds.push(h);
+      b.stereo = null;
+      const ok = ['wedge', 'hash'].some(t => {
+        h.stereo = t;
+        return smi() === want;
+      });
+      if (ok) {
+        n++;
+        continue;
+      }
+      b.stereo = was;
+      mol.bonds.splice(mol.bonds.indexOf(h), 1);
+      mol.atoms.splice(mol.atoms.indexOf(H), 1);
+    }
+    return n;
+  }
   /* a stereocentre with three bonds, two of them in a straight line (N–Cα–C′ of a peptide straight, its methyl at 90°): which
      side the third is on says nothing then, and a turn of the drawing reads the other way. One of the two straight branches
      (the smaller, out of rings) is turned 60° to 120° from the others, where it lands on nothing */
@@ -13618,7 +15093,7 @@ function kdOf(st) {
         P = fr.map(a => ({ x: a.x, y: a.y })),
         fbs = mol.bonds.filter(b => idS.has(b.a) && idS.has(b.b)),
         ST = fbs.map(b => [b, b.stereo, b.a, b.b]);
-      const flatNow = !cleanFlat && drawnFlatBridged(fr);
+      const flatNow = !cleanFlat && !cleanCycling && drawnFlatBridged(fr);
       let smiFlat = null;
       try {
         smiFlat = fragSmilesS(fr);
@@ -13811,7 +15286,7 @@ function kdOf(st) {
           kept = true;
         }
       }
-      if (cleanFlat || flatNow)
+      if (cleanFlat || flatNow || drawnFlatBridged(fr))
         try {
           wedgeFlatBridges(fr, smiFlat);
         } catch (e) {}
@@ -13868,19 +15343,59 @@ function kdOf(st) {
             fr.length - 1,
             order[Math.floor(fr.length / 2)]
           ]
-            /* asked for another layout: every atom is tried as a start (up to 40) */
-            .concat(cleanVariant ? order.slice(0, 40) : [])
+            /* asked for another layout: every atom is tried as a start (up to 40; of a large structure, twelve) */
+            .concat(cleanVariant ? order.slice(0, fr.length < 60 ? 40 : 12) : [])
             .filter(i => i != null && i < fr.length)
         )
       ];
       let pos = null,
         bestSc = Infinity;
-      const cands = [];
-      for (const start of starts) {
+      /* the layout begun from one atom depends on the structure alone: a further press of Clean Up finds it done */
+      const layKey = fr.length < 20 ? '' : (cleanFlat ? 'f' : '') + JSON.stringify([g.nodes, g.edges]),
+        laid = (layKey && LAID_FROM.get(layKey)) || new Map();
+      if (layKey) {
+        LAID_FROM.delete(layKey);
+        LAID_FROM.set(layKey, laid);
+        if (LAID_FROM.size > 6) LAID_FROM.delete(LAID_FROM.keys().next().value);
+      }
+      const copyLay = P => {
+        const Q = P.map(q => q && { ...q });
+        for (const k of Object.keys(P)) if (isNaN(k)) Q[k] = P[k];
+        return Q;
+      };
+      const layFrom = start => {
+        if (laid.has(start)) return copyLay(laid.get(start));
         const P = Array(fr.length).fill(null);
         P[start] = { x: 0, y: 0 };
         layoutG(g, P, start, []);
-        const sc = lay2(P);
+        laid.set(start, copyLay(P));
+        return P;
+      };
+      const importLay = () => {
+        try {
+          const all = [...fr.keys()],
+            P = layoutCompG(g, all).sp;
+          if (metalMacroG(g, all)) P.metalMacro = true;
+          else if (!P.rows) lay2(P);
+          return [{ P, sc: bestSc }];
+        } catch (e) {
+          return [];
+        }
+      };
+      /* of a large structure only the layouts that read nearly as well as the best are offered; a metal in a macrocycle has
+         its own way of being drawn (layoutMetalMacroG) */
+      const readable = list => {
+        const all = [...fr.keys()],
+          own = list.filter(c => c.P.metalMacro || c.P.rows);
+        if (own.length) return own;
+        const sc = list.map(c => drawScoreG(g, c.P, all)),
+          m = Math.min(...sc);
+        return list.filter((c, i) => sc[i] <= m + 40);
+      };
+      const cands = [];
+      for (const start of starts) {
+        const P = layFrom(start),
+          sc = lay2(P);
         cands.push({ P, sc });
         if (sc < bestSc) {
           bestSc = sc;
@@ -14083,11 +15598,61 @@ function kdOf(st) {
               uniq.splice(1, 0, { P: PT, sc: uniq[0].sc });
             }
           } catch (e) {}
+        /* a large structure: the layout an imported SMILES gets is one more */
+        if (uniq.length && fr.length >= 40) uniq.splice(0, uniq.length, ...readable([...uniq, ...importLay()]));
         cleanVariantN = Math.max(cleanVariantN, uniq.length);
         const c = uniq[cleanVariant % uniq.length];
         pos = c.P;
         bestSc = c.sc;
+      } else if (cleanVariant && fr.length <= 400) {
+        const two = readable([{ P: pos, sc: bestSc }, ...importLay()]);
+        cleanVariantN = Math.max(cleanVariantN, two.length);
+        pos = two[cleanVariant % two.length].P;
       }
+      /* a large ring, or a structure of many atoms: the layout an imported SMILES gets is one of the choices, the one that
+         reads best is taken */
+      if (pos && !cleanVariant && fr.length >= 24 && fr.length <= 400)
+        try {
+          const all = [...fr.keys()];
+          if (metalMacroG(g, all) || fr.length >= 60 || serpentineChain(g, null) || layoutQuality(g, pos, all).macro) {
+            const alt = layoutCompG(g, all).sp;
+            /* (of a very long molecule the bridged rings are left out of the count: they are crowded however they are drawn) */
+            const held = new Set();
+            if (fr.length >= 100) {
+              const R = scoreGraph(g, all).rings.filter(r => r.length <= 8);
+              for (let i = 0; i < R.length; i++)
+                for (let j = i + 1; j < R.length; j++)
+                  if (R[i].filter(v => R[j].includes(v)).length > 2) for (const v of [...R[i], ...R[j]]) held.add(v);
+            }
+            const score = P => {
+              if (!held.size) return drawScoreG(g, P, all);
+              const Q = P.slice();
+              Q.cageAtoms = held;
+              return drawScoreG(g, Q, all);
+            };
+            const s0 = score(pos);
+            if (!metalMacroG(g, all) && !alt.rows) lay2(alt);
+            const s1 = score(alt);
+            /* (a long chain in rows is preferred to one that wanders) */
+            if (s1 < s0 - 1 || (metalMacroG(g, all) && s1 < s0 + 2) || (alt.rows && s1 < s0 + 30)) {
+              pos = alt;
+              /* (laid out as a whole, with an axial ligand folded beneath the ring: nothing below is to pull it apart) */
+              if (metalMacroG(g, all)) pos.metalMacro = true;
+            }
+            /* the drawing as it stands is a choice too: one that already reads better than any new layout keeps its shape */
+            if (!cleanCycling && !pos.rows && !(cleanFlat && pos.cageAtoms)) {
+              const now = fr.map(a => ({ x: a.x, y: a.y }));
+              if (evenDrawingG(g, now, all) && score(now) < Math.min(s0, s1) - (fr.length < 100 ? 1 : -10)) {
+                pos = now;
+                pos.asDrawn = true;
+                if (metalMacroG(g, all)) pos.metalMacro = true;
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('clean: the import layout', e);
+        }
+      if (cleanCage && pos && pos.cageAtoms) for (const i of pos.cageAtoms) if (fr[i]) cleanCage.add(fr[i].id);
       /* a cage with no template whose rings came out with bonds crossing: laid out again from its 3D shape */
       {
         const ringCross = P => {
@@ -14108,6 +15673,10 @@ function kdOf(st) {
           const E = g.edges.filter(e => inR.has(Math.min(e.a, e.b) + ',' + Math.max(e.a, e.b)));
           const cr = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
           let n = 0;
+          /* two ring atoms on one place (a [2.2.1]propellane folded onto itself) are worse than a crossing */
+          const RA = [...new Set(rs.flat())];
+          for (let i = 0; i < RA.length; i++)
+            for (let j = i + 1; j < RA.length; j++) if (Math.hypot(P[RA[i]].x - P[RA[j]].x, P[RA[i]].y - P[RA[j]].y) < 0.2 * L) n += 5;
           for (let i = 0; i < E.length; i++)
             for (let j = i + 1; j < E.length; j++) {
               const a = E[i].a,
@@ -14152,6 +15721,7 @@ function kdOf(st) {
           });
           const sideOf = (P, A, B, X) =>
             Math.sign((P[B].x - P[A].x) * (P[X].y - P[A].y) - (P[B].y - P[A].y) * (P[X].x - P[A].x));
+          let swung = 0;
           g.edges.forEach((db, k) => {
             if (db.order !== 2) return;
             const A = db.a,
@@ -14174,6 +15744,7 @@ function kdOf(st) {
                 q.push(v);
               }
             }
+            swung++;
             seen.delete(B);
             const ax = pos[A].x,
               ay = pos[A].y,
@@ -14188,6 +15759,8 @@ function kdOf(st) {
               pos[v] = { x: 2 * fx - p.x, y: 2 * fy - p.y };
             }
           });
+          /* (rows, and a complex laid out as a whole, are left as they are when no double bond was turned) */
+          if (!swung && (pos.rows || pos.metalMacro)) return;
           /* keeping a double bond as drawn can swing a branch into another one: untangle again around single bonds */
           return untangleG(
             g,
@@ -14200,7 +15773,7 @@ function kdOf(st) {
       }
       /* a large ring: with re-entrant 120° angles (see oclLayoutIfBetter) */
       try {
-        if (pos && !pos.tplCage && !pos.cages && !fr.some(a => a.multi || isMetalAtom(a))) {
+        if (pos && !pos.tplCage && !pos.cages && !pos.rows && !fr.some(a => a.multi || isMetalAtom(a))) {
           oclLayoutIfBetter(g, pos, [...fr.keys()]);
           oddMacroG(g, pos);
           iupacTouchG(g, pos);
@@ -14208,10 +15781,10 @@ function kdOf(st) {
       } catch (e) {}
       /* a long open chain: in rows (see serpentineChain) */
       try {
-        if (pos && !pos.tplCage && !pos.cages) serpentineChain(g, pos);
+        if (pos && !pos.tplCage && !pos.cages && !pos.metalMacro && !pos.rows && serpentineChain(g, pos)) pos.rows = true;
       } catch (e) {}
       try {
-        if (pos && !pos.tplCage && !pos.cages) quatFan(g, pos);
+        if (pos && !pos.tplCage && !pos.cages && !pos.metalMacro && !pos.rows) quatFan(g, pos);
       } catch (e) {}
       /* a drawn H on an atom with two other bonds (the NH of PhNH–Ar): untangling can push it round next to one of them (the
          H–N–Ar line straight, H–N–Ph 60°); it goes back opposite the other two, as the bonds of a flat NH are drawn */
@@ -14271,7 +15844,8 @@ function kdOf(st) {
         });
       }
       {
-        const mr = metalRelax(g, [pos, fr.map(a => ({ x: a.x, y: a.y }))]);
+        if (pos.rows) for (const a of fr) cleanRowed.add(a.id);
+        const mr = pos.metalMacro ? null : metalRelax(g, [pos, fr.map(a => ({ x: a.x, y: a.y }))]);
         if (mr) pos = mr;
       }
       const cx = fr.reduce((t, a) => t + a.x, 0) / fr.length,
@@ -14312,7 +15886,7 @@ function kdOf(st) {
           break;
         }
       /* hexagons that cannot all stand on one grid share the tilt, the drawing turned to be symmetric */
-      const sharedTilt = !cageTurned && shareHexTilt(
+      const sharedTilt = !cageTurned && !pos.rows && shareHexTilt(
         pos,
         molRings(fr)
           .filter(r => r.length === 6)
@@ -14325,12 +15899,12 @@ function kdOf(st) {
         bs = 1e18;
       /* snap to the 30° grid nearest the current orientation; never mirror a structure with wedges/hashes (it would invert stereo) */
       const stereo = fb.some(b => b.stereo === 'wedge' || b.stereo === 'hash');
-      for (const mir of stereo || cageTurned ? [1] : [1, -1])
+      for (const mir of stereo || cageTurned || pos.rows ? [1] : [1, -1])
         for (let k = 0; k < 12; k++) {
           /* a symmetric drawing (shared tilt) keeps its mirror line upright or level: quarter turns only */
-          if (sharedTilt && k % 3) continue;
+          if ((sharedTilt || pos.metalMacro) && k % 3) continue;
           /* a cage laid from its template stands as the template does (adamantane upright) */
-          if (cageTurned && k) continue;
+          if ((cageTurned || pos.rows) && k) continue;
           const t = (k * Math.PI) / 6,
             c = Math.cos(t),
             s = Math.sin(t);
@@ -14350,7 +15924,7 @@ function kdOf(st) {
       });
       /* Clean Up 2D: turned so that most ring bonds stand on the hexagon grid (vertical, or at ±30° to the vertical), the
          smallest turn that does it */
-      if (cleanFlat && !sharedTilt && !cageTurned) {
+      if (cleanFlat && !sharedTilt && !cageTurned && !pos.metalMacro && !pos.rows) {
         const ringB = new Set();
         for (const r of molRings(fr)) r.forEach((x, i) => ringB.add(x.id + ',' + r[(i + 1) % r.length].id));
         const ang = mol.bonds
@@ -17502,8 +19076,17 @@ function kdOf(st) {
       return o && (o.el !== 'C' || !!o.label);
     });
   }
+  /* a charged carbon at the end of a triple bond: an isocyanide's C, an acetylide's. Its letter is written, as chemists
+     write it (C≡N with the charges beside the letters), and the charge then goes beside the letter like any other */
+  const chargedSpC = a => a.el === 'C' && !!a.chg && bondsOf(a).length === 1 && bondsOf(a)[0].order === 3;
   const labeled = a =>
-    !!a.label || a.el !== 'C' || !!a.showC || !!a.iso || (bondsOf(a).length === 0 && a.wcut == null) || cumuleneC(a);
+    !!a.label ||
+    a.el !== 'C' ||
+    !!a.showC ||
+    !!a.iso ||
+    (bondsOf(a).length === 0 && a.wcut == null) ||
+    cumuleneC(a) ||
+    chargedSpC(a);
   function ringCenterOf(b) {
     const A = atomById(b.a),
       B = atomById(b.b),
@@ -18810,6 +20393,20 @@ function kdOf(st) {
             t2 -= c2 * f;
           }
         }
+        /* a double or triple bond with letters at both ends (HN≡C, MeN=NMe): the two gaps leave so little of it that the
+           lines cannot be read, so they are shaved by up to a third each, until about a third of the bond is drawn — room
+           enough to read the lines, with the letters still standing clear of them. A bond with letters at one end only,
+           and a plain single bond, keep the usual gap (Pavel: not right at the letters) */
+        if ((b.order >= 2 || b.ar || b.stereo === 'deloc') && t1 && t2 && labeled(A) && labeled(B)) {
+          const want = 0.3 * L,
+            short = want - (l - t1 - t2);
+          if (short > 0) {
+            const c = 0.33,
+              f = Math.min(1, short / (c * (t1 + t2) || 1));
+            t1 -= c * t1 * f;
+            t2 -= c * t2 * f;
+          }
+        }
         const x1 = A.x + ux * t1,
           y1 = A.y + uy * t1,
           x2 = B.x - ux * t2,
@@ -18998,7 +20595,8 @@ function kdOf(st) {
         if (b.order === 1) s += ln(0, 0, 0);
         else if (b.order === 3) {
           const d = st.dbl * 0.85;
-          s += ln(0, 0, 0, '', mw) + ln(-d, 2, 2) + ln(d, 2, 2);
+          /* the three lines run end to end together: the outer two are no shorter than the middle one */
+          s += ln(0, 0, 0, '', mw) + ln(-d, 0, 0) + ln(d, 0, 0);
         } else {
           let side = 0;
           if (b.side === 'l') side = 1;
@@ -25567,7 +27165,7 @@ function kdOf(st) {
             }
             if (om.isRingBond(j) && isSC(b.a)) {
               const outs = fb.filter((x, k) => k !== j && (x.a === b.a || x.b === b.a) && !om.isRingBond(k));
-              if (outs.some(x => !isSC(x.a === b.a ? x.b : x.a))) add('wedgering', [], [b.id]);
+              if (outs.some(x => !isSC(x.a === b.a ? x.b : x.a)) && !flatBridgeBonds(fragmentOf(atomById(b.a))).has(b)) add('wedgering', [], [b.id]);
             }
           });
         }
@@ -27479,6 +29077,17 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   };
   const cuOme = () => cuMode('rd-cu-ome', ['line', 'OMe', 'OCH3'], 'line'),
     cuMe = () => cuMode('rd-cu-me', ['line', 'Me', 'CH3'], 'line');
+  /* which way a charge put on an atom is drawn — in a circle or plain — for the + and − keys and the two charge buttons
+     (Settings → Drawing). 'auto': as before, plain beside a label and circled on a bare atom. The two further buttons
+     always write a plain charge, whatever this says. */
+  const chgKeyMode = () => cuMode('rd-chg-form', ['auto', 'circled', 'plain'], 'auto');
+  /* what to put in an atom's cs: 'c', 'p', or nothing for auto */
+  const chgKeyCs = () => ({ circled: 'c', plain: 'p' })[chgKeyMode()];
+  function setChgForm(a) {
+    const cs = chgKeyCs();
+    if (cs) a.cs = cs;
+    else delete a.cs;
+  }
   const elGrpMode = () => {
     try {
       return localStorage.getItem('rd-elgrp') || 'label';
@@ -29532,6 +31141,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (!atoms || !atoms.length) return;
       e.preventDefault();
       drag = start3D(atoms, p);
+      if (!drag) return;
       capturePtr(svg, e.pointerId);
       return;
     }
@@ -29785,7 +31395,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       } else if (!h && /^(p?-?1)$/.test(chgMode)) {
         /* in the air: a free charge there (it counts for the structure it stands by) */
         snap();
-        freeCharge(chgMode.endsWith('-1') ? -1 : 1, chgMode.startsWith('p') ? 'p' : 'c', p.x, p.y);
+        freeCharge(chgMode.endsWith('-1') ? -1 : 1, chgMode.startsWith('p') ? 'p' : chgKeyCs() || 'c', p.x, p.y);
         commit();
       } else if ((chgMode === 'lp' || chgMode === 'rad' || chgMode === 'up' || chgMode === 'ud') && (!h || h.arrow)) {
         /* a lone pair, a radical or electrons with their spin on their own: in an orbital's lobe they go inside it and stay
@@ -31412,6 +33022,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ['cage8', 'Cyclohexane chair (mirror image)', ''],
       ['cage9', 'Cyclohexane boat', ''],
       ['cage10', 'Cyclohexane twist-boat', ''],
+      ['cage11', 'Bicyclo[1.1.0]butane', ''],
+      ['cage12', 'Housane', ''],
+      ['cage13', '[1.1.1]Propellane', ''],
       ['act:cleanRxn', 'Clean Up Reaction', 'Ctrl+Shift+KeyX'],
       ['act:clean2d', 'Clean Up 2D (flat)', 'Ctrl+Shift+KeyF'],
       ['act:expand', 'Expand Label', ''],
@@ -33047,6 +34660,18 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     return out;
   }
   function applySmilesStereo(smi0, map, clear) {
+    const r = applySmilesWedges(smi0, map, clear);
+    /* a pinane drawn from above (its bridge inside the hexagon): the wedges on the bridge, as pinenes are drawn */
+    try {
+      if (map && map.length >= 6 && map.length <= 80 && /@/.test(smi0)) {
+        const ids = new Set(map.map(q => q.id));
+        for (const f of fragments())
+          if (f.length >= 6 && f.length <= 80 && f.some(a => ids.has(a.id)) && drawnFlatBridged(f)) wedgeFlatBridges(f, fragSmilesS(f));
+      }
+    } catch (e) {}
+    return r;
+  }
+  function applySmilesWedges(smi0, map, clear) {
     const cxs = cxSplit(smi0),
       smi = cxs.smi;
     /* clear: the wedges and hashes there now taken off first (set again for new places) */
@@ -33381,9 +35006,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         return false;
       };
       let moved = 0;
-      const addedH = [];
+      const addedH = [],
+        onBridge = ringToo ? flatBridgeBonds(fr) : new Set();
       const bad = bondsNow().filter(
         b =>
+          !onBridge.has(b) &&
           (b.stereo === 'wedge' || b.stereo === 'hash') &&
           b.order === 1 &&
           ((centre.has(b.a) && centre.has(b.b)) || (ringToo && centre.has(b.a) && ringBond(b))) &&
@@ -33422,9 +35049,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           }
         }
         /* 1. a centre with a hydrogen: draw the H and put the wedge on it */
-        if (!ok && implicitH(A) >= 1 && A.el === 'C') {
-          const hp = inRing ? hOutPlace(A) : hPlace(A),
-            H = { id: mol.next++, x: hp.x, y: hp.y, el: 'H', chg: 0 },
+        const hp = !ok && implicitH(A) >= 1 && A.el === 'C' ? (inRing ? hOutPlace(A) : hPlace(A)) : null;
+        /* (an H that would stand on another atom's letters is no gain: the ring bond keeps its wedge) */
+        if (hp && !(inRing && atomsNow().some(o => o !== A && (labeled(o) || o.el !== 'C') && Math.hypot(o.x - hp.x, o.y - hp.y) < 0.55 * L))) {
+          const H = { id: mol.next++, x: hp.x, y: hp.y, el: 'H', chg: 0 },
             hb = { id: mol.next++, a: A.id, b: H.id, order: 1, stereo: null };
           mol.atoms.push(H);
           mol.bonds.push(hb);
@@ -33598,7 +35226,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* drawings of known molecules as chemists draw them (natural products and drugs: strychnine, paclitaxel, morphine, steroids…),
      from ChEBI (EMBL-EBI, CC BY 4.0; names/depictions.txt). A structure added from a name or a SMILES that is one of them
      takes its places and wedges, and the H drawn at its ring junctions; each was checked against its InChIKey when it was
-     taken, and the configuration is checked again here (else the layout stays as it was) */
+     taken, and the configuration is checked again here (else the layout stays as it was). The ones whose id begins with PS-
+     (vancomycin, methylcobalamin, strychnine, the pinenes) are Pavel Sakharov's own drawings */
   let DEPICT = null;
   function depictTable() {
     if (DEPICT) return DEPICT;
@@ -33628,7 +35257,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   /* Clean Up of a known molecule: the drawing again, in place (its plain drawn H taken off first and put back if the
      drawing does not fit); true when it was used */
-  function cleanDepiction(fr) {
+  function cleanDepiction(fr, ownOnly) {
     try {
       if (!fr || fr.length < 6 || fr.some(a => a.label || a.multi || a.z !== undefined) || !depictTable().size) return false;
       const ids = new Set(fr.map(a => a.id)),
@@ -33637,7 +35266,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         want = O.Molecule.fromMolfile(
           molBlock(fr, fb, '').replace(CHIRAL_RX, CHIRAL_ON)
         ).getIDCode();
-      if (!depictTable().get(want)) return false;
+      const D = depictTable().get(want);
+      if (!D || (ownOnly && !/^PS-/.test(D.id))) return false;
       const hs = fr.filter(a => a.el === 'H' && !a.iso && fb.filter(b => b.a === a.id || b.b === a.id).length === 1),
         hb = fb.filter(b => hs.some(h => h.id === b.a || h.id === b.b)),
         heavy = fr.filter(a => !hs.includes(a)),
@@ -33647,6 +35277,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (depictOnto(want, heavy)) {
         fr.length = 0;
         heavy.forEach(a => fr.push(a));
+        if (/^PS-/.test(D.id)) {
+          const id0 = new Set(heavy.map(a => a.id)),
+            f = fragments().find(q => q.some(a => id0.has(a.id)));
+          for (const a of f || heavy) cleanKnownBig.add(a.id);
+        }
         return true;
       }
       hs.forEach(h => mol.atoms.push(h));
@@ -34754,6 +36389,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         snap();
         delete a.hExp;
         a.chg = (a.chg || 0) + 1;
+        setChgForm(a);
         commit();
         return;
       }
@@ -34762,6 +36398,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         snap();
         delete a.hExp;
         a.chg = (a.chg || 0) - 1;
+        setChgForm(a);
         commit();
         return;
       }
@@ -35672,7 +37309,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
     }
     try {
-      if (f.some(a => boatSpot(a))) return 'boat';
+      /* (a ring on its own: in a polycycle laid out flat, strychnine, a ring pressed a little can have a boat's outline) */
+      const inR = new Map();
+      for (const r of molRings(f)) for (const a of r) inR.set(a.id, (inR.get(a.id) || 0) + 1);
+      if (f.some(a => inR.get(a.id) === 1 && boatSpot(a) && f.length && !molRings(f).some(r => r.includes(a) && r.some(q => inR.get(q.id) > 1)))) return 'boat';
     } catch (e) {}
     return null;
   }
@@ -35750,6 +37390,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           const p = bs[i],
             q = bs[j];
           if (p.a === q.a || p.a === q.b || p.b === q.a || p.b === q.b) continue;
+          if (cleanCage && cleanCage.has(p.a) && cleanCage.has(p.b) && cleanCage.has(q.a) && cleanCage.has(q.b)) continue;
           if (X(atomById(p.a), atomById(p.b), atomById(q.a), atomById(q.b))) ((n += 5), mark(p.a, p.b, q.a, q.b));
         }
       for (const b of bs) {
@@ -36074,19 +37715,66 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* the atoms and bonds of the structures being cleaned up, to try another layout from the same start */
   function layoutSnap(t) {
     const ids = new Set(t.flat().map(a => a.id));
+    /* with what the layout added to the structures (an H for a wedge) */
+    for (const f of fragments()) if (f.some(a => ids.has(a.id))) for (const a of f) ids.add(a.id);
     return {
       n: mol.atoms.length,
       m: mol.bonds.length,
-      at: t.flat().map(a => [a, JSON.stringify(a)]),
+      atoms: mol.atoms.slice(),
+      bonds: mol.bonds.slice(),
+      t: t.map(f => [f, f.slice()]),
+      at: mol.atoms.filter(a => ids.has(a.id)).map(a => [a, JSON.stringify(a)]),
       bd: mol.bonds.filter(b => ids.has(b.a) || ids.has(b.b)).map(b => [b, JSON.stringify(b)])
     };
   }
   function layoutBack(st) {
+    mol.atoms = st.atoms.slice();
+    mol.bonds = st.bonds.slice();
+    for (const [f, q] of st.t) f.splice(0, f.length, ...q);
     for (const [o, j] of [...st.at, ...st.bd]) {
       const v = JSON.parse(j);
       for (const k of Object.keys(o)) if (!(k in v)) delete o[k];
       Object.assign(o, v);
     }
+  }
+  /* the shape of a drawing, whichever way it is turned or mirrored: the distances between its atoms, by element; two
+     layouts of one shape count once when Clean Up goes through its layouts */
+  function layoutShape(t) {
+    const out = [],
+      code = new Map();
+    for (const f of t) {
+      const A = f.filter(a => a.el !== 'H' && atomById(a.id));
+      for (let i = 0; i < A.length; i++)
+        for (let j = i + 1; j < A.length; j++) {
+          const p = A[i].label || A[i].el,
+            q = A[j].label || A[j].el,
+            k = p < q ? p + '|' + q : q + '|' + p;
+          if (!code.has(k)) code.set(k, k.split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7));
+          out.push(code.get(k) * 1e5 + Math.hypot(A[i].x - A[j].x, A[i].y - A[j].y));
+        }
+    }
+    return Float64Array.from(out).sort();
+  }
+  function layoutShapeSame(p, q) {
+    if (p.length !== q.length) return false;
+    for (let i = 0; i < p.length; i++) if (Math.abs(p[i] - q[i]) > 0.15 * L) return false;
+    return true;
+  }
+  /* how well the structures read as they stand (drawScoreG); what lies inside a cage drawn in perspective is not counted */
+  function layoutScore(t, cage) {
+    let n = 0;
+    for (const f0 of t) {
+      const f = f0.filter(a => a.el !== 'H' && atomById(a.id) && !a.multi),
+        ix = new Map(f.map((a, i) => [a.id, i])),
+        g = {
+          nodes: f.map(a => ({ el: a.label ? 'C' : a.el, hb: a.label ? 0 : implicitH(a), chg: a.chg || 0 })),
+          edges: mol.bonds.filter(b => ix.has(b.a) && ix.has(b.b)).map(b => ({ a: ix.get(b.a), b: ix.get(b.b), order: b.order, ar: b.ar }))
+        },
+        P = f.map(a => ({ x: a.x, y: a.y }));
+      P.cageAtoms = new Set([...cage].filter(id => ix.has(id)).map(id => ix.get(id)));
+      n += drawScoreG(g, P, [...f.keys()]);
+    }
+    return n;
   }
   /* what a structure is, as InChI tells it, for Clean Up to check that it moved atoms only: its constitution (the
      canonical code of the structure written out, labels opened, stereo left aside) and its configuration as drawn (R/S at
@@ -36133,21 +37821,94 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     return true;
   }
+  /* Clean Up and Clean Up 2D share one list of layouts: those with cages in perspective and the flat ones. Clean Up takes
+     the one that reads best (Clean Up 2D: the flat one); pressed again, on the structures as it left them, it goes on
+     through the rest, each different drawing once, and then begins again */
+  function cleanShown(t) {
+    const H = t.map(f => f.filter(a => a.el !== 'H' && atomById(a.id))).filter(f => f.length);
+    if (!H.length) return null;
+    const o = H[0].reduce((m, a) => (a.id < m.id ? a : m));
+    return {
+      key: H.map(f => Math.min(...f.map(a => a.id))).join(','),
+      shape: H.flat()
+        .sort((p, q) => p.id - q.id)
+        .map(a => a.id + ':' + Math.round(a.x - o.x) + ',' + Math.round(a.y - o.y))
+        .join(';')
+    };
+  }
+  /* everything about some structures but their place, to tell whether they were changed since */
+  function cleanMade(t) {
+    const A = t.flat(),
+      ids = new Set(A.map(a => a.id)),
+      bare = JSON.stringify([
+        A.map(a => ({ ...a, x: 0, y: 0, zx: 0, zy: 0 })).sort((p, q) => p.id - q.id),
+        mol.bonds.filter(b => ids.has(b.a) || ids.has(b.b)).map(b => [b.id, b])
+          .sort((p, q) => p[0] - q[0])
+      ]);
+    return { made: bare, ids: [...ids], at: A.length ? [A[0].x, A[0].y] : [0, 0] };
+  }
   function doClean(flat) {
-    const frs = fragments();
-    let t;
+    const frs = fragments(),
+      want = !!flat;
+    let t,
+      plan = null;
+    if (doClean.cyc && doClean.cyc.want === want) {
+      const H = sel.size ? null : hotNow(),
+        a = H && (H.atom || atomById(H.bond.a)),
+        q = frs.filter(f => (sel.size ? f.some(x => sel.has(x.id)) : a && f.includes(a))),
+        now = q.length && (want || !sel.size || q.every(f => f.every(x => sel.has(x.id) || x.el === 'H') || f.filter(x => sel.has(x.id)).length < 2)) ? cleanShown(q) : null;
+      if (now && now.key === doClean.cyc.key && now.shape === doClean.cyc.shape) plan = doClean.cyc;
+    }
+    /* a chair or a projection kept as drawn at the first press is laid flat at the second */
+    if (plan && plan.kept) {
+      flat = true;
+      if (projClean2D()) return;
+    }
+    /* every layout is made from the drawing the first press was given (a layout may have written a crowded group short or
+       drawn an H): it is put back first, where the structure stands now; not when anything but its place was changed */
+    let snapped = false;
+    if (plan && plan.from) {
+      const ids = new Set(plan.now.ids),
+        q = frs.filter(f => f.some(a => ids.has(a.id)));
+      if (cleanMade(q).made === plan.now.made) {
+        snap();
+        snapped = true;
+        const live = new Set(q.flat().map(a => a.id)),
+          at = q.flat()[0],
+          c = plan.now.at,
+          dx = at.x - c[0],
+          dy = at.y - c[1],
+          picked = q.flat().every(a => sel.has(a.id) || a.el === 'H') && sel.size,
+          O = JSON.parse(plan.from);
+        for (const a of O.atoms) {
+          a.x += dx;
+          a.y += dy;
+          if (a.zx !== undefined) ((a.zx += dx), (a.zy += dy));
+        }
+        mol.atoms = mol.atoms.filter(a => !live.has(a.id)).concat(O.atoms);
+        mol.bonds = mol.bonds.filter(b => !live.has(b.a) && !live.has(b.b)).concat(O.bonds);
+        if (picked) {
+          for (const id of live) sel.delete(id);
+          for (const a of O.atoms) sel.add(a.id);
+        }
+        frs.length = 0;
+        frs.push(...fragments());
+      }
+    }
     /* a structure only partly selected (two atoms or more of it, not all): only that part is cleaned up */
     if (sel.size && !flat) {
+      /* (an H the last Clean Up drew for a wedge is not a part left out) */
+      const all = f => f.every(a => sel.has(a.id) || (a.el === 'H' && !a.label && neighbors(a).some(o => sel.has(o.id))));
       const part = frs.filter(f => {
         const n = f.filter(a => sel.has(a.id)).length;
-        return n >= 2 && n < f.length;
+        return n >= 2 && !all(f);
       });
       if (part.length) {
         snap();
         let moved = 0;
         for (const f of part) moved += cleanPart(f, new Set(f.filter(a => sel.has(a.id)).map(a => a.id)));
         /* structures selected whole are cleaned up as usual */
-        const whole = frs.filter(f => f.length && f.every(a => sel.has(a.id)));
+        const whole = frs.filter(f => f.length && all(f));
         if (whole.length) {
           cleanFragments(foldPlainH(whole));
           for (const f of fragments()) if (f.length && f.every(a => sel.has(a.id))) uprightFragment(f);
@@ -36170,8 +37931,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     /* chairs, boats and projections stay as drawn (Clean Up 2D lays them flat) */
     let kept = [],
       keptF = [];
-    if (!flat) {
-      const k = t.map(perspectiveKind);
+    /* structures selected whole stay so, with whatever the layout adds (an H for a wedge, a label for a crowded group) */
+    const wholeSel = t.filter(f => sel.size && f.every(a => sel.has(a.id) || a.el === 'H'));
+    /* (a layout of Clean Up's own, gone on from, is no perspective drawing to keep) */
+    if (!flat && !(plan && !plan.kept)) {
+      const k = t.map(perspectiveKind),
+        keptAll = t;
       kept = [...new Set(k.filter(Boolean))];
       /* only a chair or a boat has its end groups spread: in a Newman, sawhorse, Fischer or Haworth projection where
          each group stands is what the drawing says */
@@ -36192,7 +37957,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           commit();
           render();
         }
-        toast('Kept as drawn: ' + kept.join(', ') + spread(n) + '. Clean Up 2D lays it flat');
+        const at = cleanShown(keptAll);
+        doClean.cyc = at && { ...at, want, mode: false, k: 0, kept: true, seen: [] };
+        toast('Kept as drawn: ' + kept.join(', ') + spread(n) + '. Clean Up again lays it flat');
         return;
       }
       if (kept.length) {
@@ -36200,7 +37967,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         setTimeout(() => toast('Kept as drawn: ' + kept.join(', ') + spread(n0.moved || 0) + ' (Clean Up 2D lays it flat)'), 60);
       }
     }
-    snap();
+    if (!snapped) snap();
+    /* (kept for the further presses) */
+    const from =
+      plan && plan.from
+        ? plan.from
+        : (() => {
+            const ids = new Set(t.flat().map(a => a.id));
+            return JSON.stringify({ atoms: mol.atoms.filter(a => ids.has(a.id)), bonds: mol.bonds.filter(b => ids.has(b.a) || ids.has(b.b)) });
+          })();
     if (keptF.length) keptF.moved = keptF.reduce((m, f) => m + spreadSubstituents(f), 0);
     /* a crystal structure is not changed: the clean up is done on a copy put beside it */
     let copies = 0;
@@ -36256,19 +38031,6 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     };
     const key = t.map(f => f[0].id).join(','),
       again = doClean.last && doClean.last.key === key && Date.now() - doClean.last.at < 5000;
-    /* the same structures, not changed since the last Clean Up: the next layout */
-    const shapeOf = () =>
-      t
-        .flat()
-        .map(a => a.id + ':' + Math.round(a.x - t[0][0].x) + ',' + Math.round(a.y - t[0][0].y))
-        .join(';');
-    const cyc =
-      doClean.cyc &&
-      doClean.cyc.key === key &&
-      doClean.cyc.flat === !!flat &&
-      doClean.cyc.shape === shapeOf();
-    cleanVariant = cyc ? doClean.cyc.n + 1 : 0;
-    cleanVariantN = 0;
     const before = t.map(fragBox);
     /* a structure made larger or smaller (its bonds well off the document's length) keeps its size: Clean Up gives the
        layout, then the structure is brought back to its own bond length about its middle */
@@ -36296,49 +38058,114 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       });
     cleanForce = again;
     cleanFlat = !!flat;
-    let variant = cleanVariant;
     let nVar = 0,
-      later = null;
+      later = null,
+      chosen = null,
+      seen = plan ? plan.seen : [],
+      round = false;
     try {
-      frontLater = [];
-      /* the first press: the layout is checked against the rules of a clean drawing (no atoms on one another, no bonds
-         crossing, no bond through an atom or its label, bonds of normal length); one that breaks them is replaced by the
-         best of Clean Up's other layouts, and the next press goes on from there */
-      const pool = variant || flat ? null : layoutSnap(t);
-      cleanFragments(t);
-      nVar = cleanVariantN;
-      /* (only when the layout changed no more than places: no atom or bond added or taken away) */
-      if (pool && nVar === 0 && mol.atoms.length === pool.n && mol.bonds.length === pool.m) {
-        /* how many layouts there are is known only when another one is asked for */
-        const s0 = layoutFaults(t);
-        if (s0 > 0) {
-          const first = layoutSnap(t),
-            t0 = performance.now();
-          /* what is worked out after the layout (which crossing bond is in front) goes with the layout it was asked for */
-          let best = { s: s0, k: 0, st: first, fl: frontLater };
-          for (let k = 1; k <= 12 && performance.now() - t0 < 1500; k++) {
-            layoutBack(pool);
-            cleanVariant = k;
-            cleanVariantN = 0;
-            frontLater = [];
-            cleanFragments(t);
-            const n = cleanVariantN;
-            if (n > nVar) nVar = n;
-            if (k >= n) break;
-            const sk = layoutFaults(t);
-            if (sk < best.s) best = { s: sk, k, st: layoutSnap(t), fl: frontLater };
-            if (!sk) break;
+      const pool = layoutSnap(t),
+        run = (mode, k) => {
+          if (run.used) layoutBack(pool);
+          run.used = true;
+          cleanFlat = mode;
+          cleanVariant = k;
+          cleanVariantN = 0;
+          cleanStereoKept = 0;
+          cleanUndone = 0;
+          cleanCage = new Set();
+          cleanRowed.clear();
+          cleanKnown = 0;
+          cleanKnownBig = new Set();
+          frontLater = [];
+          if (mode && !flat) t.forEach(flatten3D);
+          cleanFragments(t);
+          return { mode, k, n: cleanVariantN, sk: cleanSkipped, kept: cleanStereoKept, un: cleanUndone, cage: cleanCage, rowed: new Set(cleanRowed), big: new Set(cleanKnownBig), fl: frontLater, s: 0, st: null };
+        },
+        hold = q => ((q.st = layoutSnap(t)), q),
+        back = q => {
+          if (q.st) layoutBack(q.st);
+          cleanSkipped = q.sk;
+          cleanStereoKept = q.kept;
+          cleanUndone = q.un;
+          cleanRowed = q.rowed;
+          cleanKnownBig = q.big;
+          frontLater = q.fl;
+        },
+        t0 = performance.now();
+      if (!plan || plan.kept) {
+        chosen = run(!!flat, 0);
+        nVar = chosen.n;
+        /* the first press: the layout is checked against the rules of a clean drawing (no atoms on one another, no bonds
+           crossing, no bond through an atom or its label, bonds of normal length); one that breaks them is replaced by the
+           best of Clean Up's other layouts, and the next press goes on from there */
+        /* (only when no group had to be written short) */
+        if (!flat && !nVar && !chosen.sk && cleanKnown < t.length && mol.atoms.length >= pool.n && mol.bonds.length >= pool.m) {
+          /* (a very long molecule has been through layoutCompG, which compares its own) */
+          chosen.s = t.some(f => f.length >= 100) ? 0 : layoutFaults(t);
+          if (chosen.s > 0) {
+            hold(chosen);
+            for (let k = 1; k <= 12 && performance.now() - t0 < 1500; k++) {
+              const q = run(false, k);
+              if (q.n > nVar) nVar = q.n;
+              if (k >= q.n) break;
+              q.s = layoutFaults(t);
+              if (q.s < chosen.s) chosen = hold(q);
+              if (!q.s) break;
+            }
+            back(chosen);
           }
-          layoutBack(best.st);
-          frontLater = best.fl;
-          variant = best.k;
-          if (best.k) cleanChose = { k: best.k, n: nVar };
+          /* a large structure with a bridged ring system in it: drawn flat when that leaves clearly more room */
+          if (chosen.cage.size && t.some(f => f.length >= 40 && f.length <= 400)) {
+            const a = layoutScore(t, chosen.cage);
+            if (!chosen.st) hold(chosen);
+            const q = run(true, 0);
+            if (!q.sk && !q.kept && mol.atoms.length >= pool.n && layoutScore(t, chosen.cage) < a - 15) chosen = hold(q);
+            back(chosen);
+          }
+          if (chosen.k || chosen.mode) cleanChose = { k: chosen.k, n: nVar, flat: chosen.mode };
+        }
+        seen = [layoutShape(t)];
+      } else {
+        /* a further press: the next layout that is not one of those already shown, the other kind after this one's are done */
+        cleanCycling = true;
+        let m = plan.mode,
+          k = plan.k,
+          turns = 0,
+          same = 0;
+        const big = t.some(f => f.length >= 60);
+        for (let i = 0; i < 40 && turns < 3 && performance.now() - t0 < 6000; i++) {
+          const q = run(m, ++k),
+            sh = layoutShape(t);
+          if (!seen.some(o => layoutShapeSame(o, sh)) && !(q.kept && q.kept === t.length)) {
+            chosen = q;
+            nVar = q.n;
+            seen = [...seen, sh];
+            break;
+          }
+          /* (of a large structure, three in a row already shown are enough to go over to the other kind) */
+          if (k >= Math.max(1, q.n) || (++same > 2 && big)) {
+            same = 0;
+            m = !m;
+            k = -1;
+            turns++;
+          }
+        }
+        if (!chosen) {
+          round = seen.length > 1;
+          cleanCycling = 'first';
+          chosen = run(want, 0);
+          seen = [layoutShape(t)];
         }
       }
+      flat = chosen.mode;
+      cleanFlat = flat;
       /* the layout turned upright, as IUPAC orients a structure (GR-3): six-membered rings with vertical bonds, the
          long axis across, the heteroatoms to the right */
       /* (each structure as it is now: an H drawn by the layout to carry a wedge turns with it) */
-      if (!flat) for (const f of t) uprightFragment(liveFrag(f));
+      /* (nor is a structure turned with a cage that is a quarter of it or more: a tropane in cocaine stands as its template does) */
+      const cagey = f => f.filter(a => chosen.cage.has(a.id)).length * 4 >= f.length;
+      if (!flat) for (const f of t) if (!cagey(f) && !f.some(a => cleanKnownBig.has(a.id)) && f.length < 150 && !f.some(a => cleanRowed.has(a.id))) uprightFragment(liveFrag(f));
     } finally {
       later = frontLater;
       frontLater = null;
@@ -36346,6 +38173,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       cleanFlat = false;
       cleanVariant = 0;
       cleanVariantN = 0;
+      cleanCycling = false;
+      cleanCage = new Set();
     }
     /* from here on each structure as it stands now, the H the layout drew for a wedge with it (else the turns and moves
        below leave it behind) */
@@ -36378,7 +38207,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (!flat)
       for (const f0 of t) {
         const live = liveFrag(f0);
-        if (live.length < 3 || live.some(a => a.xray || a.z !== undefined)) continue;
+        if (live.length < 3 || live.some(a => a.xray || a.z !== undefined) || live.some(a => cleanKnownBig.has(a.id)) || live.length >= 150 || live.filter(a => chosen.cage.has(a.id)).length * 4 >= live.length || live.some(a => cleanRowed.has(a.id))) continue;
         const ids = new Set(live.map(a => a.id)),
           over = () => {
             try {
@@ -36426,8 +38255,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           keep = id0 && JSON.stringify({ atoms: mol.atoms, bonds: mol.bonds });
         let f1 = f0;
         try {
-          f1 = crowdFold(f0, liveFrag) || f0;
-          squareRings(liveFrag(f1));
+          /* (a large known molecule drawn from the table has its room worked out) */
+          if (!f0.some(a => cleanKnownBig.has(a.id))) {
+            f1 = crowdFold(f0, liveFrag) || f0;
+            squareRings(liveFrag(f1));
+          }
         } catch (e) {}
         if (id0 && !sameStruct(id0, structCode(liveFrag(f1)))) {
           const o = JSON.parse(keep);
@@ -36460,6 +38292,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       if (back.length) t = t.map(f => liveFrag(f)).filter(f => f.length);
     }
+    for (const f of t)
+      try {
+        const g = liveFrag(f);
+        if (!g.some(a => cleanKnownBig.has(a.id))) straightCentreH(g);
+      } catch (e) {
+        console.warn('straightCentreH', e);
+      }
     const skipped = cleanSkipped;
     doClean.last = skipped ? { key, at: Date.now() } : null;
     /* only structures that grew into something get moved */
@@ -36470,12 +38309,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         return b.x0 < o.x0 - 2 || b.x1 > o.x1 + 2 || b.y0 < o.y0 - 2 || b.y1 > o.y1 + 2;
       })
     );
+    if (wholeSel.length) for (const f of wholeSel) for (const a of liveFrag(f)) sel.add(a.id);
     commit();
     frontInWorker(later);
     {
       const live = new Set(mol.atoms.map(a => a.id));
       t = t.map(f => f.filter(a => live.has(a.id))).filter(f => f.length);
-      doClean.cyc = t.length ? { key, flat: !!flat, n: variant, shape: shapeOf() } : null;
+      const at = cleanShown(t.map(liveFrag));
+      doClean.cyc = at && { ...at, want, mode: chosen.mode, k: chosen.k, seen, from, now: cleanMade(t.map(liveFrag)) };
     }
     if (cleanUndone) {
       toast(
@@ -36492,11 +38333,19 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (cleanChose) {
       const c = cleanChose;
       cleanChose = null;
-      toast('Layout ' + (c.k + 1) + ' of ' + c.n + ' chosen: the first had bonds crossing or atoms too close — Clean Up again for the next');
+      toast(
+        c.flat
+          ? 'Laid out flat, which reads better here — Clean Up again for another layout'
+          : 'Layout ' + (c.k + 1) + ' of ' + c.n + ' chosen: the first had bonds crossing or atoms too close — Clean Up again for the next'
+      );
       return;
     }
-    if (variant && nVar > 1) {
-      toast('Layout ' + ((variant % nVar) + 1) + ' of ' + nVar + ' — Clean Up again for the next');
+    if (seen.length > 1 && !skipped && !again) {
+      toast('Layout ' + seen.length + (flat && !want ? ', flat' : '') + ' — Clean Up again for the next');
+      return;
+    }
+    if (round && !skipped && !again) {
+      toast('Back to the first layout: all of them have been shown');
       return;
     }
     if (cleanStereoKept) {
@@ -36533,7 +38382,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
      nearest 30° step (or one either side of it, when that one runs into something), keeping within 25° of that atom's bisector (or
      no further off it than the layout left it), and kept when nothing meets more */
   function squareRings(g) {
-    if (g.length < 8 || g.length > 250 || g.some(a => a.z !== undefined || a.xray || a.multi)) return;
+    if (g.length < 8 || g.length > 150 || g.some(a => a.z !== undefined || a.xray || a.multi)) return;
     const ids = new Set(g.map(a => a.id)),
       rings = molRings(g),
       inRing = new Set(rings.flat().map(a => a.id)),
@@ -36970,8 +38819,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
   }
   function crowdFold(f0, liveFrag) {
+    /* (a structure with a cage of a quarter of its atoms or more stands as the cage's template does: it is not turned) */
+    const stands = g => cleanCage.size && g.filter(a => cleanCage.has(a.id)).length * 4 >= g.length,
+      upright = g => {
+        if (!stands(g)) uprightFragment(g);
+      };
     const f = liveFrag(f0);
-    if (f.length < 8 || f.length > 250 || f.some(a => a.z !== undefined || a.xray || a.multi)) return f;
+    /* (not a large molecule: a peptide or a vancomycin is drawn out, and trying its groups short would take minutes) */
+    if (f.length < 8 || f.length > 90 || f.some(a => a.z !== undefined || a.xray || a.multi)) return f;
     /* faults: the layout's own (layoutFaults), and letters that run into each other or into a bond */
     const faults = (g, bad, soft) => {
       let n = layoutFaults([g], bad, true, soft);
@@ -37097,6 +38952,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
        structure turned in 30° steps (and mirrored, when no wedge says otherwise) to where they meet least, the upright
        pose kept on a tie */
     const turnForLabels = g => {
+      if (stands(g)) return;
       const s0 = faults(g);
       if (!s0) return;
       const cx = g.reduce((t, a) => t + a.x, 0) / g.length,
@@ -37267,7 +39123,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       try {
         cleanFragments([g]);
         g = liveFrag(f0);
-        uprightFragment(g);
+        upright(g);
         g = liveFrag(f0);
         turnForLabels(g);
         relax(g);
@@ -37293,7 +39149,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         let h = liveFrag(f0);
         cleanFragments([h]);
         h = liveFrag(f0);
-        uprightFragment(h);
+        upright(h);
         h = liveFrag(f0);
         turnForLabels(h);
         relax(h);
@@ -37333,7 +39189,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             let h = liveFrag(f0);
             cleanFragments([h]);
             h = liveFrag(f0);
-            uprightFragment(h);
+            upright(h);
             h = liveFrag(f0);
             turnForLabels(h);
             relax(h);
@@ -48785,6 +50641,33 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
     return zipOf(files);
   }
+  /* the sheet written into a presentation of the user's own: slide 1 of Pages onto its slide 1, each drawing in its
+     place on the slide, so the titles and the text that are already there stay as they are */
+  async function intoDeck(f) {
+    const pg = docPage(),
+      d = docPageDims(pg);
+    toast('Putting the slides into ' + f.name + '…');
+    const parts = await slideParts(d);
+    if (!parts.length) {
+      toast('Nothing stands on the slides of the sheet', true);
+      return;
+    }
+    const u = new Uint8Array(await f.arrayBuffer()),
+      r = await pptxIntoDeck(u, parts, d);
+    if (!r.bytes) {
+      toast('No slides in ' + f.name + ' to put them on', true);
+      return;
+    }
+    await offerFile(f.name.replace(/\.pptx$/i, '') + ' (with drawings).pptx', new Blob([r.bytes], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }));
+    toast(
+      r.slides +
+        ' slide(s) written' +
+        (r.replaced ? ', ' + r.replaced + ' drawing(s) replaced' : '') +
+        (r.left ? '; ' + r.left + ' slide(s) of the sheet left over (the presentation has ' + r.had + ')' : ''),
+      false,
+      7000
+    );
+  }
   /* the preview: the slides in turn, each as it will be on its slide; drag one to move it, untick one to leave it out */
   async function slidesBox() {
     const pg = docPage();
@@ -48965,10 +50848,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     render();
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${w} ${h}" width="${Math.round(w)}" height="${Math.round(h)}">${noBg ? '' : `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${LIGHT['--panel']}"/>`}${body}</svg>`;
   }
-  /* SVG file at the journal's physical size (pt) when a journal style is active */
+  /* SVG file at the physical size (pt) of the journal style the drawing has */
   function svgFileOf() {
     let s = svgOf();
-    const k = STY().ptPx;
+    const k = drawnPtPx(false, true);
     if (!k) return s;
     return s.replace(
       /width="(\d+)" height="(\d+)"/,
@@ -49031,6 +50914,26 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   };
   function printPtPx() {
     return STY().ptPx || 40 / 14.4;
+  }
+  /* px of the drawing per printed pt for what leaves for Word or PowerPoint: the style of the objects that are drawn, so
+     a drawing in a journal's style arrives there with that journal's bond length and not with the 14.4 pt of ACS. A
+     style chosen for a selection belongs to those objects, not to the sheet, so the bonds decide: the style most of them
+     carry. With no bonds, or none of them styled, the sheet's style, and failing that the 14.4 pt bond */
+  function drawnPtPx(all, none) {
+    const bs = mol.bonds.filter(b => all || !sel.size || (sel.has(b.a) && sel.has(b.b)));
+    const n = new Map();
+    for (const b of bs) {
+      const k = STYo(b).ptPx;
+      if (k > 0) n.set(k, (n.get(k) || 0) + 1);
+    }
+    let best = 0,
+      most = 0;
+    for (const [k, c] of n)
+      if (c > most) {
+        most = c;
+        best = k;
+      }
+    return best || STY().ptPx || (none ? 0 : 40 / 14.4);
   }
   function epsNum(v) {
     const s = (Math.round(v * 100) / 100).toString();
@@ -49435,9 +51338,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   /* uni (for a PDF): letters the standard fonts lack (Cyrillic…) are written in a font put in the PDF, as
      /RDU-<family>-<style> with the letter's code in hex, instead of as ? */
-  async function epsOf(svgIn, uni) {
+  async function epsOf(svgIn, uni, ptPx) {
     const s = svgIn || svgOf();
-    const k = 1 / printPtPx();
+    const k = 1 / (ptPx || (svgIn ? printPtPx() : drawnPtPx()));
     const vb = /viewBox="([^"]+)"/.exec(s)[1].split(/\s+/).map(Number),
       [X0, Y0, VW, VH] = vb,
       W = VW * k,
@@ -50364,7 +52267,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const vb = /viewBox="([^"]+)"/.exec(s)[1].split(/\s+/).map(Number),
       VW = vb[2],
       VH = vb[3];
-    let sc = dpi / 72 / printPtPx();
+    const ptPx = drawnPtPx();
+    let sc = dpi / 72 / ptPx;
     const MAXS = 16000,
       MAXP = 6e7;
     let used = dpi;
@@ -50372,7 +52276,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const f = Math.min(MAXS / (VW * sc), MAXS / (VH * sc), Math.sqrt(MAXP / (VW * VH * sc * sc)));
       sc *= f;
       used = Math.floor(dpi * f);
-      sc = used / 72 / printPtPx();
+      sc = used / 72 / ptPx;
     }
     const Wp = Math.max(1, Math.round(VW * sc)),
       Hp = Math.max(1, Math.round(VH * sc));
@@ -50417,7 +52321,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const saved = mol,
       ids = new Set(sel),
       any = ids.size || selArr.size || selTxt.size;
-    const ptPx = STY().ptPx || 40 / 14.4;
+    const ptPx = drawnPtPx();
     let s;
     try {
       if (any)
@@ -53362,7 +55266,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const m = /width="(\d+)" height="(\d+)"/.exec(s),
       W = +m[1],
       H = +m[2],
-      ptPx = 40 / 14.4,
+      ptPx = drawnPtPx(),
       sc = Math.min(3, 8000 / Math.max(W, H));
     blob = await new Promise((res, rej) => {
       const img = new Image();
@@ -53430,10 +55334,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
    a wider drawing is given to Word at that width, keeping its proportions (Word shows an object at the size the program gives it) */
   const FIT_PT = 450,
     fitPt = (w, h) => (w > FIT_PT ? [FIT_PT, (h * FIT_PT) / w] : [w, h]);
-  /* Word shows the vector picture at its own size, so a wider one is drawn smaller: same viewBox, smaller width and height */
+  /* Word shows the vector picture at its own size (emfOf writes 40 px as 14.4 pt), so it is given the size the drawing's
+     style asks for, a wide one that of the page: same viewBox, other width and height */
   function emfFit(svg, wPt) {
-    if (!svg || !(wPt > FIT_PT)) return svg;
-    const k = FIT_PT / wPt;
+    const m = svg && /^<svg\b[^>]*?\swidth="([\d.]+)"/.exec(svg);
+    if (!m || !(wPt > 0)) return svg;
+    const k = Math.min(wPt, FIT_PT) / (+m[1] * 0.36);
+    if (Math.abs(k - 1) < 0.002) return svg;
     return svg.replace(/<svg\b[^>]*>/, t => {
       const w = /\swidth="([\d.]+)"/.exec(t),
         h = /\sheight="([\d.]+)"/.exec(t);
@@ -53522,7 +55429,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const m = /width="(\d+)" height="(\d+)"/.exec(svg),
       W = +m[1],
       H = +m[2],
-      ptPx = 40 / 14.4;
+      ptPx = drawnPtPx();
     /* the Windows app: the vector picture (EMF) first. Word shows the object with it, so the PNG kept beside it is only a
        stand-in, made at 1× (about 200 dpi): making it at 1.5× was most of the time a large copy took */
     let emfW = null;
@@ -53716,7 +55623,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         W = +m[1],
         H = +m[2],
         sc = Math.min(1.5, 8000 / Math.max(W, H)),
-        ptPx = 40 / 14.4,
+        ptPx = drawnPtPx(true),
         hm = v => Math.round((v * 2540) / 72);
       const png = await new Promise((res, rej) => {
         const img = new Image();
@@ -55500,6 +57407,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     ['anim', 'Animation, each structure turning into the next (.gif, video, frames)…'],
     ['tex', 'Figure for LaTeX: PDF + .tex with the compound numbers, and the drawing, into a folder…'],
     ['pptx', 'PowerPoint presentation, cut along the slides of Pages (.pptx)…'],
+    ['pptx-into', 'Into a presentation of mine: the slides of Pages onto its slides (.pptx)…'],
     ['h', 'Copy to clipboard'],
     ['c-cdxml', 'CDXML'],
     ['c-mol', 'Molfile'],
@@ -55561,6 +57469,23 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   wordIn.accept = '.docx';
   wordIn.hidden = true;
   document.body.appendChild(wordIn);
+  /* a presentation of the user's own, to put the slides of the sheet onto its slides */
+  const deckIn = document.createElement('input');
+  deckIn.type = 'file';
+  deckIn.accept = '.pptx';
+  deckIn.hidden = true;
+  document.body.appendChild(deckIn);
+  deckIn.addEventListener('change', async () => {
+    const f = deckIn.files && deckIn.files[0];
+    deckIn.value = '';
+    if (!f) return;
+    try {
+      await intoDeck(f);
+    } catch (e) {
+      console.error(e);
+      toast('Could not write into ' + f.name + ': ' + ((e && e.message) || e), true);
+    }
+  });
   wordIn.addEventListener('change', async () => {
     const f = wordIn.files && wordIn.files[0];
     if (!f) return;
@@ -56886,6 +58811,20 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       slidesBox();
       return;
     }
+    if (k === 'pptx-into') {
+      const pg = docPage();
+      if (!pg || !PAGE_SLIDE.test(pg.size)) {
+        toast('Choose Slide 4:3 or 16:9 in Pages first: what stands on each slide of the sheet goes onto the slide of that number', true, 7000);
+        pagesBox();
+        return;
+      }
+      if (!mol.atoms.length && !mol.texts.length && !mol.arrows.length) {
+        toast('Nothing to put on slides yet', true);
+        return;
+      }
+      deckIn.click();
+      return;
+    }
     if (k === 'docx') {
       saveDocx();
       return;
@@ -57398,8 +59337,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   const kids = (el, ns, name) => [...el.children].filter(c => c.namespaceURI === ns && (!name || c.localName === name));
   const kid = (el, ns, name) => kids(el, ns, name)[0] || null;
   const descs = (el, ns, name) => [...el.getElementsByTagNameNS(ns, name)];
-  /* the presentation read: its slides (in order) with their shapes as items (text, drawing), each with its place */
-  async function pptxOpen(u) {
+  /* the presentation read: its slides (in order) with their shapes as items (text, drawing), each with its place.
+     With others, embedded objects of other drawing programs count as drawings too: they are read from, never written
+     to, so only Open and Export to CDXML ask for them — numbering, styles, clean-up and writing the sheet into a
+     presentation leave them where they are, untouched */
+  async function pptxOpen(u, others) {
     const z = await unzipAll(u),
       td = new TextDecoder();
     if (!z.get('ppt/presentation.xml')) throw new Error('not a PowerPoint presentation (.pptx)');
@@ -57421,12 +59363,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         root = doc.documentElement;
       slides.push({ part, doc, rels: relsOf(part), hidden: root.getAttribute('show') === '0', items: [] });
     }
-    for (const sl of slides) sl.items = pptxItems(sl);
-    return { z, slides };
+    for (const sl of slides) sl.items = pptxItems(sl, others);
+    const sz = descs(pres, PNS.p, 'sldSz')[0];
+    return { z, slides, pres, size: { cx: +((sz && sz.getAttribute('cx')) || 9144000), cy: +((sz && sz.getAttribute('cy')) || 6858000) } };
   }
   /* the shapes of a slide that matter here, each with its place on the slide (EMU): texts (a shape's text, a table's cells)
-     and drawings (a picture with a drawing in its alt text, a Reactio Draw object) */
-  function pptxItems(sl) {
+     and drawings (a picture with a drawing in its alt text, a Reactio Draw object; with others, another program's
+     object as well) */
+  function pptxItems(sl, others) {
     const tree = descs(sl.doc, PNS.p, 'spTree')[0];
     if (!tree) return [];
     const out = [];
@@ -57445,7 +59389,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           const inner = ch && ch.firstElementChild;
           if (!inner) continue;
           const r = T(xf(inner));
-          const it = pptxItem(sl, inner, r, e);
+          const it = pptxItem(sl, inner, r, e, others);
           if (it) out.push(it);
           continue;
         }
@@ -57473,7 +59417,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           continue;
         }
         if (!['sp', 'pic', 'graphicFrame'].includes(e.localName)) continue;
-        const it = pptxItem(sl, e, T(xf(e)), e);
+        const it = pptxItem(sl, e, T(xf(e)), e, others);
         if (it) out.push(it);
       }
     };
@@ -57489,7 +59433,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     return rows.flatMap(r => r.sort((a, b) => a.box.x - b.box.x));
   }
-  function pptxItem(sl, el, box, outer) {
+  function pptxItem(sl, el, box, outer, others) {
     const nv = el.firstElementChild,
       cNvPr = nv && kid(nv, PNS.p, 'cNvPr');
     if (el.localName === 'pic') {
@@ -57498,7 +59442,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return null;
     }
     if (el.localName === 'graphicFrame') {
-      const ole = descs(outer, PNS.p, 'oleObj').find(o => /^ReactioDraw\./.test(o.getAttribute('progId') || ''));
+      /* another drawing program's object keeps its structure in a CONTENTS stream (CDX), which the reader already
+         takes, so the object is taken whatever program wrote it and read by what is inside it — as a Word file is
+         read. One that holds no structure gives nothing and is passed over */
+      const mine = /^ReactioDraw\./,
+        ole = descs(outer, PNS.p, 'oleObj').find(o => others || mine.test(o.getAttribute('progId') || ''));
       if (ole) return { kind: 'ole', el, outer, box, ole };
       const tbl = descs(el, PNS.a, 'tbl')[0];
       if (tbl) return { kind: 'text', el, box, bodies: descs(tbl, PNS.a, 'txBody') };
@@ -57526,9 +59474,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return null;
     }
   }
-  /* every drawing of a presentation (for Open and Export to CDXML), slide by slide */
+  /* every drawing of a presentation, those made in other programs included (for Open and Export to CDXML), slide by
+     slide; an object that holds no structure is passed over */
   async function pptxDrawings(u) {
-    const P = await pptxOpen(u),
+    const P = await pptxOpen(u, true),
       out = [];
     for (const sl of P.slides) for (const it of sl.items) if (it.kind !== 'text') {
       const d = await pptxDrawingOf(P, sl, it);
@@ -57666,6 +59615,64 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     P.z.set(rp, new TextEncoder().encode(x));
     sl.rels[id] = target;
     return id;
+  }
+  /* the Reactio Draw drawings of a slide taken off it (its other shapes are left alone) */
+  function pptxDropRD(P, sl) {
+    let n = 0;
+    for (const it of sl.items) {
+      if (it.kind === 'text') continue;
+      const el = it.outer || it.el;
+      if (el && el.parentNode) {
+        el.parentNode.removeChild(el);
+        n++;
+      }
+    }
+    sl.items = sl.items.filter(it => it.kind === 'text');
+    if (n) sl.dirty = true;
+    return n;
+  }
+  /* one slide of the sheet put on a slide of the presentation, in its place on it, as a picture that opens in Reactio
+     Draw again (the drawing travels in the picture's alt text, as a pasted one does) */
+  function pptxAddPart(P, sl, part, d, nth) {
+    const kx = P.size.cx / (d.wpt * 12700),
+      ky = P.size.cy / (d.hpt * 12700),
+      E = (v, k) => Math.max(1, Math.round(v * 12700 * k));
+    P.nImg = (P.nImg || 0) + 1;
+    const stem = 'rdinto' + Date.now().toString(36) + P.nImg;
+    P.z.set('ppt/media/' + stem + '.png', part.png);
+    P.z.set('ppt/media/' + stem + '.svg', typeof part.svg === 'string' ? new TextEncoder().encode(part.svg) : part.svg);
+    const rPng = pptxAddRel(P, sl, '../media/' + stem + '.png', 'image'),
+      rSvg = pptxAddRel(P, sl, '../media/' + stem + '.svg', 'image');
+    const tree = descs(sl.doc, PNS.p, 'spTree')[0];
+    if (!tree) return false;
+    let id = 2;
+    for (const c of descs(sl.doc, PNS.p, 'cNvPr')) id = Math.max(id, (+c.getAttribute('id') || 0) + 1);
+    const xe = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
+      xml =
+        `<p:pic xmlns:p="${PNS.p}" xmlns:a="${PNS.a}" xmlns:r="${PNS.r}"><p:nvPicPr>` +
+        `<p:cNvPr id="${id}" name="Reactio Draw ${nth}" descr="${xe(part.tag)}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>` +
+        `<p:blipFill><a:blip r:embed="${rPng}"><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}">` +
+        `<asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="${rSvg}"/></a:ext></a:extLst></a:blip><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
+        `<p:spPr><a:xfrm><a:off x="${E(part.x, kx)}" y="${E(part.y, ky)}"/><a:ext cx="${E(part.w, kx)}" cy="${E(part.h, ky)}"/></a:xfrm>` +
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
+    const frag = new DOMParser().parseFromString(xml, 'application/xml').documentElement;
+    tree.appendChild(sl.doc.importNode(frag, true));
+    sl.dirty = true;
+    return true;
+  }
+  /* the slides of the sheet written into a presentation of the user's own: slide 1 of Pages onto slide 1 of the file and
+     so on, each picture where it stands on its slide. Titles and the other shapes stay as they are */
+  async function pptxIntoDeck(u, parts, d) {
+    const P = await pptxOpen(u);
+    let n = 0,
+      gone = 0;
+    parts.forEach((part, i) => {
+      const sl = P.slides[i];
+      if (!sl) return;
+      gone += pptxDropRD(P, sl);
+      if (pptxAddPart(P, sl, part, d, i + 1)) n++;
+    });
+    return { bytes: n ? pptxSave(P) : null, slides: n, left: Math.max(0, parts.length - P.slides.length), replaced: gone, had: P.slides.length };
   }
   /* the presentation written back: the slides' XML, the content types of new parts */
   function pptxSave(P) {
@@ -63170,10 +65177,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     ['bco', 'C1CC2CCC1CC2', 'Bicyclo[2.2.2]octane'],
     ['b321', 'C1CC2CCC(C1)C2', 'Bicyclo[3.2.1]octane'],
     ['b331', 'C1CC2CCCC(C1)C2', 'Bicyclo[3.3.1]nonane'],
-    ['cubane', 'C12C3C4C1C5C2C3C45', 'Cubane']
+    ['cubane', 'C12C3C4C1C5C2C3C45', 'Cubane'],
+    ['b110', 'C1C2CC12', 'Bicyclo[1.1.0]butane'],
+    ['housane', 'C1CC2CC12', 'Housane (bicyclo[2.1.0]pentane)'],
+    ['propellane', 'C1C23CC12C3', '[1.1.1]Propellane']
   ];
-  $('cageTools').innerHTML = CAGE_BTNS.map(([k, smi, name]) => {
-    const T = CAGES.find(c => c.k === k);
+  /* housane is two fused rings laid flat, no cage: its picture for the button only */
+  const HOUSANE = { e: [[0, 1], [1, 2], [2, 3], [3, 0], [2, 4], [4, 3]], xy: [[-0.5, 0.93], [0.5, 0.93], [0.5, -0.07], [-0.5, -0.07], [0, -0.93]] };
+  const cageBtn = ([k, smi, name]) => {
+    const T = CAGES.find(c => c.k === k) || HOUSANE;
     const xs = T.xy.map(p => p[0]),
       ys = T.xy.map(p => p[1]);
     const x0 = Math.min(...xs),
@@ -63192,8 +65204,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       )
       .join('');
     return `<button class="tb" data-cage="${smi}" title="${name}"><svg viewBox="0 0 22 22"><g stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${ln}</g>${name === 'Norbornene' ? '<text x="21" y="21" text-anchor="end" font-size="6" fill="currentColor">=</text>' : ''}</svg></button>`;
-  }).join('') +
-    /* the chairs, last in the group */
+  };
+  $('cageTools').innerHTML = CAGE_BTNS.slice(0, 7).map(cageBtn).join('') +
+    /* the chairs, then what was added after them */
     Object.entries(CHAIRS)
       .map(([k, P], i) => {
         const boat = k === 'boat:1' || k === 'twist:1',
@@ -63206,7 +65219,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           }).join('');
         return `<button class="tb" data-cage="${k}" title="${k === 'boat:1' ? 'Cyclohexane boat' : k === 'twist:1' ? 'Cyclohexane twist-boat' : 'Cyclohexane chair' + (i ? ' (mirror image)' : '')}"><svg viewBox="0 0 22 22"><g stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${ln}</g></svg></button>`;
       })
-      .join('');
+      .join('') +
+    CAGE_BTNS.slice(7).map(cageBtn).join('');
   $('tplTools').innerHTML =
     `<button class="tb" data-tplopen title="My templates: your own structures, saved from the selection"><svg viewBox="0 0 22 22"><g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="8" height="8" rx="1.5"/><rect x="12" y="2" width="8" height="8" rx="1.5"/><rect x="2" y="12" width="8" height="8" rx="1.5"/><polygon points="16,12.6 19.4,14.6 19.4,18.4 16,20.4 12.6,18.4 12.6,14.6"/></g></svg></button>`;
   $('tplTools')
@@ -63761,7 +65775,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             free = !mol.bonds.some(b => ids.has(b.a) && ids.has(b.b) && (b.stereo === 'wedge' || b.stereo === 'hash'));
           const r = embedBest(f);
           if (free) for (const a of f) if (a.z !== undefined) a.zFree = 1;
-          if (r === 'none') {
+          /* no 3D shape has this configuration (a strained isomer that cannot exist): turned as a flat sheet it would read as
+             another isomer, so it stays as it is drawn */
+          if (r === 'none' && !free) {
+            const no = new Set(f);
+            atoms = atoms.filter(a => !no.has(a));
+            setTimeout(() => toast('No 3D shape keeping the configuration could be made: the structure stays as drawn', true), 50);
+          } else if (r === 'none') {
             for (const a of f) a.z = 0;
             setTimeout(
               () =>
@@ -63771,6 +65791,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           } else fixWedges(f);
         }
     }
+    if (!atoms.length) return null;
     const cx = atoms.reduce((t, a) => t + a.x, 0) / atoms.length,
       cy = atoms.reduce((t, a) => t + a.y, 0) / atoms.length,
       cz = atoms.reduce((t, a) => t + a.z, 0) / atoms.length;
@@ -64931,7 +66952,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         return;
       }
       a.chg = (a.chg || 0) + (m.endsWith('-1') ? -1 : 1);
-      a.cs = m.startsWith('p') ? 'p' : 'c';
+      if (m.startsWith('p')) a.cs = 'p';
+      else setChgForm(a);
       return;
     }
     if (m === 'rc' || m === 'ra') {
@@ -70706,17 +72728,23 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
              seen end-on (shorter than the two balls together) is hidden behind them */
           const ux = dx / l,
             uy = dy / l,
-            ra = rad(A) * 0.97,
-            rb = rad(B) * 0.97;
+            /* the outer edge of each ball's outline (a hair inside it, so no light shows between) */
+            ra = rad(A) ? rad(A) + 0.0315 * k - 0.3 : 0,
+            rb = rad(B) ? rad(B) + 0.0315 * k - 0.3 : 0;
           if (l <= ra + rb) continue;
           const c = v3mix(inkC, paper, fog((A.z + B.z) / 2)),
             line = (o, w, dash) => {
-              /* a side line of a double bond starts where it leaves the ball, a bit further out than the centre line */
-              /* round caps, set back by half the line width so they too stay outside the balls */
-              const ea = Math.sqrt(Math.max(0, ra * ra - o * o)) + w / 2,
-                eb = Math.sqrt(Math.max(0, rb * rb - o * o)) + w / 2;
-              if (ea + eb >= l) return '';
-              return `<line x1="${(A.x + nx * o + ux * ea).toFixed(2)}" y1="${(A.y + ny * o + uy * ea).toFixed(2)}" x2="${(B.x + nx * o - ux * eb).toFixed(2)}" y2="${(B.y + ny * o - uy * eb).toFixed(2)}" stroke="${c}" stroke-width="${w.toFixed(2)}" stroke-linecap="round"${dash ? ` stroke-dasharray="${w.toFixed(2)} ${(2 * w).toFixed(2)}"` : ''}/>`;
+              const at = (r, q) => Math.sqrt(Math.max(0, r * r - q * q)),
+                pt = (P, s, r, q) => (P.x + nx * q + s * ux * at(r, q)).toFixed(2) + ',' + (P.y + ny * q + s * uy * at(r, q)).toFixed(2);
+              if (at(ra, o) + at(rb, o) >= l) return '';
+              if (dash) {
+                const [x1, y1] = pt(A, 1, ra, o).split(','),
+                  [x2, y2] = pt(B, -1, rb, o).split(',');
+                return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w.toFixed(2)}" stroke-dasharray="${(w * 1.9).toFixed(2)} ${(w * 1.1).toFixed(2)}"/>`;
+              }
+              /* a solid line's ends are cut to the round of the balls (no caps standing off them) */
+              const q = [-0.5, -0.25, 0, 0.25, 0.5].map(t => o + t * w);
+              return `<polygon points="${[...q.map(v => pt(A, 1, ra, v)), ...q.reverse().map(v => pt(B, -1, rb, v))].join(' ')}" fill="${c}"/>`;
             };
           let g = '';
           const r = inAr.get(b);
@@ -80792,7 +82820,28 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       );
     });
   }
+  /* the two charge buttons wear the form that Settings chose, so the toolbar says what the keys will draw */
+  function chgBtnFaces() {
+    const circ = chgKeyMode() !== 'plain';
+    for (const [sel, plus] of [
+      ['[data-chg="1"]', true],
+      ['[data-chg="-1"]', false]
+    ]) {
+      const b = document.querySelector(sel);
+      if (!b) continue;
+      const bar = plus ? 'M7 11h8M11 7v8' : 'M7 11h8';
+      b.innerHTML =
+        `<svg viewBox="0 0 22 22">` +
+        (circ ? '<circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/>' : '') +
+        `<path d="${circ ? bar : plus ? 'M5 11h12M11 5v12' : 'M5 11h12'}" stroke="currentColor" stroke-width="1.8"/></svg>`;
+      CANON['tool:' + (plus ? 'chgP' : 'chgM')] = 'Charge ' + (plus ? '+' : '\u2212') + ' (' + (circ ? 'circled' : 'plain') + ')';
+      delete b.dataset.t0;
+    }
+    if (typeof syncTitles === 'function') syncTitles();
+  }
+  chgBtnFaces();
   for (const [id, key, get] of [
+    ['chgForm', 'rd-chg-form', chgKeyMode],
     ['cuOme', 'rd-cu-ome', cuOme],
     ['cuMe', 'rd-cu-me', cuMe],
     ['rsText', 'rd-resize-text', resizeTextMode],
@@ -80805,6 +82854,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       try {
         localStorage.setItem(key, e.value);
       } catch (x) {}
+      if (id === 'chgForm') chgBtnFaces();
     });
   }
   {
@@ -98394,6 +100444,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     sruVis,
     mechGlyphBox,
     pptxOfSlides,
+    pptxIntoDeck,
+    pptxOpen,
+    pptxSave,
+    pptxAddRel,
+    wordItemMol,
+    intoDeck,
     slidesBox,
     docPageDims,
     unzipAll,
@@ -98445,6 +100501,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     docxOf,
     rdTag,
     pngSized,
+    drawnPtPx,
+    embedPack,
+    svgFileOf,
+    STY,
     pngTagged,
     get S() {
       save();
@@ -112022,7 +114082,7 @@ eodRLD@AEOIlbg`H`bPRYg]ee]U]YUcbsrIJyzB@h@@BjjjhB@@@	49668	C,95,312;C,95,112;C,1
 en]XM@@JPACHdfecgdV\bbbbbbbtRRrcVbfbVTVxTt|\JzFaqZ@Hb@fbjjijjjBf@hMIdBhYb`@	28748	C,71,83;C,0,41;C,-143,41;C,-143,-41;C,0,-41;C,-71,83;C,-71,-82;C,71,-82;C,143,41;C,143,-41;C,-214,83;C,-286,41;C,-286,-41;O,-71,165;O,-71,-165;C,-214,-82;O,71,165;O,71,-165;O,-214,-165;C,-286,-206;O,214,-165;C,286,-289;C,286,-206;O,357,-165;C,429,-206;C,500,-165;C,429,-289;O,500,-330;C,357,-330;N,357,-412;C,214,83;C,214,-82;C,286,-41;C,429,41;O,500,83;C,357,83;O,357,165;C,286,41;O,286,124	1,17,1;1,2,1;11,3,1;3,4,2;16,4,1;2,5,2;6,2,1;6,3,1;6,14,2;7,5,1;4,7,1;7,15,2;5,8,1;8,18,1;1,9,2;31,9,1;9,10,1;8,10,2;10,32,1;11,12,2;12,13,1;13,16,2;16,19,1;19,20,1;32,21,1,6;23,21,1,6;29,22,1;22,23,1;24,23,1;24,25,1;25,27,1;25,26,1,1;27,29,1;27,28,1,1;29,30,1,1;31,38,1;32,33,1;33,38,1;36,34,1;34,35,1;38,36,1;36,37,2;38,39,1,6	
 ggqF@x@@OPCahBYJaqxBaXaQhmdTTbbbfTTbabbbVTMfalTRtQfTTRtVVLQOAQH\z_MSklnOWfjjjijjZjjjYhFBbhF@@Bj@tHI`QBTIHbaQHTWQReZ`@	45863	C,85,-119;C,252,-80;C,315,31;C,125,124;C,21,124;C,-36,64;C,-110,64;C,-147,0;C,-110,-64;C,-147,127;C,318,-128;O,251,-156;C,314,-194;C,388,-154;O,314,-265;O,146,197;O,80,-207;C,-63,-372;C,-63,-454;C,9,-496;C,80,-454;C,80,-372;C,9,-331;C,9,-248;O,-63,-207;O,-18,210;O,-90,334;C,-18,293;C,53,334;C,188,-44;H,188,-126;C,188,31;C,188,113;C,-36,-64;O,-36,-147;C,71,41;C,71,-41;C,252,67;O,252,149;C,315,-44;O,387,-85;C,0,0;O,-212,-37;C,-570,2;C,-642,-39;C,-642,-121;C,-570,-163;C,-497,-39;C,-497,-121;C,-354,-37;C,-426,2;C,-283,4;O,-283,87;O,-354,-120;N,-426,85;C,-569,250;C,-569,332;C,-497,374;C,-426,332;C,-426,250;C,-497,209;C,-497,126;O,-569,85	6,7,2;8,7,1;7,10,1;42,6,1;5,6,1;9,8,1;34,42,1;34,9,1;1,34,1;30,1,1;40,3,1;38,3,1;2,40,1;32,38,1;30,2,1;2,11,1,1;30,32,1;4,32,1;4,5,1;2,12,1,6;13,12,1;14,13,1;15,13,2;1,17,1,6;16,4,2;5,26,1,1;8,43,1,6;24,17,1;23,18,2;18,19,1;19,20,2;20,21,1;21,22,2;23,22,1;23,24,1;24,25,2;26,28,1;28,27,2;28,29,1;30,31,1,6;32,33,1,1;34,35,1,1;42,36,1;42,37,1;38,39,1,1;40,41,1,1;11,41,1;52,43,1;44,45,2;44,48,1;45,46,1;46,47,2;47,49,1;51,48,1;49,48,2;51,50,1;52,50,1;50,54,1,6;51,55,1,6;52,53,2;62,55,1;61,56,2;56,57,1;57,58,2;58,59,1;59,60,2;61,60,1;61,62,1;62,63,2	
 ffs`P@@`QjjSKLrj|nvC{LTijuUPUATUETqCJtcDh@	93572	C,0,127;N,83,127;C,106,34;C,186,53;C,222,127;C,186,201;C,106,220;C,41,168;C,41,86;O,-30,127;O,304,127;C,346,55;O,304,-16;C,428,55;C,469,127;O,552,127;C,469,-16;C,552,-16;C,593,-87;C,552,-159;C,469,-159;C,428,-87	1,2,1;2,3,1;3,4,1,6;4,5,1;5,6,1;7,6,1,6;7,2,1;7,8,1;8,9,1;9,3,1;9,10,1,1;8,10,1,1;5,11,1;11,12,1;12,13,2;12,14,1;14,15,1,6;15,16,1;14,17,1;17,18,2;18,19,1;19,20,2;20,21,1;21,22,2;22,17,1	
-fiP`@DYAiIfVYUe^UvJyJrPesUoVcZjBhJhjjhifTSIIJShF@@	28973	C,132,94;C,-96,90;C,-130,16;C,-211,7;C,-260,74;C,-227,149;C,-146,157;C,3,-163;C,254,-84;C,-12,82;C,-75,137;C,220,-9;C,-45,213;O,137,-173;C,217,-157;N,-70,-41;C,74,-37;H,74,45;C,74,-121;H,74,-203;C,140,12;H,140,-70;C,57,128;H,-18,163;N,36,208;C,186,140;C,0,0;H,0,-82;C,-69,-123;O,-140,-164	17,21,1;23,1,1;27,10,1;16,3,1;7,2,2;2,3,1;4,3,2;4,5,1;5,6,2;6,7,1;27,16,1;16,29,1;27,17,1;29,8,1;19,8,1;17,19,1;21,1,1;21,12,1;12,9,2;23,25,1;10,23,1;10,2,1;25,13,1;13,11,1;10,11,1,1;19,14,1;14,15,1;15,9,1;17,18,1,6;19,20,1,6;21,22,1,6;23,24,1,6;26,12,1;25,26,1;27,28,1,1;29,30,2	
+fiP`@DYAiIfVYUe^UvJyJrPesUoVcZjBhJhjjhifTSIIJShF@@	PS-strychnine	C,128,-166;C,213,-216;C,213,-315;C,128,-366;C,41,-315;C,41,-216;N,300,-366;C,385,-315;C,385,-216;C,300,-466;O,213,-516;C,385,-516;C,472,-466;C,472,-366;C,557,-315;C,557,-216;C,472,-166;N,472,-67;C,325,-128;C,377,-41;C,648,-141;C,648,-331;C,690,-416;C,648,-502;O,549,-530;H,385,-415;H,472,-267;H,472,-566	1,2,2;2,3,1;3,4,2;4,5,1;5,6,2;6,1,1;3,7,1;7,8,1;8,9,1;2,9,1;7,10,1;10,11,2;10,12,1;12,13,1;13,14,1;14,8,1;14,15,1;15,16,1;16,17,1;17,9,1;17,18,1,1;9,19,1,1;19,20,1;20,18,1;18,21,1;21,22,1;15,22,1,1;22,23,2;23,24,1;24,25,1;25,13,1;8,26,1,1;14,27,1,6;13,28,1,6	
 fcA@@@YEDeLhedihdXleJ\eiwhyjijjjjjjjjaPWEIZUiyQQX@	16113	C,-264,-50;C,-351,-99;C,-351,-200;C,-264,-250;C,-179,-200;C,-92,-250;C,-179,-99;C,-92,48;C,-3,99;C,82,48;C,82,-50;C,177,-82;C,233,-2;C,177,79;C,82,151;C,-179,0;H,82,-151;H,270,63;O,-440,-253;C,-92,-50;H,-92,-151;C,90,232;C,-3,-99;H,-3,2;C,-3,-200;C,350,182;C,437,232;C,524,182;C,524,82;C,263,232;C,177,182;C,610,232	11,10,1;14,10,1;9,10,1;10,15,1,1;23,11,1;12,11,1;11,17,1,6;8,20,1;7,20,1;23,20,1;25,23,1;5,7,1;7,16,1,1;1,7,1;13,14,1;31,14,1;14,18,1,6;8,9,1;13,12,1;6,25,1;4,5,1;6,5,2;2,1,1;3,4,1;3,2,1;3,19,1,1;20,21,1,6;31,22,1,6;23,24,1,1;30,26,1;27,26,1;28,27,1;29,28,1;32,28,1;30,31,1	
 dmLH@@RYiYKnUjjjh@@	36773	C,143,-138;C,191,-221;C,191,-56;C,191,27;C,262,-97;O,334,-56;C,262,-179;C,72,-179;C,72,-97;C,120,-179;C,120,-97	2,1,1;3,1,1;2,10,1;2,7,1;10,11,1;11,3,1;3,4,1;3,5,1;5,6,2;5,7,1;8,1,1;9,1,1	
 fa{P`@I^A[IELeLhmCEDelsbcYKfm@@AEUUTaQMQtsBp@ fa{P`@I^A[IELeLhmCEDelsbcYKfm@@AEUUTaUMQt|lpl@@	15854	C,-71,-82;C,-143,-41;C,-143,41;C,-71,83;C,0,41;C,0,-41;N,71,-82;C,71,83;C,143,41;C,143,-41;C,143,289;C,286,206;C,286,289;C,256,259;C,357,330;C,214,330;N,214,165;C,256,94;C,429,289;C,143,206;C,71,165;O,0,206;O,-214,83;H,143,124;C,-286,41	4,3,1;3,23,1;3,2,2;1,2,1;5,4,2;6,5,1;1,6,2;7,10,2;6,7,1;8,5,1;21,8,1;10,9,1;8,9,2;20,21,1;11,20,1;20,17,1;16,11,1;12,13,1;16,13,1;13,15,1,1;16,14,1,6;14,18,1;15,19,2;17,18,1,6;21,22,1,1;20,24,1,1;17,12,1;23,25,1	
@@ -112031,6 +114091,12 @@ fnsPR@FJtZw`AFRJQQEJIVYQIXYrUVuUUSLt@EFDSDy@@	18208	N,2309,-1192;S,2404,-1061;C,
 fi{qR@FJchuoC@DYHiEDTheYihdmagIM{UUULsT@EPQDqNPJ@@	2676	C,67,53;C,67,-30;N,149,-30;C,149,53;C,228,-55;C,276,11;S,228,78;C,348,-29;C,348,52;C,253,-134;O,334,-151;O,198,-195;N,-5,94;C,-76,53;O,-76,-30;C,-148,94;C,-219,53;N,-148,176;C,-290,94;C,-362,53;C,-362,-30;C,-290,-71;C,-219,-30;O,-433,-71;O,8,-88;H,149,135	1,2,1;2,3,1;4,3,1;4,1,1;3,5,1;5,6,1;6,7,1;4,7,1;6,8,1;6,9,1;5,10,1,6;10,11,1;10,12,2;1,13,1,1;13,14,1;14,15,2;14,16,1;16,17,1;16,18,1,1;17,19,2;19,20,1;20,21,2;21,22,1;22,23,2;17,23,1;21,24,1;2,25,2;4,26,1,6	
 eiSTJH@AIaeh^QPICHhdlhhhdheDdhXcmEDlmJFEKNcbVX@JZj`j`Zb`hHXPPjct@@	39548	C,304,-95;C,204,-95;C,354,-182;C,354,-355;C,304,-268;C,454,-182;C,504,-268;C,154,-182;C,54,-355;C,4,-268;C,54,-182;C,204,-268;C,154,-355;C,454,-355;F,504,-442;N,335,0;C,422,50;C,508,0;C,681,0;C,855,0;O,1028,0;C,941,50;O,941,150;C,768,50;O,768,150;C,595,50;O,595,150;C,173,0;N,0,0;C,-87,50;C,-173,0;C,-260,50;C,-260,150;C,-173,200;C,-87,150;C,87,50;O,87,150;C,254,59;C,168,209;C,254,159;C,341,209	38,16,1;38,28,2;16,1,1;1,2,2;2,28,1;1,3,1;2,8,1;5,3,2;3,6,1;4,5,1;4,14,2;6,7,2;7,14,1;11,8,2;8,12,1;9,10,2;9,13,1;10,11,1;12,13,2;14,15,1;16,17,1;17,18,1;18,26,1;26,19,1;19,24,1;24,20,1;20,22,1;22,21,1;22,23,2;24,25,1,1;26,27,1,1;28,36,1;36,29,1;29,30,1;35,30,2;31,30,1;31,32,2;32,33,1;33,34,2;34,35,1;36,37,2;38,40,1;40,39,1;40,41,1	
 ehRVBH@LKHdmchDLi`@cIICEDdeieEdeDdh]eKCOJnmcej`hJIjiffjb`@@	9139	C,1430,-1056;C,1501,-1014;C,1430,-1139;C,1358,-1015;N,1572,-1055;N,1501,-932;C,1358,-1180;O,1501,-1179;C,1287,-1056;C,1644,-1014;C,1572,-890;C,1287,-1138;C,1572,-1138;S,1216,-1014;C,1648,-932;C,1723,-1040;C,1642,-1179;N,1145,-1055;O,1274,-956;O,1157,-956;N,1722,-906;N,1771,-973;C,1748,-1118;C,1145,-1138;C,1073,-1014;C,1748,-827;C,1828,-1134;C,1073,-1179;C,1002,-1055;C,1853,-1213;N,1002,-1138;C,931,-1179;O,1572,-809	1,2,1;1,3,1;1,4,2;2,5,2;2,6,1;3,7,2;3,8,1;4,9,1;5,10,1;6,11,1;7,12,1;8,13,1;9,14,1;10,15,2;10,16,1;13,17,1;14,18,1;14,19,2;14,20,2;15,21,1;16,22,2;16,23,1;18,24,1;18,25,1;21,26,1;23,27,1;24,28,1;25,29,1;27,30,1;28,31,1;31,32,1;9,12,2;11,15,1;21,22,1;29,31,1;11,33,2
+gj[nPLP@HdryJUXQMdZPLNB`qY|qB`qZ\nwH^OgKuvwT^Lf@bHtQdTTRRTtTVbTRTTVbfRbbTtRbRbVRRRaLtTJRbcbbaRZabbrbvtS@PDjPnQJufoT]HdJeZkSovGAADEPUQSUTuTDuUU@uUTUSULEUPUCATDMAQQBRQKDrIiMbAJDdTIJtoRkPbjLXsR`jNp@@	PS-vancomycin	C,861,-696;C,946,-746;C,774,-746;C,861,-895;C,774,-846;C,946,-846;O,1031,-696;O,689,-696;C,344,-895;C,1376,-895;C,430,-846;C,1291,-846;C,602,-746;C,1119,-746;C,602,-846;C,1204,-696;C,1291,-746;C,1204,-895;C,430,-746;C,517,-696;C,1119,-846;Cl,1204,-596;O,257,-846;Cl,689,-895;O,1463,-846;C,774,-449;C,774,-547;C,689,-397;O,689,-596;C,946,-150;C,602,-449;C,861,-299;C,602,-547;C,946,-250;O,774,-250;C,861,-100;O,861,-397;C,774,-150;N,1045,-150;O,689,-299;O,517,-397;O,861,0;C,996,-64;C,689,-100;O,861,-596;C,517,-596;O,430,-547;C,517,-895;C,1376,-1094;N,946,-1143;C,1291,-1143;C,774,-1143;N,1204,-1094;C,861,-1094;C,1031,-1094;C,1119,-1143;O,1291,-1243;O,774,-1243;O,1031,-994;C,1119,-1243;C,1031,-1293;N,946,-1243;O,1031,-1391;N,1463,-1143;C,1548,-1094;C,1635,-1143;O,1548,-994;C,1720,-1094;N,1635,-1243;C,1807,-1143;C,1720,-1293;C,1807,-1243;C,1893,-1094;C,344,-1094;N,689,-1094;C,602,-1143;O,172,-1094;N,430,-1143;C,517,-1094;O,517,-994;C,85,-1243;O,85,-1143;O,0,-1293;C,172,-1293;N,257,-1243;C,257,-1143;C,515,-1442;C,600,-1493;C,602,-1295;C,515,-1344;C,687,-1442;C,687,-1344;O,600,-1592;C,172,-1391;C,85,-1442;C,172,-1590;C,257,-1442;C,85,-1541;O,0,-1590;C,257,-1541;O,344,-1590	1,45,1;1,2,2;1,3,1;2,7,1;2,6,1;3,8,1;3,5,2;4,54,1;4,5,1;4,6,2;7,14,1;8,13,1;9,11,1;9,23,1,6;9,74,1;10,25,1,1;10,12,1;10,49,1;11,48,1;11,19,2;12,18,1;12,17,2;13,20,2;13,15,1;14,16,2;14,21,1;15,48,2;15,24,1;16,17,1;16,22,1;18,21,2;19,20,1;26,27,1;26,28,1;26,37,1,1;27,45,1,6;27,29,1;28,40,1,6;28,31,1;29,33,1;30,34,1;30,39,1;30,43,1,6;30,36,1;31,33,1;31,41,1,1;32,37,1,6;32,34,1;32,35,1;33,46,1,6;35,38,1;36,38,1;36,42,1,1;38,44,1,1;46,47,1;49,51,1;49,64,1,1;54,50,1,1;50,55,1;51,53,1;51,57,2;52,75,1;52,54,1;52,58,2;53,56,1;55,56,1;55,59,2;56,60,1,1;60,61,1;61,63,2;61,62,1;64,65,1;65,66,1;65,67,2;66,68,1,1;66,69,1;68,70,1;69,71,1;70,72,1;70,73,1;74,78,1;74,86,1,6;75,76,1;76,89,1,6;76,79,1;77,86,2;78,79,1;79,80,2;81,82,2;81,83,1;84,81,1,1;84,94,1;84,85,1;85,86,1;87,88,1;87,90,2;87,97,1;88,91,2;88,93,1;89,92,2;89,90,1;91,92,1;94,95,1;94,97,2;95,98,2;96,98,1;96,100,2;97,100,1;98,99,1;100,101,1	
+gcoNpxPLHBC@PhKGsFSilq\kZ|ahbUIgrERe^hvZ@vJo`@jAJB\DdIf|TQDQBPdIBPdYBPdHdHbPbYBHbPbHbIFPeYbHdHfXbPbXdHdHdIAQfIAPJUdPeJHebhxB^LbPhtzCEfpx|~RbtGBMVuUSLmSTtEUUUUAUUUEUUMUTtsMSMTuUSUQSaq@dJIhnbvHxgd~QUNr`sCEj@@	PS-methylcobalamin	Co,517,-540;C,433,-746;N,418,-649;N,418,-443;C,433,-345;C,345,-300;C,607,-345;N,621,-443;C,722,-461;C,772,-545;C,722,-631;N,621,-649;C,607,-746;C,696,-791;C,710,-890;C,804,-926;C,819,-1025;C,767,-722;C,845,-785;C,861,-686;C,787,-258;C,522,-295;C,522,-196;C,522,-796;C,522,-895;C,321,-631;H,224,-605;C,321,-457;C,224,-483;C,345,-892;C,767,-370;C,855,-319;C,941,-370;C,1027,-319;O,1027,-221;N,1114,-370;C,696,-199;C,782,-149;O,782,-50;N,869,-199;C,696,-300;C,188,-420;C,101,-370;O,101,-269;N,15,-420;C,274,-722;C,188,-772;C,101,-722;O,101,-621;N,15,-772;C,717,-1208;C,556,-1184;C,673,-1297;N,645,-1138;N,574,-1283;C,504,-1354;O,474,-1450;C,373,-1450;C,315,-1531;O,355,-1622;C,423,-1296;O,423,-1197;C,342,-1354;O,247,-1323;C,259,-941;C,174,-991;O,86,-941;N,174,-1091;C,86,-1142;C,259,-842;C,345,-791;C,86,-1241;O,174,-1291;C,0,-1291;O,73,-1392;P,174,-1392;O,222,-1477;O,741,-1088;N,911,-1062;C,274,-370;C,196,-310;C,728,-1380;C,873,-1284;C,345,-199;C,258,-151;C,258,-50;O,170,-2;N,344,0;C,827,-1374;C,816,-1202;C,882,-1458;C,971,-1278;C,517,-410	1,3,1;1,8,1;1,4,1;1,12,1;1,93,1,1;1,54,1;2,24,2;2,3,1;2,71,1;3,26,1;4,28,1;4,5,2;5,6,1;5,22,1;6,84,1,6;6,80,1;7,22,2;7,8,1;7,41,1;8,9,2;9,10,1;9,31,1;10,11,2;11,12,1;11,18,1;12,13,2;13,14,1;13,24,1;14,15,1,6;14,18,1;15,16,1;16,17,1;17,78,2;17,79,1;18,19,1;18,20,1;21,41,1;22,23,1;24,25,1;26,46,1;26,28,1;26,27,1,1;28,80,1;28,29,1,6;71,30,1,1;31,41,1;31,32,1,6;32,33,1;33,34,1;34,35,2;34,36,1;37,38,1;41,37,1,1;38,40,1;38,39,2;80,42,1,1;42,43,1;43,44,2;43,45,1;46,71,1;46,47,1,1;47,48,1;48,49,2;48,50,1;51,90,2;51,54,1;51,53,1;52,55,1;52,54,2;53,82,2;53,55,1;56,55,1,1;56,61,1;56,57,1;57,58,1;58,63,1;58,59,1,6;59,60,1;61,63,1;61,62,1,1;63,64,1,1;64,76,1;65,70,1;65,66,1;66,67,2;66,68,1;68,69,1;69,72,1;70,71,1;72,73,1;72,74,1,6;73,76,1;75,76,2;76,77,1;80,81,1;82,89,1;83,89,2;83,90,1;83,92,1;84,85,1;85,86,1;86,88,1;86,87,2;89,91,1	
+det@@DjVvkfyjjjdQ]@@	PS-1R-alpha-pinene	C,191,-118;C,105,-167;C,105,-267;C,191,-318;C,279,-267;C,279,-167;C,191,-215;C,191,-18;C,378,-267;C,329,-353	1,2,2;2,3,1;3,4,1;4,5,1;5,6,1;6,1,1;6,7,1,1;4,7,1,1;1,8,1;5,9,1;5,10,1	
+det@@DjVvkfyjjjdR\`@	PS-1S-alpha-pinene	C,191,-118;C,105,-167;C,105,-267;C,191,-318;C,279,-267;C,279,-167;C,191,-215;C,191,-18;C,378,-267;C,329,-353	1,2,2;2,3,1;3,4,1;4,5,1;5,6,1;6,1,1;6,7,1,6;4,7,1,6;1,8,1;5,9,1;5,10,1	
+det@@DjyZkfyjjjdQ]@@	PS-1R-beta-pinene	C,191,-118;C,105,-167;C,105,-267;C,191,-318;C,279,-267;C,279,-167;C,191,-215;C,191,-18;C,378,-267;C,329,-353	1,2,1;2,3,1;3,4,1;4,5,1;5,6,1;6,1,1;6,7,1,1;4,7,1,1;1,8,2;5,9,1;5,10,1	
+det@@DjyZkfyjjjdR\`@	PS-1S-beta-pinene	C,191,-118;C,105,-167;C,105,-267;C,191,-318;C,279,-267;C,279,-167;C,191,-215;C,191,-18;C,378,-267;C,329,-353	1,2,1;2,3,1;3,4,1;4,5,1;5,6,1;6,1,1;6,7,1,6;4,7,1,6;1,8,2;5,9,1;5,10,1	
 </script>
 <script type="text/plain" id="octetCondensedLib">/* Octet Draw, Apache License 2.0, (c) 2026 Sam Ellis: its condensed formula reader
    module, the files below with their types and comments taken out, otherwise unchanged. Modules: condensed.ts, labels.ts */
