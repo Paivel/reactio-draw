@@ -54247,19 +54247,27 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     ole: b64u('AQAAAgAAAAAAAAAAAAAAAAAAAAA='),
     objInfo: b64u('AAADAA0A')
   };
+  /* the drawing's two copies in an object: ChemDraw's, Reactio Draw's own, and the sum that ties them (kdOf) */
+  const oleCopies = (contents, own) => [
+    { name: 'CONTENTS', data: contents },
+    { name: 'RDData', data: new TextEncoder().encode(own) },
+    { name: 'RDSum', data: new TextEncoder().encode(cdxSum(contents)) }
+  ];
+  /* an object's streams with the drawing in them written anew */
+  const oleAgain = (st, contents, own) => [
+    ...Object.keys(st)
+      .filter(n => !/^(CONTENTS|RDData|RDSum)$/.test(n))
+      .map(n => ({ name: n, data: st[n] })),
+    ...oleCopies(contents, own)
+  ];
   function chemOleOf(contents, own) {
+    /* Reactio Draw's own copy of the drawing rides along, so a paste back into Reactio Draw restores it exactly */
     const st = [
       { name: '\u0001CompObj', data: RD_OLE.compObj },
       { name: '\u0001Ole', data: RD_OLE.ole },
       { name: '\u0003ObjInfo', data: RD_OLE.objInfo },
-      { name: 'CONTENTS', data: contents }
+      ...(own ? oleCopies(contents, own) : [{ name: 'CONTENTS', data: contents }])
     ];
-    /* Reactio Draw's own copy of the drawing rides along, so a paste back into Reactio Draw restores it exactly */
-    if (own)
-      st.push(
-        { name: 'RDData', data: new TextEncoder().encode(own) },
-        { name: 'RDSum', data: new TextEncoder().encode(cdxSum(contents)) }
-      );
     return cfbOf(st, RD_OLE.clsid);
   }
   /* reading a compound file back (streams by name) */
@@ -58725,12 +58733,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         const sb = /<asvg:svgBlip\b[^>]*r:embed="([^"]+)"/.exec(x);
         if (sb && R[sb[1]]) z.set(wordPart(R[sb[1]]), te.encode(got.svg));
       } else {
-        const st = it.ole.st,
-          streams = Object.keys(st)
-            .filter(n => n !== 'CONTENTS' && n !== 'RDData')
-            .map(n => ({ name: n, data: st[n] }));
-        streams.push({ name: 'CONTENTS', data: got.cdx }, { name: 'RDData', data: te.encode(got.kd) });
-        z.set(it.ole.part, cfbOf(streams, RD_OLE.clsid));
+        z.set(it.ole.part, cfbOf(oleAgain(it.ole.st, got.cdx, got.kd), RD_OLE.clsid));
         const im = /<v:imagedata\b[^>]*r:id="([^"]+)"/.exec(x);
         if (im && got.emf) {
           const nm = 'media/rdnum' + (k + 1) + '.emf';
@@ -60097,11 +60100,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         sb.setAttributeNS(PNS.r, 'r:embed', pptxAddRel(P, sl, '../media/' + stem + '.svg', 'image'));
       }
     } else {
-      const streams = Object.keys(d.ole.st)
-        .filter(n => n !== 'CONTENTS' && n !== 'RDData')
-        .map(n => ({ name: n, data: d.ole.st[n] }));
-      streams.push({ name: 'CONTENTS', data: got.cdx }, { name: 'RDData', data: new TextEncoder().encode(got.kd) });
-      P.z.set(d.ole.part, cfbOf(streams, RD_OLE.clsid));
+      P.z.set(d.ole.part, cfbOf(oleAgain(d.ole.st, got.cdx, got.kd), RD_OLE.clsid));
       /* its picture: a new EMF for every picture of the object (its newer and older forms) */
       if (got.emf) {
         P.nImg = (P.nImg || 0) + 1;
