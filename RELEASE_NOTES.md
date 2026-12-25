@@ -4,7 +4,8 @@
 
 - **More cages drawn the way textbooks draw them**: prismane and pentaprismane, bicyclobutane, housane, propellanes, cuneane, basketane, quadricyclane, twistane, diamantane and triamantane, bullvalene, barbaralane, dodecahedrane, triptycene and pentiptycene, tropane and granatane, and icosahedral carboranes. Bicyclobutane, housane and [1.1.1]propellane are at the end of the bridged rings' menu too.
 - **Pinenes and their relatives** (verbenone, myrtenol, pinanediol) are drawn from above with the wedges on the bridge; strychnine, vancomycin and methylcobalamin have drawings of their own.
-- **Into a presentation of mine** (Export as): what stands on the slides of Pages goes onto the slides of a .pptx of yours, each in its place, with the titles and text already there left as they are.
+- **Into a presentation of mine** (Export as): what stands on the slides of Pages goes onto the slides of a .pptx of yours, each in its place, with the titles and text already there left as they are. Slides the file does not have are added at its end; a 4:3 drawing goes onto a 16:9 slide in proportion, in the middle.
+- **A presentation opened on its own slides**: File → Open with a .pptx sets Pages to the size of its slides, one under another and numbered, and puts every drawing on the page of its slide, where it stands there and as large. Into a presentation of mine puts them back onto the same slides.
 - **Structures of other chemistry editors in a presentation**: opening a .pptx and Export to CDXML read them as they do in a Word file. Whatever writes a presentation back leaves those objects untouched. (Found and first solved by Hweddeling, #16.)
 - **Charges put on an atom** (Settings → Drawing): as it suits the atom, always in a circle, or always plain.
 
@@ -14,6 +15,7 @@
 - **Large structures**: Clean Up compares several layouts and takes the best; long peptides lie in level rows and take seconds; metals in porphyrins, corrins and phthalocyanines stand square in the ring.
 - **A structure with a cage stands upright**: cocaine keeps the N of its tropane on top.
 - **Word and PowerPoint**: a drawing arrives at the bond length of its own style (17 pt for Angewandte, 12.2 for RSC, 10.8 for Nature), not always 14.4 pt, and keeps it when edited from Word. SVG, EPS, PDF and TIFF files take the style the drawing has too, not the one chosen for the sheet. (Found and first solved by Hweddeling, #20.)
+- **Clean Up of bridged structures** (cocaine, atropine) takes a fraction of a second instead of several: which of two crossing bonds is in front is worked out from the cage alone, in the background, and comes out right more often.
 - **Triple bonds** have three lines of one length; a double or triple bond between two labels (HN≡C, MeN=NMe) keeps room for its lines; a charged carbon at the end of a triple bond is written C.
 - **Ball and stick**: bonds end on the outline of the balls, without round caps, and short bonds between close balls are no longer lost.
 

@@ -18830,6 +18830,16 @@ function kdOf(st) {
     fitView();
     render();
   }
+  /* a part of the sheet shown whole in the window */
+  function viewTo(bb) {
+    const cw = svg.clientWidth || BW,
+      ch = svg.clientHeight || BH,
+      bw = (bb.x1 - bb.x0) * 1.04,
+      bh = (bb.y1 - bb.y0) * 1.04;
+    zoom = { s: BW / Math.max(bw, (bh * cw) / ch), cx: (bb.x0 + bb.x1) / 2, cy: (bb.y0 + bb.y1) / 2 };
+    fitView();
+    render();
+  }
   function fitView() {
     const cw = svg.clientWidth || BW,
       ch = svg.clientHeight || BH,
@@ -38257,10 +38267,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         try {
           /* (a large known molecule drawn from the table has its room worked out) */
           if (!f0.some(a => cleanKnownBig.has(a.id))) {
+            /* (which crossing bonds are in front is asked once, below, for the layout as it ends) */
+            frontLater = [];
             f1 = crowdFold(f0, liveFrag) || f0;
             squareRings(liveFrag(f1));
           }
-        } catch (e) {}
+        } catch (e) {
+        } finally {
+          frontLater = null;
+        }
         if (id0 && !sameStruct(id0, structCode(liveFrag(f1)))) {
           const o = JSON.parse(keep);
           mol.atoms = o.atoms;
@@ -38311,6 +38326,16 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     );
     if (wholeSel.length) for (const f of wholeSel) for (const a of liveFrag(f)) sel.add(a.id);
     commit();
+    if (!flat)
+      later = t
+        .map(f => {
+          const g = liveFrag(f);
+          /* (one put in front for the layout before this one says nothing about this one) */
+          const ids = new Set(g.map(a => a.id));
+          for (const b of mol.bonds) if (b.front && AUTO_FRONT.has(b.id) && ids.has(b.a)) delete b.front;
+          return g.length ? autoFrontPrep(g) : null;
+        })
+        .filter(Boolean);
     frontInWorker(later);
     {
       const live = new Set(mol.atoms.map(a => a.id));
@@ -39821,6 +39846,29 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         : 'Font size applied to the selection'
     );
   });
+  /* every object keeps the look the sheet's style gives it now, whatever style the sheet takes next */
+  function keepLook() {
+    const oldKey = curStyKey(),
+      d = S.doc || {};
+    for (const a of mol.atoms) {
+      if (!a.sty) a.sty = oldKey;
+      if (d.label && !a.fs && labeled(a)) a.fs = d.label;
+      if (d.font && !a.font && labeled(a)) a.font = d.font;
+    }
+    for (const b of mol.bonds) {
+      if (!b.sty) b.sty = oldKey;
+      if (d.lw && b.w == null) b.w = d.lw;
+    }
+    for (const r of mol.arrows) {
+      if (!r.sty) r.sty = oldKey;
+      if (d.lw && r.w == null && (!r.kind || r.kind === 'brk')) r.w = d.lw;
+    }
+    for (const t of mol.texts) {
+      if (!t.sty) t.sty = oldKey;
+      if (d.text && !t.size) t.size = d.text;
+      if (d.font && !t.font) t.font = d.font;
+    }
+  }
   $('docStyle').addEventListener('change', e => {
     const v = e.target.value,
       nm = e.target.selectedOptions[0].textContent;
@@ -39883,26 +39931,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     /* nothing selected: the style for what you draw next; what is drawn keeps its look */
     snap();
-    const oldKey = curStyKey(),
-      d = S.doc;
-    for (const a of mol.atoms) {
-      if (!a.sty) a.sty = oldKey;
-      if (d.label && !a.fs && labeled(a)) a.fs = d.label;
-      if (d.font && !a.font && labeled(a)) a.font = d.font;
-    }
-    for (const b of mol.bonds) {
-      if (!b.sty) b.sty = oldKey;
-      if (d.lw && b.w == null) b.w = d.lw;
-    }
-    for (const r of mol.arrows) {
-      if (!r.sty) r.sty = oldKey;
-      if (d.lw && r.w == null && (!r.kind || r.kind === 'brk')) r.w = d.lw;
-    }
-    for (const t of mol.texts) {
-      if (!t.sty) t.sty = oldKey;
-      if (d.text && !t.size) t.size = d.text;
-      if (d.font && !t.font) t.font = d.font;
-    }
+    const d = S.doc;
+    keepLook();
     d.style = v;
     delete d.lw;
     delete d.label;
@@ -50034,7 +50064,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     /* graphics for a journal's table of contents, at their published size */
     acstoc: { name: 'ACS TOC graphic (8.25 × 4.45 cm)', w: 234, h: 126 },
     rsctoc: { name: 'RSC TOC graphic (8 × 4 cm)', w: 226.77, h: 113.39 },
-    custom: { name: 'Custom size', w: 0, h: 0 }
+    custom: { name: 'Custom size', w: 0, h: 0 },
+    /* the slides of a presentation opened here, when they are neither of the two usual sizes (cu: width and height in mm) */
+    sfile: { name: 'Slide of the presentation', w: 0, h: 0 }
   };
   /* landscape at first: slides and the graphics for a table of contents */
   const PAGE_ACROSS = /^(s43|s169|acstoc|rsctoc)$/;
@@ -50044,21 +50076,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     PAGE_MARGIN = { t: 15, b: 15, l: 15, r: 15 };
   /* slides only: a scale, so a scheme drawn at the style's bond length fits a slide without scaling its structures — the
      slide's outline on the sheet is larger (or smaller) by it, and Print prints the drawing that much smaller (larger) */
-  const PAGE_SLIDE = /^(s43|s169)$/,
+  const PAGE_SLIDE = /^(s43|s169|sfile)$/,
     PAGE_SC_MIN = 5,
     PAGE_SC_MAX = 500;
   const pageScale = (size, sc) => (PAGE_SLIDE.test(size) && +sc >= PAGE_SC_MIN && +sc <= PAGE_SC_MAX ? +sc / 100 : 1);
-  function pageDims(size, orient, mg, cu, sc) {
+  function pageDims(size, orient, mg, cu, sc, fix) {
     const k = PAGE_KINDS[size];
     if (!k) return null;
     /* a custom size: width and height in mm as typed, the orientation is in them */
-    const custom = size === 'custom',
+    const custom = size === 'custom' || size === 'sfile',
       cw0 = custom ? Math.max(10, Math.min(3000, +((cu && cu.w) || 100))) * MM : 0,
       ch0 = custom ? Math.max(10, Math.min(3000, +((cu && cu.h) || 100))) * MM : 0,
       a = Math.min(k.w, k.h),
       b = Math.max(k.w, k.h),
       land = orient === 'landscape',
-      f = printPtPx() / pageScale(size, sc),
+      /* (the pages of an opened presentation keep their size on the sheet when its drawing style is changed) */
+      f = fix > 0 ? fix : printPtPx() / pageScale(size, sc),
       wpt = custom ? cw0 : land ? b : a,
       hpt = custom ? ch0 : land ? a : b,
       m = mg ? { ...PAGE_MARGIN, ...mg } : { t: 0, b: 0, l: 0, r: 0 },
@@ -50071,7 +50104,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     return { wpt, hpt, cw, ch, left: cl, top: ct, bottom: cb, w: cw * f, h: ch * f, sc: pageScale(size, sc) };
   }
   /* the document's pages with their margins, when it uses them */
-  const docPageDims = pg => pg && pageDims(pg.size, pg.orient, pg.margins ? pg.mg || PAGE_MARGIN : null, pg.cu, pg.sc);
+  const docPageDims = pg => pg && pageDims(pg.size, pg.orient, pg.margins ? pg.mg || PAGE_MARGIN : null, pg.cu, pg.sc, pg.fix);
   const docPage = () => (S && S.doc && S.doc.page && PAGE_KINDS[S.doc.page.size] ? S.doc.page : null);
   let PAGES_KEY = null;
   function drawPages() {
@@ -50079,7 +50112,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (!g) return;
     const pg = docPage(),
       d = pg && docPageDims(pg),
-      key = d ? [view.x, view.y, view.w, view.h, d.w, d.h].map(v => Math.round(v)).join() : '';
+      key = d ? [view.x, view.y, view.w, view.h, d.w, d.h, pg.deck ? pg.deck.n : 0].map(v => Math.round(v)).join() : '';
     if (key === PAGES_KEY) return;
     PAGES_KEY = key;
     if (!d) {
@@ -50095,6 +50128,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       for (let i = i0; i <= i1; i++)
         for (let j = j0; j <= j1; j++)
           o += `<rect x="${i * d.w}" y="${j * d.h}" width="${d.w}" height="${d.h}" fill="none" style="stroke:var(--muted)" stroke-opacity=".6" stroke-width="1" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>`;
+    /* the slides of an opened presentation, one under another: each with its number beside it and a full outline */
+    if (pg.deck)
+      for (let j = Math.max(0, j0); j <= Math.min(j1, pg.deck.n - 1); j++)
+        o +=
+          `<rect x="0" y="${j * d.h}" width="${d.w}" height="${d.h}" fill="none" style="stroke:var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` +
+          `<text x="${-d.h * 0.015}" y="${j * d.h + d.h * 0.045}" text-anchor="end" font-size="${d.h * 0.045}" style="fill:var(--muted);font-family:Arial,sans-serif">${j + 1}</text>`;
     g.innerHTML = o;
   }
   /* the pages a drawing covers: each one something drawn falls on (by the boxes of the drawn parts), in rows from the
@@ -50147,6 +50186,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     return (
       (withFit ? '<option value="fit">Fit to one page</option>' : '<option value="">None</option>') +
       Object.entries(PAGE_KINDS)
+        .filter(([k]) => k !== 'sfile' || sel === 'sfile')
         .map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v.name}</option>`)
         .join('')
     );
@@ -50227,6 +50267,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       C = customInputs(b, pg);
     or.value = pg.orient || 'portrait';
     sc.value = String(+(pageScale(pg.size, pg.sc) * 100).toFixed(2));
+    const sc0 = +sc.value;
     /* the scale typed: a number from 5 to 500 (%), anything else is 100 */
     const scNow = () => {
       const v = +sc.value;
@@ -50242,11 +50283,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           size: sz.value,
           orient: or.value,
           ...M.get(),
-          ...(sz.value === 'custom' ? { cu: C.get() } : {}),
-          ...(slide && scNow() !== 100 ? { sc: scNow() } : {})
+          ...(sz.value === 'custom' ? { cu: C.get() } : sz.value === 'sfile' ? { cu: pg.cu } : {}),
+          ...(slide && scNow() !== 100 ? { sc: scNow() } : {}),
+          /* still the slides of the presentation that was opened */
+          ...(pg.deck && sz.value === pg.size && or.value === (pg.orient || 'portrait')
+            ? { deck: pg.deck, ...(pg.fix && Math.abs(scNow() - sc0) < 0.01 ? { fix: pg.fix } : {}) }
+            : {})
         };
       scRow.hidden = !slide;
-      or.disabled = !sz.value || sz.value === 'custom';
+      or.disabled = !sz.value || sz.value === 'custom' || sz.value === 'sfile';
       C.show(sz.value === 'custom');
       M.enable(!!sz.value);
       M.orient(or.value);
@@ -50268,7 +50313,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     M.onchange(apply);
     C.onchange(apply);
     C.show(sz.value === 'custom');
-    or.disabled = !sz.value || sz.value === 'custom';
+    or.disabled = !sz.value || sz.value === 'custom' || sz.value === 'sfile';
     M.enable(!!sz.value);
     M.orient(or.value);
     const close = () => {
@@ -50317,10 +50362,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     or.value = pg.orient || 'portrait';
     const dimsNow = () => {
       const m = M.get();
-      return pageDims(sz.value, or.value, m.margins ? m.mg : null, C.get(), pg.sc);
+      return pageDims(sz.value, or.value, m.margins ? m.mg : null, C.get(), pg.sc, sz.value === pg.size && or.value === pg.orient ? pg.fix : 0);
     };
     const count = () => {
-      or.disabled = sz.value === 'fit' || sz.value === 'custom';
+      or.disabled = sz.value === 'fit' || sz.value === 'custom' || sz.value === 'sfile';
       C.show(sz.value === 'custom');
       M.enable(sz.value !== 'fit');
       M.orient(or.value);
@@ -50476,6 +50521,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* the slides of the drawing: for each slide of Pages with something on it, the part of the drawing on it (sheet data),
      its picture and where it goes on the slide (pt) */
   async function slideParts(d) {
+    measureAt1 = true;
+    try {
+      return await slideParts0(d);
+    } finally {
+      measureAt1 = false;
+    }
+  }
+  async function slideParts0(d) {
     const byTile = new Map(),
       put = (cx, cy, k, o) => {
         const i = Math.floor(cx / d.w),
@@ -50652,8 +50705,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       toast('Nothing stands on the slides of the sheet', true);
       return;
     }
+    /* the presentation this sheet was opened from, or a copy of it with drawings */
+    const bare = v => String(v || '').replace(/\.pptx$/i, '').replace(/( \(with drawings\)| ?\(\d+\)| copy)+$/i, ''),
+      deck = pg.deck && bare(pg.deck.name) === bare(f.name) ? pg.deck : null;
     const u = new Uint8Array(await f.arrayBuffer()),
-      r = await pptxIntoDeck(u, parts, d);
+      r = await pptxIntoDeck(u, parts, d, deck);
     if (!r.bytes) {
       toast('No slides in ' + f.name + ' to put them on', true);
       return;
@@ -50662,10 +50718,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     toast(
       r.slides +
         ' slide(s) written' +
+        (r.added ? ' (' + r.added + ' added at the end)' : '') +
         (r.replaced ? ', ' + r.replaced + ' drawing(s) replaced' : '') +
-        (r.left ? '; ' + r.left + ' slide(s) of the sheet left over (the presentation has ' + r.had + ')' : ''),
+        (r.left ? '; ' + r.left + ' could not be written' : '') +
+        (r.fit ? '' : '. The slides in the file have another shape than those of Pages: the drawings keep their proportions, in the middle of the slide'),
       false,
-      7000
+      r.fit ? 7000 : 10000
     );
   }
   /* the preview: the slides in turn, each as it will be on its slide; drag one to move it, untick one to leave it out */
@@ -50770,6 +50828,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     /* for tests and the API: the order shown, and moving one */
     b._rd = { order, move: (from, to) => (order.splice(to, 0, order.splice(from, 1)[0]), draw()), parts };
   }
+  let measureAt1 = false;
   function svgOf(noBg) {
     const keep = [[...sel], [...selArr], [...selTxt]];
     clearSel();
@@ -50781,7 +50840,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     } finally {
       renderPlain = false;
     }
-    const bb = drawnBox() || { x0: 0, y0: 0, x1: 100, y1: 100 };
+    /* (for slides) measured at the usual size: zoomed far out, the browser gives letters a box some units too large */
+    const vb0 = measureAt1 && svg.clientWidth ? svg.getAttribute('viewBox') : null;
+    if (vb0) svg.setAttribute('viewBox', `0 0 ${svg.clientWidth} ${svg.clientHeight}`);
+    let bb;
+    try {
+      bb = drawnBox() || { x0: 0, y0: 0, x1: 100, y1: 100 };
+    } finally {
+      if (vb0) svg.setAttribute('viewBox', vb0);
+    }
     /* whole-unit width and height, the box widened evenly: the viewBox then matches width/height exactly, so the
      background fills the picture to its edges with no transparent pixel column or row */
     const pad = 20,
@@ -58743,13 +58810,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   /* a Word file opened, dropped or sent from Word: its drawings on a new sheet, one under another */
   async function wordOpen(u, name) {
-    /* a PowerPoint presentation the same way: its drawings slide by slide */
-    const its = /\.pptx$/i.test(name) ? await pptxDrawings(u) : await wordDrawings(u);
+    /* a PowerPoint presentation: its drawings on pages that are its slides */
+    if (/\.pptx$/i.test(name)) return openDeck(u, name);
+    const its = await wordDrawings(u);
     if (!its.length) {
       toast('No chemical drawings in ' + name, true);
       return 0;
     }
-    newTab(null, name.replace(/\.(docx|pptx)$/i, ''));
+    newTab(null, name.replace(/\.docx$/i, ''));
     const n = wordStack(its);
     commit();
     toast(n + ' drawing(s) from ' + name + ', one under another: Save as CDXML to keep them in one file');
@@ -59634,9 +59702,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   /* one slide of the sheet put on a slide of the presentation, in its place on it, as a picture that opens in Reactio
      Draw again (the drawing travels in the picture's alt text, as a pasted one does) */
   function pptxAddPart(P, sl, part, d, nth) {
-    const kx = P.size.cx / (d.wpt * 12700),
-      ky = P.size.cy / (d.hpt * 12700),
-      E = (v, k) => Math.max(1, Math.round(v * 12700 * k));
+    /* a slide of another shape (4:3 on the sheet, 16:9 in the file): one scale for both ways, so nothing is stretched, the
+       slide of the sheet in the middle of the other */
+    const k = Math.min(P.size.cx / (d.wpt * 12700), P.size.cy / (d.hpt * 12700)),
+      ox = (P.size.cx - d.wpt * 12700 * k) / 2,
+      oy = (P.size.cy - d.hpt * 12700 * k) / 2,
+      E = v => Math.round(v * 12700 * k);
     P.nImg = (P.nImg || 0) + 1;
     const stem = 'rdinto' + Date.now().toString(36) + P.nImg;
     P.z.set('ppt/media/' + stem + '.png', part.png);
@@ -59653,32 +59724,248 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         `<p:cNvPr id="${id}" name="Reactio Draw ${nth}" descr="${xe(part.tag)}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>` +
         `<p:blipFill><a:blip r:embed="${rPng}"><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}">` +
         `<asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="${rSvg}"/></a:ext></a:extLst></a:blip><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
-        `<p:spPr><a:xfrm><a:off x="${E(part.x, kx)}" y="${E(part.y, ky)}"/><a:ext cx="${E(part.w, kx)}" cy="${E(part.h, ky)}"/></a:xfrm>` +
+        `<p:spPr><a:xfrm><a:off x="${Math.round(ox + E(part.x))}" y="${Math.round(oy + E(part.y))}"/><a:ext cx="${Math.max(1, E(part.w))}" cy="${Math.max(1, E(part.h))}"/></a:xfrm>` +
         '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
     const frag = new DOMParser().parseFromString(xml, 'application/xml').documentElement;
     tree.appendChild(sl.doc.importNode(frag, true));
     sl.dirty = true;
     return true;
   }
+  /* a slide more at the end of the presentation, empty, on the blank layout of the last slide's master (on that slide's own
+     layout when there is none) */
+  function pptxNewSlide(P) {
+    const te = new TextEncoder(),
+      td = new TextDecoder(),
+      txt = p => (P.z.get(p) ? td.decode(P.z.get(p)) : ''),
+      /* the parts of one kind a part is tied to */
+      tied = (part, kind) =>
+        [...txt(relsPathOf(part)).matchAll(/<Relationship\b[^>]*>/g)]
+          .map(m => m[0])
+          .filter(t => new RegExp('Type="[^"]*/' + kind + '"').test(t))
+          .map(t => pptPath(part, (/Target="([^"]*)"/.exec(t) || [])[1] || ''))
+          .filter(t => P.z.get(t)),
+      last = P.slides[P.slides.length - 1],
+      own = last && tied(last.part, 'slideLayout')[0],
+      masters = own ? tied(own, 'slideMaster') : tied('ppt/presentation.xml', 'slideMaster'),
+      layouts = masters.flatMap(m => tied(m, 'slideLayout')),
+      layout = layouts.find(l => /<p:sldLayout\b[^>]*\stype="blank"/.test(txt(l))) || own || layouts[0];
+    if (!layout) return null;
+    let n = 1;
+    while (P.z.get('ppt/slides/slide' + n + '.xml')) n++;
+    const part = 'ppt/slides/slide' + n + '.xml',
+      xml =
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        `<p:sld xmlns:a="${PNS.a}" xmlns:r="${PNS.r}" xmlns:p="${PNS.p}"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
+        '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>' +
+        '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+    P.z.set(part, te.encode(xml));
+    const sl = { part, doc: new DOMParser().parseFromString(xml, 'application/xml'), rels: {}, hidden: false, items: [], dirty: true };
+    pptxAddRel(P, sl, '../slideLayouts/' + layout.split('/').pop(), 'slideLayout');
+    const pres = P.pres,
+      rid = pptxAddRel(P, { part: 'ppt/presentation.xml', rels: {} }, 'slides/slide' + n + '.xml', 'slide');
+    let lst = descs(pres, PNS.p, 'sldIdLst')[0];
+    if (!lst) {
+      lst = pres.createElementNS(PNS.p, 'p:sldIdLst');
+      pres.documentElement.insertBefore(lst, descs(pres, PNS.p, 'sldSz')[0] || null);
+    }
+    let id = 256;
+    for (const e of descs(pres, PNS.p, 'sldId')) id = Math.max(id, (+e.getAttribute('id') || 0) + 1);
+    const e = pres.createElementNS(PNS.p, 'p:sldId');
+    e.setAttribute('id', String(id));
+    e.setAttributeNS(PNS.r, 'r:id', rid);
+    lst.appendChild(e);
+    /* a presentation in sections names every slide in one of them: the last one takes it */
+    const sec = [...pres.getElementsByTagName('*')].filter(x => x.localName === 'section' && x.namespaceURI !== PNS.p).pop();
+    if (sec) {
+      const L0 = [...sec.children].find(x => x.localName === 'sldIdLst') || sec.appendChild(pres.createElementNS(sec.namespaceURI, (sec.prefix ? sec.prefix + ':' : '') + 'sldIdLst')),
+        q = pres.createElementNS(sec.namespaceURI, (sec.prefix ? sec.prefix + ':' : '') + 'sldId');
+      q.setAttribute('id', String(id));
+      L0.appendChild(q);
+    }
+    P.types = P.types || new Map();
+    P.types.set('/' + part, 'application/vnd.openxmlformats-officedocument.presentationml.slide+xml');
+    P.presDirty = true;
+    P.slides.push(sl);
+    return sl;
+  }
+  /* which slide each part goes onto (from 0): the slides of an opened presentation stand one under another, each page is its
+     slide, and what stands beside or below them comes after the last one. On another sheet, pages in one row or one column
+     from the first are counted along it (the second page is slide 2, also when the first ones are empty); in any other
+     order, by turns */
+  function deckPlaces(parts, deck) {
+    if (deck) {
+      let next = deck.n;
+      return parts.map(p => (p.i === 0 && p.j >= 0 && p.j < deck.n ? p.j : next++));
+    }
+    if (parts.some(p => p.i === 0 && p.j === 0)) {
+      if (parts.every(p => p.j === 0 && p.i >= 0)) return parts.map(p => p.i);
+      if (parts.every(p => p.i === 0 && p.j >= 0)) return parts.map(p => p.j);
+    }
+    return parts.map((_, n) => n);
+  }
   /* the slides of the sheet written into a presentation of the user's own: slide 1 of Pages onto slide 1 of the file and
-     so on, each picture where it stands on its slide. Titles and the other shapes stay as they are */
-  async function pptxIntoDeck(u, parts, d) {
-    const P = await pptxOpen(u);
+     so on, each picture where it stands on its slide; slides the file does not have are added at its end. Titles and the
+     other shapes stay as they are. deck: the presentation the sheet was opened from (openDeck): its objects of other
+     programs that came onto the sheet are replaced as well, and a slide whose drawings were all deleted loses them */
+  async function pptxIntoDeck(u, parts, d, deck) {
+    const P = await pptxOpen(u, !!deck),
+      had = P.slides.length,
+      at = deckPlaces(parts, deck);
     let n = 0,
-      gone = 0;
-    parts.forEach((part, i) => {
-      const sl = P.slides[i];
-      if (!sl) return;
+      gone = 0,
+      added = 0;
+    const clear = (sl, k) => {
+      const mine = new Set((deck && deck.own && deck.own[k]) || []);
+      /* (an object of another program that was not opened from here stays) */
+      if (deck) sl.items = sl.items.filter(it => it.kind !== 'ole' || /^ReactioDraw\./.test(it.ole.getAttribute('progId') || '') || mine.has(pptxIdOf(it)));
       gone += pptxDropRD(P, sl);
-      if (pptxAddPart(P, sl, part, d, i + 1)) n++;
-    });
-    return { bytes: n ? pptxSave(P) : null, slides: n, left: Math.max(0, parts.length - P.slides.length), replaced: gone, had: P.slides.length };
+    };
+    parts
+      .map((part, i) => [part, at[i]])
+      .sort((a, b) => a[1] - b[1])
+      .forEach(([part, k]) => {
+        let sl = k < had ? P.slides[k] : null;
+        if (sl) clear(sl, k);
+        else {
+          sl = pptxNewSlide(P);
+          if (!sl) return;
+          added++;
+        }
+        if (pptxAddPart(P, sl, part, d, n + 1)) n++;
+      });
+    if (deck)
+      for (const k of deck.with || []) if (!at.includes(k) && P.slides[k] && k < had) clear(P.slides[k], k);
+    return { bytes: n || gone ? pptxSave(P) : null, slides: n, added, left: parts.length - n, replaced: gone, had, fit: Math.abs(P.size.cx / P.size.cy / (d.wpt / d.hpt) - 1) < 0.01 };
+  }
+  const pptxIdOf = it => {
+    const c = descs(it.el, PNS.p, 'cNvPr')[0];
+    return c ? c.getAttribute('id') : '';
+  };
+  /* a presentation opened: Pages set to its slides, one under another, and every drawing on the page of its slide, where it
+     stands there and as large (one scale for all, the one at which most of them have their normal size on the sheet). The
+     drawings alone: the titles and pictures of the slides stay in the file, and Into a presentation of mine puts the
+     drawings back */
+  async function openDeck(u, name) {
+    const P = await pptxOpen(u, true),
+      got = [];
+    for (let k = 0; k < P.slides.length; k++)
+      for (const it of P.slides[k].items) {
+        if (it.kind === 'text') continue;
+        const dr = await pptxDrawingOf(P, P.slides[k], it);
+        if (!dr) continue;
+        const x = await withDrawing(dr, async () => {
+          measureAt1 = true;
+          let sv = '';
+          try {
+            sv = svgOf(true);
+          } finally {
+            measureAt1 = false;
+          }
+          const sty = curStyKey(),
+            vb = /viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)"/.exec(sv);
+          if (!vb || !(mol.atoms.length + mol.arrows.length + mol.texts.length)) return null;
+          keepLook();
+          return { sty, vb: vb.slice(1).map(Number), mol: JSON.parse(JSON.stringify(mol)) };
+        });
+        if (!x) continue;
+        /* a picture made here has 20 units of room round the drawing; another program's object fits closer */
+        const own = it.kind === 'pic' || !!dr.kd,
+          [x0, y0, w, h] = x.vb,
+          pad = own ? 0 : 18;
+        got.push({ k, own, id: pptxIdOf(it), box: it.box, mol: x.mol, sty: dr.kd ? x.sty : null, cx: x0 + w / 2, cy: y0 + h / 2, w: w - 2 * pad, h: h - 2 * pad });
+      }
+    if (!got.length) {
+      toast('No chemical drawings in ' + name, true);
+      return 0;
+    }
+    const EMU = 12700,
+      /* sheet units per pt of the slide at which a drawing has its normal size */
+      ks = got.filter(g => g.box.w > 0 && g.box.h > 0).map(g => Math.sqrt(((g.w / g.box.w) * g.h) / g.box.h) * EMU).sort((a, b) => a - b),
+      wpt = P.size.cx / EMU,
+      hpt = P.size.cy / EMU;
+    newTab(null, name.replace(/\.pptx$/i, ''));
+    if (!S.doc) S.doc = {};
+    /* the sheet takes the style most of the drawings have */
+    const cnt = new Map();
+    for (const g of got) if (g.sty) cnt.set(JSON.stringify(g.sty), (cnt.get(JSON.stringify(g.sty)) || 0) + 1);
+    const top = [...cnt].sort((a, b) => b[1] - a[1])[0];
+    if (top) {
+      const st = JSON.parse(top[0]);
+      if (typeof st === 'string') S.doc.style = st;
+      else {
+        S.doc.style = 'custom';
+        S.doc.custom = st;
+      }
+    }
+    const base = printPtPx(),
+      f = Math.max((base * 100) / PAGE_SC_MAX, Math.min((base * 100) / PAGE_SC_MIN, ks.length ? ks[ks.length >> 1] : base)),
+      near = (a, b) => Math.abs(a - b) < 1,
+      kind = near(Math.max(wpt, hpt), 720) && near(Math.min(wpt, hpt), 540) ? 's43' : near(Math.max(wpt, hpt), 960) && near(Math.min(wpt, hpt), 540) ? 's169' : 'sfile',
+      own = {};
+    for (const g of got) if (!g.own) (own[g.k] = own[g.k] || []).push(g.id);
+    S.doc.page = {
+      size: kind,
+      orient: wpt >= hpt ? 'landscape' : 'portrait',
+      ...(kind === 'sfile' ? { cu: { w: wpt / MM, h: hpt / MM } } : {}),
+      sc: +((base / f) * 100).toFixed(2),
+      fix: f,
+      deck: { n: P.slides.length, name, with: [...new Set(got.map(g => g.k))], own }
+    };
+    const d = docPageDims(S.doc.page),
+      keep = [lastMove, lastDown, clip],
+      u0 = undoSt.length;
+    lastMove = lastDown = null;
+    let n = 0;
+    try {
+      for (const g of got) {
+        const X = ((g.box.x + g.box.w / 2) / EMU) * f,
+          Y = g.k * d.h + ((g.box.y + g.box.h / 2) / EMU) * f,
+          k = g.box.w > 0 && g.box.h > 0 ? (Math.sqrt(((g.box.w / g.w) * g.box.h) / g.h) / EMU) * f : 1,
+          dx = X - g.cx,
+          dy = Y - g.cy,
+          M = g.mol;
+        clip = {
+          atoms: (M.atoms || []).map(a => ({ ...a, x: a.x + dx, y: a.y + dy })),
+          bonds: M.bonds || [],
+          arrows: (M.arrows || []).filter(r => r.kind !== 'tbl').map(r => ({ ...r, x1: r.x1 + dx, x2: r.x2 + dx, y1: r.y1 + dy, y2: r.y2 + dy })),
+          texts: (M.texts || []).map(t => ({ ...t, x: t.x + dx, y: t.y + dy })),
+          fills: M.fills || [],
+          text: '',
+          n: -1
+        };
+        pasteClip();
+        if (Math.abs(k - 1) > 0.01) {
+          const q = startScale({ k: 'se', u: 1, v: 1, x: X, y: Y }, { x0: X - 50, x1: X + 50, y0: Y - 50, y1: Y + 50, cx: X, cy: Y }, { x: X, y: Y });
+          q.anchor = { x: X, y: Y };
+          q.sx = q.sy = k;
+          scaleGeom(q);
+          scaleSizes(q, k);
+          try {
+            eneScaled(q);
+          } catch (e) {}
+        }
+        n++;
+      }
+    } finally {
+      [lastMove, lastDown, clip] = keep;
+      clearSel();
+      undoSt.length = Math.min(undoSt.length, u0);
+      PAGES_KEY = null;
+    }
+    commit();
+    try {
+      const k = got[0].k;
+      viewTo({ x0: 0, y0: k * d.h, x1: d.w, y1: (k + 1) * d.h });
+    } catch (e) {}
+    toast(n + ' drawing(s) from ' + name + ', each on the page of its slide. File → Export as → Into a presentation of mine puts them back', false, 8000);
+    return n;
   }
   /* the presentation written back: the slides' XML, the content types of new parts */
   function pptxSave(P) {
     const te = new TextEncoder(),
       td = new TextDecoder();
     for (const sl of P.slides) if (sl.dirty) P.z.set(sl.part, te.encode(new XMLSerializer().serializeToString(sl.doc)));
+    if (P.presDirty) P.z.set('ppt/presentation.xml', te.encode(new XMLSerializer().serializeToString(P.pres)));
     let ct = td.decode(P.z.get('[Content_Types].xml'));
     for (const [ext, type] of [['png', 'image/png'], ['emf', 'image/x-emf'], ['svg', 'image/svg+xml']])
       if (!new RegExp('Extension="' + ext + '"', 'i').test(ct)) ct = ct.replace(/(<Types\b[^>]*>)/, `$1<Default Extension="${ext}" ContentType="${type}"/>`);
@@ -71872,7 +72159,52 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         X.push([a, b, u, v]);
       }
     if (!X.length) return null;
+    fr = frontPart(fr, bs, X);
     return { fr, X, byId, keep: fr.map(a => [a, a.x, a.y]) };
+  }
+  /* what decides which of two crossing bonds is in front: the ring systems they are in with the first atom of every group on
+     them (these carry the configuration), not the esters and chains beyond, which make the 3D shape take seconds. The whole
+     structure when that part does not hold together */
+  function frontPart(fr, bs, X) {
+    const nb = new Map(fr.map(a => [a.id, []]));
+    for (const b of bs) {
+      nb.get(b.a).push([b.b, b]);
+      nb.get(b.b).push([b.a, b]);
+    }
+    /* a bond in a ring: its ends still meet without it */
+    const inRing = b => {
+        const seen = new Set([b.a]),
+          st = [b.a];
+        while (st.length)
+          for (const [o, c] of nb.get(st.pop())) {
+            if (c === b || seen.has(o)) continue;
+            if (o === b.b) return true;
+            seen.add(o);
+            st.push(o);
+          }
+        return false;
+      },
+      ring = new Set(bs.filter(inRing)),
+      core = new Set(X.flatMap(([a, b]) => [a.a, a.b, b.a, b.b])),
+      st = [...core];
+    while (st.length)
+      for (const [o, b] of nb.get(st.pop()))
+        if (ring.has(b) && !core.has(o)) {
+          core.add(o);
+          st.push(o);
+        }
+    const part = new Set(core);
+    for (const i of core) for (const [o] of nb.get(i)) part.add(o);
+    if (part.size > fr.length - 3) return fr;
+    const seen = new Set([X[0][0].a]),
+      q = [X[0][0].a];
+    while (q.length)
+      for (const [o] of nb.get(q.pop()))
+        if (part.has(o) && !seen.has(o)) {
+          seen.add(o);
+          q.push(o);
+        }
+    return seen.size === part.size ? fr.filter(a => part.has(a.id)) : fr;
   }
   /* the shape of the drawing and of its mirror image, each fitted back onto the drawing: how far it lies from it, and z */
   function autoFrontRun(F, mir, P) {
@@ -71913,6 +72245,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
      the page (the same code on the same input). A shape once worked out is kept for the same input (a second Clean Up,
      undo and redo). */
   let frontLater = null;
+  /* the bonds put in front by the program, not by hand */
+  const AUTO_FRONT = new Set();
   const OCL_SHAPES = new Map();
   function oclShapeKept(sp) {
     const k = JSON.stringify(sp);
@@ -72151,7 +72485,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const za = z(a, u),
         zb = z(b, v);
       if (Math.abs(za - zb) < L * 0.05) continue;
-      (za > zb ? a : b).front = true;
+      const top = za > zb ? a : b;
+      top.front = true;
+      AUTO_FRONT.add(top.id);
       n++;
     }
     return n;
@@ -100445,6 +100781,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     mechGlyphBox,
     pptxOfSlides,
     pptxIntoDeck,
+    openDeck,
+    deckPlaces,
+    pptxAddPart,
     pptxOpen,
     pptxSave,
     pptxAddRel,
