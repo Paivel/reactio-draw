@@ -14,6 +14,8 @@
 
 ## Changed
 
+- **Closer letters**: an H over or under its N stands nearer to it, and a bond from above or below ends nearer to the letters (from the side as before). Older drawings are shown so too.
+- **The wavy line across an open end** is longer (1.2 bonds) with small even waves.
 - **Clean Up and Clean Up 2D share one list of layouts.** The first press gives the one that reads best (Clean Up 2D: the best flat one), and every further press the next, each different drawing once. A chair or a projection stays at the first press and is laid flat at the second.
 - **Large structures**: Clean Up compares several layouts and takes the best; long peptides lie in level rows and take seconds; metals in porphyrins, corrins and phthalocyanines stand square in the ring.
 - **A structure with a cage stands upright**: cocaine keeps the N of its tropane on top.
@@ -24,6 +26,7 @@
 
 ## Fixed
 
+- **A CDXML or CDX file of another program keeps its look.** On an empty sheet it comes with its own line widths, bold and hash widths, margins, fonts and bond length, and is written back with them; on a sheet that has something already, the sheet's style stays. What a single bond or label has of its own is kept either way: the side of the second line of a double bond, a bond's own width, a label written OH or NH as it stands, black letters, the full colour of a highlight and of a filled ring, and a connection point with its wavy end (it was left out with its bond).
 - Prismane from a SMILES collapsed into crossing lines (issue #19, reported by LeeWish999).
 - Rings pressed out of shape, groups drawn inside rings and branches lying on each other in large structures (issue #19).
 - Clean Up 2D puts the wedges in order as Clean Up does. A ring CH whose other two bonds came out in a straight line gets its H drawn with the wedge, so that other programs read the centre (artemisinin).
@@ -32,7 +35,11 @@
 - **E and Z as the SMILES has them.** Double bonds in large rings (rifamycin, geldanamycin, amphotericin, macrolactin) were often drawn as the other isomer (found and solved by Hweddeling, #22); so were some in chains, where a later step of the layout turned them (docosahexaenoic acid, fosbretabulin, okadaic acid). Checked on every stereo structure of the names dictionary. Fused rings keep their shape beside a large ring (rifampicin), and every way of writing a molecule is given the same choice of drawings. One that cannot be drawn right is drawn crossed, with a message, never as the other isomer.
 - **SMILES written from a drawing** carried two marks at a double bond with three or four groups (CC/C(\C)=C/C), which other programs read as no E/Z at all or as the other one. Each end now has one mark, and ring closures theirs the right way.
 - Centres of a SMILES with hydrogens written as atoms ([C@]3([H])C), a sulfoxide written first ([S@@](=O)…) and some centres of cages came out as the mirror centre. Aromatic [n-] no longer gets a double bond.
+- **Wedges of a structure turned in 3D** could read from the flat picture as another isomer where a neighbouring bond points at the viewer: the 3-OH of cholesterol after 3D shape looked like that of its epimer, though the molecule was the right one. The mark now goes to another bond of the same centre, one it reads right with, and back when the structure is turned on.
+- **Back from 3D to flat** (Clean Up or Clean Up 2D after 3D shape or 3D rotate): a double bond seen edge-on or a centre of a large ring could come back as the other isomer. The configuration is now read from the 3D shape and kept, and a large ring is laid out afresh instead of from its folded projection. No 3D shape is made that would twist a double bond out of its E or Z.
+- Clean Up keeping the orientation, the box or the chains (AI assistants and scripts) could change a centre or a double bond; a structure that would come out as another isomer now stays as drawn, and the answer says so.
 - **Plain pictures for PowerPoint** (a copy to send) left the editable drawing inside the file though the slide showed a picture; the object's file is now taken out unless another slide uses it. (Found by Hweddeling, #24.)
+- A coloured double or triple bond no longer runs over the bonds of another colour it meets: its lines end at their edge.
 - Undo sometimes seemed to do nothing at the first press: the stoichiometry table filling in its rows after something was drawn counted as a step of its own.
 
 # Reactio Draw 1.19.5
