@@ -40,7 +40,7 @@ page = page[:m.start()] + '<meta name="rd-names-pkg" content="%s" data-size="%.1
 URL = "https://paivel.github.io/reactio-draw/web/"
 TITLE = "Reactio Draw — free open-source chemical structure editor"
 DESC = ("Draw molecules and reactions in the browser: reagent tables, NMR prediction, HRMS check, "
-        "ChemDraw CDX/CDXML files. Free and open source, works offline.")
+        "CDX/CDXML files. Free and open source, works offline.")
 head = "\n".join([
     '<title>%s</title>' % TITLE,
     '<meta name="description" content="%s">' % DESC,

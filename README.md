@@ -200,6 +200,9 @@ Third-party components and their licences: `THIRD-PARTY-NOTICES.md` and the `LIC
 - [Wikidata](https://www.wikidata.org) (CC0): the dictionary of common and trade names, CAS numbers and InChIKeys.
 - Every other part and its licence: `THIRD-PARTY-NOTICES.md`.
 
+Reactio Draw is an independent project, not affiliated with or endorsed by the makers of any other chemistry software.
+Product names mentioned here are trademarks of their owners.
+
 Made with the help of Claude (Anthropic).
 Questions, ideas and bug reports: [Issues](https://github.com/Paivel/reactio-draw/issues).
 News, tips and short videos: the Telegram channel [t.me/reactiodraw](https://t.me/reactiodraw) (comments in English or Russian).
