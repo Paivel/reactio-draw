@@ -7342,7 +7342,8 @@ function kdOf(st) {
           const r = rings[num];
           if (r.atom === prv) return null;
           const re = addEdge(prv, r.atom, pend || r.bond);
-          delete re.dir;
+          /* a / or \\ written where the ring was opened is seen from that atom: turned over for the bond's other direction */
+          if (!pend && re.dir) re.dir = re.dir === '/' ? '\\' : '/';
           delete rings[num];
         } else rings[num] = { atom: prv, bond: pend };
         pend = null;
@@ -9531,8 +9532,9 @@ function kdOf(st) {
     });
     if (ringWrong.length) ezRingLayout(g, pos, adj, want, ringWrong);
   }
-  /* a ring double bond drawn Z that should be E ((E)-cyclooctene and larger): no flip can turn it, so the piece is laid out
-     again by OpenChemLib with the E/Z of every double bond set; kept only when every / and \\ is then honoured */
+  /* a double bond in a ring of eight atoms or more drawn with the wrong E/Z: no flip can turn it, so the piece is laid out
+     again by OpenChemLib with the E/Z of every double bond set, and by ezRelaxG where OpenChemLib does not keep them (rings
+     of more than about thirty atoms, ansa bridges) or draws the ring badly; kept only when every / and \\ is then honoured */
   function ezRingLayout(g, pos, adj, want, wrong) {
     const ringLen = w => {
       const d = new Map([[w.A, 0]]),
@@ -9551,7 +9553,22 @@ function kdOf(st) {
     for (const comp of comps) {
       const inC = new Set(comp);
       if (comp.length > 300 || comp.some(v => !pos[v])) continue;
-      if (!wrong.some(w => inC.has(w.A) && w.trans && ringLen(w) >= 8)) continue;
+      if (!wrong.some(w => inC.has(w.A) && ringLen(w) >= 8)) continue;
+      /* (in a smaller ring there is only one way to draw it) */
+      const use = want.filter(w => {
+        const r = inC.has(w.A) ? ringLen(w) : 1;
+        return r === 0 || r >= 8;
+      });
+      /* (a large structure is begun from several atoms, the ring comes out the same each time: kept) */
+      const laid = EZ_LAID.get(g) || new Map();
+      EZ_LAID.set(g, laid);
+      let best = laid.get(comp[0]) || null,
+        bs = best ? 0 : 1e9;
+      const take = (P, bent) => {
+        if (ezWrong(P, use)) return;
+        const s = drawScoreG(g, P, comp) + (bent ? 100 : 0);
+        if (s < bs) ((best = P), (bs = s));
+      };
       try {
         const O = oclLoad(),
           ix = new Map(comp.map((v, i) => [v, i])),
@@ -9572,11 +9589,10 @@ function kdOf(st) {
         m.ensureHelperArrays(31);
         /* OpenChemLib's parity 1 is E for the lowest-numbered neighbour on each side */
         const lowest = (at, other) => Math.min(...adj[at].map(([n]) => n).filter(n => n !== other));
-        for (const w of want)
-          if (inC.has(w.A)) {
-            const same = (w.x === lowest(w.A, w.B)) === (w.y === lowest(w.B, w.A));
-            m.setBondParity(bix.get(w.k), w.trans === same ? 1 : 2, false);
-          }
+        for (const w of use) {
+          const same = (w.x === lowest(w.A, w.B)) === (w.y === lowest(w.B, w.A));
+          m.setBondParity(bix.get(w.k), w.trans === same ? 1 : 2, false);
+        }
         m.setParitiesValid(0);
         m.inventCoordinates();
         let sum = 0;
@@ -9586,22 +9602,192 @@ function kdOf(st) {
           sum += Math.hypot(m.getAtomX(a) - m.getAtomX(c), m.getAtomY(a) - m.getAtomY(c));
         }
         const k = m.getAllBonds() ? L / (sum / m.getAllBonds()) : 1,
-          p2 = new Map(comp.map((v, i) => [v, { x: m.getAtomX(i) * k, y: -m.getAtomY(i) * k }])),
-          ok = want
-            .filter(w => inC.has(w.A))
-            .every(w => {
-              const P = p2.get(w.A),
-                Q = p2.get(w.B),
-                sd = R => Math.sign((Q.x - P.x) * (R.y - P.y) - (Q.y - P.y) * (R.x - P.x));
-              return (sd(p2.get(w.x)) !== sd(p2.get(w.y))) === w.trans;
-            });
-        if (!ok) continue;
-        const cx = comp.reduce((t, v) => t + pos[v].x, 0) / comp.length,
-          cy = comp.reduce((t, v) => t + pos[v].y, 0) / comp.length,
-          nx = comp.reduce((t, v) => t + p2.get(v).x, 0) / comp.length,
-          ny = comp.reduce((t, v) => t + p2.get(v).y, 0) / comp.length;
-        for (const v of comp) pos[v] = { x: p2.get(v).x - nx + cx, y: p2.get(v).y - ny + cy };
+          p2 = pos.slice();
+        comp.forEach((v, i) => (p2[v] = { x: m.getAtomX(i) * k, y: -m.getAtomY(i) * k }));
+        take(p2);
       } catch (e) {}
+      if (bs >= 0.4 * comp.length)
+        try {
+          ezRelaxG(g, pos, adj, comp, use, (P, bent) => (take(P, bent), bs < 0.4 * comp.length));
+        } catch (e) {}
+      if (!best) continue;
+      laid.set(comp[0], best);
+      const mid = P => [0, 1].map(k => comp.reduce((t, v) => t + (k ? P[v].y : P[v].x), 0) / comp.length),
+        c = mid(pos),
+        d = mid(best);
+      for (const v of comp) pos[v] = { x: best[v].x - d[0] + c[0], y: best[v].y - d[1] + c[1] };
+    }
+  }
+  const EZ_LAID = new WeakMap();
+  /* how many of the double bonds of fixEZ's list are drawn the other way, or so straight that it cannot be told */
+  function ezWrong(P, want) {
+    return want.filter(w => {
+      const A = P[w.A],
+        B = P[w.B],
+        side = q => ((B.x - A.x) * (q.y - A.y) - (B.y - A.y) * (q.x - A.x)) / (Math.hypot(B.x - A.x, B.y - A.y) || 1),
+        x = side(P[w.x]),
+        y = side(P[w.y]);
+      return Math.min(Math.abs(x), Math.abs(y)) < 0.3 * L || x * y < 0 !== w.trans;
+    }).length;
+  }
+  /* a layout from distances alone: bonds of one length, small rings regular, 120° at the other atoms, the ends of a double
+     bond as far apart as E or Z has them, everything else kept apart. It starts in space, where a ring can turn a double
+     bond over, and is pressed flat step by step; one that came down on the wrong side is then turned over by putting the
+     one to three ring atoms next to it across the line between their neighbours, and the ring settles again. Several
+     starts, the same ones every time; each result goes to keep(P, bent) (bent: a bond or a small ring ended out of shape),
+     which answers true when it is good enough */
+  function ezRelaxG(g, pos, adj, comp, use, keep) {
+    const n = comp.length,
+      ix = new Map(comp.map((v, i) => [v, i])),
+      nb = comp.map(v => adj[v].map(([u]) => ix.get(u))),
+      T = new Map(),
+      put = (i, j, d, w) => {
+        const k = Math.min(i, j) * n + Math.max(i, j);
+        if (i !== j && !T.has(k)) T.set(k, [Math.min(i, j), Math.max(i, j), d, w]);
+      },
+      rings = findRingsG(g.nodes.length, g.edges, adj)
+        .filter(r => r.length < 8 && r.every(v => ix.has(v)))
+        .map(r => r.map(v => ix.get(v)));
+    /* (a small bridged ring has no flat regular shape) */
+    if (n > 200 || rings.some((r, i) => rings.some((q, j) => j > i && r.filter(v => q.includes(v)).length > 2))) return;
+    comp.forEach((v, i) => nb[i].forEach(j => put(i, j, L, 1)));
+    for (const r of rings)
+      r.forEach((i, a) =>
+        r.forEach((j, b) => {
+          if (b > a) put(i, j, (L * Math.sin((Math.PI * (b - a)) / r.length)) / Math.sin(Math.PI / r.length), 1);
+        })
+      );
+    comp.forEach((v, i) => {
+      const N = nb[i],
+        pairs = N.flatMap((a, k) => N.slice(k + 1).map(b => [a, b])),
+        inRing = pairs.map(([a, b]) => {
+          const r = rings.find(r => r.includes(i) && r.includes(a) && r.includes(b));
+          return r ? Math.PI - (2 * Math.PI) / r.length : 0;
+        }),
+        sum = inRing.reduce((t, a) => t + a, 0),
+        open = inRing.filter(a => !a).length,
+        ord = adj[v].reduce((t, [, k]) => Math.max(t, g.edges[k].order || 1), 1),
+        line = N.length === 2 && (ord === 3 || adj[v].every(([, k]) => g.edges[k].order === 2));
+      if (N.length === 2 || N.length === 3)
+        pairs.forEach(([a, b], k) => {
+          const t = line ? Math.PI : N.length === 2 ? (2 * Math.PI) / 3 : (2 * Math.PI - sum) / open;
+          if (!inRing[k]) put(a, b, 2 * L * Math.sin(Math.min(t, Math.PI) / 2), 0.5);
+        });
+    });
+    /* what a small ring carries (another ring fused to it as well) points away from its middle */
+    for (const r of rings) {
+      const R = L / (2 * Math.sin(Math.PI / r.length));
+      r.forEach((i, a) => {
+        const out = nb[i].filter(v => !r.includes(v));
+        if (out.length === 1)
+          r.forEach((j, b) =>
+            put(out[0], j, Math.sqrt(R * R + (R + L) ** 2 - 2 * R * (R + L) * Math.cos((2 * Math.PI * (a - b)) / r.length)), 0.5)
+          );
+      });
+    }
+    for (const w of use) {
+      const A = ix.get(w.A),
+        B = ix.get(w.B),
+        x = ix.get(w.x),
+        y = ix.get(w.y);
+      for (const p of nb[A])
+        for (const q of nb[B])
+          if (p !== B && q !== A) put(p, q, ((p === x) === (q === y)) === w.trans ? Math.sqrt(7) * L : 2 * L, 1);
+    }
+    /* (at an atom with four neighbours or more the bonds stand closer) */
+    const S = [...T.values()],
+      far = [];
+    for (let i = 0; i < n; i++)
+      for (let j = i + 1; j < n; j++) if (!T.has(i * n + j)) far.push([i, j, nb[i].some(k => nb[k].includes(j)) ? 1.15 * L : 0]);
+    /* the ways to turn over a double bond A=B: A and up to two ring atoms behind it, with all they carry, across the line from
+       B to the next ring atom p (the double bonds inside stay as they are); without a ring, all behind A across the bond */
+    const reach = (from, ...without) => {
+        const seen = new Set([from]),
+          q = [from];
+        while (q.length) for (const v of nb[q.shift()]) if (!seen.has(v) && !without.includes(v)) (seen.add(v), q.push(v));
+        return seen;
+      },
+      ringPath = (A, B) => {
+        const from = new Map([[A, -1]]),
+          q = [A];
+        while (q.length && !from.has(B)) {
+          const u = q.shift();
+          for (const v of nb[u]) if (!from.has(v) && !(u === A && v === B)) (from.set(v, u), q.push(v));
+        }
+        const path = [];
+        if (from.has(B)) for (let v = B; v >= 0; v = from.get(v)) path.unshift(v);
+        return path;
+      },
+      turns = use.map(w =>
+        [
+          [ix.get(w.A), ix.get(w.B)],
+          [ix.get(w.B), ix.get(w.A)]
+        ].flatMap(([A, B]) => {
+          const path = ringPath(A, B);
+          if (!path.length) return [{ B, p: A, who: [...reach(A, B)].filter(v => v !== A) }];
+          return [1, 2, 3]
+            .map(k => ({ B, p: path[k], next: path[k + 1], who: [...reach(A, B, path[k])] }))
+            .filter(o => o.next !== undefined && !o.who.includes(o.next));
+        })
+      );
+    let seed = 1;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647 - 0.5;
+    for (let t = 0; t < 10; t++) {
+      const X = comp.map(v => [pos[v].x + rnd() * L * t * 0.15, pos[v].y + rnd() * L * t * 0.15, rnd() * L * 3]),
+        at = v => ({ x: X[ix.get(v)][0], y: X[ix.get(v)][1] }),
+        N = 600;
+      for (let s = 0; s < N; s++) {
+        if (s >= 0.5 * N && s < 0.9 * N && s % 20 === 0)
+          use.forEach((w, k) => {
+            if (!turns[k].length || !ezWrong({ [w.A]: at(w.A), [w.B]: at(w.B), [w.x]: at(w.x), [w.y]: at(w.y) }, [w])) return;
+            const { B, p, who } = turns[k][Math.floor((rnd() + 0.5) * turns[k].length)],
+              [px, py] = X[p],
+              dx = X[B][0] - px,
+              dy = X[B][1] - py,
+              l2 = dx * dx + dy * dy || 1;
+            for (const i of who) {
+              const f = (2 * ((X[i][0] - px) * dx + (X[i][1] - py) * dy)) / l2;
+              X[i] = [2 * px + f * dx - X[i][0], 2 * py + f * dy - X[i][1], 0];
+            }
+          });
+        const flat = s >= 0.5 * N,
+          pull = (i, j, d, w) => {
+            const a = X[i],
+              b = X[j],
+              dx = b[0] - a[0],
+              dy = b[1] - a[1],
+              dz = b[2] - a[2],
+              f = 0.5 * w * (1 - d / (Math.hypot(dx, dy, dz) || 0.01));
+            a[0] += dx * f;
+            a[1] += dy * f;
+            a[2] += dz * f;
+            b[0] -= dx * f;
+            b[1] -= dy * f;
+            b[2] -= dz * f;
+          },
+          wide = (flat ? 1.7 : 2.4) * L;
+        for (const [i, j, near] of far) {
+          const room = near || wide,
+            a = X[i],
+            b = X[j],
+            dx = b[0] - a[0],
+            dy = b[1] - a[1],
+            dz = b[2] - a[2];
+          if (dx * dx + dy * dy + dz * dz < room * room) pull(i, j, room, flat && s < 0.9 * N ? 0.3 : 0.1);
+        }
+        for (const [i, j, d, w] of S) pull(i, j, d, w);
+        const z = flat ? 0 : s < 0.2 * N ? 1 : 0.97;
+        for (const p of X) p[2] *= z;
+      }
+      const P = pos.slice();
+      comp.forEach((v, i) => (P[v] = { x: X[i][0], y: X[i][1] }));
+      if (
+        keep(
+          P,
+          S.some(([i, j, d, w]) => w === 1 && Math.abs(Math.hypot(X[i][0] - X[j][0], X[i][1] - X[j][1]) / d - 1) > 0.2)
+        )
+      )
+        return;
     }
   }
   function compsG(g) {
