@@ -77,16 +77,15 @@ func hasArg(names ...string) bool {
 }
 
 // the embedded drawing goes into the page's storage before the page starts (only on the first load of this window)
-func embedScript(kd, cdx string) string {
+func embedScript(kd string) string {
 	j, _ := json.Marshal(kd)
-	c, _ := json.Marshal(cdx)
 	return `(function(){try{if(sessionStorage.getItem('rd-embed'))return;sessionStorage.setItem('rd-embed','1');
   for(const k of Object.keys(localStorage))if(k==='rd-tabs'||k==='rd-en-4'||k.indexOf('rd-doc-')===0)localStorage.removeItem(k);
   let d=null;try{d=JSON.parse(` + string(j) + `||'null');}catch(e){}
   const st=d&&d.state&&d.state.mol?d.state:{mol:{atoms:[],bonds:[],arrows:[],texts:[],fills:[],next:1},manual:[],memo:{},base:null,limiting:null,mNext:1};
   delete st.zoom;localStorage.setItem('rd-en-4',JSON.stringify(st));
   localStorage.setItem('rd-tabs',JSON.stringify({cur:'main',list:[{id:'main',name:'Word object'}]}));
-  if(d&&d.clip)window.__rdEmbedClip=d.clip;window.__rdEmbedCdx=` + string(c) + `;}catch(e){}})();`
+  if(d&&d.clip)window.__rdEmbedClip=d.clip;}catch(e){}})();`
 }
 
 // ownPage: uri is the app's page (served from appHost or embedHost, or the file idx itself)

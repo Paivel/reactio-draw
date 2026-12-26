@@ -145,17 +145,15 @@ var (
 	clipReady                   bool
 )
 
-// the drawing's storage (Reactio Draw class, \1Ole, RDData, RDSize, CONTENTS, RDMark) written into stg
+// the drawing's storage (Reactio Draw class, \1Ole, RDData, RDSize) written into stg
 func (c *clipData) writeTo(stg uintptr) bool {
 	saved := struct {
 		kd       []byte
 		wHi, hHi int32
 	}{srv.kd, srv.wHi, srv.hHi}
-	savedPng, savedEmf, savedCdx, savedMark := srv.png, srv.emf, srv.cdx, srv.mark
+	savedPng, savedEmf := srv.png, srv.emf
 	srv.kd, srv.png, srv.emf, srv.wHi, srv.hHi = c.kd, c.png, c.emf, c.pic.wHi, c.pic.hHi
-	srv.cdx, srv.mark = c.cdx, markOf(c.cdx)
 	ok := writeNative(stg, true)
-	srv.cdx, srv.mark = savedCdx, savedMark
 	srv.kd, srv.png, srv.emf, srv.wHi, srv.hHi = saved.kd, savedPng, savedEmf, saved.wHi, saved.hHi
 	comCall(stg, 9, 0) // Commit
 	return ok

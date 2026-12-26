@@ -3,8 +3,8 @@ package main
 // A drawing opened from Word or PowerPoint (double-click on the object) is edited in a tab of the Reactio Draw window
 // that is open already (or that is started for it), not in a window of its own. The process Word started (with
 // -Embedding) stays hidden: it is the object Word talks to. The two processes talk through files:
-//   the window's inbox (%LOCALAPPDATA%\ReactioDraw\inbox): {"embed":{id,kd,cdx}}, {"embedGone":id}, {"embedFocus":id}
-//   embed\<id>\ : {"cmd":"save",kd,png,emf,cdx,w,h,final} and {"cmd":"close"}, from the window's tab to the Word side.
+//   the window's inbox (%LOCALAPPDATA%\ReactioDraw\inbox): {"embed":{id,kd}}, {"embedGone":id}, {"embedFocus":id}
+//   embed\<id>\ : {"cmd":"save",kd,png,emf,w,h,final} and {"cmd":"close"}, from the window's tab to the Word side.
 // When no window can be reached, the drawing opens in a window of its own, as before.
 
 import (
@@ -242,7 +242,7 @@ func showInTab() bool {
 	tab.on = true
 	tab.mainPid = pid
 	logf("drawing sent to the open window (process %d), tab %s", tab.mainPid, tab.id)
-	dropMessage(inboxDir(), map[string]interface{}{"embed": map[string]string{"id": tab.id, "kd": string(srv.kd), "cdx": pageCdx()}})
+	dropMessage(inboxDir(), map[string]interface{}{"embed": map[string]string{"id": tab.id, "kd": string(srv.kd)}})
 	focusMain()
 	go watchTab(tab.id)
 	return true
@@ -264,9 +264,9 @@ func watchTab(id string) {
 				continue
 			}
 			var m struct {
-				Cmd, KD, PNG, EMF, CDX string
-				W, H                   int32
-				Final                  bool
+				Cmd, KD, PNG, EMF string
+				W, H              int32
+				Final             bool
 			}
 			if json.Unmarshal(b, &m) != nil {
 				continue
@@ -275,9 +275,8 @@ func watchTab(id string) {
 			case "save":
 				png, _ := base64.StdEncoding.DecodeString(m.PNG)
 				emf, _ := base64.StdEncoding.DecodeString(m.EMF)
-				cdx, _ := base64.StdEncoding.DecodeString(m.CDX)
 				done := make(chan bool)
-				srvDispatch(func() { embedUpdate([]byte(m.KD), png, emf, cdx, m.W, m.H, m.Final); close(done) })
+				srvDispatch(func() { embedUpdate([]byte(m.KD), png, emf, m.W, m.H, m.Final); close(done) })
 				<-done
 			case "close":
 				srvDispatch(tabClosed)

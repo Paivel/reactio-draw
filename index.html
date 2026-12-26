@@ -3992,6 +3992,9 @@ var TAGRX = /RDRAW1:([A-Za-z0-9+\/=]+)/,
   RTFRX = /\\objclass/;
 var EXTRX = /\.(reactio\.json|reactio|json|cdxml|cdx|zip)$/i,
   JEXTRX = /\.reactio\.json$/i;
+function kdOf(st) {
+  return (st && st.RDData) || null;
+}
 </script>
 <script>
 /* Reactio Draw.app for Mac: the page runs inside the app's own window and talks to it through window.webkit.messageHandlers.rd;
@@ -37749,10 +37752,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
                 }
               }
               /* an embedded CDX object (copied in another editor, or in Word): its drawing is the CONTENTS stream */
-              if (st.CONTENTS && importCdxBytes(st.CONTENTS, 'the clipboard')) {
-                if (cdxNewer(st)) toast(CDX_NEWER);
-                return;
-              }
+              if (st.CONTENTS && importCdxBytes(st.CONTENTS, 'the clipboard')) return;
             } catch (err) {
               console.error(err);
             }
@@ -37820,10 +37820,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (
           st &&
           st.CONTENTS &&
-          (cdxNewer(st) || /^VjCD0100|<CDXML/.test(String.fromCharCode(...st.CONTENTS.subarray(0, 64))))
+          /^VjCD0100|<CDXML/.test(String.fromCharCode(...st.CONTENTS.subarray(0, 64)))
         ) {
           e.preventDefault();
-          if (importCdxBytes(st.CONTENTS, 'Word') && cdxNewer(st)) toast(CDX_NEWER);
+          importCdxBytes(st.CONTENTS, 'Word');
           return;
         }
       }
@@ -55954,64 +55954,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const st = [
       { name: '\u0001CompObj', data: RD_OLE.compObj },
       { name: '\u0001Ole', data: RD_OLE.ole },
-      { name: '\u0003ObjInfo', data: RD_OLE.objInfo }
+      { name: '\u0003ObjInfo', data: RD_OLE.objInfo },
+      { name: 'CONTENTS', data: contents }
     ];
     /* Reactio Draw's own copy of the drawing rides along, so a paste back into Reactio Draw restores it exactly */
-    st.push(...(own ? drawStreams(contents, own) : [{ name: 'CONTENTS', data: contents }]));
+    if (own) st.push({ name: 'RDData', data: new TextEncoder().encode(own) });
     return cfbOf(st, RD_OLE.clsid);
-  }
-  /* the two copies of a drawing in an object, CDX (CONTENTS) and Reactio Draw's own (RDData), and the mark that they
-     belong together (RDMark: "1 sha256 " and the hash of CONTENTS). A program that changes CONTENTS leaves the mark as it
-     was: the hash no longer fits, and the drawing is then read from CONTENTS */
-  const markHash = u => [...lsSha256(u)].map(b => b.toString(16).padStart(2, '0')).join('');
-  function drawStreams(cdx, kd) {
-    const te = new TextEncoder();
-    return [
-      { name: 'CONTENTS', data: cdx },
-      { name: 'RDData', data: te.encode(kd) },
-      { name: 'RDMark', data: te.encode('1 sha256 ' + markHash(cdx)) }
-    ];
-  }
-  /* the streams of an object that are not its drawing: kept when the drawing is written again */
-  const otherStreams = st =>
-    Object.keys(st)
-      .filter(n => n !== 'CONTENTS' && n !== 'RDData' && n !== 'RDMark')
-      .map(n => ({ name: n, data: st[n] }));
-  const CDX_NEWER = 'This drawing was changed in another program; its newer version is shown.',
-    cdxNewerOf = new WeakMap();
-  /* CONTENTS was changed after RDData was written, and it can be read as a drawing. No mark (an older object), or a mark
-     of a kind not known here: false, as before there was one */
-  function cdxNewer(st) {
-    if (!st || !st.CONTENTS || !st.RDData || !st.RDMark) return false;
-    if (!cdxNewerOf.has(st)) {
-      const m = /^1 sha256 ([0-9a-f]{64})\s*$/.exec(new TextDecoder().decode(st.RDMark));
-      cdxNewerOf.set(st, !!m && m[1] !== markHash(st.CONTENTS) && cdxReads(st.CONTENTS));
-    }
-    return cdxNewerOf.get(st);
-  }
-  /* Reactio Draw's own copy of the drawing in an object's streams; null when there is none or CONTENTS is newer */
-  function kdOf(st) {
-    return st && st.RDData && st.RDData.length && !cdxNewer(st) ? st.RDData : null;
-  }
-  /* whether a drawing can be read from CDX (or CDXML) bytes; the sheet stays as it is */
-  function cdxReads(u) {
-    const keep = [mol, S.mol, S.doc, API_SCRATCH],
-      u0 = undoSt.slice(),
-      r0 = redoSt.slice();
-    API_SCRATCH = true;
-    try {
-      mol = S.mol = { atoms: [], bonds: [], arrows: [], texts: [], fills: [], next: 1 };
-      const x = cdxmlOfContents(u);
-      if (rdFromCdxml(x)) return true;
-      importCdxml0(x, true);
-      return mol.atoms.length + mol.arrows.length + mol.texts.length > 0;
-    } catch (e) {
-      return false;
-    } finally {
-      [mol, S.mol, S.doc, API_SCRATCH] = keep;
-      undoSt.splice(0, undoSt.length, ...u0);
-      redoSt.splice(0, redoSt.length, ...r0);
-    }
   }
   /* reading a compound file back (streams by name) */
   function cfbRead(u) {
@@ -57488,15 +57436,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       !ok
     );
   }
-  /* the current sheet as Word's object shows it: a PNG, an EMF and the size in hundredths of a millimetre; and as CDX,
-     made at once, before anything is waited for, so that it is the same drawing as the kd sent with it */
+  /* the current sheet as Word's object shows it: a PNG, an EMF and the size in hundredths of a millimetre */
   async function embedPack(N) {
-      let cdx = '';
-      try {
-        cdx = N.b64(cdxOfCdxml(exportFormats(true).cdxml));
-      } catch (e) {
-        console.error(e);
-      }
       const ss = [[...sel], [...selArr], [...selTxt]];
       let svgS;
       try {
@@ -57540,21 +57481,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return {
         png: N.b64(png),
         emf: emf ? N.b64(emf) : '',
-        cdx,
         w: hm(fitPt(W / ptPx, H / ptPx)[0]),
         h: hm(fitPt(W / ptPx, H / ptPx)[1])
       };
-  }
-  /* an object from Word whose CDX is newer than Reactio Draw's own copy: put on the empty sheet opened for it */
-  function embedCdx(u) {
-    const keep = [lastMove, lastDown];
-    lastMove = lastDown = null;
-    try {
-      importCdxBytes(u, 'Word');
-    } finally {
-      [lastMove, lastDown] = keep;
-    }
-    undoSt.length = 0;
   }
   /* ReactioDraw.exe for Windows, opened from Word by double-click: the drawing goes back to Word as you edit
    (the picture a moment after each change, the drawing itself on Ctrl+S and when the window closes) */
@@ -57619,18 +57548,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     );
     /* opened and closed without changes: Word is left alone */
     setTimeout(() => {
-      const cdx = window.__rdEmbedCdx && N.unb64(window.__rdEmbedCdx);
-      if (cdx && cdxReads(cdx)) {
-        const own = window.__rdEmbedClip || mol.atoms.length || mol.arrows.length || mol.texts.length,
-          st = blankDoc();
-        for (const k of Object.keys(S)) delete S[k];
-        Object.assign(S, st);
-        mol = S.mol;
-        embedCdx(cdx);
-        save();
-        base = last = JSON.stringify(Object.assign({}, S, { zoom: undefined }));
-        if (own) toast(CDX_NEWER);
-      } else if (window.__rdEmbedClip) {
+      if (window.__rdEmbedClip) {
         clip = { ...window.__rdEmbedClip, text: '', n: -1 };
         pasteClip();
       } else {
@@ -57720,16 +57638,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       try {
         d = JSON.parse(m.kd || 'null');
       } catch (e) {}
-      /* cdx: sent when the object's CDX is newer than kd, or there is no kd */
-      const cdx = m.cdx ? N.unb64(m.cdx) : null,
-        newer = !!cdx && cdxReads(cdx),
-        st = !newer && d && d.state && d.state.mol ? d.state : null;
+      const st = d && d.state && d.state.mol ? d.state : null;
       if (st) delete st.zoom;
       openInTab(st || blankDoc(), 'Word object');
-      if (newer) embedCdx(cdx);
       const id = TABS.cur;
       LINK.set(id, { eid: m.id, tm: 0, last: '', base: '' });
-      if (!st && !newer && d && d.clip) {
+      if (!st && d && d.clip) {
         clip = { ...d.clip, text: '', n: -1 };
         pasteClip();
       }
@@ -57742,7 +57656,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         t.dirty = false;
         renderTabs();
       }
-      toast(newer && d ? CDX_NEWER + ' Changes go back to Word' : 'Opened from Word: changes go back to Word; close the tab to finish');
+      toast('Opened from Word: changes go back to Word; close the tab to finish');
     };
     window.__rdOpenEmbed = m => {
       try {
@@ -60510,7 +60424,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         const sb = /<asvg:svgBlip\b[^>]*r:embed="([^"]+)"/.exec(x);
         if (sb && R[sb[1]]) z.set(wordPart(R[sb[1]]), te.encode(got.svg));
       } else {
-        z.set(it.ole.part, cfbOf([...otherStreams(it.ole.st), ...drawStreams(got.cdx, got.kd)], RD_OLE.clsid));
+        const st = it.ole.st,
+          streams = Object.keys(st)
+            .filter(n => n !== 'CONTENTS' && n !== 'RDData')
+            .map(n => ({ name: n, data: st[n] }));
+        streams.push({ name: 'CONTENTS', data: got.cdx }, { name: 'RDData', data: te.encode(got.kd) });
+        z.set(it.ole.part, cfbOf(streams, RD_OLE.clsid));
         const im = /<v:imagedata\b[^>]*r:id="([^"]+)"/.exec(x);
         if (im && got.emf) {
           const nm = 'media/rdnum' + (k + 1) + '.emf';
@@ -60652,10 +60571,6 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
     T.focus();
   }
-  const newerNote = its => {
-    const k = its.filter(x => x.newer).length;
-    return k ? '. ' + k + ' changed in another program: the newer version is shown' : '';
-  };
   /* a Word file opened, dropped or sent from Word: its drawings on a new sheet, one under another */
   async function wordOpen(u, name) {
     /* a PowerPoint presentation: its drawings on pages that are its slides */
@@ -60668,7 +60583,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     newTab(null, name.replace(/\.docx$/i, ''));
     const n = wordStack(its);
     commit();
-    toast(n + ' drawing(s) from ' + name + ', one under another: Save as CDXML to keep them in one file' + newerNote(its));
+    toast(n + ' drawing(s) from ' + name + ', one under another: Save as CDXML to keep them in one file');
     return n;
   }
   filePop.addEventListener('click', async e => {
@@ -61385,7 +61300,6 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const st = cfbRead(bin),
         d = kdOf(st) ? { kd: JSON.parse(new TextDecoder().decode(kdOf(st))) } : st.CONTENTS ? { cdx: st.CONTENTS } : null;
       if (d) d.ole = { part, st };
-      if (d && cdxNewer(st)) d.newer = true;
       return d;
     } catch (e) {
       return null;
@@ -61721,7 +61635,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         const own = it.kind === 'pic' || !!dr.kd,
           [x0, y0, w, h] = x.vb,
           pad = own ? 0 : 18;
-        got.push({ k, own, newer: dr.newer, id: pptxIdOf(it), box: it.box, mol: x.mol, sty: dr.kd ? x.sty : null, cx: x0 + w / 2, cy: y0 + h / 2, w: w - 2 * pad, h: h - 2 * pad });
+        got.push({ k, own, id: pptxIdOf(it), box: it.box, mol: x.mol, sty: dr.kd ? x.sty : null, cx: x0 + w / 2, cy: y0 + h / 2, w: w - 2 * pad, h: h - 2 * pad });
       }
     if (!got.length) {
       toast('No chemical drawings in ' + name, true);
@@ -61806,7 +61720,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const k = got[0].k;
       viewTo({ x0: 0, y0: k * d.h, x1: d.w, y1: (k + 1) * d.h });
     } catch (e) {}
-    toast(n + ' drawing(s) from ' + name + ', each on the page of its slide. File → Export as → Into a presentation of mine puts them back' + newerNote(got), false, 8000);
+    toast(n + ' drawing(s) from ' + name + ', each on the page of its slide. File → Export as → Into a presentation of mine puts them back', false, 8000);
     return n;
   }
   /* the presentation written back: the slides' XML, the content types of new parts */
@@ -61882,7 +61796,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         sb.setAttributeNS(PNS.r, 'r:embed', pptxAddRel(P, sl, '../media/' + stem + '.svg', 'image'));
       }
     } else {
-      P.z.set(d.ole.part, cfbOf([...otherStreams(d.ole.st), ...drawStreams(got.cdx, got.kd)], RD_OLE.clsid));
+      const streams = Object.keys(d.ole.st)
+        .filter(n => n !== 'CONTENTS' && n !== 'RDData')
+        .map(n => ({ name: n, data: d.ole.st[n] }));
+      streams.push({ name: 'CONTENTS', data: got.cdx }, { name: 'RDData', data: new TextEncoder().encode(got.kd) });
+      P.z.set(d.ole.part, cfbOf(streams, RD_OLE.clsid));
       /* its picture: a new EMF for every picture of the object (its newer and older forms) */
       if (got.emf) {
         P.nImg = (P.nImg || 0) + 1;
@@ -62137,7 +62055,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             out.push({ kd: JSON.parse(td.decode(kdOf(st))) });
             continue;
           }
-          if (st.CONTENTS) out.push({ cdx: st.CONTENTS, newer: cdxNewer(st) });
+          if (st.CONTENTS) out.push({ cdx: st.CONTENTS });
         } catch (e) {}
         continue;
       }
@@ -62160,7 +62078,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     try {
       mol = { atoms: [], bonds: [], arrows: [], texts: [], fills: [], next: 1 };
       S.mol = mol;
-      const x = cdxmlOfContents(it.cdx),
+      const x = cdxmlOfCdx(it.cdx),
         d = rdFromCdxml(x);
       if (d) return d.state.mol;
       importCdxml(x);
@@ -62547,17 +62465,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return null;
     }
   }
-  /* the CDXML of an object's CONTENTS stream: binary CDX, or CDXML as it is */
-  function cdxmlOfContents(u) {
-    if (String.fromCharCode(...u.subarray(0, 8)) === 'VjCD0100') return cdxmlOfCdx(u);
-    const x = new TextDecoder().decode(u);
-    if (!/<CDXML/i.test(x)) throw new Error('no drawing');
-    return x;
-  }
   function importCdxBytes(u, what) {
     try {
       u = u instanceof Uint8Array ? u : new Uint8Array(u);
-      const x = cdxmlOfContents(u);
+      let x;
+      if (String.fromCharCode(...u.subarray(0, 8)) === 'VjCD0100') x = cdxmlOfCdx(u);
+      else {
+        x = new TextDecoder().decode(u);
+        if (!/<CDXML/i.test(x)) throw new Error('no drawing');
+      }
       /* saved by Reactio Draw: the whole document, with its table and roles */
       {
         const d = rdFromCdxml(x);
@@ -103572,7 +103488,6 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     rtfObjectOf,
     oleFromRtf,
     cfbRead,
-    cdxNewer,
     chemOleOf,
     cdxOfCdxml,
     cdxmlOfCdx,
