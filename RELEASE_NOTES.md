@@ -1,3 +1,35 @@
+# Reactio Draw 1.19.7
+
+## Added
+
+- **CDXML and CDX in the drawing's own style**: a drawing in the style of Angewandte, RSC, Nature and the rest is written at that style's bond length, line widths and letter sizes, as it goes into Word. Until now everything was written at the ACS size. (Suggested by Hweddeling, #23.)
+- **The structure behind a label with a generic group** (OR, NHAr, NR2) in a CDXML or CDX file is kept and written back; it goes when the label is changed. (Suggested by Hweddeling, #23.)
+- **Dieldrin, aldrin, endrin and isodrin** are drawn in perspective as textbooks draw them, from a name or a SMILES and after Clean Up.
+- A sheet that took its look from a file with bold atom letters gives new atoms bold letters too, and the name of a generic group is written into CDX as well as CDXML.
+
+## Changed
+
+- **Clean Up of bridged structures takes three seconds at most**, where the slowest took up to a minute. The wait was for a full 3D shape, needed only to say which of two crossing bonds is in front; a rough shape now answers that at once, and is right more often (dextrorphan, morphine).
+- **Clean Up looks harder for a good layout**: atoms half a bond apart count as a fault, not only those on top of each other, and when every layout has more faults than the drawing had, the drawing stays. Clean Up asked for from the API or by an assistant chooses among the layouts as the button does.
+- **A structure in 3D is drawn without wedges and hashes**: the shape shows the configuration, and it is read from the 3D places. Laid flat (Clean Up, Clean Up 2D) it has its wedges again; a CDXML or CDX file has them too.
+- **TLC from a photo finds the spots better**: touching spots are told apart, by the valley between them or by their colour (a blue one on a grey one under UV); a crack between two plates and a pencil line are not taken for spots; lanes are found from the strongest spots. The photo shows each spot's part of its lane under its Rf.
+- The structure check no longer asks for a wedge to leave a ring bond where the two ring bonds are nearly in line (large rings such as erythromycin): on the group outside it could be read both ways.
+
+## Fixed
+
+- **Clean Up keeps the isomer in every structure tried.** Some cages (dieldrin) and one very large ring lost a centre: the new layout drew it so that other programs could not read it. The InChI is now compared before and after, and a structure that would change stays as drawn.
+- **A wedge of a structure added from SMILES** stands on the group outside the ring where there is one, not on a ring bond; palytoxin passes the structure check with no atom moved (issue #19, reported by LeeWish999).
+- **Ketamine and other rings with two groups on one atom** could come out of a SMILES with the second ring lying on the first.
+- The fluorine of 9-fluoro steroids (clobetasol, desoximetasone) landed on the methyl beside it after Clean Up, and a drawn H of other steroids came too close to it.
+- **TLC from a photo: at a high sensitivity the strong spots disappeared.** They ran into one another and into the shaded edge, and the whole patch was dropped as too wide for a spot. A higher sensitivity now only adds fainter spots.
+- TLC from a photo: Compare the lanes could show one Rf and compare at another.
+- **Clean Up of a reaction with its table**: a product moved on from the arrow left the reaction, and its columns in the table went away. It stays in the reaction now.
+- **From 3D back to 2D**: a symmetric molecule (dieldrin) could stay in 3D, and a centre drawn with no configuration (C1 of ribose) came back with one.
+- **Isodrin** from its name was an isomer that cannot exist.
+- The letters of a coloured atom were written black into CDXML and CDX. (Found by Hweddeling, #23.)
+
+Clean Up was checked on 2350 structures of the names dictionary, twice on each: no centre and no double bond changed, and no two atoms landed on each other.
+
 # Reactio Draw 1.19.6
 
 ## Added
