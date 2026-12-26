@@ -6,6 +6,7 @@ package main
 // https://learn.microsoft.com/windows/win32/api/oleidl/nn-oleidl-ioleobject
 
 import (
+	"encoding/base64"
 	"encoding/binary"
 	"time"
 	"unsafe"
@@ -35,6 +36,7 @@ var srv struct {
 	site, stg             uintptr
 	oleHolder, dataHolder uintptr
 	kd, png, emf          []byte
+	cdx, mark             []byte // the CONTENTS and RDMark streams that go with kd (mark.go)
 	pic                   *picture
 	wHi, hHi              int32
 	dirty, shown, closing bool
@@ -260,7 +262,7 @@ func initServer(w webview2.WebView) {
 			addRef(stg)
 			release(srv.stg)
 			srv.stg = stg
-			srv.kd = nil
+			srv.kd, srv.cdx, srv.mark = nil, nil, nil
 			/* the page starts only when the object gets a window of its own (showEditor); usually it goes to a tab of the
 			   open window instead (embedtab.go) */
 			return S_OK
@@ -270,6 +272,7 @@ func initServer(w webview2.WebView) {
 			release(srv.stg)
 			srv.stg = stg
 			srv.kd = readStream(stg, "RDData")
+			srv.cdx, srv.mark = readStream(stg, contentsName), readStream(stg, markName)
 			srv.png = readStream(stg, "RDPicture")
 			srv.emf = readStream(stg, "RDEmf")
 			if sz := readStream(stg, "RDSize"); len(sz) >= 8 {
@@ -279,7 +282,7 @@ func initServer(w webview2.WebView) {
 				srv.pic = pictureOf(srv.png, srv.wHi, srv.hHi)
 				srv.pic.emfData = srv.emf
 			}
-			logf("Load: drawing %d bytes, picture %d bytes", len(srv.kd), len(srv.png))
+			logf("Load: drawing %d bytes, picture %d bytes, CDX %d bytes (newer: %v)", len(srv.kd), len(srv.png), len(srv.cdx), cdxNewer(srv.kd, srv.cdx, srv.mark))
 			return S_OK
 		}),
 		windows.NewCallback(func(this, stg, same uintptr) uintptr { // Save
@@ -417,6 +420,11 @@ func readStream(stg uintptr, name string) []byte {
 	return out
 }
 
+// a stream taken out of a storage; none there is no fault
+func removeStream(stg uintptr, name string) {
+	comCall(stg, 12, uintptr(unsafe.Pointer(u16(name)))) // DestroyElement
+}
+
 var oleStream = []byte{1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0} // the 20-byte \1Ole stream of an embedded object (MS-OLEDS 2.3.3)
 
 // Reactio Draw's own data in a storage; clipboard copies also get the class and the \1Ole stream
@@ -429,6 +437,7 @@ func writeNative(stg uintptr, full bool) bool {
 	sz := make([]byte, 8)
 	binary.LittleEndian.PutUint32(sz, uint32(srv.wHi))
 	binary.LittleEndian.PutUint32(sz[4:], uint32(srv.hHi))
+	removeStream(stg, markName) // a save that breaks off leaves no mark: RDData is then read
 	ok := writeStream(stg, "RDData", srv.kd) && writeStream(stg, "RDSize", sz)
 	if len(srv.png) > 0 {
 		writeStream(stg, "RDPicture", srv.png) // the picture too, so Word gets it before the page has drawn anything
@@ -436,6 +445,7 @@ func writeNative(stg uintptr, full bool) bool {
 	if len(srv.emf) > 0 {
 		writeStream(stg, "RDEmf", srv.emf)
 	}
+	writeContents(stg, ok)
 	if full {
 		/* the picture as OLE's own presentation cache: Word shows a pasted object from it at once, without starting
 		   Reactio Draw to ask for its picture (which it did three times for every paste) */
@@ -444,6 +454,30 @@ func writeNative(stg uintptr, full bool) bool {
 		}
 	}
 	return ok
+}
+
+// the CDX copy of the drawing and its mark, or neither: no copy of an earlier drawing stays. The mark comes last, only
+// when all it stands for is written. What goes wrong here does not fail the save: the drawing is in RDData.
+func writeContents(stg uintptr, native bool) {
+	if len(srv.cdx) == 0 {
+		removeStream(stg, contentsName)
+		return
+	}
+	if !writeStream(stg, contentsName, srv.cdx) {
+		removeStream(stg, contentsName)
+		return
+	}
+	if native && len(srv.mark) > 0 && !writeStream(stg, markName, srv.mark) {
+		removeStream(stg, markName)
+	}
+}
+
+// the CDX for the page (base64) when it is the drawing to open: newer than RDData, or all there is
+func pageCdx() string {
+	if len(srv.cdx) > 0 && (len(srv.kd) == 0 || cdxNewer(srv.kd, srv.cdx, srv.mark)) {
+		return base64.StdEncoding.EncodeToString(srv.cdx)
+	}
+	return ""
 }
 
 var (
@@ -565,16 +599,17 @@ func startPage() {
 		return
 	}
 	srv.pageStarted = true
-	kd := string(srv.kd)
+	kd, cdx := string(srv.kd), pageCdx()
 	srv.w.Dispatch(func() {
-		srv.w.Init(embedScript(kd))
+		srv.w.Init(embedScript(kd, cdx))
 		srv.w.Navigate(embedURL)
 	})
 }
 
 // the page sent a new version of the drawing
-func embedUpdate(kd, png, emf []byte, wHi, hHi int32, final bool) {
+func embedUpdate(kd, png, emf, cdx []byte, wHi, hHi int32, final bool) {
 	srv.kd = kd
+	srv.cdx, srv.mark = cdx, markOf(cdx)
 	if len(png) > 0 {
 		srv.png = png
 	}

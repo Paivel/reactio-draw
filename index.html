@@ -3992,9 +3992,6 @@ var TAGRX = /RDRAW1:([A-Za-z0-9+\/=]+)/,
   RTFRX = /\\objclass/;
 var EXTRX = /\.(reactio\.json|reactio|json|cdxml|cdx|zip)$/i,
   JEXTRX = /\.reactio\.json$/i;
-function kdOf(st) {
-  return (st && st.RDData) || null;
-}
 </script>
 <script>
 /* Reactio Draw.app for Mac: the page runs inside the app's own window and talks to it through window.webkit.messageHandlers.rd;
@@ -6336,6 +6333,8 @@ function kdOf(st) {
     if (a.label !== t) {
       delete a.lsty;
       delete a.lsplit;
+      delete a.inr;
+      delete a.gn;
       if (a.ecp) (delete a.ecp, delete a.wcut);
     }
     a.el = 'C';
@@ -6367,6 +6366,8 @@ function kdOf(st) {
     delete a.label;
     delete a.lsty;
     delete a.lsplit;
+    delete a.inr;
+    delete a.gn;
     delete a.grp;
     delete a.hExp;
     delete a.hUsed;
@@ -8691,6 +8692,23 @@ function kdOf(st) {
           dx = Math.cos(-Math.PI / 6);
           dy = Math.sin(-Math.PI / 6);
           l = 1;
+        }
+        /* a ring atom with two groups, reached from one of them: a ring straight opposite would leave the other group (a
+           phenyl, as in ketamine) no place but inside the ring. The ring leans 60° aside, so the two groups share the outside */
+        const rest = adj[u].filter(([v]) => !ring.includes(v)),
+          open = rest.filter(([v]) => !pos[v]);
+        if (rest.length === 2 && open.length === 1 && adj[open[0][0]].length > 1 && ringsOf[u].length === 1) {
+          const at = t => {
+              const x = (dx * Math.cos(t) - dy * Math.sin(t)) / l,
+                y = (dx * Math.sin(t) + dy * Math.cos(t)) / l;
+              return { x: U.x + x * R, y: U.y + y * R };
+            },
+            p = at(Math.PI / 3),
+            q = at(-Math.PI / 3),
+            to = crowd(p, [U]) <= crowd(q, [U]) ? p : q;
+          dx = to.x - U.x;
+          dy = to.y - U.y;
+          l = Math.hypot(dx, dy) || 1;
         }
         c = { x: U.x + (dx / l) * R, y: U.y + (dy / l) * R };
         aU = Math.atan2(U.y - c.y, U.x - c.x);
@@ -14447,7 +14465,10 @@ function kdOf(st) {
         });
     let moved = 0,
       sig0 = null;
-    for (const A of fr) {
+    /* (atoms with a carbon group first: where a methyl and a fluorine side by side want one place, as in 9-fluoro steroids,
+       the methyl has it and the fluorine stays inside, as they are drawn) */
+    const hetero = a => neighbors(a).some(o => o.el !== 'C' && o.el !== 'H' && inF.has(o.id) && !ringBond(a, o));
+    for (const A of fr.filter(a => !hetero(a)).concat(fr.filter(hetero))) {
       const rs = R.filter(r => r.includes(A));
       if (!rs.length) continue;
       const nb = neighbors(A).filter(o => inF.has(o.id)),
@@ -14507,13 +14528,15 @@ function kdOf(st) {
         }
       const t = best - Math.atan2(S.y - A.y, S.x - A.x),
         c = Math.cos(t),
-        sn = Math.sin(t);
-      for (const o of br) {
-        const x = o.x - A.x,
-          y = o.y - A.y;
-        o.x = A.x + x * c - y * sn;
-        o.y = A.y + x * sn + y * c;
-      }
+        sn = Math.sin(t),
+        to = br.map(o => ({ x: A.x + (o.x - A.x) * c - (o.y - A.y) * sn, y: A.y + (o.x - A.x) * sn + (o.y - A.y) * c })),
+        /* not onto another atom: how near the branch comes to the others, where it is and where it would go */
+        room = P => Math.min(...fr.filter(o => o !== A && !seen.has(o.id)).map(o => Math.min(...P.map(q => Math.hypot(q.x - o.x, q.y - o.y)))));
+      if (room(to) < 0.5 * L && room(to) < room(br)) continue;
+      br.forEach((o, k) => {
+        o.x = to[k].x;
+        o.y = to[k].y;
+      });
       moved++;
     }
     /* a centre whose group went over to another side gets its wedges and hashes swapped, so the molecule stays */
@@ -15122,6 +15145,7 @@ function kdOf(st) {
             flatten3D(f);
           } catch (e) {}
     if (!CLEAN_DEPTH) cleanCage.clear();
+    const guard = CLEAN_DEPTH || cleanFragments.inH ? [] : (frs || []).map(cleanGuard).filter(Boolean);
     CLEAN_DEPTH++;
     try {
       r = cleanFragmentsWithH(frs);
@@ -15156,7 +15180,67 @@ function kdOf(st) {
           }
         }
       }
+    for (const g of guard) if (cleanUndo(g)) cleanStereoKept++;
     return r;
+  }
+  /* the last word on a cleaned structure: its InChI. A new layout can leave a centre of a cage drawn so that its wedge is
+     read both ways (dieldrin), which the SMILES of the drawing does not show; such a structure goes back as it was.
+     Every centre and double bond the InChI read before must read the same after (one in doubt before may be read now); once
+     the InChI library is there */
+  function cleanInchi(f) {
+    const ids = new Set(f.map(a => a.id)),
+      r = INCHI(molBlock(f, mol.bonds.filter(b => ids.has(b.a) && ids.has(b.b)), '').replace(CHIRAL_RX, CHIRAL_ON), '');
+    return (r && r.ok && r.inchi) || '';
+  }
+  function cleanSame(was, now) {
+    if (was === now) return true;
+    const read = x => {
+      const turned = /\/m1/.test(x),
+        out = { rest: x.replace(/\/[btms][^/]*/g, '') };
+      for (const [, k, t] of x.matchAll(/\/([bt])([^/]*)/g))
+        for (const q of t.split(','))
+          if (!q.endsWith('?')) out[k + q.slice(0, -1)] = k === 't' && turned ? (q.endsWith('-') ? '+' : '-') : q.slice(-1);
+      return out;
+    };
+    const a = read(was),
+      b = read(now);
+    return Object.keys(a).every(k => a[k] === b[k]);
+  }
+  function cleanGuard(f) {
+    if (!f || f.length < 5 || f.length > 250 || f.some(a => a.label || a.multi || a.z !== undefined)) return null;
+    const ids = new Set(f.map(a => a.id)),
+      bs = mol.bonds.filter(b => ids.has(b.a) && ids.has(b.b));
+    if (!bs.some(b => b.stereo === 'wedge' || b.stereo === 'hash')) return null;
+    if (!INCHI) {
+      inchiLib().catch(() => {});
+      return null;
+    }
+    try {
+      const inchi = cleanInchi(f);
+      return !inchi ? null : { inchi, atoms: f.map(a => [a, { ...a }]), bonds: bs.map(b => [b, { ...b }]) };
+    } catch (e) {
+      return null;
+    }
+  }
+  function cleanUndo({ inchi, atoms, bonds }) {
+    try {
+      const live = atoms.map(([a]) => a).find(a => mol.atoms.includes(a)),
+        g = live && fragments().find(x => x.includes(live));
+      /* (put together with something else, or taken apart into labels: not the same structure to compare) */
+      if (!g || g.some(a => a.label || a.multi) || cleanSame(inchi, cleanInchi(g))) return false;
+      const ids = new Set(g.map(a => a.id)),
+        put = (o, was) => {
+          for (const k of Object.keys(o)) if (!(k in was)) delete o[k];
+          Object.assign(o, was);
+        };
+      mol.atoms = mol.atoms.filter(a => !ids.has(a.id)).concat(atoms.map(([a]) => a));
+      mol.bonds = mol.bonds.filter(b => !ids.has(b.a) && !ids.has(b.b)).concat(bonds.map(([b]) => b));
+      for (const [o, was] of [...atoms, ...bonds]) put(o, was);
+      SSMI.clear();
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
   /* a wedge or hash on a ring bond at a centre that a wedge or hash outside the rings already shows (the oxetane CH2 of
      a taxane beside its OAc): the ring one is taken off when the molecule reads the same without it */
@@ -15481,7 +15565,7 @@ function kdOf(st) {
       const want = smi(),
         was = b.stereo,
         at = hOutPlace(A),
-        H = { id: mol.next++, x: at.x, y: at.y, el: 'H', chg: 0 },
+        H = sheetBold({ id: mol.next++, x: at.x, y: at.y, el: 'H', chg: 0 }),
         h = { id: mol.next++, a: A.id, b: H.id, order: 1, stereo: null };
       mol.atoms.push(H);
       mol.bonds.push(h);
@@ -18506,8 +18590,13 @@ function kdOf(st) {
       }) || null
     );
   }
+  /* a sheet with the look of a file whose atom letters are bold (S.doc.cdx.lf): so are those drawn on it */
+  const sheetBold = a => {
+    if (S.doc && S.doc.cdx && S.doc.cdx.lf & 1) a.bold = true;
+    return a;
+  };
   function newAtom(x, y, el) {
-    const a = { id: mol.next++, x, y, el: el || 'C', chg: 0 };
+    const a = sheetBold({ id: mol.next++, x, y, el: el || 'C', chg: 0 });
     mol.atoms.push(a);
     return a;
   }
@@ -27865,7 +27954,7 @@ function kdOf(st) {
             }
             if (om.isRingBond(j) && isSC(b.a)) {
               const outs = fb.filter((x, k) => k !== j && (x.a === b.a || x.b === b.a) && !om.isRingBond(k));
-              if (outs.some(x => !isSC(x.a === b.a ? x.b : x.a)) && !flatBridgeBonds(fragmentOf(atomById(b.a))).has(b)) add('wedgering', [], [b.id]);
+              if (outs.some(x => !isSC(x.a === b.a ? x.b : x.a) && !midOfLine(atomById(b.a), x, fb, 25)) && !flatBridgeBonds(fragmentOf(atomById(b.a))).has(b)) add('wedgering', [], [b.id]);
             }
           });
         }
@@ -30334,6 +30423,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (a.x * b.y - a.y * b.x < 0) {
         const ids = new Set(o.atoms.map(([q]) => q.id));
         for (const q of mol.bonds) if ((q.side === 'l' || q.side === 'r') && ids.has(q.a) && ids.has(q.b)) q.side = q.side === 'l' ? 'r' : 'l';
+        for (const [q] of o.atoms) inrMirror(q);
       }
     }
     for (const [a, x, y] of o.atoms) {
@@ -35020,9 +35110,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         'hAt',
         'hlOp',
         'hlBox',
-        'ecp'
+        'ecp',
+        'inr',
+        'gn'
       ])
         if (a[k] != null && na[k] == null) na[k] = JSON.parse(JSON.stringify(a[k]));
+      if (!a.bold) delete na.bold;
       if (a.dpos) na.dpos = JSON.parse(JSON.stringify(a.dpos));
       if (a.wcut !== undefined) na.wcut = a.wcut;
       /* a crystal structure, or one drawn in a 3D style, keeps its 3D shape and style in the copy */
@@ -35531,7 +35624,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const at = hOutPlace(c),
         kind = kindAt(-1, at);
       if (!kind) return;
-      const H = { id: mol.next++, x: at.x, y: at.y, el: 'H', chg: 0 };
+      const H = sheetBold({ id: mol.next++, x: at.x, y: at.y, el: 'H', chg: 0 });
       own.forEach(b => (b.stereo = null));
       mol.atoms.push(H);
       mol.bonds.push({ id: mol.next++, a: c.id, b: H.id, order: 1, stereo: kind });
@@ -35748,7 +35841,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       try {
         smilesCentresIn(smi, map, om);
       } catch (e) {}
-      wedgeTidy(map.slice());
+      wedgeTidy(map.slice(), 'groups');
     } catch (e) {
       console.warn('stereo', e);
       stereoLost(map, e);
@@ -35822,10 +35915,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         for (const [p, q] of segs) room = Math.min(room, dseg(x, y, p, q) * 1.2);
         const dev = Math.abs(Math.atan2(Math.sin(a - t0), Math.cos(a - t0))),
           sc = Math.min(room, L * 0.9) - dev * L * 0.15 - (len < 0.8 ? L * 0.08 : 0);
-        if (!best || sc > best.sc) best = { sc, x, y };
+        if (!best || sc > best.sc) best = { sc, x, y, room };
       }
     }
-    if (best) return { x: best.x, y: best.y };
+    /* (the only way out leads onto another atom, as at C9 of a steroid beside its methyl: into the ring then) */
+    if (best && !(best.room < L * 0.6 && R.length > 1)) return { x: best.x, y: best.y };
     /* no way out (an atom shared by three rings): into its largest ring, between that ring's two bonds, short */
     const big = R.slice().sort((p, q) => q.length - p.length)[0];
     if (big) {
@@ -35886,8 +35980,21 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     }
     return best || { x: A.x + Math.cos(mid) * r, y: A.y + Math.sin(mid) * r };
   }
+  /* the bond c at a centre A with three drawn bonds, the other two within tol degrees of one line: a wedge on c could be read
+     both ways there (InChI calls it undefined), so it belongs on one of the other two (see smilesClearWedges) */
+  function midOfLine(A, c, bs, tol) {
+    const own = bs.filter(b => b.a === A.id || b.b === A.id);
+    if (own.length !== 3 || !own.includes(c)) return false;
+    const [p, q] = own
+        .filter(b => b !== c)
+        .map(b => atomById(b.a === A.id ? b.b : b.a))
+        .map(o => Math.atan2(o.y - A.y, o.x - A.x)),
+      d = Math.abs(p - q) % (2 * Math.PI);
+    return Math.abs(d - Math.PI) <= (tol * Math.PI) / 180;
+  }
   /* ringToo (Clean Up): a wedge or hash on a ring bond goes out of the ring too, onto a group outside the ring or onto a
-     drawn H, wherever that keeps the molecule; a ring bond is left only where nothing outside can show the centre */
+     drawn H, wherever that keeps the molecule; a ring bond is left only where nothing outside can show the centre.
+     ringToo 'groups' (a structure added from SMILES): onto the groups outside the ring only, no H is drawn */
   function wedgeTidy(fr, ringToo) {
     try {
       if (!fr || fr.length < 3 || fr.some(a => a.label || a.multi || a.z !== undefined)) return 0;
@@ -35964,6 +36071,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           was = b.stereo,
           inRing = ringToo && ringBond(b);
         if (!A) continue;
+        /* (in a very large ring drawn as a circle the ring bond is the clear place) */
+        if (inRing && !centre.has(b.a === A.id ? b.b : b.a) && bondsNow().some(c => c !== b && !ringBond(c) && midOfLine(A, c, bondsNow(), 10))) continue;
         /* the other stereo bonds that start at this centre stay as they are */
         const tryOn = bd => {
           for (const t of ['wedge', 'hash']) {
@@ -35990,10 +36099,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           }
         }
         /* 1. a centre with a hydrogen: draw the H and put the wedge on it */
-        const hp = !ok && implicitH(A) >= 1 && A.el === 'C' ? (inRing ? hOutPlace(A) : hPlace(A)) : null;
+        const hp = !ok && !(inRing && ringToo === 'groups') && implicitH(A) >= 1 && A.el === 'C' ? (inRing ? hOutPlace(A) : hPlace(A)) : null;
         /* (an H that would stand on another atom's letters is no gain: the ring bond keeps its wedge) */
         if (hp && !(inRing && atomsNow().some(o => o !== A && (labeled(o) || o.el !== 'C') && Math.hypot(o.x - hp.x, o.y - hp.y) < 0.55 * L))) {
-          const H = { id: mol.next++, x: hp.x, y: hp.y, el: 'H', chg: 0 },
+          const H = sheetBold({ id: mol.next++, x: hp.x, y: hp.y, el: 'H', chg: 0 }),
             hb = { id: mol.next++, a: A.id, b: H.id, order: 1, stereo: null };
           mol.atoms.push(H);
           mol.bonds.push(hb);
@@ -36106,7 +36215,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             /* (i) a CH centre: its H, with the wedge on it */
             if (A.el === 'C' && implicitH(A) >= 1) {
               const hp = hPlace(A),
-                H = { id: mol.next++, x: hp.x, y: hp.y, el: 'H', chg: 0 },
+                H = sheetBold({ id: mol.next++, x: hp.x, y: hp.y, el: 'H', chg: 0 }),
                 hb = { id: mol.next++, a: A.id, b: H.id, order: 1, stereo: null };
               mol.atoms.push(H);
               mol.bonds.push(hb);
@@ -36323,7 +36432,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (!bd) return;
         const par = m.get(bd.a === i ? bd.b : bd.a);
         if (par == null) return;
-        const H = { id: mol.next++, x: cx + (q.x - dx) * k0, y: cy + (q.y - dy) * k0, el: 'H', chg: 0 },
+        const H = sheetBold({ id: mol.next++, x: cx + (q.x - dx) * k0, y: cy + (q.y - dy) * k0, el: 'H', chg: 0 }),
           hb = { id: mol.next++, a: par, b: H.id, order: 1, stereo: null };
         mol.atoms.push(H);
         mol.bonds.push(hb);
@@ -37640,7 +37749,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
                 }
               }
               /* an embedded CDX object (copied in another editor, or in Word): its drawing is the CONTENTS stream */
-              if (st.CONTENTS && importCdxBytes(st.CONTENTS, 'the clipboard')) return;
+              if (st.CONTENTS && importCdxBytes(st.CONTENTS, 'the clipboard')) {
+                if (cdxNewer(st)) toast(CDX_NEWER);
+                return;
+              }
             } catch (err) {
               console.error(err);
             }
@@ -37708,10 +37820,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (
           st &&
           st.CONTENTS &&
-          /^VjCD0100|<CDXML/.test(String.fromCharCode(...st.CONTENTS.subarray(0, 64)))
+          (cdxNewer(st) || /^VjCD0100|<CDXML/.test(String.fromCharCode(...st.CONTENTS.subarray(0, 64))))
         ) {
           e.preventDefault();
-          importCdxBytes(st.CONTENTS, 'Word');
+          if (importCdxBytes(st.CONTENTS, 'Word') && cdxNewer(st)) toast(CDX_NEWER);
           return;
         }
       }
@@ -38377,7 +38489,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           .sort((x, y) => x - y),
         Lm = ls.length ? ls[ls.length >> 1] : L;
       for (let i = 0; i < f.length; i++)
-        for (let j = i + 1; j < f.length; j++) if (Math.hypot(f[i].x - f[j].x, f[i].y - f[j].y) < 0.3 * Lm) ((n += 10), mark(f[i], f[j]));
+        for (let j = i + 1; j < f.length; j++) {
+          const d = Math.hypot(f[i].x - f[j].x, f[i].y - f[j].y);
+          if (d < 0.3 * Lm) ((n += 10), mark(f[i], f[j]));
+          /* half a bond apart: letters run into each other (not in a cage drawn in perspective) */
+          else if (laidOut && d < 0.55 * Lm && !(cleanCage && (cleanCage.has(f[i].id) || cleanCage.has(f[j].id)))) n += 4;
+        }
       const X = (p, q, r, s) => {
         const d = (q.x - p.x) * (s.y - r.y) - (q.y - p.y) * (s.x - r.x);
         if (Math.abs(d) < 1e-9) return false;
@@ -39042,6 +39159,47 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ]);
     return { made: bare, ids: [...ids], at: A.length ? [A[0].x, A[0].y] : [0, 0] };
   }
+  /* Clean Up asked for by the API or a script, once: as the button's first press, a layout with faults (atoms on one another,
+     bonds crossing) gives way to the best of the others, or to the drawing as it was when that had fewer */
+  /* the faults of a layout just made, the hydrogens it drew to carry a wedge counted too */
+  function cleanFaults(t) {
+    return layoutFaults(
+      t.map(f => {
+        const live = f.find(a => mol.atoms.includes(a));
+        return live ? fragmentOf(live) : f;
+      }),
+      null,
+      true
+    );
+  }
+  function cleanBetter(t, pool) {
+    /* (a known molecule was drawn as chemists draw it) */
+    if (cleanKnown || t.some(f => f.length >= 100)) return;
+    const s0 = cleanFaults(t),
+      t0 = performance.now();
+    if (!s0) return;
+    let best = { s: s0, st: layoutSnap(t), sk: cleanSkipped, kept: cleanStereoKept };
+    try {
+      for (let k = 1; k <= 12 && best.s && performance.now() - t0 < 1500; k++) {
+        layoutBack(pool);
+        cleanVariant = k;
+        cleanVariantN = 0;
+        cleanStereoKept = 0;
+        cleanCage = new Set();
+        cleanFragments(t);
+        const s = cleanFaults(t);
+        if (s < best.s) best = { s, st: layoutSnap(t), sk: cleanSkipped, kept: cleanStereoKept };
+        if (k >= cleanVariantN) break;
+      }
+    } finally {
+      cleanVariant = 0;
+    }
+    layoutBack(pool);
+    if (best.s && cleanFaults(t) < best.s) return;
+    layoutBack(best.st);
+    cleanSkipped = best.sk;
+    cleanStereoKept = best.kept;
+  }
   function doClean(flat) {
     const frs = fragments(),
       want = !!flat;
@@ -39297,16 +39455,22 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         /* (only when no group had to be written short) */
         if (!flat && !nVar && !chosen.sk && cleanKnown < t.length && mol.atoms.length >= pool.n && mol.bonds.length >= pool.m) {
           /* (a very long molecule has been through layoutCompG, which compares its own) */
-          chosen.s = t.some(f => f.length >= 100) ? 0 : layoutFaults(t);
+          chosen.s = t.some(f => f.length >= 100) ? 0 : cleanFaults(t);
           if (chosen.s > 0) {
             hold(chosen);
             for (let k = 1; k <= 12 && performance.now() - t0 < 1500; k++) {
               const q = run(false, k);
               if (q.n > nVar) nVar = q.n;
               if (k >= q.n) break;
-              q.s = layoutFaults(t);
+              q.s = cleanFaults(t);
               if (q.s < chosen.s) chosen = hold(q);
               if (!q.s) break;
+            }
+            /* every layout has more faults than the drawing had: it stays */
+            if (chosen.s > 0) {
+              const best = chosen;
+              layoutBack(pool);
+              if (cleanFaults(t) < best.s) chosen = hold({ ...best, k: 0, mode: false, kept: 0, un: 0, s: 0 });
             }
             back(chosen);
           }
@@ -49815,7 +49979,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   /* cdxmlOnly: just the CDXML (Ctrl+C), without working out the Molfile, SDF, RXN, SMILES and CML it does not use */
   function exportFormats(cdxmlOnly) {
-    const saved = mol;
+    const saved = mol,
+      out0 = CDX_OUT;
+    CDX_OUT = drawnSty();
     const m = expandedCopy(),
       mc = mol.atoms.some(a => a.label && a.grp && /[+-]\d*\]/.test(resolveLabel(a.label) || ''))
         ? expandedCopy(true)
@@ -49858,6 +50024,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const cdxml = exportCdxml(m, mc, sch);
       return { mol: all, sdf, rxn, smi, cml, cdxml };
     } finally {
+      CDX_OUT = out0;
       mol = saved;
       MOL_SRU = false;
     }
@@ -49870,19 +50037,207 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (is3D(f) && !mol.bonds.some(b => (b.stereo === 'wedge' || b.stereo === 'hash') && f.some(a => a.id === b.a)))
           wedges3D(f);
     } catch (e) {}
-    return cdxmlOf(withGridsOut(mc), mc === m ? sch : schemeOrder());
+    mol = withInnerOut(mol);
+    return cdxmlOf(withGridsOut(mol), mc === m ? sch : schemeOrder());
+  }
+  /* ===== the structure a file keeps behind a label with a generic group (OR, NHAr, CO2R) =====
+     The label counts as a generic one (no formula, no SMILES); what stood behind it is only kept, to go back into the file:
+     a.inr = { t: the label it belongs to, n: its bonds out, u: their orders' sum, m: 1 when mirrored since, o: the outer
+     bond its frame follows (0 when absent), a: [x, y, element, charge, H, label] per atom (the first one is bonded out),
+     b: [from, to, order, stereo, side] }. Its places are measured from the label along that bond, so it follows the
+     structure when that is moved, turned or cleaned up */
+  const INR_ST = ['wedge', 'hash', 'bold', 'dash', 'wavy', 'hashplain', 'deloc', 'dative'];
+  /* read: ns, bs the inner nodes and bonds, outer the bonds of the label's node and nodes the nodes round it; null when it
+     holds something with no place here (then the label alone is kept) */
+  function innerOf(txt, ns, bs, id, outer, nodes, k) {
+    const at = q => (q.getAttribute('p') || '').trim().split(/\s+/).map(v => +v * k),
+      A = [],
+      B = [],
+      idx = new Map(),
+      ends = b => [b.getAttribute('B'), b.getAttribute('E')],
+      ecp = q => q.getAttribute('NodeType') === 'ExternalConnectionPoint',
+      ordOf = b => ({ 2: 2, 3: 3 })[b.getAttribute('Order')] || 1;
+    /* an abbreviation inside (the Ph of NPhR): its own atoms in its place. dx, dy: from where it is kept to where it stands */
+    const take = (ns, bs, dx, dy, depth) => {
+      if (depth > 4) return null;
+      const X = new Set(ns.filter(ecp).map(q => q.getAttribute('id'))),
+        roots = new Set();
+      for (const b of bs) {
+        const [p, q] = ends(b);
+        if (X.has(p) !== X.has(q)) roots.add(X.has(p) ? q : p);
+      }
+      if (roots.size > 1) return null;
+      const own = ns.filter(q => !ecp(q)),
+        root = roots.size ? [...roots][0] : own.length ? own[0].getAttribute('id') : null;
+      own.sort((p, q) => (q.getAttribute('id') === root) - (p.getAttribute('id') === root));
+      for (const q of own) {
+        const nt = q.getAttribute('NodeType') || 'Element',
+          t = q.querySelector(':scope > t'),
+          lt = t ? t.textContent.trim() : '',
+          fr = q.querySelector(':scope > fragment'),
+          [x, y] = at(q);
+        if (!isFinite(x) || !isFinite(y) || q.hasAttribute('Radical') || q.hasAttribute('Isotope')) return null;
+        if (fr && /^(Nickname|Fragment)$/.test(nt)) {
+          const fn = [...fr.querySelectorAll(':scope > n')],
+            fb = [...fr.querySelectorAll(':scope > b')],
+            r0 = take(fn, fb, 0, 0, depth + 1);
+          if (r0 == null) return null;
+          const ox = x + dx - A[r0][0],
+            oy = y + dy - A[r0][1];
+          for (let i = r0; i < A.length; i++) ((A[i][0] += ox), (A[i][1] += oy));
+          idx.set(q, r0);
+          continue;
+        }
+        const el = ELOFZ(parseInt(q.getAttribute('Element') || '6')),
+          gen = nt === 'GenericNickname' || (lt && genericLab(lt));
+        if (!gen && nt !== 'Element') return null;
+        if (gen && !(lt || q.getAttribute('GenericNickname'))) return null;
+        const h = q.getAttribute('NumHydrogens');
+        idx.set(q, A.length);
+        A.push([x + dx, y + dy, gen ? 'C' : el, gen ? 0 : parseInt(q.getAttribute('Charge') || '0') || 0, gen || h == null ? null : +h, gen ? lt || q.getAttribute('GenericNickname') : null]);
+        if (A.length > 200) return null;
+      }
+      const of = i => idx.get(own.find(q => q.getAttribute('id') === i));
+      for (const b of bs) {
+        const [p, q] = ends(b);
+        if (X.has(p) || X.has(q)) continue;
+        let i = of(p),
+          j = of(q);
+        if (i == null || j == null) return null;
+        const d = b.getAttribute('Display') || '',
+          o = b.getAttribute('Order');
+        if (/End$/.test(d)) [i, j] = [j, i];
+        const st = o === '1.5' ? 'deloc' : o === 'dative' ? 'dative' : /^Wedge(Begin|End)$/.test(d) ? 'wedge' : /^WedgedHash/.test(d) ? 'hash' : { Bold: 'bold', Dash: 'dash', Wavy: 'wavy', Hash: 'hashplain' }[d] || null;
+        B.push([i, j, ordOf(b), st, DBL_POS[b.getAttribute('DoublePosition')] || null]);
+      }
+      return own.length ? idx.get(own[0]) : null;
+    };
+    const r0 = take(ns, bs, 0, 0, 0);
+    if (r0 !== 0) return null;
+    const X = ns.filter(ecp).map(q => q.getAttribute('id')),
+      xb = bs.filter(b => ends(b).some(q => X.includes(q))),
+      [x0, y0] = A[0],
+      nb = outer.map(b => nodes.get(ends(b).find(q => q !== id))).map(q => (q ? at(q) : null));
+    if (!outer.length || (xb.length && xb.length !== outer.length) || nb.some(q => !q || !isFinite(q[0] + q[1]))) return null;
+    const me = at(nodes.get(id));
+    /* the frame: along the bond to the first connection point, and which bond of the label that is */
+    let ux = nb[0][0] - me[0],
+      uy = nb[0][1] - me[1],
+      o = 0;
+    if (xb.length) {
+      const e = ns.find(q => ends(xb[0]).includes(q.getAttribute('id')) && ecp(q)),
+        [ex, ey] = e ? at(e) : [NaN, NaN];
+      if (Math.hypot(ex - x0, ey - y0) > 1e-3) {
+        ((ux = ex - x0), (uy = ey - y0));
+        const cos = q => ((q[0] - me[0]) * ux + (q[1] - me[1]) * uy) / (Math.hypot(q[0] - me[0], q[1] - me[1]) || 1);
+        nb.forEach((q, i) => cos(q) > cos(nb[o]) + 1e-6 && (o = i));
+      }
+    }
+    const l = Math.hypot(ux, uy);
+    if (!(l > 1e-3)) return null;
+    ux /= l;
+    uy /= l;
+    const f1 = v => +v.toFixed(1) || 0,
+      trim = (v, d) => {
+        while (v.length > d && !v[v.length - 1]) v.pop();
+        return v;
+      };
+    return {
+      t: txt,
+      n: outer.length,
+      u: outer.reduce((s, b) => s + ordOf(b), 0),
+      ...(o ? { o } : {}),
+      a: A.map(([x, y, ...e]) => [f1((x - x0) * ux + (y - y0) * uy), f1((y - y0) * ux - (x - x0) * uy), ...(e[2] === 0 ? e.slice(0, e[3] ? 4 : 3) : trim(e, 1))]),
+      b: B.map(e => trim(e, 2))
+    };
+  }
+  /* the picture mirrored: what is behind the label goes over with it */
+  function inrMirror(a) {
+    if (!a.inr) return;
+    a.inr = { ...a.inr };
+    if (a.inr.m) delete a.inr.m;
+    else a.inr.m = 1;
+  }
+  /* written: a copy of the drawing (m, the one the writer works on) with these structures laid out behind their labels, as
+     the abbreviations are (m.nick). Left out when the label or its bonds are no longer those it was read with */
+  function withInnerOut(m) {
+    const L = m.atoms.filter(a => a.inr && a.label && !a.grp && a.inr.t === a.label && !a.chg && !a.rad && !a.anum && !a.esr && !a.multi);
+    if (!L.length) return m;
+    const atoms = m.atoms.slice(),
+      bonds = m.bonds.slice(),
+      nick = (m.nick || []).slice(),
+      byId = new Map(m.atoms.map(a => [a.id, a])),
+      /* ids of their own, past every id there is */
+      top = Math.max(m.next || 0, ...m.atoms.map(a => a.id), ...m.bonds.map(b => b.id)) + 1,
+      num = v => typeof v === 'number' && isFinite(v);
+    let id = top;
+    const late = [];
+    for (const a of L) {
+      const { n, u, a: A, b: B, m: mir } = a.inr,
+        out = m.bonds.filter(b => b.a === a.id || b.b === a.id),
+        ob = out[a.inr.o || 0];
+      if (!Array.isArray(A) || !A.length || !Array.isArray(B) || !ob || out.length !== n || out.reduce((s, b) => s + (b.order > 1 ? b.order : 1), 0) !== u) continue;
+      if (!A.every(e => Array.isArray(e) && num(e[0]) && num(e[1]) && (e[5] || ZOF(e[2]) > 0)) || !B.every(e => Array.isArray(e) && e[0] !== e[1] && A[e[0]] && A[e[1]])) continue;
+      const far = byId.get(ob.a === a.id ? ob.b : ob.a),
+        l = far && Math.hypot(far.x - a.x, far.y - a.y);
+      if (!(l > 1e-3)) continue;
+      const ux = (far.x - a.x) / l,
+        uy = (far.y - a.y) / l,
+        s = mir ? -1 : 1,
+        right = labRightOf(a, neighbors(a)),
+        made = A.map(([x, y, el, q, h, lab], i) => {
+          const o = { id: i ? id++ : a.id, x: a.x + x * ux - s * y * uy, y: a.y + x * uy + s * y * ux, el: lab ? 'C' : el, chg: q || 0 };
+          if (lab) o.label = String(lab);
+          if (h != null) late.push([o, h]);
+          return o;
+        }),
+        /* the label's own atom is now the first of the structure, with the label's look */
+        first = { ...a, ...made[0] };
+      if (!made[0].label) delete first.label;
+      delete first.lsty;
+      delete first.inr;
+      delete first.gn;
+      made[0] = first;
+      if (late.length && late.some(e => e[0].id === a.id)) late.find(e => e[0].id === a.id)[0] = first;
+      atoms[atoms.indexOf(a)] = first;
+      atoms.push(...made.slice(1));
+      for (const [i, j, ord, st, sd] of B) {
+        const b = { id: id++, a: made[i].id, b: made[j].id, order: [2, 3].includes(ord) ? ord : 1, stereo: INR_ST.includes(st) ? st : null };
+        if (sd) b.side = mir ? { l: 'r', r: 'l' }[sd] || sd : sd;
+        bonds.push(b);
+      }
+      nick.push({ id: a.id, label: a.label, x: a.x, y: a.y, ids: made.map(q => q.id), lsty: a.lsty, bold: a.bold, italic: a.italic, ul: a.ul, inr: 1, right });
+    }
+    if (id === top && nick.length === (m.nick || []).length) return m;
+    const o = Object.assign({}, m, { atoms, bonds, nick, next: id }),
+      keep = mol;
+    mol = o;
+    try {
+      /* the hydrogens as the file counted them */
+      for (const [q, h] of late)
+        if (h !== implicitH(q)) {
+          q.hExp = h;
+          q.hUsed = usedVal(q);
+        }
+    } finally {
+      mol = keep;
+    }
+    return o;
   }
   function xmlEsc(s) {
     return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   }
   /* the visible label of a heteroatom (OH, NH2…) so other editors show it exactly as drawn */
   /* reading a label back: characters that differ in bold/italic/underline keep their own style (a label shown backwards is turned round part by part) */
-  function cdxLabStyles(t, shown, back) {
+  /* ink: a run's own colour (where a label's letters differ in colour), or null */
+  function cdxLabStyles(t, shown, back, ink) {
     if (!t) return null;
     const st = [];
     for (const r of t.querySelectorAll(':scope > s')) {
       const f = +(r.getAttribute('face') || 0),
-        o = {};
+        o = {},
+        c = ink && ink(r);
+      if (c) o.c = c;
       if (f & 1) o.b = 1;
       if (f & 2) o.i = 1;
       if (f & 4) o.u = 1;
@@ -49902,13 +50257,20 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
     return parts.reverse().flat();
   }
-  /* a label's point size: a journal style's own letters against its 14.4 pt bond; the screen style 10 pt per label size */
+  /* a label's point size: a style's own letters against its bond; the screen style 10 pt per label size. No a: the size of
+     the labels of the drawing as a whole */
   const cdxLabSize = a => {
+    const H = cdxOut();
+    if (!a) {
+      if (!H.sheet) return +(H.st.label * cdxK()).toFixed(2);
+      a = {};
+    }
     const st = STYo(a);
-    if (S.doc && S.doc.cdx) return +(labPx(a) * cdxK()).toFixed(2);
+    if (cdxTrue()) return +(labPx(a) * cdxK()).toFixed(2);
     return +(st.pt ? (labPx(a) * 14.4) / 40 : (10 * labPx(a)) / (STY().label || 15)).toFixed(2);
   };
-  /* a label's characters as CDXML style runs, each with its own bold/italic/underline (a.lsty) */
+  /* a label's characters as CDXML style runs, each with its own bold/italic/underline/colour (a.lsty; the colour as #rrggbb,
+     which cdxmlOf turns into its place in the colour table) */
   function cdxLabelRuns(a, shown, right, f) {
     const st = shownStyles(a, right),
       sz = cdxLabSize(a);
@@ -49929,11 +50291,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         key = styKey(o);
       let j = k + 1;
       while (j < shown.length && styKey(st[j] || 0) === key) j++;
-      out += `<s font="3" size="${sz}" color="0" face="${(o.sup ? 64 : o.sub ? 32 : 96) | f | (o.b ? 1 : 0) | (o.i ? 2 : 0) | (o.u ? 4 : 0)}">${xmlEsc(shown.slice(k, j))}</s>`;
+      out += `<s font="3" size="${sz}" color="${/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(o.c || '') ? o.c : 0}" face="${(o.sup ? 64 : o.sub ? 32 : 96) | f | (o.b ? 1 : 0) | (o.i ? 2 : 0) | (o.u ? 4 : 0)}">${xmlEsc(shown.slice(k, j))}</s>`;
       k = j;
     }
     return out;
   }
+  /* a label's distance from its atom goes with its letters (as written for those of 10 pt against a 14.4 pt bond) */
+  const cdxLabOff = a => (cdxTrue() && !(S.doc && S.doc.cdx) ? (labPx(a) * 14.4) / 400 : 1);
   function cdxLabel(a, P, k) {
     /* a carbon is written out only when it is shown (the C of a carbene, CH, CH3 typed): then with its letters */
     if ((a.el === 'C' && !a.label && !a.showC) || isEcp(a)) return '';
@@ -49941,7 +50305,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       t = a.label && !a.grp ? a.label : a.el === 'D' ? 'D' : a.el;
     const txt = t + (h ? 'H' + (h > 1 ? h : '') : ''),
       q = a.chg || 0,
-      f = (a.bold ? 1 : 0) | (a.italic ? 2 : 0) | (a.ul ? 4 : 0);
+      f = (a.bold ? 1 : 0) | (a.italic ? 2 : 0) | (a.ul ? 4 : 0),
+      z = cdxLabOff(a);
     if (a.label && !a.grp && a.lsty) return `<t ${labPos(a, P)}>${cdxLabelRuns(a, a.label, false, f)}</t>`;
     /* the H of NH, OH… on the side it is drawn: left (HN), above or below the symbol */
     let pos = labPos(a, P);
@@ -49951,15 +50316,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
          written by hand; on a bond the H goes left by the label's alignment */
       if (sd === 'l' && !neighbors(a).length) {
         const ht = 'H' + (h > 1 ? h : '') + t;
-        return `<t p="${P(a.x - 10, a.y + 10.8)}" LabelJustification="Left" LabelAlignment="Left"><s font="3" size="${cdxLabSize(a)}" color="0" face="${96 | f}">${xmlEsc(ht)}</s>${Math.abs(q) > 1 ? `<s font="3" size="${cdxLabSize(a)}" color="0" face="${64 | f}">${Math.abs(q)}${q > 0 ? '+' : '-'}</s>` : ''}</t>`;
+        return `<t p="${P(a.x - 10 * z, a.y + 10.8 * z)}" LabelJustification="Left" LabelAlignment="Left"><s font="3" size="${cdxLabSize(a)}" color="0" face="${96 | f}">${xmlEsc(ht)}</s>${Math.abs(q) > 1 ? `<s font="3" size="${cdxLabSize(a)}" color="0" face="${64 | f}">${Math.abs(q)}${q > 0 ? '+' : '-'}</s>` : ''}</t>`;
       }
       /* read left to right and ending at the atom: justified right, with no LabelAlignment (which turns it round) */
-      if (elShift(a)) pos = `p="${P(a.x + 8, a.y + 10.8)}" LabelJustification="Right"`;
+      if (elShift(a)) pos = `p="${P(a.x + 8 * z, a.y + 10.8 * z)}" LabelJustification="Right"`;
       else if (sd === 'l')
-        pos = `p="${P(a.x + 8, a.y + 10.8)}" LabelJustification="Right" Justification="Right" LabelAlignment="Right"`;
+        pos = `p="${P(a.x + 8 * z, a.y + 10.8 * z)}" LabelJustification="Right" Justification="Right" LabelAlignment="Right"`;
       else if (sd === 'u' || sd === 'd')
         pos =
-          `p="${P(a.x - 10, a.y + 10.8 - (sd === 'u' ? 12 / k : 0))}" LabelJustification="Left" LabelAlignment="${sd === 'u' ? 'Above' : 'Below'}"` +
+          `p="${P(a.x - 10 * z, a.y + 10.8 * z - (sd === 'u' ? (12 / k) * cdxU() * z : 0))}" LabelJustification="Left" LabelAlignment="${sd === 'u' ? 'Above' : 'Below'}"` +
           (t.length === 1 && h === 1 ? ' LineStarts="2 4"' : '');
     }
     /* a charge of 2 or more has no CDXML charge symbol: it is written in the label, superscript */
@@ -49977,13 +50342,14 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const x = x0 ?? a.x,
       y = y0 ?? a.y,
       nb = nbs || (a.label ? neighbors(a) : []),
-      right = labRightOf(a, nb, x, y);
+      right = labRightOf(a, nb, x, y),
+      z = cdxLabOff(a);
     const lanc = a.label || grp ? a.lanc : null;
-    if (lanc === 'c') return `p="${P(x, y + 10.8)}" LabelJustification="Center" Justification="Center" LabelAlignment="Center"`;
-    if (lanc === 'r' && a.ldir === 'keep') return `p="${P(x + 8, y + 10.8)}" LabelJustification="Right"`;
+    if (lanc === 'c') return `p="${P(x, y + 10.8 * z)}" LabelJustification="Center" Justification="Center" LabelAlignment="Center"`;
+    if (lanc === 'r' && a.ldir === 'keep') return `p="${P(x + 8 * z, y + 10.8 * z)}" LabelJustification="Right"`;
     return (lanc ? lanc === 'r' : right)
-      ? `p="${P(x + 8, y + 10.8)}" LabelJustification="Right" Justification="Right" LabelAlignment="Right"`
-      : `p="${P(x - 10, y + 10.8)}" LabelJustification="Left"`;
+      ? `p="${P(x + 8 * z, y + 10.8 * z)}" LabelJustification="Right" Justification="Right" LabelAlignment="Right"`
+      : `p="${P(x - 10 * z, y + 10.8 * z)}" LabelJustification="Left"`;
   }
   /* text as CDXML style runs: digits after a symbol subscripted (face 32), a trailing charge superscripted (64), as on the sheet */
   function cdxRuns(t, size, plain) {
@@ -50070,8 +50436,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const g0 = P(r.x1, r.y1).split(' ').map(Number),
         gx = g0[0],
         gy = g0[1];
-      const RH = 15,
-        top = gy + 26.25;
+      /* its letters, rows and columns: made for a 14.4 pt bond, they go with the drawing's scale */
+      const U = cdxU(),
+        RH = 15 * U,
+        top = gy + 26.25 * U,
+        Z = v => +(v * U).toFixed(2);
       const num0 = v => (isFinite(v) ? +(+v).toPrecision(6) : 0),
         fx = v => (isFinite(v) ? String(num0(v)) : '0');
       const ln = limMmol();
@@ -50090,23 +50459,23 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         const um = /^([-\d.,]+)\s*([a-zA-Zµ%/]+)$/.exec(txt);
         const runs =
           face & 1 && pt === 1
-            ? subRunsCdx(txt, face)
+            ? subRunsCdx(txt, face, Z(10))
             : um && dt === 3
-              ? `<s font="3" size="10" color="${flags.red ? 4 : 0}" face="${face}">${xmlEsc(um[1])}</s><s font="3" size="7.5" color="0" face="${face}">${xmlEsc(um[2])}</s>`
-              : `<s font="3" size="10" color="0" face="${face}">${xmlEsc(txt)}</s>`;
+              ? `<s font="3" size="${Z(10)}" color="${flags.red ? 4 : 0}" face="${face}">${xmlEsc(um[1])}</s><s font="3" size="${Z(7.5)}" color="0" face="${face}">${xmlEsc(um[2])}</s>`
+              : `<s font="3" size="${Z(10)}" color="0" face="${face}">${xmlEsc(txt)}</s>`;
         const quiet = !hidden && flags.quiet;
         return (
           a +
           `<objecttag id="${nid()}" TagType="String"${hidden || quiet ? ' Visible="no"' : ''} Name="${did}"><t p="${hidden ? '0 0' : px.toFixed(2) + ' ' + py.toFixed(2)}"${quiet ? ' Visible="no" IgnoreWarnings="yes"' : ''} LineHeight="auto">${runs}</t></objecttag></sgdatum>`
         );
       };
-      const wOf = list => Math.max(64, ...list.map(t => String(t).length * 5.6 + 14));
+      const wOf = list => Math.max(64, ...list.map(t => String(t).length * 5.6 + 14)) * U;
       const header = (cid, defs, isR) => {
         const w = wOf(defs.map(d => d[1]));
         let i = 0,
           s = `<sgcomponent id="${cid}" Width="${Math.round(w * 65536)}"${isR ? ' ComponentIsReactant="yes"' : ''} ComponentIsHeader="yes">`;
         for (const [pt, l, h] of defs) {
-          s += datum(cid, pt, 4, l, l, 96, { ro: 1 }, x + 7.5, top + RH * i, h);
+          s += datum(cid, pt, 4, l, l, 96, { ro: 1 }, x + 7.5 * U, top + RH * i, h);
           if (!h) i++;
         }
         x += w;
@@ -50231,7 +50600,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         for (const [pt, , h] of defs) {
           const v = V[pt] || ['', '', 4, {}];
           const face = pt === 1 ? 97 : v[3].ed ? 99 : 96;
-          s += datum(cid, pt, v[2], v[0], v[1], face, v[3], x + 7.5, top + RH * i, h);
+          s += datum(cid, pt, v[2], v[0], v[1], face, v[3], x + 7.5 * U, top + RH * i, h);
           if (!h) i++;
         }
         x += w;
@@ -50256,10 +50625,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           .map(([l, k]) => [l, condText(cc, k)])
           .filter(z => z[1]);
       const capt = CL.length
-        ? `<t id="${nid()}" p="${(x + 12).toFixed(2)} ${top.toFixed(2)}" LineHeight="auto">` +
+        ? `<t id="${nid()}" p="${(x + 12 * U).toFixed(2)} ${top.toFixed(2)}" LineHeight="auto">` +
           CL.map(
             ([l, v], i) =>
-              `<s font="3" size="10" color="0" face="0">${(i ? '\n' : '') + xmlEsc(l + ': ' + v)}</s>`
+              `<s font="3" size="${Z(10)}" color="0" face="0">${(i ? '\n' : '') + xmlEsc(l + ': ' + v)}</s>`
           ).join('') +
           '</t>'
         : '';
@@ -50267,8 +50636,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
   }
   /* a formula as runs with subscript digits (face 96 already subscripts them) */
-  function subRunsCdx(t, face) {
-    return `<s font="3" size="10" color="0" face="${face}">${xmlEsc(t)}</s>`;
+  function subRunsCdx(t, face, sz) {
+    return `<s font="3" size="${sz}" color="0" face="${face}">${xmlEsc(t)}</s>`;
   }
   /* CDXML text stays in ISO-8859-1, as its font table says: Greek letters and arrows go into Symbol-font runs
    (the way CDXML files carry them), dashes and quotes become their plain forms. Readers that take the font's charset
@@ -50591,31 +50960,59 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
      that is the other way round from how the user's drawing shows it, and the drawing decides: Left of a bond that runs
      down the page is the reader's left */
   const DBL_POS = { Center: 'c', Right: 'r', Left: 'l' };
-  /* pt of a CDXML file per unit of the sheet: a bond is 14.4 pt, or as long as in the file whose look the drawing has */
-  const cdxK = () => (S.doc && S.doc.cdx ? S.doc.cdx.bond : 14.4) / 40;
+  /* the style the file being written has (drawnSty, set by exportFormats); else the sheet's */
+  let CDX_OUT = null;
+  const cdxOut = () => CDX_OUT || { st: STY(), sheet: true };
+  /* pt of a CDXML file per unit of the sheet: a bond is as long as the drawing's style prints it (ACS and the screen style
+     14.4 pt), or as in the file whose look the drawing has */
+  const cdxK = () => (S.doc && S.doc.cdx ? S.doc.cdx.bond : (cdxOut().st.pt || STYLE_PT.journal).bond) / 40;
+  /* another style than ACS: the file has that style's own settings and sizes, and says so (CDX_OWN). ACS and the screen style:
+     the settings every file had before, unchanged */
+  const cdxTrue = () => {
+    const p = cdxOut().st.pt,
+      J = STYLE_PT.journal;
+    return !!(S.doc && S.doc.cdx) || (!!p && ['fs', 'bond', 'line', 'bold', 'margin', 'hash', 'sp'].some(n => p[n] !== J[n]));
+  };
+  /* what is drawn at a fixed size in pt (a charge's symbol, the reagent table) against a 14.4 pt bond, at the file's scale */
+  const cdxU = () => (S.doc && S.doc.cdx ? 1 : cdxK() / (14.4 / 40));
+  /* the point size of a text px high on the sheet */
+  const cdxTxtSize = px =>
+    cdxTrue() ? String(+(px * cdxK()).toFixed(2)) : (cdxOut().sheet ? (10 * px) / (STY().label || 15) : px * cdxK()).toFixed(1);
   /* the drawing settings a CDXML file starts with. S.doc.cdx: the sheet has the look of a CDXML file (cdxLook), which is
      written back in full: bond (its BondLength in pt), cap (its caption font), lf and cf (LabelFace, CaptionFace) */
   function cdxHead() {
-    const own = S.doc && S.doc.cdx,
-      st = STY(),
+    const T = cdxTrue(),
+      { st, sheet } = cdxOut(),
       k = cdxK(),
       f = v => String(+v.toFixed(4)),
-      bold = (st.bold * docLW()) / st.lw;
+      lw = cdxHeadLW(),
+      bold = (st.bold * lw) / st.lw;
     return {
-      BondLength: own ? f(own.bond) : '14.4',
-      LabelSize: String(cdxLabSize({})),
-      CaptionSize: own ? f(tSize({}) * k) : '10',
-      LineWidth: own ? f(docLW() * k) : (docLW() * 0.36).toFixed(2),
-      BoldWidth: own ? f(bold * k) : (bold * 0.36).toFixed(2),
-      HashSpacing: own ? f(st.hash * k) : '2.5',
-      MarginWidth: own ? f(st.margin * k) : '1.6',
-      BondSpacing: own ? f(st.dbl * 2.5) : '18'
+      BondLength: f(k * 40),
+      LabelSize: String(cdxLabSize()),
+      CaptionSize: T ? f((sheet ? tSize({}) : st.text) * k) : '10',
+      LineWidth: T ? f(lw * k) : (lw * 0.36).toFixed(2),
+      BoldWidth: T ? f(bold * k) : (bold * 0.36).toFixed(2),
+      HashSpacing: T ? f(st.hash * k) : '2.5',
+      MarginWidth: T ? f(st.margin * k) : '1.6',
+      BondSpacing: T ? f(st.dbl * 2.5) : '18'
     };
   }
+  /* the line width and the font of the file as a whole */
+  const cdxHeadLW = () => (cdxOut().sheet ? docLW() : cdxOut().st.lw),
+    cdxHeadFont = () => (cdxOut().sheet ? docFontName() : cdxOut().st.pt.font);
+  /* a drawing of several styles: is anything on it of another style than the file as a whole? */
+  const cdxMixed = () => {
+    const key = o => JSON.stringify(o),
+      p = key(cdxOut().st.pt);
+    return !(S.doc && S.doc.cdx) && [...mol.bonds, ...mol.atoms].some(o => STYo(o).pt && key(STYo(o).pt) !== p);
+  };
   /* a file of another program: it names the program (CreationProgram) or has another bond length than 14.4 pt. Reactio Draw
-     names itself only in a drawing that has the look of such a file; its other files, of every version, name none and are
-     read as they always were */
-  const cdxForeign = E => !!E.getAttribute('CreationProgram') || !(Math.abs((parseFloat(E.getAttribute('BondLength')) || 14.4) - 14.4) < 0.01);
+     names itself (Reactio Draw) in a drawing that has the look of such a file, and as CDX_OWN in one of its own in another
+     style than ACS or in several; its other files, of every version, name none and are read as they always were */
+  const CDX_OWN = 'Reactio Draw, own style',
+    cdxOwn = E => E.getAttribute('CreationProgram') === CDX_OWN;
+  const cdxForeign = E => (E.getAttribute('CreationProgram') ? !cdxOwn(E) : !(Math.abs((parseFloat(E.getAttribute('BondLength')) || 14.4) - 14.4) < 0.01));
   /* the look a CDXML file comes with, as this document's settings; null: it gives none, or the sheet has it already. A
      drawing style with the same numbers is taken by its name (as the file has them in pt, or as this program writes it),
      else the file's own numbers become the Custom style */
@@ -50673,6 +51070,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
     d.style = key || 'custom';
     if (!key) d.custom = p;
+    if (cdxOwn(E) && !near(capSize, fs)) d.text = +((capSize * 40) / bond).toFixed(4);
     if (!foreign) return d;
     d.cdx = { bond };
     if (cap !== font) d.cdx.cap = cap;
@@ -50691,7 +51089,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         }
         return i + 4;
       };
-    const k = cdxK();
+    const k = cdxK(),
+      U = cdxU(),
+      headLW = cdxHeadLW(),
+      headSt = cdxOut().st;
     const P = (x, y) => `${(x * k).toFixed(2)} ${(y * k).toFixed(2)}`;
     /* object ids start at 1000: the stoichiometry grid numbers its columns 1, 2, 3…, and every id on the page must be unique */ let id = 1000;
     const nid = new Map();
@@ -50728,11 +51129,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const i = colIdx(c);
       return i ? ` ${attr}="${i}"` : '';
     };
-    /* a coloured atom's letters, in a drawing with the look of another program's file: their colour in their runs too, as
-       CDXML has it (0 is black); in other drawings the atom's color alone, as ever */
+    /* a coloured atom's letters: its colour in their runs too, as CDXML has it (0 is black); letters with a colour of their
+       own keep that */
     const inkRuns = (a, x) => {
-      const i = S.doc && S.doc.cdx && colIdx(a.col);
-      return i ? x.replace(/(<s [^>]*?) color="0"/g, `$1 color="${i}"`) : x;
+      const i = colIdx(a.col);
+      if (i) x = x.replace(/(<s [^>]*?) color="0"/g, `$1 color="${i}"`);
+      return x.replace(/(<s [^>]*?) color="(#[0-9a-fA-F]+)"/g, (m0, h, c) => `${h} color="${colIdx(c)}"`);
     };
     /* a label with no structure of its own (R, X, Ar, *, Cp* on a metal) says so, so readers keep the label, not a carbon */
     /* (an atom with no element number, a generic M, X, R or A drawn without a label of its own: a generic label, never
@@ -50742,6 +51144,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         ? ' NodeType="ExternalConnectionPoint"' + (a.ecp !== 'Unspecified' ? ` ExternalConnectionType="${a.ecp}"` : '')
       : !a.label && a.el !== 'C' && !(ZOF(a.el) > 0)
         ? ` NodeType="GenericNickname" GenericNickname="${xmlEsc(String(a.el))}"`
+        : a.label && !a.grp && a.gn && a.gn[0] === a.label
+        ? ` NodeType="GenericNickname" GenericNickname="${xmlEsc(String(a.gn[1]))}"`
         : !a.label || a.grp || labMetalF(a.label)
         ? ''
         : genericLab(a.label)
@@ -50768,6 +51172,24 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       let s = `<fragment id="${fid}">`;
       const nodeX = (a, i, inner) =>
         `<n id="${i}" p="${P(a.x, a.y)}"${a.d3 != null && isFinite(a.d3) ? ` xyz="${P(a.x, a.y)} ${(a.d3 * k).toFixed(2)}"` : ''}${colAt(a.col, 'color')}${colAt(hlSeen(a.hl, a.hlOp, HL_A), 'highlightColor')}${a.el !== 'C' ? (ZOF(a.el) > 0 ? ` Element="${ZOF(a.el)}" NumHydrogens="${a.label ? 0 : implicitH(a)}"` : '') : (a.showC || (a.hap && a.hExp !== undefined && implicitH(a) !== hFromBonds(a))) && !a.label ? ` NumHydrogens="${implicitH(a)}"` : ''}${a.chg ? ` Charge="${a.chg}"` : ''}${a.rad ? ` Radical="${a.rad === 2 ? 'Singlet' : 'Doublet'}"` : ''}${a.el === 'D' ? ' Isotope="2"' : a.iso ? ` Isotope="${a.iso}"` : /^\d{1,3}[A-Z]/.test(a.el) ? ` Isotope="${parseInt(a.el)}"` : ''}${esrOk(a.esr) ? ` EnhancedStereoType="${a.esr === 'abs' ? 'Absolute' : a.esr[0] === '&' ? 'And' : 'Or'}"` + (a.esr === 'abs' ? '' : ` EnhancedStereoGroupNum="${esrNum(a.esr)}"`) : ''}${a.multi ? ` NodeType="MultiAttachment" Attachments="@@${a.id}@@"` : labNodeType(a)}${a.anum && a.anum.t != null && a.anum.t !== '' ? ` AtomNumber="${xmlEsc(String(a.anum.t))}" ShowAtomNumber="yes"` : ''}>${inner}</n>`;
+      /* a bond of another style than the file as a whole: what that style draws differently (the CDX SDK gives a bond these
+         settings of its own) */
+      const bondSty = b => {
+        if (!b.sty) return '';
+        const st = STYo(b),
+          f = v => +v.toFixed(4),
+          lw = lwOf(b),
+          ne = (a, b) => Math.abs(a - b) > 0.01;
+        return (
+          (!b.w && ne(lw, headLW) ? ` LineWidth="${f(lw * k)}"` : '') +
+          (st.pt && headSt.pt
+            ? (/^(wedge|hash|bold|wavy|hashplain)$/.test(b.stereo || '') && ne(st.bold, headSt.bold) ? ` BoldWidth="${f(st.bold * k)}"` : '') +
+              (/^(hash|hashplain|dash)$/.test(b.stereo || '') && ne(st.hash, headSt.hash) ? ` HashSpacing="${f(st.hash * k)}"` : '') +
+              (ne(st.margin, headSt.margin) ? ` MarginWidth="${f(st.margin * k)}"` : '') +
+              ((b.order > 1 || b.stereo === 'deloc') && ne(st.dbl, headSt.dbl) ? ` BondSpacing="${f(st.dbl * 2.5)}"` : '')
+            : '')
+        );
+      };
       const bondX = (b, B, E) => {
         const d =
           b.stereo === 'wedge'
@@ -50787,7 +51209,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         /* the side of the second line when it is set, seen from B to E */
         const dsd = (b.order === 2 && !b.dx) || (b.stereo === 'deloc' && !b.dd) ? b.side : '',
           dps = Object.keys(DBL_POS).find(v => DBL_POS[v] === dsd);
-        return `<b id="${id++}" B="${B}" E="${E}"${colAt(b.col, 'color')}${colAt(hlSeen(b.hl, b.hlOp, HL_A), 'highlightColor')}${b.stereo === 'deloc' ? (b.dd ? ' Order="1.5" Display="Dash" Display2="Dash"' : ' Order="1.5" Display2="Dash"') : isDative(b) ? ' Order="dative"' : b.ar || hapDeloc.has(b) ? ' Order="1.5"' : b.order > 1 ? ` Order="${b.order}"` : ''}${b.order === 2 && b.dx ? ' BS="U"' : ''}${d}${dps ? ` DoublePosition="${dps}"` : ''}${b.w ? ` LineWidth="${+(b.w * k).toFixed(4)}"` : ''}/>`;
+        return `<b id="${id++}" B="${B}" E="${E}"${colAt(b.col, 'color')}${colAt(hlSeen(b.hl, b.hlOp, HL_A), 'highlightColor')}${b.stereo === 'deloc' ? (b.dd ? ' Order="1.5" Display="Dash" Display2="Dash"' : ' Order="1.5" Display2="Dash"') : isDative(b) ? ' Order="dative"' : b.ar || hapDeloc.has(b) ? ' Order="1.5"' : b.order > 1 ? ` Order="${b.order}"` : ''}${b.order === 2 && b.dx ? ' BS="U"' : ''}${d}${dps ? ` DoublePosition="${dps}"` : ''}${b.w ? ` LineWidth="${+(b.w * k).toFixed(4)}"` : ''}${bondSty(b)}/>`;
       };
       /* an abbreviation (Ph, OMe, CO2Et…) goes out the way CDXML keeps one: a labelled node holding its structure,
        joined to the rest through an external connection point, so readers draw the label where it was */
@@ -50833,8 +51255,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           for (const x of g.ids) if (x !== a.id) nid.set(x, i);
           continue;
         }
-        s += `<n id="${i}" p="${P(g.x, g.y)}"${a.d3 != null && isFinite(a.d3) ? ` xyz="${P(g.x, g.y)} ${(a.d3 * k).toFixed(2)}"` : ''} NodeType="${/\d/.test(g.label) || g.label.length > 3 ? 'Fragment' : 'Nickname'}"${colAt(a.col, 'color')}${colAt(hlSeen(a.hl, a.hlOp, HL_A), 'highlightColor')}>${inner}</fragment><t ${labPos(
-          a,
+        s += `<n id="${i}" p="${P(g.x, g.y)}"${a.d3 != null && isFinite(a.d3) ? ` xyz="${P(g.x, g.y)} ${(a.d3 * k).toFixed(2)}"` : ''} NodeType="${g.inr || /\d/.test(g.label) || g.label.length > 3 ? 'Fragment' : 'Nickname'}"${colAt(a.col, 'color')}${colAt(hlSeen(a.hl, a.hlOp, HL_A), 'highlightColor')}>${inner}</fragment><t ${labPos(
+          g.inr && !a.ldir ? { ...a, ldir: g.right ? 'rev' : a.lanc === 'r' ? undefined : 'keep' } : a,
           P,
           g.x,
           g.y,
@@ -50852,7 +51274,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       for (const a of fr) {
         if (inG.has(a.id) || Math.abs(a.chg || 0) !== 1) continue;
         const c = cdxChgSpot(m, a, fb);
-        s += `<graphic id="${id++}" BoundingBox="${P(c.x, c.y)} ${(c.x * k - 7.5).toFixed(2)} ${(c.y * k).toFixed(2)}" GraphicType="Symbol" SymbolType="${c.plain ? '' : 'Circle'}${a.chg > 0 ? 'Plus' : 'Minus'}"><represent attribute="Charge" object="${nid.get(a.id)}"/></graphic>`;
+        s += `<graphic id="${id++}" BoundingBox="${P(c.x, c.y)} ${(c.x * k - 7.5 * U).toFixed(2)} ${(c.y * k).toFixed(2)}" GraphicType="Symbol" SymbolType="${c.plain ? '' : 'Circle'}${a.chg > 0 ? 'Plus' : 'Minus'}"><represent attribute="Charge" object="${nid.get(a.id)}"/></graphic>`;
       }
       /* a radical the same way: one dot (Electron) or two (LonePair), representing the atom's Radical; a radical ion is
        written as its charge sign and its dot (ReShiki writes them so too); the second point turns the pair outwards */
@@ -50865,11 +51287,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           l = Math.hypot(c.x - a.x, c.y - a.y) || 1,
           ux = (c.x - a.x) / l,
           uy = (c.y - a.y) / l;
-        /* a pair is written as its two dots across the side it stands on, one dot as its place and a point 7.5 pt back */
+        /* a pair is written as its two dots across the side it stands on, one dot as its place and a point 7.5 pt back (at 14.4 pt a bond) */
         const bbx =
           a.rad === 2
-            ? `${(c.x * k - uy * 1.875).toFixed(2)} ${(c.y * k + ux * 1.875).toFixed(2)} ${(c.x * k + uy * 1.875).toFixed(2)} ${(c.y * k - ux * 1.875).toFixed(2)}`
-            : `${P(c.x, c.y)} ${(c.x * k - ux * 7.5).toFixed(2)} ${(c.y * k - uy * 7.5).toFixed(2)}`;
+            ? `${(c.x * k - uy * 1.875 * U).toFixed(2)} ${(c.y * k + ux * 1.875 * U).toFixed(2)} ${(c.x * k + uy * 1.875 * U).toFixed(2)} ${(c.y * k - ux * 1.875 * U).toFixed(2)}`
+            : `${P(c.x, c.y)} ${(c.x * k - ux * 7.5 * U).toFixed(2)} ${(c.y * k - uy * 7.5 * U).toFixed(2)}`;
         s += `<graphic id="${id++}" BoundingBox="${bbx}" GraphicType="Symbol" SymbolType="${a.rad === 2 ? 'LonePair' : 'Electron'}"${a.radHide ? ' color="1"' : ''}><represent attribute="Radical" object="${nid.get(a.id)}"/></graphic>`;
       }
       /* a filled ring is listed by its bonds */
@@ -50909,7 +51331,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           x = a.x + Math.cos(t) * 14,
           y = a.y + Math.sin(t) * 14 + 4;
         out.push(
-          `<t id="${id++}" p="${P(x, y)}" Justification="Center"><s font="3" size="8" face="2">δ</s><s font="20" size="8" face="64">${a.pd > 0 ? '+' : '-'}</s></t>`
+          `<t id="${id++}" p="${P(x, y)}" Justification="Center"><s font="3" size="${+(8 * U).toFixed(2)}" face="2">δ</s><s font="20" size="${+(8 * U).toFixed(2)}" face="64">${a.pd > 0 ? '+' : '-'}</s></t>`
         );
       }
     /* a centred or right-aligned caption is placed by its centre or right end, as CDXML keeps it; the n of a repeat unit is
@@ -50927,11 +51349,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     for (const t of m.texts.filter(t => !(t.sruOf != null && sruTxt.has(t.sruOf))).map(t => (t.ww ? { ...t, text: tLines(t).join('\n'), ww: undefined } : t)))
       out.push(
         `<t id="${id++}" p="${P(t.x + (t.align === 'center' ? textW(t) / 2 : t.align === 'right' ? textW(t) : 0), t.y)}"${t.align ? ` Justification="${{ center: 'Center', right: 'Right', justify: 'Full' }[t.align]}"` : ''}>${(() => {
-          let r = cdxRuns(t, S.doc && S.doc.cdx ? +(tSize(t) * k).toFixed(2) : ((10 * tSize(t)) / (STY().label || 15)).toFixed(1)),
+          let r = cdxRuns(t, cdxTxtSize(tSize(t))),
             ci = colIdx(t.color);
           {
-            const fn = t.font === '=style' ? (STY0().pt && STY0().pt.font) || 'Arial' : t.font;
-            if (fn && fn !== docFontName()) r = r.replace(/<s font="3"/g, `<s font="${cdxFontId(fn)}"`);
+            const fn = t.font === '=style' ? (STY0().pt && STY0().pt.font) || 'Arial' : t.font || (t.sty ? (STYo(t).pt || {}).font : docFontName());
+            if (fn && fn !== cdxHeadFont()) r = r.replace(/<s font="3"/g, `<s font="${cdxFontId(fn)}"`);
           }
           return ci ? r.replace(/<s font="(\d+)"/g, `<s font="$1" color="${ci}"`) : r;
         })()}</t>`
@@ -51090,7 +51512,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             ci = colIdx(r.col);
           out.push(
             `<t id="${id++}" p="${P(T.x, T.y)}" Justification="Center">${pieRich(T.s)
-              .map(q => `<s font="3" size="${((10 * T.fs) / (STY().label || 15)).toFixed(1)}"${ci ? ` color="${ci}"` : ''} face="${(q.i ? 0 : 2) | (q.b ? 1 : 0)}">${xmlEsc(q.t)}</s>`)
+              .map(q => `<s font="3" size="${cdxTxtSize(T.fs)}"${ci ? ` color="${ci}"` : ''} face="${(q.i ? 0 : 2) | (q.b ? 1 : 0)}">${xmlEsc(q.t)}</s>`)
               .join('')}</t>`
           );
         }
@@ -51128,7 +51550,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
          and lane names as texts beside it; colours, rings and moved labels stay in the Reactio copy inside the file */
       if (r.kind === 'tlc') {
         const G = tlcGeo(r),
-          fz = ((10 * G.fs) / (STY().label || 15)).toFixed(1),
+          fz = cdxTxtSize(G.fs),
           runs = (str, z) =>
             String(str || '')
               .split(/([_^]\{[^{}]*\})/)
@@ -51278,7 +51700,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           if (r.tail === 'dot') t4 = { x: t3.x + ux * g, y: t3.y + uy * g };
         }
         out.push(
-          `<arrow id="${i}"${colAt(r.col, 'color')}${(r.w || Math.abs(lwOf(r) - docLW()) > 0.01) ? ` LineWidth="${(lwOf(r) * k).toFixed(2)}"` : ''} ${bbx} ${at} Head3D="${P(h4.x, h4.y)} 0" Tail3D="${P(t4.x, t4.y)} 0"/>`
+          `<arrow id="${i}"${colAt(r.col, 'color')}${(r.w || Math.abs(lwOf(r) - headLW) > 0.01) ? ` LineWidth="${(lwOf(r) * k).toFixed(2)}"` : ''} ${bbx} ${at} Head3D="${P(h4.x, h4.y)} 0" Tail3D="${P(t4.x, t4.y)} 0"/>`
         );
         cdxDots(r, t3, h3);
       }
@@ -51297,12 +51719,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const H = cdxHead(),
       own = (S.doc && S.doc.cdx) || null,
       headAt =
-        (own ? 'CreationProgram="Reactio Draw" ' : '') +
+        (own ? 'CreationProgram="Reactio Draw" ' : cdxTrue() || cdxMixed() ? `CreationProgram="${CDX_OWN}" ` : '') +
         `BondLength="${H.BondLength}" LabelFont="3" LabelSize="${H.LabelSize}"${own ? ` LabelFace="${own.lf ?? 96}"` : ''} CaptionFont="${own && own.cap ? cdxFontId(own.cap) : 3}" CaptionSize="${H.CaptionSize}"${own ? ` CaptionFace="${own.cf || 0}"` : ''} ` +
         ['LineWidth', 'BoldWidth', 'HashSpacing', 'MarginWidth', 'BondSpacing'].map(n => `${n}="${H[n]}"`).join(' ');
     return cdxBoxes(
       cdxLatin(
-        `<?xml version="1.0" encoding="UTF-8" ?>\n<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >\n<CDXML ${headAt}><colortable>${CT.map(c => `<color r="${+c[0].toFixed(4)}" g="${+c[1].toFixed(4)}" b="${+c[2].toFixed(4)}"/>`).join('')}</colortable><fonttable><font id="3" charset="iso-8859-1" name="${xmlEsc(docFontName())}"/>${CDXF.map((f, i) => `<font id="${i + 4}" charset="iso-8859-1" name="${xmlEsc(f)}"/>`).join('')}</fonttable><page id="${id++}">${out.join('')}${scheme}</page></CDXML>\n`
+        `<?xml version="1.0" encoding="UTF-8" ?>\n<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >\n<CDXML ${headAt}><colortable>${CT.map(c => `<color r="${+c[0].toFixed(4)}" g="${+c[1].toFixed(4)}" b="${+c[2].toFixed(4)}"/>`).join('')}</colortable><fonttable><font id="3" charset="iso-8859-1" name="${xmlEsc(cdxHeadFont())}"/>${CDXF.map((f, i) => `<font id="${i + 4}" charset="iso-8859-1" name="${xmlEsc(f)}"/>`).join('')}</fonttable><page id="${id++}">${out.join('')}${scheme}</page></CDXML>\n`
       )
     );
   }
@@ -52321,6 +52743,23 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         best = k;
       }
     return best || STY().ptPx || (none ? 0 : 40 / 14.4);
+  }
+  /* the style a CDXML file of the drawing is written in: that of drawnPtPx, so a structure has the size in the file that it
+     has in Word. sheet: it is the sheet's own style, with the sizes set for the whole sheet (S.doc.lw, label, text, font) */
+  function drawnSty() {
+    const sheet = { st: STY(), sheet: true },
+      k = S.doc && S.doc.cdx ? 0 : drawnPtPx(true, true),
+      n = new Map();
+    if (!k) return sheet;
+    for (const b of mol.bonds) {
+      if (STYo(b).ptPx !== k) continue;
+      const key = b.sty ? JSON.stringify(b.sty) : '',
+        e = n.get(key) || { c: 0, b };
+      e.c++;
+      n.set(key, e);
+    }
+    const top = [...n.values()].sort((p, q) => q.c - p.c)[0];
+    return top && top.b.sty ? { st: STYo(top.b), sheet: false } : sheet;
   }
   function epsNum(v) {
     const s = (Math.round(v * 100) / 100).toString();
@@ -54730,6 +55169,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             if (has('Radical')) pI8(0x0422, RAD[a('Radical')] || 0);
             if (has('NumHydrogens')) pI16(0x042b, +a('NumHydrogens'));
             for (const nm of ['EnhancedStereoType', 'EnhancedStereoGroupNum', 'ExternalConnectionType', 'highlightColor']) if (has(nm)) pAny(nm, a(nm));
+            /* a string: its count of style runs (none), then its characters */
+            if (has('GenericNickname')) prop(0x0433, [0, 0, ...enc(a('GenericNickname'))]);
             if (has('Attachments')) {
               const ids = nums(a('Attachments'));
               prop(
@@ -54751,7 +55192,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             if (has('Order') && a('Order') !== '1') pI16(0x0600, ORDER[a('Order')] || 1);
             if (has('Display') && a('Display') in DISP) pI16(0x0601, DISP[a('Display')]);
             if (has('Display2') && a('Display2') in DISP) pI16(0x0602, DISP[a('Display2')]);
-            for (const nm of ['BS', 'DoublePosition', 'LineWidth', 'highlightColor']) if (has(nm)) pAny(nm, a(nm));
+            for (const nm of ['BS', 'DoublePosition', 'LineWidth', 'BoldWidth', 'MarginWidth', 'HashSpacing', 'highlightColor']) if (has(nm)) pAny(nm, a(nm));
+            if (has('BondSpacing')) pI16(0x0804, Math.round(parseFloat(a('BondSpacing')) * 10));
             color(el);
           });
           break;
@@ -55512,12 +55954,64 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const st = [
       { name: '\u0001CompObj', data: RD_OLE.compObj },
       { name: '\u0001Ole', data: RD_OLE.ole },
-      { name: '\u0003ObjInfo', data: RD_OLE.objInfo },
-      { name: 'CONTENTS', data: contents }
+      { name: '\u0003ObjInfo', data: RD_OLE.objInfo }
     ];
     /* Reactio Draw's own copy of the drawing rides along, so a paste back into Reactio Draw restores it exactly */
-    if (own) st.push({ name: 'RDData', data: new TextEncoder().encode(own) });
+    st.push(...(own ? drawStreams(contents, own) : [{ name: 'CONTENTS', data: contents }]));
     return cfbOf(st, RD_OLE.clsid);
+  }
+  /* the two copies of a drawing in an object, CDX (CONTENTS) and Reactio Draw's own (RDData), and the mark that they
+     belong together (RDMark: "1 sha256 " and the hash of CONTENTS). A program that changes CONTENTS leaves the mark as it
+     was: the hash no longer fits, and the drawing is then read from CONTENTS */
+  const markHash = u => [...lsSha256(u)].map(b => b.toString(16).padStart(2, '0')).join('');
+  function drawStreams(cdx, kd) {
+    const te = new TextEncoder();
+    return [
+      { name: 'CONTENTS', data: cdx },
+      { name: 'RDData', data: te.encode(kd) },
+      { name: 'RDMark', data: te.encode('1 sha256 ' + markHash(cdx)) }
+    ];
+  }
+  /* the streams of an object that are not its drawing: kept when the drawing is written again */
+  const otherStreams = st =>
+    Object.keys(st)
+      .filter(n => n !== 'CONTENTS' && n !== 'RDData' && n !== 'RDMark')
+      .map(n => ({ name: n, data: st[n] }));
+  const CDX_NEWER = 'This drawing was changed in another program; its newer version is shown.',
+    cdxNewerOf = new WeakMap();
+  /* CONTENTS was changed after RDData was written, and it can be read as a drawing. No mark (an older object), or a mark
+     of a kind not known here: false, as before there was one */
+  function cdxNewer(st) {
+    if (!st || !st.CONTENTS || !st.RDData || !st.RDMark) return false;
+    if (!cdxNewerOf.has(st)) {
+      const m = /^1 sha256 ([0-9a-f]{64})\s*$/.exec(new TextDecoder().decode(st.RDMark));
+      cdxNewerOf.set(st, !!m && m[1] !== markHash(st.CONTENTS) && cdxReads(st.CONTENTS));
+    }
+    return cdxNewerOf.get(st);
+  }
+  /* Reactio Draw's own copy of the drawing in an object's streams; null when there is none or CONTENTS is newer */
+  function kdOf(st) {
+    return st && st.RDData && st.RDData.length && !cdxNewer(st) ? st.RDData : null;
+  }
+  /* whether a drawing can be read from CDX (or CDXML) bytes; the sheet stays as it is */
+  function cdxReads(u) {
+    const keep = [mol, S.mol, S.doc, API_SCRATCH],
+      u0 = undoSt.slice(),
+      r0 = redoSt.slice();
+    API_SCRATCH = true;
+    try {
+      mol = S.mol = { atoms: [], bonds: [], arrows: [], texts: [], fills: [], next: 1 };
+      const x = cdxmlOfContents(u);
+      if (rdFromCdxml(x)) return true;
+      importCdxml0(x, true);
+      return mol.atoms.length + mol.arrows.length + mol.texts.length > 0;
+    } catch (e) {
+      return false;
+    } finally {
+      [mol, S.mol, S.doc, API_SCRATCH] = keep;
+      undoSt.splice(0, undoSt.length, ...u0);
+      redoSt.splice(0, redoSt.length, ...r0);
+    }
   }
   /* reading a compound file back (streams by name) */
   function cfbRead(u) {
@@ -56994,8 +57488,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       !ok
     );
   }
-  /* the current sheet as Word's object shows it: a PNG, an EMF and the size in hundredths of a millimetre */
+  /* the current sheet as Word's object shows it: a PNG, an EMF and the size in hundredths of a millimetre; and as CDX,
+     made at once, before anything is waited for, so that it is the same drawing as the kd sent with it */
   async function embedPack(N) {
+      let cdx = '';
+      try {
+        cdx = N.b64(cdxOfCdxml(exportFormats(true).cdxml));
+      } catch (e) {
+        console.error(e);
+      }
       const ss = [[...sel], [...selArr], [...selTxt]];
       let svgS;
       try {
@@ -57039,9 +57540,21 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return {
         png: N.b64(png),
         emf: emf ? N.b64(emf) : '',
+        cdx,
         w: hm(fitPt(W / ptPx, H / ptPx)[0]),
         h: hm(fitPt(W / ptPx, H / ptPx)[1])
       };
+  }
+  /* an object from Word whose CDX is newer than Reactio Draw's own copy: put on the empty sheet opened for it */
+  function embedCdx(u) {
+    const keep = [lastMove, lastDown];
+    lastMove = lastDown = null;
+    try {
+      importCdxBytes(u, 'Word');
+    } finally {
+      [lastMove, lastDown] = keep;
+    }
+    undoSt.length = 0;
   }
   /* ReactioDraw.exe for Windows, opened from Word by double-click: the drawing goes back to Word as you edit
    (the picture a moment after each change, the drawing itself on Ctrl+S and when the window closes) */
@@ -57106,7 +57619,18 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     );
     /* opened and closed without changes: Word is left alone */
     setTimeout(() => {
-      if (window.__rdEmbedClip) {
+      const cdx = window.__rdEmbedCdx && N.unb64(window.__rdEmbedCdx);
+      if (cdx && cdxReads(cdx)) {
+        const own = window.__rdEmbedClip || mol.atoms.length || mol.arrows.length || mol.texts.length,
+          st = blankDoc();
+        for (const k of Object.keys(S)) delete S[k];
+        Object.assign(S, st);
+        mol = S.mol;
+        embedCdx(cdx);
+        save();
+        base = last = JSON.stringify(Object.assign({}, S, { zoom: undefined }));
+        if (own) toast(CDX_NEWER);
+      } else if (window.__rdEmbedClip) {
         clip = { ...window.__rdEmbedClip, text: '', n: -1 };
         pasteClip();
       } else {
@@ -57196,12 +57720,16 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       try {
         d = JSON.parse(m.kd || 'null');
       } catch (e) {}
-      const st = d && d.state && d.state.mol ? d.state : null;
+      /* cdx: sent when the object's CDX is newer than kd, or there is no kd */
+      const cdx = m.cdx ? N.unb64(m.cdx) : null,
+        newer = !!cdx && cdxReads(cdx),
+        st = !newer && d && d.state && d.state.mol ? d.state : null;
       if (st) delete st.zoom;
       openInTab(st || blankDoc(), 'Word object');
+      if (newer) embedCdx(cdx);
       const id = TABS.cur;
       LINK.set(id, { eid: m.id, tm: 0, last: '', base: '' });
-      if (!st && d && d.clip) {
+      if (!st && !newer && d && d.clip) {
         clip = { ...d.clip, text: '', n: -1 };
         pasteClip();
       }
@@ -57214,7 +57742,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         t.dirty = false;
         renderTabs();
       }
-      toast('Opened from Word: changes go back to Word; close the tab to finish');
+      toast(newer && d ? CDX_NEWER + ' Changes go back to Word' : 'Opened from Word: changes go back to Word; close the tab to finish');
     };
     window.__rdOpenEmbed = m => {
       try {
@@ -59982,12 +60510,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         const sb = /<asvg:svgBlip\b[^>]*r:embed="([^"]+)"/.exec(x);
         if (sb && R[sb[1]]) z.set(wordPart(R[sb[1]]), te.encode(got.svg));
       } else {
-        const st = it.ole.st,
-          streams = Object.keys(st)
-            .filter(n => n !== 'CONTENTS' && n !== 'RDData')
-            .map(n => ({ name: n, data: st[n] }));
-        streams.push({ name: 'CONTENTS', data: got.cdx }, { name: 'RDData', data: te.encode(got.kd) });
-        z.set(it.ole.part, cfbOf(streams, RD_OLE.clsid));
+        z.set(it.ole.part, cfbOf([...otherStreams(it.ole.st), ...drawStreams(got.cdx, got.kd)], RD_OLE.clsid));
         const im = /<v:imagedata\b[^>]*r:id="([^"]+)"/.exec(x);
         if (im && got.emf) {
           const nm = 'media/rdnum' + (k + 1) + '.emf';
@@ -60129,6 +60652,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
     T.focus();
   }
+  const newerNote = its => {
+    const k = its.filter(x => x.newer).length;
+    return k ? '. ' + k + ' changed in another program: the newer version is shown' : '';
+  };
   /* a Word file opened, dropped or sent from Word: its drawings on a new sheet, one under another */
   async function wordOpen(u, name) {
     /* a PowerPoint presentation: its drawings on pages that are its slides */
@@ -60141,7 +60668,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     newTab(null, name.replace(/\.docx$/i, ''));
     const n = wordStack(its);
     commit();
-    toast(n + ' drawing(s) from ' + name + ', one under another: Save as CDXML to keep them in one file');
+    toast(n + ' drawing(s) from ' + name + ', one under another: Save as CDXML to keep them in one file' + newerNote(its));
     return n;
   }
   filePop.addEventListener('click', async e => {
@@ -60858,6 +61385,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const st = cfbRead(bin),
         d = kdOf(st) ? { kd: JSON.parse(new TextDecoder().decode(kdOf(st))) } : st.CONTENTS ? { cdx: st.CONTENTS } : null;
       if (d) d.ole = { part, st };
+      if (d && cdxNewer(st)) d.newer = true;
       return d;
     } catch (e) {
       return null;
@@ -61193,7 +61721,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         const own = it.kind === 'pic' || !!dr.kd,
           [x0, y0, w, h] = x.vb,
           pad = own ? 0 : 18;
-        got.push({ k, own, id: pptxIdOf(it), box: it.box, mol: x.mol, sty: dr.kd ? x.sty : null, cx: x0 + w / 2, cy: y0 + h / 2, w: w - 2 * pad, h: h - 2 * pad });
+        got.push({ k, own, newer: dr.newer, id: pptxIdOf(it), box: it.box, mol: x.mol, sty: dr.kd ? x.sty : null, cx: x0 + w / 2, cy: y0 + h / 2, w: w - 2 * pad, h: h - 2 * pad });
       }
     if (!got.length) {
       toast('No chemical drawings in ' + name, true);
@@ -61278,7 +61806,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const k = got[0].k;
       viewTo({ x0: 0, y0: k * d.h, x1: d.w, y1: (k + 1) * d.h });
     } catch (e) {}
-    toast(n + ' drawing(s) from ' + name + ', each on the page of its slide. File → Export as → Into a presentation of mine puts them back', false, 8000);
+    toast(n + ' drawing(s) from ' + name + ', each on the page of its slide. File → Export as → Into a presentation of mine puts them back' + newerNote(got), false, 8000);
     return n;
   }
   /* the presentation written back: the slides' XML, the content types of new parts */
@@ -61354,11 +61882,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         sb.setAttributeNS(PNS.r, 'r:embed', pptxAddRel(P, sl, '../media/' + stem + '.svg', 'image'));
       }
     } else {
-      const streams = Object.keys(d.ole.st)
-        .filter(n => n !== 'CONTENTS' && n !== 'RDData')
-        .map(n => ({ name: n, data: d.ole.st[n] }));
-      streams.push({ name: 'CONTENTS', data: got.cdx }, { name: 'RDData', data: new TextEncoder().encode(got.kd) });
-      P.z.set(d.ole.part, cfbOf(streams, RD_OLE.clsid));
+      P.z.set(d.ole.part, cfbOf([...otherStreams(d.ole.st), ...drawStreams(got.cdx, got.kd)], RD_OLE.clsid));
       /* its picture: a new EMF for every picture of the object (its newer and older forms) */
       if (got.emf) {
         P.nImg = (P.nImg || 0) + 1;
@@ -61613,7 +62137,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             out.push({ kd: JSON.parse(td.decode(kdOf(st))) });
             continue;
           }
-          if (st.CONTENTS) out.push({ cdx: st.CONTENTS });
+          if (st.CONTENTS) out.push({ cdx: st.CONTENTS, newer: cdxNewer(st) });
         } catch (e) {}
         continue;
       }
@@ -61636,7 +62160,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     try {
       mol = { atoms: [], bonds: [], arrows: [], texts: [], fills: [], next: 1 };
       S.mol = mol;
-      const x = cdxmlOfCdx(it.cdx),
+      const x = cdxmlOfContents(it.cdx),
         d = rdFromCdxml(x);
       if (d) return d.state.mol;
       importCdxml(x);
@@ -62023,15 +62547,17 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       return null;
     }
   }
+  /* the CDXML of an object's CONTENTS stream: binary CDX, or CDXML as it is */
+  function cdxmlOfContents(u) {
+    if (String.fromCharCode(...u.subarray(0, 8)) === 'VjCD0100') return cdxmlOfCdx(u);
+    const x = new TextDecoder().decode(u);
+    if (!/<CDXML/i.test(x)) throw new Error('no drawing');
+    return x;
+  }
   function importCdxBytes(u, what) {
     try {
       u = u instanceof Uint8Array ? u : new Uint8Array(u);
-      let x;
-      if (String.fromCharCode(...u.subarray(0, 8)) === 'VjCD0100') x = cdxmlOfCdx(u);
-      else {
-        x = new TextDecoder().decode(u);
-        if (!/<CDXML/i.test(x)) throw new Error('no drawing');
-      }
+      const x = cdxmlOfContents(u);
       /* saved by Reactio Draw: the whole document, with its table and roles */
       {
         const d = rdFromCdxml(x);
@@ -64298,7 +64824,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       ownLook = bare ? cdxLook(doc) : null;
     if (ownLook) S.doc = ownLook;
     if (bare && foreign) S.doc = { ...(S.doc || {}), mono: true };
-    const k = 1 / cdxK(),
+    /* a file of our own has its own scale, whatever the sheet's: a bond of the style it was drawn in is a bond here */
+    const ownSty = cdxOwn(doc.documentElement),
+      ours = !foreign || madeBy === 'Reactio Draw',
+      fileB = parseFloat(doc.documentElement.getAttribute('BondLength')),
+      k = 40 / (ours ? (fileB >= 2 && fileB <= 200 ? fileB : 14.4) : S.doc && S.doc.cdx ? S.doc.cdx.bond : 14.4),
       /* the label size, line width the file gives for the whole drawing */
       docLab = parseFloat(doc.documentElement.getAttribute('LabelSize')),
       labWant = new Map(),
@@ -64338,6 +64868,15 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const c = CTI[+v];
       return c && c !== '#000000' ? c : null;
     };
+    /* the colour of a run of a label whose letters differ in colour, against the atom's own */
+    const inkOf = lab => {
+      const rs = lab ? [...lab.querySelectorAll(':scope > s')] : [],
+        i = lab && lab.parentNode.getAttribute('color'),
+        of = v => CTI[+(v || 0)] || '#000000';
+      return rs.some(r => of(r.getAttribute('color')) !== of(rs[0].getAttribute('color')))
+        ? r => (of(r.getAttribute('color')) !== of(i) ? of(r.getAttribute('color')) : null)
+        : null;
+    };
     const LABELED = /^(Nickname|Fragment|GenericNickname|Unspecified)$/;
     const mkAtom = (n, p) => {
       const z = parseInt(n.getAttribute('Element') || '6');
@@ -64356,7 +64895,8 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         /* the letters' colour is that of their runs, when they all have one; the atom's own otherwise */
         const rs = [...n.querySelectorAll(':scope > t > s')],
           rc = rs.length && rs.every(r => r.getAttribute('color') === rs[0].getAttribute('color')) ? colOf(rs[0].getAttribute('color')) : null,
-          c = rc || colOf(n.getAttribute('color')),
+          /* (black set on the atom is a colour of its own here, where heteroatoms are shown in the colours of their elements) */
+          c = rc || colOf(n.getAttribute('color')) || (!foreign && +n.getAttribute('color') > 1 && CTI[+n.getAttribute('color')]),
           h = hlRead(colOf(n.getAttribute('highlightColor')), HL_A);
         if (c) a.col = c;
         if (h) {
@@ -64367,10 +64907,12 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         /* bold, italic, underlined as a whole, and (with the file's look) a size of its own */
         const fc = rs.reduce((t, r) => t & +(r.getAttribute('face') || 0), rs.length ? 7 : 0);
         if (fc & 1) a.bold = true;
+        else if (rs.length) delete a.bold;
         if (fc & 2) a.italic = true;
         if (fc & 4) a.ul = true;
         const sz = rs.length ? parseFloat(rs[0].getAttribute('size')) : NaN;
         if (ownLook && foreign && sz > 0 && docLab > 0 && Math.abs(sz / docLab - 1) > 0.02) a.fs = +((labPx({}) * sz) / docLab).toFixed(3);
+        else if (ownSty && sz > 0 && docLab > 0 && Math.abs(sz / docLab - 1) > 0.02) a.fs = +(sz * k).toFixed(3);
       }
       /* an atom number shown in the file (ShowAtomNumber): the atom's number here */
       {
@@ -64478,7 +65020,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           nb.w = +lw.toFixed(4);
           /* only its lines: a wedge, a hash or a bold bond stays as wide as the drawing's bold width makes it (wz: by how much
              less than its line width it is drawn wider) */
-          if (/wedge|hash|bold/i.test(b.getAttribute('Display') || '')) nb.wz = +(docLW() / lw).toFixed(4);
+          if (/wedge|hash|bold/i.test(b.getAttribute('Display') || '')) {
+            const bw = foreign ? NaN : parseFloat(b.getAttribute('BoldWidth')) * k;
+            nb.wz = +((docLW() / lw) * (bw > 0 ? (bw * STY().lw) / (STY().bold * docLW()) : 1)).toFixed(4);
+          }
         }
         /* the side its second line is on, seen from B to E (CDX SDK, Bond_DoublePosition); 0 to 2 in a CDX file: placed by the
            program, as here */
@@ -64561,7 +65106,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         x: p.x + ox,
         y: p.y,
         text: txt,
-        size: sz0 > 0 ? +(S.doc && S.doc.cdx ? sz0 * k : (sz0 * (STY().label || 15)) / 10).toFixed(2) : textDef.size,
+        size: sz0 > 0 ? +(ownSty || (S.doc && S.doc.cdx) ? sz0 * k : (sz0 * (STY().label || 15)) / 10).toFixed(2) : textDef.size,
         fs: true
       };
       if (f0 & 1) o.bold = true;
@@ -64614,7 +65159,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         const p = pt(n.getAttribute('p'));
         const nt = n.getAttribute('NodeType') || '';
         const lab = n.querySelector(':scope > t');
-        const txt = lab ? lab.textContent.trim() : '';
+        /* a generic nickname with no text of its own is named by its GenericNickname */
+        const gName = nt === 'GenericNickname' ? (n.getAttribute('GenericNickname') || '').trim() : '',
+          txt = (lab ? lab.textContent.trim() : '') || gName;
         /* a connection point on the page: the open end of its bond, drawn across it as a wavy line when the file says so;
            the other types (a diamond, a star, a bead) are drawn as a * */
         if (nt === 'ExternalConnectionPoint') {
@@ -64666,7 +65213,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           const a = mkAtom(n, p);
           setLabel(a, txt);
           {
-            const st = cdxLabStyles(lab, txt, false);
+            const st = cdxLabStyles(lab, txt, false, inkOf(lab));
             if (st) a.lsty = st;
           }
           nodeMap.set(n.getAttribute('id'), a);
@@ -64713,8 +65260,13 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
             a.el = 'C';
             setLabel(a, txt);
             {
-              const st = cdxLabStyles(lab, txt, false);
+              const st = cdxLabStyles(lab, txt, false, inkOf(lab));
               if (st) a.lsty = st;
+            }
+            {
+              const id = n.getAttribute('id'),
+                inr = a.label === txt && !a.grp && innerOf(txt, ins, ib, id, bs.filter(q => q.getAttribute('B') === id || q.getAttribute('E') === id), new Map(ns.map(q => [q.getAttribute('id'), q])), k);
+              if (inr) a.inr = inr;
             }
             nodeMap.set(n.getAttribute('id'), a);
             made.push(a);
@@ -64742,7 +65294,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
               a.chg = 0;
               /* CDX and CDXML keep the label in reading order (OTBDPS, CO2H) even when it is shown turned round (TBDPSO, HO2C): it is kept as written */ {
                 a.label = txt;
-                const st = cdxLabStyles(lab, txt, false);
+                const st = cdxLabStyles(lab, txt, false, inkOf(lab));
                 if (st) a.lsty = st;
               }
               a.grp = smi;
@@ -64782,8 +65334,10 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         if (LABELED.test(nt) && txt) {
           setLabel(a, txt);
           /* with its styles (the superscript 1 of ¹Ad) */
-          const st = cdxLabStyles(lab, txt, false);
+          const st = cdxLabStyles(lab, txt, false, inkOf(lab));
           if (st && a.label === txt) a.lsty = st;
+          /* a generic group whose name is not what its label says, or not one known here, keeps the name (a.gn: label, name) */
+          if (gName && a.label === txt && (gName !== txt || !genericLab(txt))) a.gn = [txt, gName];
         }
         nodeMap.set(n.getAttribute('id'), a);
         made.push(a);
@@ -65199,7 +65753,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       if (!a.rad) a.rad = st === 'LonePair' ? 2 : 1;
       a.dpos = a.dpos || {};
       /* a lone pair (type 0) is kept as its two dots, a short span across the atom's side: the pair stands at their middle */
-      const pair = (st === 'LonePair' || st === '0') && Math.hypot(v[2] - v[0], v[3] - v[1]) < 5;
+      const pair = (st === 'LonePair' || st === '0') && Math.hypot(v[2] - v[0], v[3] - v[1]) < 5 * (ownSty ? 40 / k / 14.4 : 1);
       a.dpos.rad = pair
         ? { dx: ((v[0] + v[2]) / 2) * k + ox - a.x, dy: ((v[1] + v[3]) / 2) * k - a.y }
         : { dx: v[0] * k + ox - a.x, dy: v[1] * k - a.y };
@@ -73414,23 +73968,39 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       const k = m.addBond(b.a, b.b);
       m.setBondType(k, O.Molecule['cBondType' + b.t]);
     }
-    /* the configuration drawn (R/S, E/Z) as an isomeric SMILES: the conformer must have it (one conformer of a cage such as
-       morphine's comes with its ring junctions turned over; the next ones of the conformer search are tried then) */
-    const iso = x => {
-      try {
-        const c = x.getCompactCopy();
-        c.ensureHelperArrays(O.Molecule.cHelperParities);
-        return c.toIsomericSmiles();
-      } catch (e) {
-        return '';
-      }
-    };
+    /* the configuration drawn (R/S, E/Z): the conformer must have it (one conformer of a cage such as morphine's comes with
+       its ring junctions turned over; the next ones of the conformer search are tried then). Only what the drawing says
+       counts: a centre it leaves open may come out either way */
     const src = m.getCompactCopy(),
-      want = iso(src);
+      M = O.Molecule,
+      said = x => {
+        const c = x.getCompactCopy(),
+          at = new Map(),
+          out = new Map();
+        c.ensureHelperArrays(M.cHelperParities);
+        for (let k = 0; k < c.getAllAtoms(); k++) if (c.getAtomMapNo(k)) at.set(k, c.getAtomMapNo(k));
+        for (const [k, no] of at) {
+          const q = c.getAtomParity(k);
+          if (q === M.cAtomParity1 || q === M.cAtomParity2) out.set('a' + no, q);
+        }
+        for (let k = 0; k < c.getBonds(); k++) {
+          const q = c.getBondParity(k);
+          if (q === M.cBondParityEor1 || q === M.cBondParityZor2)
+            out.set('b' + [at.get(c.getBondAtom(0, k)), at.get(c.getBondAtom(1, k))].sort().join(), q);
+        }
+        return out;
+      },
+      want = said(src),
+      right = x => {
+        if (!want.size) return true;
+        const got = said(x);
+        for (const [k, q] of want) if (got.has(k) && got.get(k) !== q) return false;
+        return true;
+      };
     let mm = m;
     const cg = new O.ConformerGenerator(7);
     if (!cg.getOneConformerAsMolecule(m)) return null;
-    if (/[@\/\\]/.test(want) && iso(m) !== want)
+    if (!right(m))
       try {
         const c = new O.ConformerGenerator(7);
         c.initializeConformers(src);
@@ -73438,7 +74008,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           n = 0;
         while (n < 12 && (r = c.getNextConformerAsMolecule(null))) {
           n++;
-          if (iso(r) === want) {
+          if (right(r)) {
             mm = r;
             break;
           }
@@ -73501,7 +74071,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           return out;
         };
         const tryOne = r1 => {
-          if (/[@\/\\]/.test(want) && iso(r1) !== want) return true;
+          if (!right(r1)) return true;
           let E;
           try {
             const f = new O.ForceFieldMMFF94(r1, 'MMFF94s+');
@@ -73547,6 +74117,225 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     });
     if (approx) out.approx = true;
     return out;
+  }
+  /* The same question answered fast: a rough 3D shape is enough to say which of two crossing bonds is in front, and
+     OpenChemLib's conformer search takes seconds to a minute on a cage. The drawing itself is the start: the atoms at their
+     places, wedges toward the viewer and hashes away, the rest a little up or down at random; then bond lengths, the angles
+     (as distances across them), the drawn configuration, flat double bonds and room between the atoms are put right one
+     after another, over and over. The best of several starts, the one from which
+     OpenChemLib reads the marked centres as from the drawing; null when none fits (the full search is done then). Places in Å as oclShape gives them */
+  function frontShape(O, sp) {
+    const n = sp.atoms.length;
+    if (n > 200) return null;
+    const nb = sp.atoms.map(() => []),
+      dbl = sp.atoms.map(() => 0),
+      sB = sp.bonds.reduce((s, b) => s + Math.hypot(sp.atoms[b.a].x - sp.atoms[b.b].x, sp.atoms[b.a].y - sp.atoms[b.b].y), 0) / (sp.bonds.length || 1) || 1,
+      X0 = sp.atoms.map(a => [(a.x / sB) * 1.5, (a.y / sB) * 1.5]),
+      z0 = sp.atoms.map(() => 0);
+    if (sp.atoms.some(a => a.z > 9 && ![14, 15, 16, 17, 34, 35, 53].includes(a.z))) return null;
+    const rad = z => ({ 1: 0.31, 5: 0.84, 6: 0.76, 7: 0.71, 8: 0.66, 9: 0.6, 14: 1.11, 15: 1.07, 16: 1.05, 17: 1.0, 34: 1.2, 35: 1.17, 53: 1.36 })[z] || 0.77;
+    const D = [];
+    for (const b of sp.bonds) {
+      nb[b.a].push(b.b);
+      nb[b.b].push(b.a);
+      const k = b.t === 'Double' ? 0.87 : b.t === 'Triple' ? 0.78 : b.t === 'Delocalized' ? 0.92 : 1;
+      D.push([b.a, b.b, (rad(sp.atoms[b.a].z) + rad(sp.atoms[b.b].z)) * k]);
+      if (b.t === 'Double' || b.t === 'Delocalized') (dbl[b.a]++, dbl[b.b]++);
+      if (b.t === 'Triple') (dbl[b.a] += 9, dbl[b.b] += 9);
+      if (b.t === 'Up') z0[b.b] -= 1;
+      if (b.t === 'Down') z0[b.b] += 1;
+    }
+    const len = new Map(D.flatMap(([a, b, d]) => [[a * n + b, d], [b * n + a, d]])),
+      tied = new Set(len.keys());
+    /* across an angle: 109.5°, 120° at a flat atom, what the ring asks for in a ring of three to five */
+    const small = (a, c, b) => {
+      for (const x of nb[a]) {
+        if (x === c) continue;
+        if (x === b) return 3;
+        if (nb[x].includes(b)) return 4;
+      }
+      for (const x of nb[a]) if (x !== c) for (const y of nb[x]) if (y !== a && y !== c && nb[y].includes(b)) return 5;
+      return 0;
+    };
+    for (let c = 0; c < n; c++)
+      for (let i = 0; i < nb[c].length; i++)
+        for (let j = 0; j < i; j++) {
+          const a = nb[c][i],
+            b = nb[c][j],
+            r = small(a, c, b);
+          if (tied.has(a * n + b) || r === 3) continue;
+          const t = ((r === 4 ? 90 : r === 5 ? 105 : dbl[c] >= 9 || dbl[c] === 2 && nb[c].length === 2 && sp.atoms[c].z === 6 && !r ? 178 : dbl[c] ? 120 : 110) * Math.PI) / 180,
+            p = len.get(a * n + c),
+            q = len.get(b * n + c);
+          D.push([a, b, Math.sqrt(p * p + q * q - 2 * p * q * Math.cos(t)), 0.6]);
+          tied.add(a * n + b);
+          tied.add(b * n + a);
+        }
+    /* six times the volume of four points; the sign is the handedness */
+    const vol = (P, [a, b, c, d]) => {
+      const u = [0, 1, 2].map(k => P[a][k] - P[d][k]),
+        v = [0, 1, 2].map(k => P[b][k] - P[d][k]),
+        w = [0, 1, 2].map(k => P[c][k] - P[d][k]);
+      return u[0] * (v[1] * w[2] - v[2] * w[1]) + u[1] * (v[2] * w[0] - v[0] * w[2]) + u[2] * (v[0] * w[1] - v[1] * w[0]);
+    };
+    /* the marked centres and double bonds, read by OpenChemLib from the drawing and from the shape (the atoms in one order) */
+    const M = O.Molecule,
+      read = (P, sp1 = sp) => {
+        const m = new M(sp1.atoms.length, sp1.bonds.length);
+        sp1.atoms.forEach((a, i) => {
+          const k = m.addAtom(a.z);
+          m.setAtomX(k, P ? P[i][0] : a.x);
+          m.setAtomY(k, P ? P[i][1] : a.y);
+          m.setAtomZ(k, P ? P[i][2] : 0);
+          if (a.chg) m.setAtomCharge(k, a.chg);
+        });
+        for (const b of sp1.bonds) m.setBondType(m.addBond(b.a, b.b), M['cBondType' + (P && (b.t === 'Up' || b.t === 'Down') ? 'Single' : b.t)]);
+        for (let i = 0; i < sp1.atoms.length; i++) m.setAtomMapNo(i, i + 1, false);
+        m.ensureHelperArrays(M.cHelperParities);
+        const out = new Map(),
+          no = k => m.getAtomMapNo(k);
+        for (let k = 0; k < m.getAllAtoms(); k++) {
+          const q = m.getAtomParity(k);
+          if (q === M.cAtomParity1 || q === M.cAtomParity2) out.set('a' + no(k), q);
+        }
+        for (let k = 0; k < m.getBonds(); k++) {
+          const q = m.getBondParity(k);
+          if (q === M.cBondParityEor1 || q === M.cBondParityZor2) out.set('b' + [no(m.getBondAtom(0, k)), no(m.getBondAtom(1, k))].sort().join(), q);
+        }
+        return out;
+      };
+    const said = read(null);
+    const V = [];
+    for (let c = 0; c < n; c++) {
+      const q0 = said.get('a' + (c + 1));
+      if (q0 && (nb[c].length === 3 || nb[c].length === 4) && !dbl[c]) {
+        V.push([...nb[c], ...(nb[c].length === 3 ? [c] : []), nb[c].length === 3 ? 2.4 : 5, 1, 'a' + (c + 1)]);
+      } else if (dbl[c] === 1 && nb[c].length === 3 && sp.atoms[c].z !== 16 && sp.atoms[c].z !== 15) V.push([...nb[c], c, 0, 0]);
+    }
+    /* cis or trans as drawn: the distance between the atoms at the two ends of a double bond */
+    /* (not in a small ring, which has only one way and is often drawn in perspective) */
+    const inSmall = (a, b) => {
+      let at = new Set([a]);
+      for (let k = 0; k < 7; k++) {
+        const next = new Set();
+        for (const x of at) for (const y of nb[x]) if (!(x === a && y === b)) next.add(y);
+        if (next.has(b)) return true;
+        at = next;
+      }
+      return false;
+    };
+    for (const b of sp.bonds)
+      if (b.t === 'Double' && !inSmall(b.a, b.b))
+        for (const x of nb[b.a])
+          for (const y of nb[b.b]) {
+            if (x === b.b || y === b.a || x === y || tied.has(x * n + y)) continue;
+            const dx = X0[b.b][0] - X0[b.a][0],
+              dy = X0[b.b][1] - X0[b.a][1],
+              s = p => dx * (X0[p][1] - X0[b.a][1]) - dy * (X0[p][0] - X0[b.a][0]);
+            D.push([x, y, s(x) * s(y) > 0 ? 3 : 3.75, 0.4]);
+            tied.add(x * n + y);
+            tied.add(y * n + x);
+          }
+    const far = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (!tied.has(i * n + j)) far.push([i, j, 2.9 - (sp.atoms[i].z === 1 ? 0.5 : 0) - (sp.atoms[j].z === 1 ? 0.5 : 0)]);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    const pull = (P, a, b, want, w, only) => {
+        const dx = P[b][0] - P[a][0],
+          dy = P[b][1] - P[a][1],
+          dz = P[b][2] - P[a][2],
+          dw = P[b][3] - P[a][3],
+          d = Math.sqrt(dx * dx + dy * dy + dz * dz + dw * dw) || 1e-6;
+        if (only && d >= want) return 0;
+        const f = (((d - want) / d) * w) / 2;
+        P[a][0] += dx * f;
+        P[a][1] += dy * f;
+        P[a][2] += dz * f;
+        P[a][3] += dw * f;
+        P[b][0] -= dx * f;
+        P[b][1] -= dy * f;
+        P[b][2] -= dz * f;
+        P[b][3] -= dw * f;
+        return Math.abs(d - want);
+      },
+      turn = (P, q) => {
+        const [a, b, c, d, want, hand] = q,
+          v = vol(P, q);
+        if (hand && v * want > 0 && Math.abs(v) >= Math.abs(want)) return;
+        const e = (i, j) => [0, 1, 2].map(k => P[i][k] - P[j][k]),
+          X = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]],
+          ga = X(e(b, d), e(c, d)),
+          gb = X(e(c, d), e(a, d)),
+          gc = X(e(a, d), e(b, d)),
+          gd = [0, 1, 2].map(k => -ga[k] - gb[k] - gc[k]),
+          s = [ga, gb, gc, gd].reduce((t, g) => t + g[0] * g[0] + g[1] * g[1] + g[2] * g[2], 0) || 1,
+          l = ((want - v) / s) * 0.5;
+        [a, b, c, d].forEach((i, k) => {
+          const g = [ga, gb, gc, gd][k];
+          for (let t = 0; t < 3; t++) P[i][t] += g[t] * l;
+        });
+      };
+    const STEPS = 350,
+      good = [];
+    /* which way round a marked centre is: a first shape without the marks, read by OpenChemLib, tells what it calls the
+       handedness each centre has there; the drawing's word for it then says whether to keep or to turn it */
+    if (V.some(q => q[5])) {
+      const P = X0.map((p, i) => [p[0] + rnd() * 0.3, p[1] + rnd() * 0.3, z0[i] * 0.8 + rnd(), 0]);
+      for (let it = 0; it < 200; it++) {
+        for (const q of V) if (q[5]) q[4] = Math.abs(q[4]) * (Math.sign(vol(P, q)) || 1);
+        for (const q of V) turn(P, q);
+        for (const [i, j, d] of far) pull(P, i, j, d, 0.15, true);
+        for (const [a, b, d, w] of D) pull(P, a, b, d, w || 1);
+      }
+      const now = read(P);
+      for (let k = V.length - 1; k >= 0; k--) {
+        const q = V[k];
+        if (!q[5]) continue;
+        if (!now.has(q[6])) V.splice(k, 1);
+        else q[4] = Math.abs(q[4]) * Math.sign(vol(P, q)) * (now.get(q[6]) === said.get(q[6]) ? 1 : -1);
+      }
+    }
+    /* the last twenty without the marks, when no shape has them all (OpenChemLib's search finds none either, only later):
+       the one that agrees with most of them */
+    for (let start = 0; start < 60 && good.length < (start < 14 ? 4 : start < 40 ? 1 : 8); start++) {
+      if (start === 40) for (const q of V) if (q[5]) q[5] = 2;
+      const amp = start ? 0.5 + (start % 4) * 0.5 : 0.15,
+        /* (later starts leave the drawn places too: a cage in perspective can be drawn far from any view of it) */
+        off = start < 8 ? 0 : 0.25 + (start % 3) * 0.3,
+        P = X0.map((p, i) => [p[0] + rnd() * off, p[1] + rnd() * off, z0[i] * 0.8 + rnd() * amp, start % 2 ? rnd() * 2 : 0]);
+      let bad = 0;
+      for (let it = 0; it < STEPS; it++) {
+        bad = 0;
+        /* (every other start has a fourth direction to slip past itself in, taken away little by little: a cage folded the
+           wrong way round has no way out in three) */
+        if (start % 2) for (const p of P) p[3] *= it < STEPS * 0.25 ? 1 : it < STEPS * 0.7 ? 0.97 : 0;
+        for (const q of V) if (q[5] !== 2) turn(P, q);
+        for (const [i, j, d] of far) pull(P, i, j, d, 0.15, true);
+        for (const [a, b, d, w] of D) {
+          const o = pull(P, a, b, d, w || 1);
+          if (o > bad && !(w && o < 0.35)) bad = o;
+        }
+      }
+      if (bad > 0.3 || V.some(q => q[5] === 1 && vol(P, q) * q[4] <= 0)) continue;
+      let strain = 0;
+      for (const [a, b, d, w] of D) strain += (w || 1) * (Math.hypot(...[0, 1, 2].map(k => P[a][k] - P[b][k])) - d) ** 2;
+      for (const [i, j, d] of far) strain += 0.3 * Math.max(0, d - Math.hypot(...[0, 1, 2].map(k => P[i][k] - P[j][k]))) ** 2;
+      good.push({ P, strain });
+    }
+    good.sort((p, q) => p.strain - q.strain);
+    try {
+      const want = said;
+      let best = null,
+        off = 1e9;
+      for (const { P } of good) {
+        const got = read(P),
+          n = [...want].filter(([k, q]) => got.has(k) && got.get(k) !== q).length;
+        if (n < off) (best = P), (off = n);
+        if (!n) break;
+      }
+      return best;
+    } catch (e) {}
+    return null;
   }
   /* the 3D shape P (Å) turned to fit the drawing f as it is: each atom's new x, y and z on the sheet */
   function oclFit(f, P) {
@@ -73734,7 +74523,45 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (OCL_SHAPES.size > 60) OCL_SHAPES.delete(OCL_SHAPES.keys().next().value);
     OCL_SHAPES.set(JSON.stringify(sp), P);
   }
+  /* the runs from the fast rough shape: with wedges or hashes in the part the shape has one depth only; with none the shape
+     and its mirror image through the paper say the molecule as well, and autoFrontApply picks as cages are usually drawn */
+  function frontFast(F) {
+    try {
+      const all = frontParts(F).map(G => {
+        const sp = autoFrontSpec(G, 1);
+        let P = oclShapeKept({ fast: sp });
+        if (P === undefined) oclShapeKeep({ fast: sp }, (P = frontShape(oclLoad(), sp)));
+        const run = P && autoFrontRun(G, 1, P);
+        if (!run) return null;
+        const flip = { err: run.err, z: new Map([...run.z].map(([k, z]) => [k, -z])) };
+        return { F: G, runs: sp.bonds.some(b => b.t === 'Up' || b.t === 'Down') ? [run] : [run, flip] };
+      });
+      return all.every(Boolean) ? all : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  /* the crossings sorted by the ring system they are in, each with that system and the first atoms on it: two cages at the
+     ends of a long chain are two small questions, not one big one */
+  function frontParts(F) {
+    const ids = new Set(F.fr.map(a => a.id)),
+      bs = mol.bonds.filter(b => ids.has(b.a) && ids.has(b.b)),
+      out = [];
+    for (const x of F.X) {
+      const G = out.find(g => [x[0].a, x[0].b, x[1].a, x[1].b].every(i => g.byId.has(i)));
+      if (G) {
+        G.X.push(x);
+        continue;
+      }
+      const fr = frontPart(F.fr, bs, [x]);
+      out.push({ fr, X: [x], byId: new Map(fr.map(a => [a.id, a])), keep: F.keep.filter(([a]) => fr.includes(a)) });
+    }
+    return out;
+  }
+  const frontPut = (F, runs) => (runs.length && runs[0].F ? runs.reduce((n, g) => n + autoFrontApply(g.F, g.runs), 0) : autoFrontApply(F, runs));
   function autoFrontSync(F) {
+    const fast = frontFast(F);
+    if (fast) return frontPut(F, fast);
     let O;
     try {
       O = oclLoad();
@@ -73843,6 +74670,11 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   async function frontShapes(list, job) {
     const out = [];
     for (const F of list) {
+      const fast = frontFast(F);
+      if (fast) {
+        out.push(fast);
+        continue;
+      }
       const sps = [1, -1].map(mir => autoFrontSpec(F, mir)),
         Ps = await Promise.all(sps.map((sp, k) => frontAsk(k, sp)));
       if (job != null && job !== frontJob) return null;
@@ -73862,7 +74694,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (!list || !list.length) return 0;
     const all = await frontShapes(list, null);
     let n = 0;
-    list.forEach((F, i) => (n += autoFrontApply(F, all[i])));
+    list.forEach((F, i) => (n += frontPut(F, all[i])));
     return n;
   }
   function frontStop(msg) {
@@ -73909,7 +74741,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       /* the structure as it was when Clean Up ended: the same atoms in the drawing, at the same places */
       if (!ended[fi].every(([a, x, y]) => live.has(a) && a.x === x && a.y === y)) return;
       if (!F.X.every(([a, b]) => bondsNow.has(a) && bondsNow.has(b) && mol.bonds.includes(a) && mol.bonds.includes(b))) return;
-      n += autoFrontApply(F, all[fi]);
+      n += frontPut(F, all[fi]);
     });
     frontStop();
     if (n) {
@@ -93455,7 +94287,9 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         try {
           if (cleanFlat) frs.forEach(flatten3D);
           frontLater = [];
+          const pool = layoutSnap(frs);
           cleanFragments(frs);
+          if (!cleanFlat) cleanBetter(frs, pool);
         } finally {
           later = frontLater;
           frontLater = null;
@@ -93658,6 +94492,18 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           ...(swapped.length ? { stereoSwapped: swapped } : {}),
           ...(overlaps ? { overlaps } : {})
         };
+        /* (asked anew of the drawing as it stands: the hydrogens and wedges put in at the end of Clean Up are what tells the
+           near side of a tropane from the far one) */
+        if (!(a && a.flat))
+          later = frs
+            .map(f => {
+              const live = f.find(q => mol.atoms.includes(q)),
+                g = live ? fragmentOf(live) : [],
+                ids = new Set(g.map(q => q.id));
+              for (const b of mol.bonds) if (b.front && AUTO_FRONT.has(b.id) && ids.has(b.a)) delete b.front;
+              return g.length ? autoFrontPrep(g) : null;
+            })
+            .filter(Boolean);
         if (!later || !later.length) return out;
         return frontNow(later).then(n => {
           if (n) commit();
@@ -96581,7 +97427,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         cx = (b.x0 + b.x1) / 2,
         cy = (b.y0 + b.y1) / 2;
       snap();
-      fr.forEach(q => (ax === 'h' ? (q.x = 2 * cx - q.x) : (q.y = 2 * cy - q.y)));
+      fr.forEach(q => (inrMirror(q), ax === 'h' ? (q.x = 2 * cx - q.x) : (q.y = 2 * cy - q.y)));
       commit();
       return { ok: true, box: apiFragBox(fr) };
     },
@@ -96685,6 +97531,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
           y = q.y - cy;
         if (a.flip === 'h') x = -x;
         if (a.flip === 'v') y = -y;
+        if (a.flip) inrMirror(c);
         [x, y] = [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)];
         c.x = cx + x + dx;
         c.y = cy + y + dy;
@@ -102725,6 +103572,7 @@ svg#mol{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     rtfObjectOf,
     oleFromRtf,
     cfbRead,
+    cdxNewer,
     chemOleOf,
     cdxOfCdxml,
     cdxmlOfCdx,

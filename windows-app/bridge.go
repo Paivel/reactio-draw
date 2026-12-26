@@ -195,10 +195,10 @@ func handle(s string) {
 		reply(r.ID, map[string]interface{}{})
 	case "embedSave":
 		if app.embedding {
-			embedUpdate([]byte(r.KD), b64(r.PNG), b64(r.EMF), r.W, r.H, r.Final)
+			embedUpdate([]byte(r.KD), b64(r.PNG), b64(r.EMF), b64(r.CDX), r.W, r.H, r.Final)
 		} else if r.EID != "" {
 			/* a tab holding a drawing from Word (embedtab.go); not ok when Word has let it go */
-			reply(r.ID, map[string]interface{}{"ok": toWordSide(r.EID, map[string]interface{}{"cmd": "save", "kd": r.KD, "png": r.PNG, "emf": r.EMF, "w": r.W, "h": r.H, "final": r.Final})})
+			reply(r.ID, map[string]interface{}{"ok": toWordSide(r.EID, map[string]interface{}{"cmd": "save", "kd": r.KD, "png": r.PNG, "emf": r.EMF, "cdx": r.CDX, "w": r.W, "h": r.H, "final": r.Final})})
 			return
 		}
 		reply(r.ID, map[string]interface{}{"ok": true})
