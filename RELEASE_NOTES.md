@@ -1,3 +1,23 @@
+# Reactio Draw 1.19.8
+
+## Added
+
+- **Large rings are drawn compactly**, with angles of 120° and room for their groups, instead of as a circle: cyclic peptides (cyclosporin A, oxytocin, caspofungin), macrolides (erythromycin) and crown ethers, from a name or a SMILES and after Clean Up. The way a ring is laid round a figure of hexagons is adapted from CoordGen (© 2017 Schrödinger, Inc., BSD 3-Clause), written anew for Reactio Draw.
+- **New skeletons**: vinblastine, vincristine, vinorelbine and vindoline; buprenorphine, etorphine and the other bridged morphinans; the gibberellins with and without their lactone. They are drawn with no more bonds crossing than the bridge itself.
+
+## Changed
+
+- Clean Up draws fewer H on the centres of a large ring: the wedge stands on the group outside the ring where it reads clearly (cyclosporin A has one such H, it had eleven).
+
+## Fixed
+
+- **Two large parts of one molecule joined by a bond** could be laid on top of each other when added (the two halves of vinblastine).
+- **A group label was turned round onto a ring** (the CO2Me of vindoline, written MeO2C over its bonds) to keep it off another label. It is no longer turned where bonds are in its way, and Clean Up can turn an acetate beside it to the other side.
+
+A ring with an odd number of atoms cannot have all its angles at 120°, so a part of it is a little uneven. Rapamycin, nonactin and actinomycin D are drawn as before.
+
+Checked on 509 large rings of the names dictionary: Clean Up changed no centre and no double bond, and the structure check has something to say of 49 of them when added, where it was 69 in 1.19.7.
+
 # Reactio Draw 1.19.7
 
 ## Added
