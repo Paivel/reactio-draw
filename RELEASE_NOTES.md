@@ -1,3 +1,23 @@
+# Reactio Draw 1.19.9
+
+## Added
+
+- **Reactio TLC, a tab for reading TLC plates from photos**: File → TLC plates from photos, or right-click a photo on the sheet → Open this photo in the TLC tab. Open a photo or a folder of them, put the corners on the plate, turn the photo if it lies on its side; the spots, the origin and their Rf are found, and you correct them by hand. Each plate is saved with its photo, a picture with the spots, an Excel table and a drawing; Put on the sheet brings it into the document. It works without a network, and the photos stay on the device.
+- The same as a page for a phone, or a computer without Reactio Draw: <https://paivel.github.io/reactio-tlc/>. It has a repository of its own, <https://github.com/Paivel/reactio-tlc>.
+- **TLC plate from a photo**: Add a spot puts one where the search missed it. ↺ 90° and 90° ↻ turn a photo of a plate lying on its side. Spots are outlined with ovals, not boxes. What was found and changed by hand is kept with the plate, so opening its photo again shows the same numbers.
+
+## Changed
+
+- **Letters of a `[[#subs …]]` list go only to substituents in braces** ([[amine.{OMe}]]). A mark without braces ([[amine.OMe]]) takes a, b, c… in order, and a compound with no braces in any of its marks is not touched by the lists. In Word, PowerPoint and ONLYOFFICE. In a document that has such a list and also marks without braces, some letters can change when it is numbered again.
+- The Word test file has a chapter on these lists.
+- A selected structure is marked with one even band, as Highlight's, and a highlight stays visible under the selection.
+
+## Fixed
+
+- **Align and Distribute** go by the drawing as it is seen, letters and charges included, not by the places of the atoms: the OH of a phenol lines up with the top of a ring. The red guides of a drag show the same middle as the buttons, and catch the edges of letters as well as those of rings.
+- **Bridgehead nitrogens** (Tröger's base): one wedge or hash at each N instead of two that contradicted each other.
+- A chlorinated cage could be drawn from its SMILES with two bonds on top of each other, one of its centres unreadable. Such a cage is now laid out as Clean Up does it.
+
 # Reactio Draw 1.19.8
 
 ## Added

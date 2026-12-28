@@ -9,6 +9,8 @@ and PowerPoint or to and from other chemistry editors as CDXML and CDX files. It
 | nothing to install | work fully offline | every function and button explained |
 | [📝 Word test file](examples/Reactio%20Draw%20-%20marks%20test.docx) | [🧩 ONLYOFFICE plugin](onlyoffice-plugin/ReactioDraw-ONLYOFFICE.plugin) | [📝 ONLYOFFICE test file](examples/Reactio%20Draw%20-%20marks%20test%20(ONLYOFFICE).docx) |
 | compound numbers in Word, every kind of mark | draw in ONLYOFFICE, double-click to edit, compound numbers as in Word | compound numbers in ONLYOFFICE, drawings and text |
+| [📷 Reactio TLC](https://paivel.github.io/reactio-tlc/) | | |
+| Rf values from photos of TLC plates, on a phone or a computer; the photos stay on the device | | |
 | [📄 LaTeX: Lattice](https://github.com/leo1oel/lattice) | [🧩 LaTeX: VS Code extension](https://marketplace.visualstudio.com/items?itemName=paivel.reactio-latex) | [🍃 LaTeX: Overleaf](https://github.com/Paivel/reactio-overleaf) |
 | a LaTeX editor with a review mode: compound numbers on schemes match the text; double-click a figure to edit it in Reactio Draw ([how](#figures-for-latex-lattice-vs-code-and-overleaf)) | LaTeX in VS Code: compound numbers on schemes match the text; one click opens a figure in Reactio Draw to edit it. With [LaTeX Review and Visual Editor](https://github.com/Paivel/latex-review-live): Word-style review (tracked changes, comments) and a visual editor that shows the document like its PDF; double-click a figure to edit it in Reactio Draw | a Chrome and Edge extension for Overleaf: paste a figure, its files, float and preamble come along; double-click to edit it in Reactio Draw |
 

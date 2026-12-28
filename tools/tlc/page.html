@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reactio TLC</title>
+<!-- Reactio TLC (c) 2026 Pavel Sakharov and contributors. This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<meta name="description" content="Photograph a thin-layer chromatography plate and get its Rf values: the spots found and corrected by hand, a drawn plate, a table. Works on a phone or a computer; the photos stay on the device.">
+<link rel="canonical" href="https://paivel.github.io/reactio-tlc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reactio TLC — Rf values from photos of TLC plates">
+<meta property="og:description" content="Photograph a thin-layer chromatography plate and get its Rf values: the spots found and corrected by hand, a drawn plate, a table. Works on a phone or a computer; the photos stay on the device.">
+<meta property="og:url" content="https://paivel.github.io/reactio-tlc/">
+<meta property="og:image" content="https://paivel.github.io/reactio-tlc/icon-512.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Crect width=%22256%22 height=%22256%22 fill=%22%232448c4%22/%3E%3Crect x=%2270%22 y=%2234%22 width=%22116%22 height=%22188%22 rx=%226%22 fill=%22%23fff%22/%3E%3Cg stroke=%22%232448c4%22 stroke-width=%225%22%3E%3Cpath d=%22M70 198h116%22/%3E%3Cpath d=%22M70 58h116%22 stroke-dasharray=%2212 9%22/%3E%3C/g%3E%3Cg fill=%22%232448c4%22%3E%3Cellipse cx=%2296%22 cy=%22104%22 rx=%2214%22 ry=%229%22/%3E%3Cellipse cx=%22128%22 cy=%22104%22 rx=%2214%22 ry=%229%22/%3E%3Cellipse cx=%22128%22 cy=%22152%22 rx=%2214%22 ry=%229%22/%3E%3Cellipse cx=%22160%22 cy=%22152%22 rx=%2214%22 ry=%229%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Reactio TLC">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12161d);--side:light-dark(#eef1f6,#1a202a);--ink:light-dark(#15202d,#e8edf4);--muted:light-dark(#566375,#9fadbf);--line:light-dark(#cfd7e2,#323c4a);--accent:light-dark(#2448c4,#8ea8ff);--on:light-dark(#fff,#10141b);--soft:light-dark(#dfe6fb,#26304d);--ok:light-dark(#1d7a4b,#5fcf95);--warn:light-dark(#a53f17,#ffb08e);--stage:light-dark(#dde2ea,#0b0e13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+a{color:var(--accent)}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button,.btn{min-height:36px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+button.main,.btn.main{justify-content:center;background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}
+input:not([type=checkbox]):not([type=range]),select{height:36px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);width:100%}
+input[type=range]{width:100%;accent-color:var(--accent)}input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex:none}
+header h1{font-size:18px;margin:0 auto 0 0;white-space:nowrap}header h1 small{font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
+#app{flex:1;display:grid;grid-template-columns:var(--wl,290px) 7px minmax(0,1fr) 7px var(--wr,340px);min-height:0}
+.grip{cursor:col-resize;touch-action:none;background:var(--side);position:relative}.grip::after{content:'';position:absolute;inset:0 3px;background:var(--line)}.grip:hover::after,.grip:focus-visible::after,.grip.on::after{inset:0 2px;background:var(--accent)}#gR{background:var(--bg)}
+@media(min-width:821px){.home #app{grid-template-columns:var(--wl,290px) 7px minmax(0,1fr)}.home #gR,.home #right{display:none}}
+body.drag{cursor:col-resize;user-select:none}
+#side{background:var(--side);display:flex;flex-direction:column;min-height:0;overflow:auto}#side>*{flex:none}
+#side .top{padding:10px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+#side .top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side #list{overflow:auto;flex:1 0 150px;height:0;padding:6px}
+#keepBox{padding:8px 12px;border-top:1px solid var(--line)}#keepBox label{margin-top:8px;display:flex;gap:8px;align-items:center}#keepBox button{margin:8px 8px 0 0}
+#list h2{font-size:13px;font-weight:600;color:var(--muted);margin:10px 6px 4px;overflow-wrap:anywhere}
+#list button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:9px;width:100%;text-align:left;border-color:transparent;background:none;padding:5px 6px;white-space:normal;align-items:center}
+#list button:hover{background:var(--bg)}#list button[aria-current=true]{background:var(--soft);border-color:var(--accent)}
+#list .th{width:46px;height:46px;border-radius:5px;background:var(--stage) center/cover;display:block}
+#list .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .stt{display:block;font-size:13px;color:var(--muted)}#list .stt.ok{color:var(--ok)}#list .stt.new{color:var(--warn)}
+</style>
+<header>
+  <h1>Reactio TLC<small id="ver">1.0.0</small></h1>
+  <button id="bList" hidden>Plates</button>
+  <button id="bCam" class="main" hidden>Camera</button>
+  <button id="bPhoto">Add photos</button>
+  <button id="bFolder">Open a folder</button>
+</header>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fPick" accept="image/*,.zip,.reactio" multiple hidden>
+<input type="file" id="fLost" accept="image/*" hidden>
+<input type="file" id="fDir" webkitdirectory multiple hidden>
+<div id="app">
+  <nav id="side" aria-label="Photos of plates">
+    <div class="top"><b id="dirName">On this device</b><input id="find" type="search" placeholder="Find a photo" aria-label="Find a photo"></div>
+    <div id="list"></div>
+    <details id="keepBox"><summary id="keepSum">Memory</summary><label><input type="checkbox" id="keepOn" checked> Keep plates on this device</label>
+      <p class="note" id="keepSay"></p><button id="keepNone" hidden></button></details>
+  </nav>
+  <div class="grip" id="gL" role="separator" aria-orientation="vertical" aria-label="Width of the left panel" tabindex="0" title="Drag to change the width; double-click for the usual one"></div>
+<style>
+#mid{display:flex;flex-direction:column;min-height:0;background:var(--stage)}
+#steps{display:flex;gap:6px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+#steps .sp{flex:1}
+#under{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;align-items:center;padding:8px 10px;background:var(--bg);border-top:1px solid var(--line)}
+#under label{display:flex;gap:10px;align-items:center;flex:0 1 220px}#under .pair{display:flex;gap:8px}#under input{flex:1;height:32px}
+#hint{padding:6px 12px;font-size:14px;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--line)}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#start{position:absolute;inset:0;overflow:auto;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+#start h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0;max-width:18ch;text-wrap:balance}
+#start p{margin:0;max-width:52ch;color:var(--muted)}#start .go{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#start .go button{min-height:46px;padding:8px 18px}
+#start svg{width:150px;height:auto}
+#lost{position:absolute;inset:0;overflow:auto;background:var(--bg);padding:20px 16px}#lost p{max-width:52ch}#lostTab{max-width:420px;margin-top:14px}
+#side.drop,#mid.drop{outline:3px dashed var(--accent);outline-offset:-6px}
+</style>
+  <main id="mid">
+    <div id="steps" hidden>
+      <button data-view="corners" aria-pressed="false">1. Plate</button><button data-view="spots" aria-pressed="true">2. Spots</button><button data-view="result" aria-pressed="false">3. Result</button>
+      <span class="sp"></span><button id="bUndo" title="Undo (Ctrl+Z)">Undo</button><button id="bPrev" title="Previous photo (↑)" aria-label="Previous photo">‹</button><button id="bNext" title="Next photo (↓)" aria-label="Next photo">›</button>
+    </div>
+    <div id="hint" hidden><span id="hintSay"></span></div>
+    <div id="stage"><canvas id="cv" aria-label="The plate"></canvas>
+      <div id="lost" hidden><b id="lostName"></b><p>The browser no longer gives back this plate’s photo. Choose the same photo again and the plate opens as you left it.</p><div class="row"><button class="main" id="lostPick">Choose the photo</button><button id="lostGone">Remove this plate</button></div><div id="lostTab"></div></div>
+      <div id="start">
+        <svg viewBox="0 0 150 130" aria-hidden="true"><rect x="38" y="6" width="74" height="104" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M38 97h74" stroke="currentColor" stroke-width="1.5"/><path d="M38 17h74" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/><g fill="var(--accent)"><ellipse cx="55" cy="44" rx="8" ry="5"/><ellipse cx="75" cy="44" rx="8" ry="5"/><ellipse cx="75" cy="70" rx="8" ry="5"/><ellipse cx="95" cy="70" rx="8" ry="5"/></g></svg>
+        <h2>Photograph a plate, get its Rf values</h2>
+        <p id="startSay"></p>
+        <div class="go"><button class="main" id="sCam">Take a photo</button><button id="sPick">Choose photos</button><button id="sDir">Open a folder</button><button id="sLast" hidden></button></div>
+        <p>Photos stay on this device: nothing is uploaded.</p>
+        <p class="note about">The saved .reactio file opens in <a href="https://github.com/Paivel/reactio-draw" target="_blank" rel="noopener">Reactio Draw</a>, a free chemical drawing program. © 2026 Pavel Sakharov, open source (MPL 2.0): <a href="https://github.com/Paivel/reactio-tlc" target="_blank" rel="noopener">source and questions</a>.</p>
+      </div>
+    </div>
+    <div id="under" hidden><label title="Further right finds fainter spots">Sensitivity<input type="range" id="k" min="1" max="12" step="0.5"></label><button id="bAdd" aria-pressed="false" title="Then click the plate where a spot was missed">Add a spot</button><button id="bSig" aria-pressed="false" title="The plate as the search sees it: the background taken away, spots dark">Signal</button><span class="pair"><button id="bTl" title="Turn the photo a quarter to the left (Shift+R)" aria-label="Turn the photo to the left">↺ 90°</button><button id="bTr" title="Turn the photo a quarter to the right (R)" aria-label="Turn the photo to the right">90° ↻</button></span></div>
+  </main>
+<style>
+#right{overflow:auto;padding:12px 14px 20px;display:grid;gap:14px;align-content:start}
+#right h3{margin:0 0 6px;font-size:15px}
+#right label.f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row label{display:inline-flex;gap:6px;align-items:center}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--muted);text-align:right;padding:4px 5px;border-bottom:1px solid var(--line)}
+td{text-align:right;padding:5px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+#tab tr[data-i]{cursor:pointer}#tab tr[data-i]:hover{background:var(--soft)}#tab tr.ex{opacity:.45;text-decoration:line-through}
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+#names label{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+#save{padding:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+#save .row button{flex:1;justify-content:center}
+#shareBox{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}#shareBox>button{flex:0 0 84px;justify-content:center}#shareBox details{flex:1 1 130px}#shareBox details[open]{flex-basis:100%}#shareBox .row{gap:8px 16px;margin-top:8px}#shareSum{font-weight:400}
+#side #saveSay,#right #shareSum{display:none}#right #shareBox .row{margin-top:0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;max-width:min(560px,92vw);z-index:9}
+@media(max-width:1080px){#app{grid-template-columns:var(--wl,230px) 7px minmax(0,1fr) 7px var(--wr,290px)}}
+@media(max-width:820px){
+  html,body{height:auto}#app{display:block}#mid{height:auto}#stage{flex:none;height:min(66vh,128vw)}
+  #start{position:static;min-height:74vh}#stage.empty{height:auto}#stage.empty #cv{display:none}
+  #right{border:0}#side{display:none;border:0}#side.open{display:flex;max-height:60vh;border-bottom:1px solid var(--line)}
+  button,.btn,input:not([type=checkbox]):not([type=range]),select{min-height:44px;font-size:16px}
+  header{padding:8px 10px;flex-wrap:nowrap;overflow-x:auto}header h1 small,#bFolder{display:none}#steps .sp{display:none}#steps{overflow-x:auto;flex-wrap:nowrap;padding:8px 6px}#steps button{flex:1 0 auto;justify-content:center;padding:5px 9px;font-size:15px}header button{flex:none;padding:5px 11px;font-size:15px}
+  #under label{flex:1 0 100%}#under button{flex:1 1 auto;justify-content:center;padding-inline:10px}#under .pair{flex:1 1 auto}
+  .grip{display:none}#side #list{flex:1 1 auto;height:auto}#save{padding:12px 0}#shareBox{display:grid;padding:10px;border:1px solid var(--line);border-radius:8px}
+  .home #app{display:flex;flex-direction:column}.home #side{display:flex;order:2;max-height:none}.home #start{min-height:0;padding:28px 20px}#start svg{width:92px}
+}
+</style>
+  <div class="grip" id="gR" role="separator" aria-orientation="vertical" aria-label="Width of the right panel" tabindex="0" title="Drag to change the width; double-click for the usual one"></div>
+  <aside id="right" hidden>
+    <section>
+      <h3>Spots</h3>
+      <div id="tab"></div>
+      <div class="row" style="margin-top:8px"><button id="bCopy">Copy the table</button></div>
+    </section>
+    <section>
+      <h3>How spots look</h3>
+      <label class="f">Photo<select id="ch"><option value="dark">Dark spots</option><option value="green">Dark under UV</option><option value="color">Coloured stain</option></select></label>
+      <label class="f">Lanes<input type="number" id="lanes" min="0" max="30" inputmode="numeric" placeholder="found by itself"></label>
+      <details id="more"><summary>More</summary>
+        <label class="f">Smallest spot<input type="range" id="minA" min="1" max="40" step="1"></label>
+        <label class="f">Background<select id="deg"><option value="0">Even</option><option value="2">Smooth</option><option value="4">Uneven</option></select></label>
+        <label class="f">Co-spot lane<select id="co"></select></label>
+        <div class="row"><label><input type="checkbox" id="inv">Light spots on a dark plate</label><button id="bOg">Find the origin again</button></div>
+      </details>
+    </section>
+    <section>
+      <h3>About the plate</h3>
+      <label class="f">Title<input id="title" placeholder="PS-101, after 2 h" autocomplete="off"></label>
+      <label class="f">Eluent<input id="eluent" placeholder="Hexane/EtOAc 3:1" autocomplete="off"></label>
+      <label class="f">Seen by<input id="vis" placeholder="UV 254 nm, KMnO4" autocomplete="off"></label>
+      <label class="f">Note<input id="note" autocomplete="off"></label>
+      <div class="note" style="margin-bottom:4px">Lane names</div><div id="names"></div>
+    </section>
+    <details id="std"><summary>Compare with a standard</summary>
+      <label class="f">Spot at Rf<select id="srf"></select></label><div id="stdTab"></div>
+      <p class="note">Type the known amount in the standard’s lanes, in any unit; the others are worked out. One standard: in proportion. Two or more: a straight line.</p></details>
+    <p class="note">Rf is measured. The % of a lane is an estimate from the photo: light, exposure and stain change it.</p>
+    <section id="save"><button class="main" id="bSave"></button><div class="row"><button id="bPic">Picture</button><button id="bAll">All plates</button></div>
+      <button id="bSheet" style="justify-content:center;text-align:center" hidden title="The photo and the drawn plate, put onto the sheet of the open document">Put on the sheet</button>
+      <div id="shareBox" hidden><button id="bShare">Share</button><details id="shareWhat"><summary id="shareSum">What to share</summary><div class="row" role="group" aria-label="What to share"><label><input type="checkbox" data-share="pic"> Picture</label><label><input type="checkbox" data-share="tab"> Table</label><label><input type="checkbox" data-share="zip"> Everything (.zip)</label></div><p class="note" id="shareSay" hidden></p></details></div><p class="note" id="saveSay" style="margin:0"></p><button id="bGone" hidden>Remove this plate</button></section>
+  </aside>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+  'use strict';
+  const $ = id => document.getElementById(id),
+    esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  /* ===== taken from Reactio Draw as they are (tools/make_tlc.py) ===== */
+  const STY = () => ({ text: 13 }),
+    pieFs = r => r.fs || 13,
+    pieFont = () => 'Helvetica, Arial, sans-serif';
+/*@DRAW@*/
+/*@TLCP@*/
+  /* ===== the photos ===== */
+  const IMG = /\.(jpe?g|png|webp|gif|bmp|hei[cf]|avif)$/i,
+    OUT = ' TLC';
+  let items = [],
+    cur = null,
+    root = null,
+    view = 'spots',
+    adding = false;
+  /* opened in a tab of Reactio Draw: the program round it saves the files and takes a plate onto the sheet */
+  const HOST = (() => {
+      try {
+        return (window.frameElement && window.frameElement.id === 'tlcFrame' && window.parent.__rdTlcHost) || null;
+      } catch (e) {
+        return null;
+      }
+    })(),
+    isFrame = window.top !== window && !HOST,
+    canDir = !!window.showDirectoryPicker && !isFrame,
+    touch = matchMedia('(pointer:coarse)').matches;
+  let tT = 0;
+  const toast = s => {
+    $('toast').textContent = s;
+    $('toast').hidden = false;
+    clearTimeout(tT);
+    tT = setTimeout(() => ($('toast').hidden = true), 4500);
+  };
+  const stem = n => n.replace(/\.[^.]+$/, '');
+  const mk = o => ({ name: '', path: '', S: null, saved: false, dirty: false, undo: [], rows: null, ...o });
+  /* the folder its results go into: the photo's name and " TLC"; with the extension when two photos share a name */
+  const safe = t => t.replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).replace(/[. ]+$/, ''),
+    label = it => (it.S && it.S.title) || it.name;
+  const outName = it => it.out || (!it.dir && it.S && safe(it.S.title) && safe(it.S.title) + OUT) || (items.some(q => q !== it && q.path === it.path && stem(q.name) === stem(it.name)) ? it.name : stem(it.name)) + OUT;
+  async function scan(dir, path, depth, found) {
+    const subs = [],
+      done = new Map(),
+      zips = [],
+      here = [];
+    for await (const [n, h] of dir.entries()) {
+      if (n.startsWith('.')) continue;
+      if (h.kind === 'directory') {
+        if (n.endsWith(OUT)) done.set(n, h);
+        else if (depth < 5) subs.push([n, h]);
+      } else if (n.endsWith(OUT + '.zip')) zips.push([n, h]);
+      else if (IMG.test(n) && found.length + here.length < 3000) here.push(mk({ name: n, path, h, dir }));
+    }
+    const two = it => (here.some(q => q !== it && stem(q.name) === stem(it.name)) ? it.name : stem(it.name)) + OUT,
+      load = async (it, d) => {
+        for await (const [n, h] of d.entries()) if (n.endsWith(' tlc.json')) {
+          const j = JSON.parse(await (await h.getFile()).text());
+          if (it.h) return restore(it, j);
+          it.h = await d.getFileHandle(j.photo);
+          it.name = j.photo;
+          return restore(it, j);
+        }
+        return false;
+      };
+    for (const it of here) {
+      it.out = two(it);
+      const d = done.get(it.out);
+      done.delete(it.out);
+      if (d) await load(it, d).catch(() => {});
+    }
+    /* a result whose photo is only inside it (brought from a phone, or its photo moved away) */
+    for (const [n, d] of done) {
+      const it = mk({ path, dir, out: n });
+      if (await load(it, d).catch(() => false)) here.push(it);
+    }
+    for (const [n, h] of zips) if (!here.some(q => q.out === stem(n))) here.push(mk({ name: n, path, dir, out: stem(n), pack: h, saved: true }));
+    found.push(...here);
+    for (const [n, h] of subs) await scan(h, path ? path + '/' + n : n, depth + 1, found);
+    return found;
+  }
+  const byName = (a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }) || a.name.localeCompare(b.name, undefined, { numeric: true });
+  const okLeave = () => isFrame || !items.some(i => i.dirty && i.dir) || confirm('Some plates are not saved. Open another folder anyway?');
+  async function openDir(h) {
+    if (!h) {
+      if (!canDir) return $('fDir').click();
+      if (!okLeave()) return;
+      try {
+        h = await window.showDirectoryPicker({ id: 'tlc', mode: 'readwrite' });
+      } catch (e) {
+        if (e.name !== 'AbortError') $('fDir').click();
+        return;
+      }
+    }
+    toast('Reading the folder…');
+    let found;
+    try {
+      found = await scan(h, '', 0, []);
+    } catch (e) {
+      return toast('The folder could not be read: ' + e.message);
+    }
+    root = h;
+    items = found.sort(byName);
+    $('dirName').textContent = h.name;
+    keepDir(h);
+    cur = null;
+    toast(items.length ? items.length + (items.length === 1 ? ' photo' : ' photos') : 'No photos in this folder');
+    list();
+    if (items.length) go(items.find(i => !i.saved) || items[0]);
+    else show();
+  }
+  async function addFiles(fs, folder) {
+    fs = [...fs];
+    const dirs = x => (x.webkitRelativePath || '').split('/').slice(0, -1),
+      inOut = x => dirs(x).some(p => p.endsWith(OUT)),
+      f = fs.filter(x => (IMG.test(x.name) || /^image\//.test(x.type)) && !inOut(x)),
+      kept = fs.filter(x => (folder ? x.name.endsWith(OUT + '.zip') && !inOut(x) : RES.test(x.name))),
+      docs = fs.filter(x => x.name.endsWith(' tlc.json') && inOut(x));
+    if (!f.length && !kept.length && !docs.length) return toast('No photos there');
+    if (folder) {
+      if (!okLeave()) return;
+      root = null;
+      items = [];
+      $('dirName').textContent = (fs[0].webkitRelativePath || '').split('/')[0] || 'Photos';
+    } else if (root) {
+      /* photos of their own beside an open folder */
+      if (!okLeave()) return;
+      root = null;
+      cur = null;
+      items = await loadKept();
+      $('dirName').textContent = 'On this device';
+    }
+    const took = [];
+    const add = f.map(x => {
+      const p = (x.webkitRelativePath || '').split('/').slice(1, -1).join('/');
+      let n = x.name;
+      /* (a phone calls every photo it takes image.jpg) */
+      if (!folder && /^image\.\w+$/i.test(n)) {
+        const d = new Date(x.lastModified || Date.now()),
+          z = v => String(v).padStart(2, '0');
+        n = `Plate ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}.${z(d.getSeconds())}` + n.slice(5);
+      }
+      for (let k = 2, b = n; [...items, ...took].some(q => q.name === n && q.path === p); k++) n = stem(b) + ' ' + k + b.slice(stem(b).length);
+      const it = mk({ name: n, path: p, file: x });
+      took.push(it);
+      return it;
+    });
+    if (folder) items.push(...add);
+    else items.unshift(...add);
+    /* results: from the folders beside the photos, and from files */
+    for (const x of docs) {
+      try {
+        const j = JSON.parse(await x.text()),
+          up = dirs(x),
+          out = up[up.length - 1],
+          p = up.slice(1, -1).join('/');
+        let it = items.find(q => q.path === p && outName(q) === out);
+        if (!it) {
+          const ph = fs.find(y => y.name === j.photo && dirs(y).join('/') === up.join('/'));
+          if (!ph) continue;
+          items.push((it = mk({ name: j.photo, path: p, file: ph, out })));
+          add.push(it);
+        }
+        restore(it, j);
+      } catch (e) {}
+    }
+    for (const x of kept) {
+      const it = mk({ name: x.name, path: folder ? dirs(x).slice(1).join('/') : '', pack: x, saved: true });
+      if (folder && items.some(q => q.path === it.path && outName(q) === stem(x.name))) continue;
+      if (folder) items.push(it);
+      else items.unshift(it);
+      add.push(it);
+    }
+    if (!items.length) return toast('No photos there');
+    if (folder) items.sort(byName);
+    list();
+    if (!folder) cur && mark(cur);
+    go(folder ? items.find(i => !i.saved) || items[0] : add[0]);
+  }
+  /* the last folder, kept in this browser to be opened again */
+  const idb = (f, st = 'kv') =>
+    new Promise((ok, no) => {
+      const q = indexedDB.open('reactio-tlc', 3);
+      q.onupgradeneeded = () => {
+        for (const n of ['kv', 'plates', 'photos']) if (!q.result.objectStoreNames.contains(n)) q.result.createObjectStore(n);
+      };
+      q.onerror = () => no(q.error);
+      q.onsuccess = () => {
+        const r = f(q.result.transaction(st, 'readwrite').objectStore(st));
+        r.onsuccess = () => (ok(r.result), q.result.close());
+        r.onerror = () => (no(r.error), q.result.close());
+      };
+    });
+  const keepDir = h => idb(s => s.put(h, 'dir')).catch(() => {});
+  if (canDir)
+    idb(s => s.get('dir'))
+      .then(h => {
+        if (!h || !h.name) return;
+        $('sLast').textContent = 'Open “' + h.name + '” again';
+        $('sLast').hidden = false;
+        $('sLast').onclick = async () => {
+          if ((await h.requestPermission({ mode: 'readwrite' })) === 'granted') openDir(h);
+        };
+      })
+      .catch(() => {});
+  /* a plate that is not in a folder is kept in this browser as it is worked on, the photo with it, and listed the next time */
+  async function keep(it) {
+    if (it.dir || !it.S || it.bad || !keepOn) return;
+    try {
+      it.id = it.id || Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      const was = JSON.stringify(it.S);
+      /* (the photo's own bytes, once: a File from the chooser put here is empty on an iPhone the next time) */
+      if (!it.photoIn) {
+        const buf = await bytes(it.file);
+        await idb(st => st.put({ buf, type: it.file.type || '' }, it.id), 'photos');
+        it.photoIn = true;
+      }
+      await idb(st => st.put({ id: it.id, name: it.name, th: it.th || '', placed: it.placed !== false, doc: docOf(it, it.placed !== false && it.res ? rowsOf(it) : []) }, it.id), 'plates');
+      if (JSON.stringify(it.S) === was) (it.dirty = false), (it.here = true);
+      if (!sure) keepShow();
+      if (!asked) (asked = true), navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
+    } catch (e) {
+      it.here = false;
+      if (!asked) (asked = true), toast('This browser does not keep plates: save each one before you leave');
+    }
+    mark(it);
+  }
+  const bytes = f =>
+    new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => (r.result && r.result.byteLength ? ok(r.result) : no(new Error('empty')));
+      r.onerror = () => no(r.error || new Error('unreadable'));
+      r.readAsArrayBuffer(f);
+    });
+  /* the photo of a plate kept here, read when the plate is opened */
+  async function photoOf(it) {
+    const r = await idb(st => st.get(it.id), 'photos').catch(() => null);
+    if (r && r.buf && r.buf.byteLength) {
+      it.photoIn = true;
+      return new File([r.buf], it.name, { type: str(r.type) });
+    }
+    /* (kept by an earlier version, as a file) */
+    if (it.old) return new File([await bytes(it.old)], it.name, { type: it.old.type || '' });
+    throw new Error('lost');
+  }
+  let asked = false,
+    kT = 0,
+    keepOn = true;
+  try {
+    keepOn = localStorage.getItem('tlc-keep') !== 'no';
+  } catch (e) {}
+  function keepShow() {
+    const n = items.filter(i => i.id).length;
+    $('keepBox').hidden = !!root;
+    $('keepOn').checked = keepOn;
+    $('keepSay').textContent = keepOn ? 'Copies kept inside this browser. The files on your device are not read.' : 'Nothing new is kept: a plate is gone when the page is closed, unless you save it.';
+    $('keepSum').textContent = 'Memory' + (n ? ' (' + n + ')' : '');
+    $('keepNone').hidden = !n;
+    $('keepNone').textContent = 'Clear memory (' + n + ')';
+    sure = false;
+  }
+  $('keepOn').onchange = async e => {
+    keepOn = e.target.checked;
+    try {
+      localStorage.setItem('tlc-keep', keepOn ? 'yes' : 'no');
+    } catch (x) {}
+    if (keepOn) for (const it of items) if (!it.dir && it.S && it.file) await keep(it);
+    keepShow();
+  };
+  /* every plate kept in this browser removed, the photos with them; the first tap asks, the second does it */
+  let sure = false;
+  $('keepNone').onclick = async () => {
+    const n = items.filter(i => i.id).length;
+    if (!sure) {
+      sure = true;
+      $('keepNone').textContent = n === 1 ? 'Delete this plate for good?' : 'Delete all ' + n + ' plates for good?';
+      setTimeout(() => sure && keepShow(), 6000);
+      return;
+    }
+    clearTimeout(kT);
+    try {
+      for (const st of ['plates', 'photos']) await idb(q => q.clear(), st);
+    } catch (e) {
+      keepShow();
+      return toast('They could not be removed');
+    }
+    items = items.filter(i => !i.id);
+    if (cur && cur.id) cur = null;
+    $('lost').hidden = true;
+    list();
+    show();
+    toast('Memory cleared');
+  };
+  const keepSoon = it => {
+    clearTimeout(kT);
+    kT = setTimeout(() => keep(it), 500);
+  };
+  async function loadKept() {
+    let all = [];
+    try {
+      all = await idb(st => st.getAll(), 'plates');
+    } catch (e) {}
+    const got = [];
+    for (const r of all) {
+      const it = mk({ name: str(r.name) || 'Plate', old: r.photo || null, id: r.id, here: true, th: /^data:image\/jpeg;base64,/.test(r.th) ? r.th : '' });
+      if (!restore(it, r.doc)) continue;
+      it.saved = false;
+      it.placed = r.placed !== false;
+      got.push(it);
+    }
+    /* the newest first */
+    return got.reverse();
+  }
+  /* ===== the list on the left ===== */
+  const seen = new IntersectionObserver(es => {
+    for (const e of es)
+      if (e.isIntersecting) {
+        seen.unobserve(e.target);
+        thumb(e.target._it, e.target);
+      }
+  });
+  const fileOf = async it => it.file || (it.h ? (it.file = await it.h.getFile()) : it.id ? (it.file = await photoOf(it)) : Promise.reject(new Error('packed')));
+  const loadImg = src =>
+    new Promise((ok, no) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = () => no(new Error('unreadable'));
+      im.src = src;
+    });
+  let busy = Promise.resolve();
+  function small(im) {
+    const c = document.createElement('canvas'),
+      w = im.naturalWidth || im.width,
+      h = im.naturalHeight || im.height,
+      k = 92 / Math.min(w, h);
+    c.width = c.height = 92;
+    c.getContext('2d').drawImage(im, (92 - w * k) / 2, (92 - h * k) / 2, w * k, h * k);
+    return c.toDataURL('image/jpeg', 0.8);
+  }
+  function thumb(it, el) {
+    const put = () => (el.style.backgroundImage = `url(${it.th})`);
+    if (it.th) return put();
+    busy = busy.then(async () => {
+      try {
+        const u = URL.createObjectURL(await fileOf(it)),
+          im = await loadImg(u);
+        URL.revokeObjectURL(u);
+        it.th = small(quarter(im, it.S ? it.S.turn : 0, 600));
+        put();
+      } catch (e) {}
+    });
+  }
+  const say = it => (it.bad ? ['cannot be read here', 'new'] : it.here && !it.dirty ? [(it.rows && it.rows.length ? it.rows.length + ' spots, ' : '') + 'on this device', 'ok'] : it.dirty ? ['not saved', 'new'] : it.saved ? [it.rows ? 'saved, ' + it.rows.length + ' spots' : 'saved result', 'ok'] : ['', '']);
+  function list() {
+    const q = $('find').value.trim().toLowerCase(),
+      box = $('list');
+    box.textContent = '';
+    let path = null;
+    for (const it of items) {
+      if (q && !(it.path + '/' + it.name + '/' + label(it)).toLowerCase().includes(q)) continue;
+      if (it.path !== path) {
+        path = it.path;
+        if (path) {
+          const h = document.createElement('h2');
+          h.textContent = path;
+          box.append(h);
+        }
+      }
+      const b = document.createElement('button');
+      b.innerHTML = '<span class="th"></span><span><span class="nm"></span><span class="stt"></span></span>';
+      b.querySelector('.nm').textContent = it.name;
+      b.title = it.name;
+      b.onclick = () => go(it);
+      it.el = b;
+      const t = b.querySelector('.th');
+      t._it = it;
+      box.append(b);
+      mark(it);
+      seen.observe(t);
+    }
+    if (!items.length) box.innerHTML = '<p class="note" style="padding:8px">Plates you read are kept here.' + (touch ? '' : ' Open a folder to list its photos.') + '</p>';
+    keepShow();
+    $('bList').textContent = 'Plates (' + items.length + ')';
+    $('bList').hidden = !items.length || !matchMedia('(max-width:820px)').matches;
+  }
+  function mark(it) {
+    if (!it.el) return;
+    it.el.querySelector('.nm').textContent = label(it);
+    const [t, c] = say(it),
+      s = it.el.querySelector('.stt');
+    s.textContent = t;
+    s.className = 'stt ' + c;
+    it.el.setAttribute('aria-current', it === cur);
+  }
+  /* ===== one plate ===== */
+  const num = (v, d, a, b) => (isFinite(+v) && v !== null && v !== '' ? Math.max(a, Math.min(b, +v)) : d),
+    str = v => (typeof v === 'string' ? v.slice(0, 500) : '');
+  /* settings, new or read from a file: each checked */
+  function clean(o = {}) {
+    const pts = (a, n) => (Array.isArray(a) ? a.filter(p => Array.isArray(p) && p.length === 2 && p.every(v => isFinite(v))).slice(0, n).map(p => [+p[0], +p[1]]) : []),
+      c = pts(o.c, 4),
+      s = o.std || {};
+    return {
+      c: c.length === 4 ? c : null,
+      /* quarters the photo is turned by, clockwise; the corners are those of the photo as turned */
+      turn: [1, 2, 3].includes(+o.turn) ? +o.turn : 0,
+      og: num(o.og, 0.12, 0, 0.6),
+      ogAuto: o.ogAuto === undefined ? true : !!o.ogAuto,
+      sf: num(o.sf, 0.08, 0, 0.6),
+      ch: ['dark', 'green', 'color'].includes(o.ch) ? o.ch : 'dark',
+      inv: !!o.inv,
+      deg: [0, 2, 4].includes(+o.deg) && o.deg != null ? +o.deg : 2,
+      k: num(o.k, 5, 1, 12),
+      minA: num(o.minA, 0.0008, 0.0001, 0.02),
+      lanes: Math.round(num(o.lanes, 0, 0, 30)),
+      co: o.co == null ? null : Math.round(num(o.co, 0, 0, 30)),
+      ex: pts(o.ex, 300),
+      add: pts(o.add, 300),
+      names: Array.isArray(o.names) ? o.names.slice(0, 30).map(str) : [],
+      title: str(o.title),
+      eluent: str(o.eluent),
+      vis: str(o.vis),
+      note: str(o.note),
+      std: { rf: s.rf == null ? null : num(s.rf, null, 0, 1), amt: Array.isArray(s.amt) ? s.amt.slice(0, 30).map(v => (v == null || v === '' || !isFinite(+v) ? null : +v)) : [] }
+    };
+  }
+  const docOf = (it, rows) => ({ app: 'Reactio TLC', version: $('ver').textContent, photo: it.name, settings: it.S, found: it.kept, rows });
+  const HEADS = r => r && typeof r === 'object' && [r.lane, r.rf, r.area, r.vol, r.pct].every(v => typeof v === 'number' && isFinite(v));
+  /* a kept result put into its place in the list; false when it is not one */
+  function restore(it, j) {
+    if (!j || j.app !== 'Reactio TLC' || !j.settings) return false;
+    Object.assign(it, { S: clean(j.settings), kept: TLCP.kept(j.found), rows: (Array.isArray(j.rows) ? j.rows : []).filter(HEADS).map(r => ({ lane: r.lane, name: str(r.name), rf: r.rf, area: r.area, vol: r.vol, pct: r.pct, found: typeof r.found === 'number' ? r.found : null })), saved: true, dirty: false });
+    return true;
+  }
+  /* a .zip taken apart (the ones made here, and ones packed again by the system): name → Blob */
+  async function inflate(b) {
+    const r = b.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),
+      out = [];
+    for (let n = 0; ; ) {
+      const { done, value } = await r.read();
+      if (done) return new Blob(out);
+      if ((n += value.length) > 2e8) throw new Error('too large');
+      out.push(value);
+    }
+  }
+  async function unzip(file) {
+    const b = new Uint8Array(await file.arrayBuffer()),
+      v = new DataView(b.buffer),
+      out = new Map();
+    let e = b.length - 22;
+    while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('not a .zip');
+    let p = v.getUint32(e + 16, true);
+    for (let n = v.getUint16(e + 10, true); n > 0 && v.getUint32(p, true) === 0x02014b50; n--) {
+      const how = v.getUint16(p + 10, true),
+        size = v.getUint32(p + 20, true),
+        nl = v.getUint16(p + 28, true),
+        at0 = v.getUint32(p + 42, true),
+        name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)),
+        from = at0 + 30 + v.getUint16(at0 + 26, true) + v.getUint16(at0 + 28, true),
+        body = new Blob([b.subarray(from, from + size)]);
+      if (!name.endsWith('/') && !name.startsWith('__MACOSX') && size < 2e8) out.set(name.split('/').pop(), how === 8 ? await inflate(body) : body);
+      p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    }
+    return out;
+  }
+  /* a result opened from a file: the .zip, or the drawing for Reactio Draw (the photo is in both) */
+  async function fromFile(file) {
+    if (/\.zip$/i.test(file.name)) {
+      const z = await unzip(file),
+        k = [...z.keys()].find(n => n.endsWith(' tlc.json')),
+        j = k && JSON.parse(await z.get(k).text()),
+        ph = j && z.get(j.photo);
+      return ph ? { j, photo: new File([ph], j.photo) } : null;
+    }
+    const m = JSON.parse(await file.text()),
+      A = ((((m || {}).state || {}).mol || {}).arrows || []).filter(Boolean),
+      r = A.find(q => q.kind === 'tlc' && q.ph && q.ph.tlc),
+      im = r && A.find(q => q.kind === 'img' && q.id === r.ph.imgId);
+    if (!im || !/^data:image\/(png|jpeg);base64,/.test(im.src)) return null;
+    const j = r.ph.tlc,
+      s = atob(im.src.split(',')[1]),
+      u = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    /* changed in Reactio Draw since: what its window kept there */
+    if (r.ph.kept) (j.settings = { ...j.settings, ...r.ph, names: j.settings.names }), (j.found = r.ph.kept);
+    return { j, photo: new File([u], stem(String(j.photo || file.name)) + '.png', { type: 'image/png' }) };
+  }
+  const RES = /\.(zip|reactio)$/i;
+  function pixels(im, m) {
+    const w = im.naturalWidth || im.width,
+      h = im.naturalHeight || im.height,
+      k = Math.min(1, m / Math.max(w, h)),
+      c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(im, 0, 0, c.width, c.height);
+    return g.getImageData(0, 0, c.width, c.height);
+  }
+  /* a picture turned by quarters, clockwise (no larger than a phone's browser can hold) */
+  function quarter(im, n, m = 3000) {
+    if (!n) return im;
+    const w = im.naturalWidth || im.width,
+      h = im.naturalHeight || im.height,
+      k = Math.min(1, m / Math.max(w, h)),
+      c = document.createElement('canvas'),
+      g = c.getContext('2d');
+    c.width = Math.max(1, Math.round((n % 2 ? h : w) * k));
+    c.height = Math.max(1, Math.round((n % 2 ? w : h) * k));
+    g.imageSmoothingQuality = 'high';
+    g.translate(c.width / 2, c.height / 2);
+    g.rotate((n * Math.PI) / 2);
+    g.drawImage(im, (-w * k) / 2, (-h * k) / 2, w * k, h * k);
+    return c;
+  }
+  /* the photo as its plate has it turned: made again when that changed */
+  function turned(it) {
+    const n = it.S ? it.S.turn : 0;
+    if (!it.raw || it.isAt === n) return;
+    it.isAt = n;
+    it.big = quarter(it.raw, n);
+    it.img = pixels(it.big, 1400);
+    it.key = it.px = it.pic = it.sigPic = null;
+  }
+  /* a quarter to the right (1) or to the left (-1): the corners, and the spots set by hand, go round with the photo */
+  function turn(d) {
+    const it = cur;
+    if (!it || !it.img || !it.S) return;
+    const go1 = d > 0 ? ([u, v]) => [1 - v, u] : ([u, v]) => [v, 1 - u];
+    change(S => {
+      const c = S.c.map(go1);
+      S.turn = (S.turn + d + 4) % 4;
+      S.c = [0, 1, 2, 3].map(i => c[(i - d + 4) % 4]);
+      S.ex = S.ex.map(go1);
+      S.add = S.add.map(go1);
+      /* the lines are the plate's own: looked for again on its new sides */
+      S.ogAuto = true;
+      S.sf = 0.08;
+      S.co = null;
+    });
+    it.kept = null;
+    turned(it);
+    pictureOf(it);
+    run();
+  }
+  /* its small picture in the list */
+  function pictureOf(it) {
+    it.th = small(it.big);
+    const t = it.el && it.el.querySelector('.th');
+    if (t) t.style.backgroundImage = `url(${it.th})`;
+  }
+  /* the plate on the photo: the largest patch, brighter (or greener, under UV) than what lies round it, that fills the
+     four-sided figure of its own corners; null when nothing is as plain as that, and the corners are set by hand */
+  function findPlate(img) {
+    const st = Math.max(1, Math.round(Math.max(img.width, img.height) / 240)),
+      W = Math.floor(img.width / st),
+      H = Math.floor(img.height / st);
+    let best = null;
+    for (const f of [(r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b, (r, g, b) => Math.max(0, 128 + g - Math.max(r, b))]) {
+      const v = new Uint8Array(W * H),
+        hist = new Float64Array(256);
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const o = (y * st * img.width + x * st) * 4;
+          hist[(v[y * W + x] = Math.min(255, f(img.data[o], img.data[o + 1], img.data[o + 2])))]++;
+        }
+      /* Otsu's threshold */
+      let tot = 0,
+        t = 0,
+        w0 = 0,
+        s0 = 0,
+        top = -1;
+      hist.forEach((n, i) => (tot += n * i));
+      for (let i = 0; i < 256; i++) {
+        w0 += hist[i];
+        s0 += i * hist[i];
+        const w1 = W * H - w0;
+        if (!w0 || !w1) continue;
+        const d = s0 / w0 - (tot - s0) / w1,
+          q = w0 * w1 * d * d;
+        if (q > top) (top = q), (t = i);
+      }
+      const on = v.map(a => (a > t ? 1 : 0));
+      for (let i = 0; i < W * H; i++) {
+        if (on[i] !== 1) continue;
+        const q = [i],
+          L = [];
+        on[i] = 2;
+        while (q.length) {
+          const u = q.pop(),
+            x = u % W;
+          L.push(u);
+          for (const j of [x ? u - 1 : -1, x < W - 1 ? u + 1 : -1, u - W, u + W]) if (j >= 0 && j < W * H && on[j] === 1) (on[j] = 2), q.push(j);
+        }
+        if (L.length < 0.1 * W * H || L.length > 0.93 * W * H) continue;
+        const ext = g => L.reduce((a, u) => (g(u % W, (u / W) | 0) > g(a % W, (a / W) | 0) ? u : a), L[0]),
+          P = [ext((x, y) => -x - y), ext((x, y) => x - y), ext((x, y) => x + y), ext((x, y) => y - x)].map(u => [u % W, (u / W) | 0]),
+          area = Math.abs(P.reduce((a, p, k) => a + p[0] * P[(k + 1) % 4][1] - P[(k + 1) % 4][0] * p[1], 0)) / 2,
+          edge = L.filter(u => u % W === 0 || u % W === W - 1 || u < W || u >= W * (H - 1)).length / (2 * (W + H)),
+          fill = L.length / (area || 1);
+        /* (spots are holes in it, so it need not be quite full) */
+        const side = k => Math.hypot(P[k][0] - P[(k + 1) % 4][0], P[k][1] - P[(k + 1) % 4][1]),
+          even = (a, b) => Math.max(a, b) < 1.3 * Math.min(a, b),
+          into = L.filter(u => P.every((p, k) => (P[(k + 1) % 4][0] - p[0]) * (((u / W) | 0) - p[1]) - (P[(k + 1) % 4][1] - p[1]) * ((u % W) - p[0]) > -2 * side(k))).length / L.length;
+        if (area < 0.1 * W * H || fill < 0.86 || fill > 1.09 || into < 0.97 || edge > 0.08 || !even(side(0), side(2)) || !even(side(1), side(3))) continue;
+        if (!best || area > best.area) best = { area, P: P.map(([x, y]) => [(x + 0.5) / W, (y + 0.5) / H]) };
+      }
+      if (best) break;
+    }
+    if (!best) return null;
+    /* a little inside the edge */
+    const m = [0, 1].map(k => best.P.reduce((a, p) => a + p[k], 0) / 4);
+    return best.P.map(p => p.map((v, k) => v + (m[k] - v) * 0.015));
+  }
+  /* a plate whose photo is gone: its numbers, and the photo chosen again puts all of it back */
+  function lost(it) {
+    it.file = null;
+    $('lostTab').innerHTML = (it.rows || []).length ? '<table><thead><tr><th>Lane</th><th>Rf</th><th>% of lane</th></tr></thead><tbody>' + it.rows.map(r => `<tr><td>${esc(r.name || r.lane)}</td><td>${tlcFmt(r.rf)}</td><td>${Math.round(r.pct)}</td></tr>`).join('') + '</tbody></table>' : '';
+    $('lostName').textContent = label(it);
+    $('lost').hidden = false;
+  }
+  const whole = () => [[0.03, 0.03], [0.97, 0.03], [0.97, 0.97], [0.03, 0.97]];
+  async function go(it) {
+    $('lost').hidden = true;
+    if (cur && cur !== it && !cur.dir && cur.S) (clearTimeout(kT), await keep(cur));
+    if (cur && cur !== it) {
+      cur.raw = cur.big = cur.img = cur.px = cur.res = cur.sigPic = null;
+      const was = cur;
+      cur = it;
+      mark(was);
+    }
+    cur = it;
+    it.at = Date.now();
+    adding = false;
+    $('side').classList.remove('open');
+    mark(it);
+    if (it.el) it.el.scrollIntoView({ block: 'nearest' });
+    let im;
+    try {
+      if (it.pack && !it.S) {
+        const r = await fromFile(it.pack.getFile ? await it.pack.getFile() : it.pack);
+        if (!r || !restore(it, r.j)) throw new Error('no result');
+        it.file = r.photo;
+        it.name = r.photo.name;
+        list();
+      }
+      await fileOf(it);
+      if (!it.h && !it.mem) (it.file = new File([await bytes(it.file)], it.name, { type: it.file.type || '' })), (it.mem = true);
+      const u = URL.createObjectURL(it.file);
+      im = await loadImg(u);
+      URL.revokeObjectURL(u);
+    } catch (e) {
+      it.bad = true;
+      mark(it);
+      if (cur === it && it.id && it.S) {
+        show();
+        lost(it);
+        return;
+      }
+      if (cur === it) {
+        show();
+        toast(it.pack ? it.name + ' holds no TLC result' : /\.hei[cf]$/i.test(it.name) ? it.name + ' is a HEIC photo: this browser cannot read it, Safari can. Or save it as JPEG.' : it.name + ' could not be read');
+      }
+      return;
+    }
+    if (cur !== it) return;
+    it.raw = im;
+    it.isAt = -1;
+    turned(it);
+    if (!it.S) {
+      /* a new one: seen the way the last one was; under UV when the plate glows green */
+      const last = items.filter(i => i !== it && i.S && (i.saved || i.dirty || i.here)).sort((a, b) => (a.at || 0) - (b.at || 0)).pop();
+      it.S = clean(last ? { ch: last.S.ch, inv: last.S.inv, deg: last.S.deg, eluent: last.S.eluent, vis: last.S.vis } : {});
+      it.found = findPlate(it.img);
+      it.S.c = it.found || whole();
+      const [W, H] = [60, 80],
+        px = TLCP.warp(it.img, abs(it), W, H),
+        md = k => {
+          const a = [];
+          for (let i = 0; i < W * H; i++) a.push(px[i * 3 + k]);
+          return a.sort((p, q) => p - q)[a.length >> 1];
+        },
+        [r, g, b] = [md(0), md(1), md(2)];
+      if (g > 1.12 * r && g > 1.03 * b) it.S.ch = 'green';
+      else if (it.S.ch === 'green') it.S.ch = 'dark';
+      it.placed = !!it.found;
+      view = it.found ? 'spots' : 'corners';
+    } else {
+      if (!it.S.c) it.S.c = whole();
+      if (it.placed == null) it.placed = true;
+      view = it.placed ? 'spots' : 'corners';
+    }
+    show();
+    run();
+  }
+  const abs = it => it.S.c.map(([u, v]) => [u * it.img.width, v * it.img.height]);
+  function run() {
+    const it = cur;
+    if (!it || !it.img) return;
+    turned(it);
+    const S = it.S,
+      c = abs(it),
+      [W, H] = TLCP.size(c, 520),
+      key = JSON.stringify([W, H, c]);
+    if (it.key !== key || !it.px) {
+      it.px = TLCP.warp(it.img, c, W, H);
+      it.key = key;
+      it.W = W;
+      it.H = H;
+      it.pic = null;
+    }
+    const r = TLCP.read(it.px, W, H, S, S.c, it.kept);
+    it.res = r.res;
+    it.fit = r.fit;
+    it.kept = r.kept;
+    compare();
+    paint();
+    panel();
+    if (!it.dir) {
+      it.rows = it.placed === false ? [] : rowsOf(it);
+      if (!keepOn && !it.saved) it.dirty = true;
+      mark(it);
+      keepSoon(it);
+    }
+  }
+  function compare() {
+    const it = cur,
+      S = it.S,
+      L = it.res.lanes,
+      rfs = [...new Set(L.flatMap(l => l.sp.filter(p => !p.ex).map(p => p.rf)))].sort((a, b) => b - a);
+    it.rfs = rfs;
+    it.cmp = null;
+    if (!rfs.length) return;
+    const near = S.std.rf == null ? null : rfs.reduce((t, r) => (Math.abs(r - S.std.rf) < Math.abs(t - S.std.rf) ? r : t));
+    it.srf = near != null && Math.abs(near - S.std.rf) <= 0.06 ? near : rfs[0];
+    it.cmp = TLCP.compare(L.map(l => ({ sp: l.sp.filter(p => !p.ex) })), it.srf, S.std.amt);
+  }
+  /* a change by hand: kept for Undo, the plate read again */
+  function change(f, quick) {
+    if (!cur || !cur.S) return;
+    const was = JSON.stringify(cur.S),
+      now = Date.now();
+    f(cur.S);
+    if (JSON.stringify(cur.S) === was) return;
+    if (!quick || now - (cur.last || 0) > 900) cur.undo.push([was, cur.kept]);
+    if (cur.undo.length > 100) cur.undo.shift();
+    cur.last = quick ? now : 0;
+    cur.dirty = true;
+    mark(cur);
+    clearTimeout(rT);
+    rT = setTimeout(run, quick ? 70 : 0);
+  }
+  let rT = 0;
+  function undo() {
+    if (!cur || !cur.undo.length) return;
+    const [w, k] = cur.undo.pop();
+    cur.S = clean(JSON.parse(w));
+    cur.kept = k;
+    cur.dirty = true;
+    cur.last = 0;
+    if (cur.isAt !== cur.S.turn) (turned(cur), pictureOf(cur));
+    show();
+    run();
+    mark(cur);
+  }
+  /* ===== the picture in the middle ===== */
+  const cv = $('cv'),
+    G = cv.getContext('2d');
+  let F = null,
+    lens = null;
+  const laneName = (it, i) => it.S.names[i] || String(i + 1);
+  /* the straightened plate as an image, drawn larger than it is measured */
+  function plate(it) {
+    if (it.pic) return it.pic;
+    const [W, H] = TLCP.size(abs(it), 1100),
+      px = TLCP.warp(it.img, abs(it), W, H),
+      c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d'),
+      d = g.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      for (let k = 0; k < 3; k++) d.data[i * 4 + k] = px[i * 3 + k];
+      d.data[i * 4 + 3] = 255;
+    }
+    g.putImageData(d, 0, 0);
+    return (it.pic = c);
+  }
+  /* the plate with its lines, lanes, spots and Rf; used on the screen and in the saved pictures. z: letter size */
+  /* the signal the spots are found in, grey on white, in proportion: as dark as it is strong beside the strongest
+     spot; what is within the plate's noise is white */
+  let sigOn = false;
+  function signalPic(it) {
+    const key = it.kept.key;
+    if (it.sigPic && it.sigPic.key === key) return it.sigPic.c;
+    const { W, H } = it,
+      /* (its threshold at three deviations of this plate's own noise, whatever the sensitivity set) */
+      d = TLCP.detect(it.px, W, H, { ...it.S, k: 3 }),
+      sig = TLCP.smooth(d.sig, W, H, 1),
+      c = document.createElement('canvas'),
+      y0 = Math.max(0, d.yF - 0.02 * H),
+      y1 = d.yO + 0.04 * H;
+    let top = 4 * d.thr;
+    for (const L of it.res.lanes) for (const p of L.sp) if (!p.ex) top = Math.max(top, p.peak);
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d'),
+      m = g.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const y = (i / W) | 0,
+        v = y < y0 || y >= y1 ? 215 : 255 - 235 * Math.max(0, Math.min(1, (sig[i] - d.thr) / (top - d.thr)));
+      m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = v;
+      m.data[i * 4 + 3] = 255;
+    }
+    g.putImageData(m, 0, 0);
+    it.sigPic = { key, c };
+    return c;
+  }
+  function marked(g, it, ox, oy, k, z, room = 0, pic = plate(it), edges = false) {
+    const { W, H, res } = it,
+      X = x => ox + x * k,
+      Y = y => oy + y * k,
+      line = (y, col, dash) => {
+        for (const [c, w] of [['rgba(255,255,255,.75)', 4], [col, 2]]) {
+          g.strokeStyle = c;
+          g.lineWidth = w;
+          g.setLineDash(dash);
+          g.beginPath();
+          g.moveTo(X(0), Y(y));
+          g.lineTo(X(W), Y(y));
+          g.stroke();
+        }
+        g.setLineDash([]);
+      },
+      text = (t, x, y, col, s, al) => {
+        g.font = `600 ${s}px Helvetica, Arial, sans-serif`;
+        g.textAlign = al || 'left';
+        g.lineJoin = 'round';
+        g.lineWidth = 3.5;
+        g.strokeStyle = 'rgba(255,255,255,.92)';
+        g.strokeText(t, x, y);
+        g.fillStyle = col;
+        g.fillText(t, x, y);
+        g.textAlign = 'left';
+      };
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(pic, X(0), Y(0), W * k, H * k);
+    /* where one lane ends and the next begins (on the screen only) */
+    if (edges)
+      for (const L of res.lanes.slice(1)) {
+        for (const [c, w] of [['rgba(255,255,255,.7)', 3], ['rgba(40,50,65,.75)', 1.2]]) {
+          g.strokeStyle = c;
+          g.lineWidth = w;
+          g.setLineDash([3, 5]);
+          g.beginPath();
+          g.moveTo(X(L.x0), Y(0));
+          g.lineTo(X(L.x0), Y(H));
+          g.stroke();
+        }
+        g.setLineDash([]);
+      }
+    line(res.yO, '#14713c', []);
+    line(res.yF, '#2448c4', [7, 5]);
+    text('origin', X(0) + 4, Y(res.yO) + z + 1, '#14713c', z * 0.9);
+    text('front', X(0) + 4, Y(res.yF) - 4, '#2448c4', z * 0.9);
+    res.lanes.forEach((L, i) => {
+      const mid = L.c != null ? L.c : (L.x0 + L.x1) / 2,
+        n = L.sp.filter(p => !p.ex).length;
+      text(laneName(it, i).slice(0, 14), X(mid), Y(H) - 5, '#111', z, 'center');
+      const labs = [];
+      for (const p of L.sp) {
+        const [a, b, c, d] = p.box,
+          col = p.ex ? '#777' : '#b3261e';
+        for (const [s, w] of [['rgba(255,255,255,.8)', 3.5], [col, 1.8]]) {
+          g.strokeStyle = s;
+          g.lineWidth = w;
+          g.setLineDash(p.ex ? [3, 3] : p.hand ? [6, 3] : []);
+          g.beginPath();
+          g.ellipse(X((a + c) / 2), Y((b + d) / 2), ((c - a) * k) / 2 + 3, ((d - b) * k) / 2 + 3, 0, 0, 7);
+          g.stroke();
+        }
+        g.setLineDash([]);
+        if (p.ex) continue;
+        const t = tlcFmt(p.rf);
+        g.font = `600 ${z}px Helvetica, Arial, sans-serif`;
+        const w = g.measureText(t).width,
+          two = n > 1 && p.pct != null;
+        /* on the right, unless a spot of the next lane or the edge is there and the left is free */
+        const hit = (x0, x1) => x0 < X(0) - room || x1 > X(W) + room || res.lanes.some(l => l !== L && l.sp.some(q => !q.ex && x0 < X(q.box[2]) + 5 && x1 > X(q.box[0]) - 5 && Y((b + d) / 2) - z < Y(q.box[3]) && Y((b + d) / 2) + z > Y(q.box[1]))),
+          r = X(c) + 6,
+          l = X(a) - 6 - w,
+          left = hit(r, r + w) && !hit(l, l + w);
+        labs.push({ t, left, two: two ? Math.round(p.pct) + ' %' : '', x: left || (r + w > X(W) + room && l > X(0) - room) ? l : r, y: Y((b + d) / 2), h: two ? z * 1.95 : z * 1.15, col });
+      }
+      /* the values of spots close together moved apart, evenly */
+      labs.sort((a, b) => a.y - b.y);
+      for (let t = 0, moved = true; moved && t < 60; t++) {
+        moved = false;
+        for (let q = 1; q < labs.length; q++) {
+          if (labs[q].left !== labs[q - 1].left) continue;
+          const d = (labs[q].h + labs[q - 1].h) / 2 - (labs[q].y - labs[q - 1].y);
+          if (d > 0.2) (labs[q - 1].y -= d / 2), (labs[q].y += d / 2), (moved = true);
+        }
+      }
+      for (const q of labs) {
+        text(q.t, q.x, q.y + (q.two ? 0 : z * 0.35), q.col, z);
+        if (q.two) text(q.two, q.x, q.y + z * 0.85, '#444', z * 0.8);
+      }
+    });
+  }
+  function paint() {
+    const bx = $('stage').getBoundingClientRect(),
+      dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (!bx.width || !bx.height) return;
+    cv.width = Math.round(bx.width * dpr);
+    cv.height = Math.round(bx.height * dpr);
+    G.setTransform(dpr, 0, 0, dpr, 0, 0);
+    G.clearRect(0, 0, bx.width, bx.height);
+    F = null;
+    const it = cur;
+    if (!it || !it.img || !it.res) return;
+    if (view === 'result') return paintResult(bx);
+    const cor = view === 'corners',
+      w = cor ? it.img.width : it.W,
+      h = cor ? it.img.height : it.H,
+      pad = cor ? 26 : 12,
+      k = Math.min((bx.width - 2 * pad) / w, (bx.height - 2 * pad) / h),
+      ox = (bx.width - w * k) / 2,
+      oy = (bx.height - h * k) / 2;
+    F = { k, ox, oy, w, h, bw: bx.width, bh: bx.height };
+    if (!cor) marked(G, it, ox, oy, k, 13, ox, sigOn ? signalPic(it) : plate(it), true);
+    else {
+      G.drawImage(it.big, ox, oy, w * k, h * k);
+      const M = TLCP.homog(abs(it)),
+        q = (u, v) => {
+          const [x, y] = TLCP.map(M, u, v);
+          return [ox + x * k, oy + y * k];
+        },
+        go2 = (a, b) => (G.moveTo(...q(...a)), G.lineTo(...q(...b)));
+      G.beginPath();
+      for (let i = 1; i < 10; i++) go2([0, i / 10], [1, i / 10]);
+      for (let i = 1; i < 5; i++) go2([i / 5, 0], [i / 5, 1]);
+      G.lineWidth = 1;
+      G.strokeStyle = 'rgba(0,0,0,.4)';
+      G.stroke();
+      G.translate(0.6, 0.6);
+      G.strokeStyle = 'rgba(255,255,255,.55)';
+      G.stroke();
+      G.translate(-0.6, -0.6);
+      const P = [q(0, 0), q(1, 0), q(1, 1), q(0, 1)];
+      G.beginPath();
+      P.forEach((p, i) => G[i ? 'lineTo' : 'moveTo'](...p));
+      G.closePath();
+      G.lineWidth = 2.5;
+      G.strokeStyle = '#2448c4';
+      G.stroke();
+      for (const [x, y] of P) {
+        G.beginPath();
+        G.arc(x, y, 10, 0, 7);
+        G.fillStyle = '#fff';
+        G.fill();
+        G.stroke();
+      }
+    }
+    if (lens) {
+      /* what lies under the finger, three times larger, in the corner away from it */
+      const R = Math.min(62, bx.width / 5),
+        cx = lens.x < bx.width / 2 ? bx.width - R - 10 : R + 10,
+        cy = lens.y < bx.height / 2 && bx.width < 500 ? bx.height - R - 10 : R + 10,
+        z = 3 * k,
+        x = (lens.x - ox) / k,
+        y = (lens.y - oy) / k;
+      G.save();
+      G.beginPath();
+      G.arc(cx, cy, R, 0, 7);
+      G.fillStyle = '#222';
+      G.fill();
+      G.clip();
+      G.drawImage(cor ? it.big : sigOn ? signalPic(it) : plate(it), cx - x * z, cy - y * z, w * z, h * z);
+      G.strokeStyle = '#2448c4';
+      G.lineWidth = 1.5;
+      G.beginPath();
+      if (cor) (G.moveTo(cx, cy - R), G.lineTo(cx, cy + R));
+      G.moveTo(cx - R, cy);
+      G.lineTo(cx + R, cy);
+      G.stroke();
+      G.restore();
+      G.beginPath();
+      G.arc(cx, cy, R, 0, 7);
+      G.strokeStyle = '#fff';
+      G.lineWidth = 3;
+      G.stroke();
+    }
+  }
+  let resN = 0;
+  async function paintResult(bx) {
+    const n = ++resN,
+      c = await report(cur);
+    if (n !== resN || view !== 'result') return;
+    const k = Math.min((bx.width - 24) / c.width, (bx.height - 24) / c.height);
+    G.clearRect(0, 0, bx.width, bx.height);
+    G.imageSmoothingQuality = 'high';
+    G.drawImage(c, (bx.width - c.width * k) / 2, (bx.height - c.height * k) / 2, c.width * k, c.height * k);
+  }
+  const at = e => {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const grab = m => {
+    if (!F || !cur.res) return null;
+    const x = (m.x - F.ox) / F.k,
+      y = (m.y - F.oy) / F.k,
+      far = touch ? 36 : 22;
+    if (view === 'corners') {
+      let b = null;
+      abs(cur).forEach(([a, c], i) => {
+        const d = Math.hypot(a - x, c - y) * F.k;
+        if (d < far && (!b || d < b.d)) b = { d, i, kind: 'c' };
+      });
+      if (b) return b;
+      const P = abs(cur);
+      return P.every((p, k) => (P[(k + 1) % 4][0] - p[0]) * (y - p[1]) - (P[(k + 1) % 4][1] - p[1]) * (x - p[0]) > 0) ? { kind: 'all', x, y, c: cur.S.c.map(q => [...q]) } : null;
+    }
+    if (x < -8 / F.k || x > F.w + 8 / F.k) return null;
+    if (adding) return { kind: 'add', x, y };
+    const p = cur.res.lanes.flatMap(L => L.sp).find(q => x >= q.box[0] - 4 && x <= q.box[2] + 4 && y >= q.box[1] - 4 && y <= q.box[3] + 4),
+      dO = Math.abs(cur.res.yO - y) * F.k,
+      dF = Math.abs(cur.res.yF - y) * F.k,
+      ln = touch ? 16 : 8;
+    if (Math.min(dO, dF) < (p ? 4 : ln)) return { kind: dO < dF ? 'og' : 'sf' };
+    return p ? { kind: 'spot', p } : null;
+  };
+  function toggle(p) {
+    change(S => {
+      if (p.hand) S.add = S.add.filter(([u, v]) => u !== p.u || v !== p.v);
+      else {
+        const u = p.x / cur.W,
+          v = p.y / cur.H,
+          i = S.ex.findIndex(([a, b]) => Math.hypot(a - u, b - v) < 0.03);
+        if (i >= 0) S.ex.splice(i, 1);
+        else S.ex.push([u, v]);
+      }
+    });
+  }
+  cv.addEventListener('pointerdown', e => {
+    const m = at(e),
+      g = cur && grab(m);
+    if (!g || (g.kind === 'all' && e.pointerType === 'touch')) return;
+    if (g.kind === 'spot' || g.kind === 'add') {
+      /* (when the finger is lifted where it was put down: a page being scrolled is no click) */
+      const end = ev => {
+        cv.removeEventListener('pointerup', end);
+        cv.removeEventListener('pointercancel', end);
+        const q = at(ev);
+        if (ev.type === 'pointerup' && Math.hypot(q.x - m.x, q.y - m.y) < 10) tap(g);
+      };
+      cv.addEventListener('pointerup', end);
+      cv.addEventListener('pointercancel', end);
+      return;
+    }
+    e.preventDefault();
+    drag(e, g);
+  });
+  cv.addEventListener(
+    'touchstart',
+    e => {
+      const g = cur && e.touches.length === 1 && grab(at(e.touches[0]));
+      if (g && ['c', 'og', 'sf'].includes(g.kind)) e.preventDefault();
+    },
+    { passive: false }
+  );
+  function tap(g) {
+    if (g.kind === 'spot') return toggle(g.p);
+    if (g.kind === 'add') {
+      const u = g.x / cur.W,
+        v = g.y / cur.H;
+      if (u > 0 && u < 1 && v > 0 && v < 1) change(S => S.add.push([+u.toFixed(4), +v.toFixed(4)]));
+      return;
+    }
+  }
+  function drag(e, g) {
+    cv.setPointerCapture(e.pointerId);
+    const it = cur,
+      was = JSON.stringify(it.S),
+      wasK = it.kept;
+    let last = 0;
+    const mv = ev => {
+        const q = at(ev),
+          x = Math.max(0, Math.min(F.w, (q.x - F.ox) / F.k)),
+          y = Math.max(0, Math.min(F.h, (q.y - F.oy) / F.k));
+        if (g.kind !== 'all') lens = { x: F.ox + x * F.k, y: F.oy + y * F.k };
+        if (g.kind === 'c') (it.S.c[g.i] = [x / F.w, y / F.h]), (it.placed = true);
+        else if (g.kind === 'all') {
+          const d = [0, 1].map(k => Math.max(-Math.min(...g.c.map(q => q[k])), Math.min(1 - Math.max(...g.c.map(q => q[k])), k ? (y - g.y) / F.h : (x - g.x) / F.w)));
+          it.S.c = g.c.map(q => [q[0] + d[0], q[1] + d[1]]);
+          it.placed = true;
+        }
+        else if (g.kind === 'og') {
+          it.S.og = Math.max(0, Math.min(0.6, 1 - y / F.h));
+          it.S.ogAuto = false;
+          it.res.yO = y;
+        } else {
+          it.S.sf = Math.max(0, Math.min(0.6, y / F.h));
+          it.res.yF = y;
+        }
+        const t = performance.now();
+        if (g.kind !== 'c' && g.kind !== 'all' && t - last > 120) {
+          last = t;
+          run();
+        } else paint();
+      },
+      up = () => {
+        cv.removeEventListener('pointermove', mv);
+        cv.removeEventListener('pointerup', up);
+        cv.removeEventListener('pointercancel', up);
+        lens = null;
+        if (JSON.stringify(it.S) !== was) {
+          it.undo.push([was, wasK]);
+          it.dirty = true;
+          mark(it);
+        }
+        run();
+      };
+    cv.addEventListener('pointermove', mv);
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+  }
+  cv.addEventListener('pointermove', e => {
+    if (e.buttons || !cur) return;
+    const g = grab(at(e));
+    cv.style.cursor = !g ? 'default' : { c: 'grab', all: 'move', og: 'ns-resize', sf: 'ns-resize', spot: 'pointer', add: 'crosshair' }[g.kind];
+  });
+  new ResizeObserver(() => paint()).observe($('stage'));
+  /* ===== the panel on the right ===== */
+  const HINT = {
+    corners: 'Drag the four corners onto the plate’s corners. The grid should run along its sides.',
+    spots: 'Drag the origin and the front to their lines. Click a spot to leave it out or take it back.',
+    result: 'This is the picture that is saved.'
+  };
+  function show() {
+    const on = !!(cur && cur.S && !cur.bad);
+    $('bCam').hidden = !touch || !cur;
+    $('bPhoto').hidden = $('bFolder').hidden = !cur;
+    $('start').hidden = !!cur;
+    $('stage').classList.toggle('empty', !cur);
+    document.body.classList.toggle('home', !cur);
+    for (const id of ['steps', 'hint', 'right', 'save']) $(id).hidden = !on;
+    if (!on) return ($('under').hidden = true), paint();
+    for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === view);
+    $('under').hidden = view === 'result';
+    $('k').parentNode.hidden = $('bAdd').hidden = $('bSig').hidden = view !== 'spots';
+    $('bSig').setAttribute('aria-pressed', sigOn);
+    $('hintSay').textContent = sigOn && view === 'spots' && !adding ? 'What the search sees: the background taken away, each place as dark as its signal is strong, white where it is only noise. Not saved.' : adding ? 'Click where a spot was missed. Click “Add a spot” again when done.' : HINT[view];
+    $('bAdd').setAttribute('aria-pressed', adding);
+    const S = cur.S,
+      set = (id, v) => {
+        if (document.activeElement !== $(id)) $(id).value = v;
+      };
+    set('ch', S.ch);
+    set('k', 13 - S.k);
+    set('lanes', S.lanes || '');
+    set('minA', Math.round(S.minA * 1e4));
+    set('deg', S.deg);
+    $('inv').checked = S.inv;
+    set('title', S.title);
+    set('eluent', S.eluent);
+    set('vis', S.vis);
+    set('note', S.note);
+    $('bSave').textContent = cur.dir ? 'Save and next' : 'Save as .zip';
+    $('bSave').title = $('saveSay').textContent = cur.dir ? 'Goes into “' + outName(cur) + '” beside the photo.' : (keepOn ? 'Kept on this device by itself, but a browser may clear what it keeps. ' : 'Not kept on this device. ') + 'The .zip holds everything (photo, picture, table, drawing) and opens again here or on a computer.';
+    paint();
+  }
+  const rowsOf = it =>
+    it.res.lanes.flatMap((L, i) =>
+      L.sp
+        .filter(p => !p.ex)
+        .map(p => {
+          const c = it.cmp && it.cmp.rows[i],
+            f = c && c.spot === p ? (c.amt != null ? c.amt : c.est != null ? +c.est.toPrecision(3) : null) : null;
+          return { lane: i + 1, name: it.S.names[i] || '', rf: p.rf, area: +((100 * p.area) / (it.W * it.H)).toFixed(2), vol: Math.round(p.vol / 100), pct: +p.pct.toFixed(1), found: f };
+        })
+    );
+  function panel() {
+    const it = cur,
+      L = it.res.lanes,
+      flat = L.flatMap((l, i) => l.sp.map(p => ({ i, p })));
+    it.flat = flat;
+    for (const id of ['bSave', 'bPic', 'bSheet', 'bAdd', 'bCopy']) $(id).disabled = !it.placed;
+    $('tab').innerHTML = !it.placed ? '<p class="note">Put the plate’s corners first; the spots come next. When the plate fills the photo, go to step 2.</p>' : flat.length
+      ? '<table><thead><tr><th>Lane</th><th>Rf</th><th>% of lane</th><th></th></tr></thead><tbody>' + flat.map(({ i, p }, n) => `<tr data-i="${n}"${p.ex ? ' class="ex"' : ''}><td>${esc(laneName(it, i))}</td><td>${tlcFmt(p.rf)}</td><td>${p.pct == null ? '' : Math.round(p.pct)}</td><td>${p.ex ? 'left out' : p.hand ? 'by hand' : ''}</td></tr>`).join('') + '</tbody></table>'
+      : '<p class="note">No spots found. Check the plate’s corners and the two lines, or raise the sensitivity.</p>';
+    const nb = $('names');
+    if (nb.children.length !== L.length) {
+      nb.innerHTML = L.map((_, i) => `<label>${i + 1}<input data-n="${i}" autocomplete="off"></label>`).join('');
+    }
+    for (const x of nb.querySelectorAll('input')) if (x !== document.activeElement) x.value = it.S.names[x.dataset.n] || '';
+    $('co').innerHTML = '<option value="">none</option>' + L.map((_, i) => (i && i < L.length - 1 ? `<option value="${i}">${esc(laneName(it, i))}</option>` : '')).join('');
+    $('co').value = it.S.co == null ? '' : it.S.co;
+    const C = it.cmp;
+    $('srf').innerHTML = it.rfs.map(r => `<option value="${r}">${tlcFmt(r)}</option>`).join('');
+    if (C) $('srf').value = it.srf;
+    if (!$('stdTab').contains(document.activeElement))
+      $('stdTab').innerHTML = C ? '<table><thead><tr><th>Lane</th><th>Known</th><th>Found</th></tr></thead><tbody>' + C.rows.map(r => `<tr><td>${esc(laneName(it, r.lane))}</td><td><input type="number" step="any" data-a="${r.lane}" value="${r.amt ?? ''}" aria-label="Known amount"></td><td>${r.est == null ? (r.spot ? '' : 'no spot') : +r.est.toPrecision(3)}</td></tr>`).join('') + '</tbody></table>' : '';
+    shareShow();
+    $('bUndo').disabled = !it.undo.length;
+    $('bGone').hidden = !!it.dir;
+    $('bGone').textContent = 'Remove this plate';
+    show2();
+  }
+  const show2 = () => {
+    const i = items.indexOf(cur);
+    $('bPrev').disabled = i <= 0;
+    $('bNext').disabled = i < 0 || i >= items.length - 1;
+  };
+  $('tab').onclick = e => {
+    const r = e.target.closest('tr[data-i]');
+    if (r) toggle(cur.flat[r.dataset.i].p);
+  };
+  const bind = (id, f, q) => $(id).addEventListener('input', e => change(S => f(S, e.target), q));
+  bind('ch', (S, x) => (S.ch = x.value));
+  bind('k', (S, x) => (S.k = 13 - x.value), true);
+  bind('lanes', (S, x) => (S.lanes = Math.max(0, Math.min(30, parseInt(x.value, 10) || 0))), true);
+  bind('minA', (S, x) => (S.minA = x.value / 1e4), true);
+  bind('deg', (S, x) => (S.deg = +x.value));
+  bind('inv', (S, x) => (S.inv = x.checked));
+  bind('co', (S, x) => (S.co = x.value === '' ? null : +x.value));
+  bind('title', (S, x) => (S.title = x.value), true);
+  bind('eluent', (S, x) => (S.eluent = x.value), true);
+  bind('vis', (S, x) => (S.vis = x.value), true);
+  bind('note', (S, x) => (S.note = x.value), true);
+  bind('srf', (S, x) => (S.std.rf = +x.value));
+  $('names').addEventListener('input', e => change(S => {
+    const i = +e.target.dataset.n;
+    while (S.names.length < i) S.names.push('');
+    S.names[i] = e.target.value;
+  }, true));
+  $('stdTab').addEventListener('change', e => {
+    const x = e.target;
+    x.blur();
+    change(S => {
+      const i = +x.dataset.a;
+      while (S.std.amt.length < i) S.std.amt.push(null);
+      S.std.amt[i] = x.value === '' ? null : +x.value;
+    });
+  });
+  $('bOg').onclick = () => change(S => (S.ogAuto = true));
+  $('bAdd').onclick = () => {
+    adding = !adding;
+    if (adding) view = 'spots';
+    show();
+  };
+  $('bSig').onclick = () => {
+    sigOn = !sigOn;
+    show();
+  };
+  $('bTl').onclick = () => turn(-1);
+  $('bTr').onclick = () => turn(1);
+  $('bUndo').onclick = undo;
+  for (const b of document.querySelectorAll('[data-view]'))
+    b.onclick = () => {
+      view = b.dataset.view;
+      adding = false;
+      if (view !== 'corners') cur.placed = true;
+      show();
+      panel();
+    };
+  const step = d => {
+    const i = items.indexOf(cur) + d;
+    if (items[i]) go(items[i]);
+  };
+  $('bPrev').onclick = () => step(-1);
+  $('bNext').onclick = () => step(1);
+  $('find').oninput = list;
+  $('bList').onclick = () => $('side').classList.toggle('open');
+  document.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.code === 'KeyS') {
+      e.preventDefault();
+      if (cur && cur.res && cur.placed) save(cur, false);
+      return;
+    }
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (mod && e.code === 'KeyZ' && !e.shiftKey) (e.preventDefault(), undo());
+    else if (e.key === 'ArrowDown') (e.preventDefault(), step(1));
+    else if (e.key === 'ArrowUp') (e.preventDefault(), step(-1));
+    else if (!mod && !e.altKey && e.code === 'KeyR' && view !== 'result') (e.preventDefault(), turn(e.shiftKey ? -1 : 1));
+    else if (e.key === 'Escape' && adding) ((adding = false), show());
+  });
+  window.addEventListener('beforeunload', e => {
+    if (items.some(i => i.dirty)) (e.preventDefault(), cur && keep(cur));
+  });
+  /* ===== what is saved ===== */
+  /* the plate drawn as Reactio Draw draws it */
+  function drawn(it) {
+    const { res, W, H, S } = it,
+      fs = 13,
+      h = fs * 12,
+      w = Math.max(fs * 4.7 * Math.max(1, res.lanes.length), (h * W) / H),
+      r = { kind: 'tlc', x1: 0, y1: 0, x2: w, y2: h, og: +S.og.toFixed(3), sf: +S.sf.toFixed(3), t: S.eluent, ln: res.lanes.map(() => ({ sp: [] })) },
+      rx0 = tlcGeo(r).rx0,
+      top = Math.max(1, ...res.lanes.flatMap(L => L.sp.filter(p => !p.ex).map(p => p.prom))),
+      hx = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0'),
+      own = [0, 1, 2].map(k => {
+        const a = [];
+        for (let i = 0; i < W * H; i += 11) a.push(it.px[i * 3 + k]);
+        return a.sort((p, q) => p - q)[a.length >> 1];
+      });
+    r.ln = res.lanes.map((L, i) => ({
+      t: laneName(it, i),
+      sp: L.sp
+        .filter(p => !p.ex)
+        .map(p => {
+          const g = 228 - 200 * Math.min(1, p.prom / top),
+            s = { rf: p.rf, r: 1, c: S.ch === 'color' ? '#' + [1, 3, 5].map((k, j) => hx((parseInt(p.col.slice(k, k + 2), 16) / Math.max(1, own[j])) * 255)).join('') : '#' + hx(g) + hx(g) + hx(g + 12) },
+            bh = p.box[3] - p.box[1],
+            z = Math.round((((p.box[2] - p.box[0]) / W) * w) / 2 / rx0 * 10) / 10;
+          if (Math.abs(z - 1) > 0.1) s.z = Math.max(0.5, Math.min(1.2, z));
+          if (p.prom < 0.3 * top) {
+            s.o = 2;
+            if (S.ch !== 'color') s.c = '#85858c';
+          }
+          if (p.ext[3] - p.box[3] > Math.max(bh, 0.03 * H)) s.tl = Math.max(0, Math.round(((res.yO - p.ext[3]) / (res.yO - res.yF || 1)) * 100) / 100);
+          return s;
+        })
+    }));
+    return r;
+  }
+  function drawnSVG(it, scale) {
+    const r = drawn(it),
+      B = tlcBox(r),
+      m = 6,
+      w = B.x1 - B.x0 + 2 * m,
+      h = B.y1 - B.y0 + 2 * m;
+    return { w: w * scale, h: h * scale, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${(w * scale).toFixed(1)}" height="${(h * scale).toFixed(1)}" viewBox="${(B.x0 - m).toFixed(2)} ${(B.y0 - m).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}">${tlcSVG(r).replace(/var\(--ink\)/g, '#000')}</svg>` };
+  }
+  /* one picture: the plate with its spots, the drawn plate, the table, and what is known of the plate */
+  async function report(it) {
+    const hP = 900,
+      k = Math.min(hP / it.H, 900 / it.W),
+      pw = it.W * k,
+      ph = it.H * k,
+      D = drawnSVG(it, 2.3),
+      im = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(D.svg)),
+      rows = rowsOf(it),
+      amt = rows.some(r => r.found != null),
+      col = [['Lane', 130], ['Rf', 70], ['% of lane', 110]].concat(amt ? [['Amount', 100]] : []),
+      tw = col.reduce((a, c) => a + c[1], 0),
+      rw = Math.max(D.w, tw, 420),
+      info = [it.S.vis && 'Seen by: ' + it.S.vis, it.S.note].filter(Boolean),
+      c = document.createElement('canvas'),
+      g = c.getContext('2d'),
+      M = 36,
+      f = (s, b) => (g.font = `${b ? '600 ' : ''}${s}px Helvetica, Arial, sans-serif`),
+      fold = s => {
+        const out = [];
+        let l = '';
+        for (const w of s.split(/\s+/)) {
+          if (l && g.measureText(l + ' ' + w).width > rw) {
+            out.push(l);
+            l = w;
+          } else l = l ? l + ' ' + w : w;
+        }
+        return out.concat(l);
+      };
+    f(22);
+    const lines = info.flatMap(fold),
+      yT = M + 62 + lines.length * 30 + 14,
+      need = yT + D.h + 30 + (rows.length + 1) * 32;
+    c.width = Math.ceil(M * 3 + pw + rw);
+    c.height = Math.ceil(Math.max(M * 2 + ph + 52, need + M));
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#15202d';
+    f(28, true);
+    g.fillText(it.S.title || stem(it.name), M, M + 24, c.width - 2 * M);
+    marked(g, it, M, M + 52, k, 21, M - 4);
+    g.fillStyle = '#15202d';
+    f(22);
+    const x = M * 2 + pw;
+    lines.forEach((l, i) => g.fillText(l, x, M + 74 + i * 30, rw));
+    g.drawImage(im, x, yT, D.w, D.h);
+    let y = yT + D.h + 34;
+    const cells = [col.map(q => q[0]), ...rows.map(r => [r.name || String(r.lane), tlcFmt(r.rf), r.pct.toFixed(0), r.found == null ? '' : String(r.found)])];
+    cells.forEach((q, i) => {
+      let xx = x;
+      f(20, !i);
+      col.forEach(([, w], j) => {
+        g.textAlign = j ? 'right' : 'left';
+        g.fillText(q[j], j ? xx + w - 10 : xx, y, w - 12);
+        xx += w;
+      });
+      g.textAlign = 'left';
+      g.fillStyle = '#c9d1dc';
+      g.fillRect(x, y + 9, tw, i ? 1 : 2);
+      g.fillStyle = '#15202d';
+      y += 32;
+    });
+    return c;
+  }
+  const blob = (c, t, q) => new Promise(ok => c.toBlob(ok, t || 'image/png', q));
+  /* a .zip and an .xlsx (which is one): stored, not packed */
+  const CRC = Array.from({ length: 256 }, (_, n) => {
+    for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+    return n >>> 0;
+  });
+  async function zip(files, type) {
+    const enc = new TextEncoder(),
+      out = [],
+      dir = [],
+      d = new Date(),
+      dt = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+      dd = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    let off = 0;
+    for (const [n, body] of files) {
+      const b = typeof body === 'string' ? enc.encode(body) : new Uint8Array(await body.arrayBuffer()),
+        nm = enc.encode(n);
+      let c = 0xffffffff;
+      for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8);
+      const h = new DataView(new ArrayBuffer(26));
+      [[0, 20], [2, 0x800], [4, 0], [6, dt], [8, dd]].forEach(([p, v]) => h.setUint16(p, v, true));
+      h.setUint32(10, ~c >>> 0, true);
+      h.setUint32(14, b.length, true);
+      h.setUint32(18, b.length, true);
+      h.setUint16(22, nm.length, true);
+      const hb = new Uint8Array(h.buffer),
+        tail = new DataView(new ArrayBuffer(14));
+      tail.setUint32(10, off, true);
+      out.push(new Uint8Array([0x50, 0x4b, 3, 4]), hb, nm, b);
+      dir.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0]), hb, new Uint8Array(tail.buffer), nm);
+      off += 30 + nm.length + b.length;
+    }
+    const size = dir.reduce((a, b) => a + b.length, 0),
+      e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true);
+    e.setUint16(8, files.length, true);
+    e.setUint16(10, files.length, true);
+    e.setUint32(12, size, true);
+    e.setUint32(16, off, true);
+    return new Blob([...out, ...dir, e.buffer], { type: type || 'application/zip' });
+  }
+  function xlsx(rows) {
+    const X = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',
+      P = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      A = i => String.fromCharCode(65 + i),
+      t = s => esc(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ''),
+      R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+      Q = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+    return zip(
+      [
+        ['[Content_Types].xml', P + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${Q}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${Q}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${Q}styles+xml"/></Types>`],
+        ['_rels/.rels', P + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+        ['xl/workbook.xml', P + `<workbook ${X} xmlns:r="${R}"><sheets><sheet name="TLC" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+        ['xl/_rels/workbook.xml.rels', P + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+        ['xl/styles.xml', P + `<styleSheet ${X}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`],
+        ['xl/worksheets/sheet1.xml', P + `<worksheet ${X}><cols>${rows[0].map((h, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(40, Math.max(9, ...rows.map(r => String(r[i] ?? '').length)) + 2)}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r, y) => `<row r="${y + 1}">${r.map((v, i) => (v == null || v === '' ? '' : typeof v === 'number' ? `<c r="${A(i)}${y + 1}"${rows[0][i] === 'Rf' ? ' s="2"' : ''}><v>${v}</v></c>` : `<c r="${A(i)}${y + 1}" t="inlineStr"${y ? '' : ' s="1"'}><is><t xml:space="preserve">${t(v)}</t></is></c>`)).join('')}</row>`).join('')}</sheetData></worksheet>`]
+      ],
+      Q + 'sheet'
+    );
+  }
+  const HEAD = ['Lane', 'Name', 'Rf', 'Area, %', 'Volume', '% of lane', 'Amount'],
+    cellsOf = r => [r.lane, r.name, r.rf, r.area, r.vol, r.pct, r.found];
+  /* everything of one plate: [name, body] */
+  async function pack(it) {
+    const b = stem(it.name),
+      f = await fileOf(it),
+      rows = rowsOf(it),
+      spots = document.createElement('canvas'),
+      p = plate(it),
+      k = p.width / it.W;
+    spots.width = p.width;
+    spots.height = p.height;
+    marked(spots.getContext('2d'), it, 0, 0, k, Math.max(15, Math.round(p.height / 45)));
+    /* the drawing for Reactio Draw: the photo (as it is turned) and, beside it, the plate */
+    /* (the very pixels measured here, without loss: Reactio Draw finds the spots again when its photo window is opened, and
+       a photo made smaller or packed anew gave a faint spot more or less) */
+    const im = document.createElement('canvas');
+    im.width = it.img.width;
+    im.height = it.img.height;
+    im.getContext('2d').putImageData(it.img, 0, 0);
+    const ar = im.width / im.height,
+      r = drawn(it),
+      h = 240,
+      S = it.S,
+      dx = 60 + h * ar + 50,
+      dy = 60 + (h - r.y2) / 2;
+    Object.assign(r, { id: 2, x1: dx, x2: dx + r.x2, y1: dy, y2: dy + r.y2, ph: { ogAuto: S.ogAuto ? 1 : 0, imgId: 1, c: S.c, og: S.og, sf: S.sf, ch: S.ch, inv: S.inv ? 1 : 0, deg: S.deg, k: S.k, minA: S.minA, lanes: S.lanes, co: S.co, ex: S.ex, add: S.add, std: S.std, kept: it.kept, tlc: { ...docOf(it, rows), settings: { ...S, turn: 0 } } } });
+    const mol = { atoms: [], bonds: [], arrows: [{ id: 1, kind: 'img', src: im.toDataURL('image/png'), ar, x1: 60, y1: 60, x2: 60 + h * ar, y2: 60 + h, pw: im.width }, r], texts: [], fills: [], next: 3 };
+    return [
+      [it.name, f],
+      [b + ' report.png', await blob(await report(it))],
+      [b + ' spots.png', await blob(spots)],
+      [b + ' plate.svg', drawnSVG(it, 2).svg],
+      [b + ' table.xlsx', await xlsx([HEAD, ...rows.map(cellsOf)])],
+      [b + '.reactio', JSON.stringify({ rd: 1, state: { mol } })],
+      [b + ' tlc.json', JSON.stringify(docOf(it, rows))]
+    ];
+  }
+  const write = async (dir, n, body) => {
+    const w = await (await dir.getFileHandle(n, { create: true })).createWritable();
+    await w.write(body);
+    await w.close();
+  };
+  async function give(name, data) {
+    if (HOST) return HOST.save(name, data);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(data);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    return true;
+  }
+  const sumRows = () => [['Folder', 'Photo', 'Title', 'Eluent', 'Seen by', 'Note', ...HEAD], ...items.filter(i => i.rows && i.S).flatMap(i => i.rows.map(r => [i.path, i.name, i.S.title, i.S.eluent, i.S.vis, i.S.note, ...cellsOf(r)]))];
+  async function save(it, next) {
+    if (!it || !it.res) return;
+    $('bSave').disabled = true;
+    try {
+      const files = await pack(it),
+        rows = rowsOf(it),
+        was = JSON.stringify(it.S);
+      if (it.dir) {
+        const d = await it.dir.getDirectoryHandle(outName(it), { create: true });
+        for (const [n, b] of files) await write(d, n, b);
+      } else if (!(await give(outName(it) + '.zip', await zip(files)))) return;
+      it.rows = rows;
+      it.saved = true;
+      if (JSON.stringify(it.S) === was) it.dirty = false;
+      mark(it);
+      let say2 = 'Saved: ' + outName(it);
+      if (root)
+        try {
+          await write(root, 'TLC summary.xlsx', await xlsx(sumRows()));
+        } catch (e) {
+          say2 += '. The summary is open in another program and was not updated';
+        }
+      toast(say2);
+      if (next && cur === it) {
+        const i = items.indexOf(it),
+          q = items.slice(i + 1).find(x => !x.saved && !x.bad);
+        if (q) go(q);
+      }
+    } catch (e) {
+      toast('Not saved: ' + (e.message || e.code));
+    } finally {
+      $('bSave').disabled = false;
+    }
+  }
+  $('bSave').onclick = () => save(cur, !!cur.dir);
+  $('bPic').onclick = async () => {
+    try {
+      if (await give((safe(cur.S.title) || stem(cur.name)) + ' report.png', await blob(await report(cur)))) toast('Picture saved');
+    } catch (e) {
+      toast('Not saved: ' + (e.message || e.code));
+    }
+  };
+  /* all plates read so far in one file: the table of every plate and, without a folder to write to, everything else */
+  $('bAll').onclick = async () => {
+    if (cur && cur.res) cur.rows = rowsOf(cur);
+    const n = items.filter(i => i.rows).length;
+    try {
+      if (await give('TLC summary.xlsx', await xlsx(sumRows()))) toast('Table of ' + n + (n === 1 ? ' plate' : ' plates'));
+    } catch (e) {
+      toast('Not saved: ' + (e.message || e.code));
+    }
+  };
+  $('bAll').textContent = 'Table of all';
+  $('bSheet').hidden = !HOST;
+  $('bSheet').onclick = async () => {
+    try {
+      const f = (await pack(cur)).find(([n]) => n.endsWith('.reactio'));
+      HOST.put(await new Response(f[1]).text());
+    } catch (e) {
+      toast('Not put on the sheet: ' + (e.message || e));
+    }
+  };
+  if (HOST) for (const e of document.querySelectorAll('.about')) e.hidden = true;
+  /* ===== Share: the phone's own menu (mail, a messenger, AirDrop…) with what is ticked. */
+  const canShare = (() => {
+      try {
+        return !isFrame && !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.png', { type: 'image/png' })] });
+      } catch (e) {
+        return false;
+      }
+    })(),
+    /* (Chrome and Edge let a page share pictures and text, not .xlsx or .zip) */
+    few = canShare && !!navigator.userAgentData,
+    pick = { pic: true, tab: false, zip: false },
+    ticks = [...document.querySelectorAll('[data-share]')];
+  try {
+    const k = JSON.parse(localStorage.getItem('tlc-share') || 'null');
+    if (k) for (const n in pick) pick[n] = !!k[n];
+  } catch (e) {}
+  if (few) {
+    pick.zip = false;
+    ticks.find(t => t.dataset.share === 'zip').disabled = true;
+    $('shareSay').textContent = 'This browser shares pictures and tables (as .csv), not a .zip: save that one instead.';
+    $('shareSay').hidden = false;
+  }
+  $('shareBox').hidden = !canShare;
+  let ready = null;
+  const shareShow = () => {
+    ready = null;
+    $('bShare').textContent = 'Share';
+    $('bShare').disabled = !cur || !cur.placed || !Object.values(pick).some(Boolean);
+    for (const t of ticks) t.checked = pick[t.dataset.share];
+    $('shareSum').textContent = $('shareWhat').open ? 'What to share' : [pick.pic && 'picture', pick.tab && 'table', pick.zip && 'everything'].filter(Boolean).join(', ') || 'nothing chosen';
+  };
+  $('shareWhat').addEventListener('toggle', () => shareShow());
+  for (const t of ticks)
+    t.onchange = () => {
+      pick[t.dataset.share] = t.checked;
+      try {
+        localStorage.setItem('tlc-share', JSON.stringify(pick));
+      } catch (e) {}
+      shareShow();
+    };
+  async function shareFiles(it) {
+    const all = await pack(it),
+      base = safe(it.S.title) || stem(it.name),
+      out = [],
+      png = 'image/png';
+    if (pick.pic) out.push(new File([all.find(f => f[0].endsWith(' report.png'))[1]], base + '.png', { type: png }));
+    if (pick.tab) {
+      if (few) out.push(new File(['\ufeff' + [HEAD, ...rowsOf(it).map(cellsOf)].map(r => r.map(v => (/[",\n]/.test(String(v ?? '')) ? '"' + String(v).replace(/"/g, '""') + '"' : (v ?? ''))).join(',')).join('\r\n')], base + '.csv', { type: 'text/csv' }));
+      else {
+        const x = all.find(f => f[0].endsWith(' table.xlsx'))[1];
+        out.push(new File([x], base + '.xlsx', { type: x.type }));
+      }
+    }
+    if (pick.zip) out.push(new File([await zip(all)], base + OUT + '.zip', { type: 'application/zip' }));
+    return out;
+  }
+  $('bShare').onclick = async () => {
+    const it = cur;
+    $('bShare').disabled = true;
+    try {
+      const fs = ready || (await shareFiles(it));
+      if (cur !== it) return;
+      try {
+        await navigator.share({ files: fs, title: label(it) });
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+        /* the menu opens only right after a tap: when making the files took longer, one more tap */
+        if (e.name === 'NotAllowedError' && !ready) {
+          shareShow();
+          ready = fs;
+          $('bShare').textContent = 'Ready: tap to share';
+          return;
+        }
+        throw e;
+      }
+      shareShow();
+    } catch (e) {
+      shareShow();
+      toast('Not shared: ' + (e.message || e.code));
+    } finally {
+      $('bShare').disabled = false;
+    }
+  };
+  $('bGone').onclick = async () => {
+    if ($('bGone').textContent !== 'Remove it for good?') return ($('bGone').textContent = 'Remove it for good?');
+    const it = cur,
+      i = items.indexOf(it);
+    clearTimeout(kT);
+    try {
+      if (it.id) for (const st of ['plates', 'photos']) await idb(q => q.delete(it.id), st);
+    } catch (e) {}
+    items.splice(i, 1);
+    cur = null;
+    list();
+    if (items.length) go(items[Math.min(i, items.length - 1)]);
+    else show();
+  };
+  $('lostPick').onclick = () => $('fLost').click();
+  $('lostGone').onclick = () => (($('bGone').textContent = 'Remove it for good?'), $('bGone').onclick());
+  $('fLost').onchange = e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f || !cur) return;
+    const it = cur;
+    Object.assign(it, { file: f, bad: false, mem: false, photoIn: false, old: null, th: '' });
+    go(it).then(() => list());
+  };
+  $('bCopy').onclick = async () => {
+    const t = [HEAD, ...rowsOf(cur).map(cellsOf)].map(r => r.map(v => (v == null ? '' : String(v).replace(/\s+/g, ' '))).join('\t')).join('\n');
+    try {
+      await navigator.clipboard.writeText(t);
+      toast('Copied: paste it into Excel or a journal');
+    } catch (e) {
+      toast('The browser did not allow copying');
+    }
+  };
+  /* ===== the panels: saving stands on the left, on a phone (one column) at the end; their widths dragged, and kept */
+  const phone = matchMedia('(max-width:820px)'),
+    /* (on a computer the seldom used parts are folded, so that the list has more room) */
+    place = () => {
+      if (phone.matches) ($('save').append($('bGone')), $('right').append($('save')));
+      else ($('keepBox').append($('bGone')), $('side').insertBefore($('save'), $('keepBox')));
+      $('keepBox').open = $('shareWhat').open = phone.matches;
+    };
+  phone.addEventListener('change', () => (place(), list(), show()));
+  place();
+  let wide = {};
+  try {
+    wide = JSON.parse(localStorage.getItem('tlc-wide') || '{}') || {};
+  } catch (e) {}
+  const app = $('app'),
+    widths = () => {
+      /* never so wide that the plate has no room */
+      const room = app.clientWidth - 14 - 320;
+      for (const [k, o, el] of [['wl', 'wr', 'right'], ['wr', 'wl', 'side']]) {
+        const w = +wide[k];
+        if (w > 0 && !phone.matches) app.style.setProperty('--' + k, Math.round(Math.max(200, Math.min(w, 620, Math.max(200, room - Math.max(200, +wide[o] || $(el).offsetWidth))))) + 'px');
+        else app.style.removeProperty('--' + k);
+      }
+    },
+    keepWide = () => {
+      try {
+        localStorage.setItem('tlc-wide', JSON.stringify(wide));
+      } catch (e) {}
+    };
+  widths();
+  window.addEventListener('resize', widths);
+  for (const [id, k, el, dir] of [['gL', 'wl', 'side', 1], ['gR', 'wr', 'right', -1]]) {
+    const g = $(id),
+      now = () => parseFloat(getComputedStyle(app).gridTemplateColumns.split(' ')[k === 'wl' ? 0 : 4]),
+      set = w => {
+        wide[k] = Math.max(200, Math.min(620, w));
+        widths();
+        wide[k] = now();
+      };
+    g.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      g.setPointerCapture(e.pointerId);
+      const x0 = e.clientX,
+        w0 = now(),
+        mv = ev => set(w0 + dir * (ev.clientX - x0)),
+        up = () => {
+          for (const [t, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) g.removeEventListener(t, f);
+          g.classList.remove('on');
+          document.body.classList.remove('drag');
+          keepWide();
+        };
+      for (const [t, f] of [['pointermove', mv], ['pointerup', up], ['pointercancel', up]]) g.addEventListener(t, f);
+      g.classList.add('on');
+      document.body.classList.add('drag');
+    });
+    g.addEventListener('dblclick', () => {
+      delete wide[k];
+      widths();
+      keepWide();
+    });
+    g.addEventListener('keydown', e => {
+      const d = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      set(now() + dir * d);
+      keepWide();
+    });
+  }
+  /* ===== opening ===== */
+  for (const [b, i] of [['sCam', 'fCam'], ['sPick', 'fPick'], ['bPhoto', 'fPick']]) $(b).onclick = () => $(i).click();
+  for (const b of ['bFolder', 'sDir']) $(b).onclick = () => openDir();
+  for (const i of ['fCam', 'fPick', 'fDir'])
+    $(i).onchange = e => {
+      if (e.target.files.length) addFiles([...e.target.files], i === 'fDir');
+      e.target.value = '';
+    };
+  for (const el of [$('mid'), $('side')]) {
+    el.addEventListener('dragover', e => {
+      e.preventDefault();
+      el.classList.add('drop');
+    });
+    el.addEventListener('dragleave', () => el.classList.remove('drop'));
+    el.addEventListener('drop', async e => {
+      e.preventDefault();
+      el.classList.remove('drop');
+      const fs = [...e.dataTransfer.files],
+        t = e.dataTransfer.items[0];
+      if (canDir && t && t.getAsFileSystemHandle) {
+        const h = await t.getAsFileSystemHandle();
+        if (h && h.kind === 'directory') {
+          if (okLeave() && (await h.requestPermission({ mode: 'readwrite' })) === 'granted') openDir(h);
+          return;
+        }
+      }
+      addFiles(fs, false);
+    });
+  }
+  if (!touch) {
+    $('sCam').hidden = true;
+    $('sDir').classList.add('main');
+  } else {
+    $('sDir').hidden = true;
+    $('bPhoto').textContent = 'Open';
+    $('sPick').textContent = 'Choose photos or a .zip';
+    $('bCam').onclick = () => $('fCam').click();
+  }
+  $('startSay').textContent = touch
+    ? 'Hold the phone straight above the plate, with even light. The spots are found, and you can correct them.'
+    : canDir
+      ? 'Open a folder of photos and go through them one by one. Each plate’s results are saved beside its photo, and open again as you left them.'
+      : 'Open a folder of photos and go through them one by one. This browser saves each plate as a .zip; Chrome and Edge can save it beside the photo.';
+  $('dirName').textContent = 'On this device';
+  show();
+  loadKept().then(k => {
+    if (root || cur || items.length) return items.push(...k), list();
+    items = k;
+    list();
+    show();
+  });
+  list();
+  /* on its site: can be put on the home screen (not from a file, where there is nothing beside the page) */
+  if (location.protocol === 'https:' && !isFrame) {
+    const m = document.createElement('link');
+    m.rel = 'manifest';
+    m.href = 'manifest.webmanifest';
+    document.head.append(m);
+  }
+  window.__tlc = { addFiles, get items() { return items; }, get cur() { return cur; }, openDir, findPlate, pack, report, zip };
+}
+</script>
+</body>
+</html>
