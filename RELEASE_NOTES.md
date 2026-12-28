@@ -2,7 +2,7 @@
 
 ## Added
 
-- **Reactio TLC, a tab for reading TLC plates from photos**: File → TLC plates from photos, or right-click a photo on the sheet → Open this photo in the TLC tab. Open a photo or a folder of them, put the corners on the plate, turn the photo if it lies on its side; the spots, the origin and their Rf are found, and you correct them by hand. Each plate is saved with its photo, a picture with the spots, an Excel table and a drawing; Put on the sheet brings it into the document. It works without a network, and the photos stay on the device.
+- **Reactio TLC, a tab for reading TLC plates from photos**: the last button of the top row, or the corner of the TLC button in Tools → Plates from photos (also in the File menu and in the window of a TLC plate); or right-click a photo on the sheet → Open this photo in the TLC tab. Open a photo or a folder of them, put the corners on the plate, turn the photo if it lies on its side; the spots, the origin and their Rf are found, and you correct them by hand. Each plate is saved with its photo, a picture with the spots, an Excel table and a drawing; Put on the sheet brings it into the document. It works without a network, and the photos stay on the device.
 - The same as a page for a phone, or a computer without Reactio Draw: <https://paivel.github.io/reactio-tlc/>. It has a repository of its own, <https://github.com/Paivel/reactio-tlc>.
 - **TLC plate from a photo**: Add a spot puts one where the search missed it. ↺ 90° and 90° ↻ turn a photo of a plate lying on its side. Spots are outlined with ovals, not boxes. What was found and changed by hand is kept with the plate, so opening its photo again shows the same numbers.
 
