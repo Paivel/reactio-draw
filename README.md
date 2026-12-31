@@ -188,6 +188,10 @@ distributes Reactio Draw keeps its files under the MPL-2.0 and makes the source 
 to them available under the same licence; their own files beside it may be under any licence.
 Drawings, files and schemes you make with the program are yours; the licence does not cover them.
 
+The NMR tables come from nmrshiftdb2 and have their own licence
+([nmrshiftdb2 Database License](LICENSES/nmrshiftdb2-Database-License.txt), 4.5): software that relies on them must be
+under an open-source licence. A closed program should leave them out; `EMBEDDING.md` says how.
+
 Versions up to 1.14.1 were released under the GNU Affero General Public License v3.0 or later and
 stay under it.
 

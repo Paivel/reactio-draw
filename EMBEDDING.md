@@ -44,6 +44,18 @@ downloaded. The file grows by about 13 MB. Talking to the editor is as below; th
 disk, so leave `origin` out. Reactio Draw's page is copied unchanged and stays under the Mozilla Public License 2.0,
 whatever the licence of the application around it.
 
+### In a closed program: leave the NMR tables out
+
+The NMR tables come from nmrshiftdb2 and have their own licence
+([nmrshiftdb2 Database License](LICENSES/nmrshiftdb2-Database-License.txt), 4.5): software that relies on them must be
+under an open-source licence. A closed program should leave them out:
+
+- the `web/` folder: delete the file `nmr-data.<hash>.json` and the line `<meta name="rd-nmr-pkg" …>` in `index.html`;
+- the one-file page: delete the block `<script type="application/json" id="nmrData">…</script>`.
+
+Everything but NMR prediction works as before; the `nmr` command answers with an error. This is a change to Reactio
+Draw's page, so the changed page is made available under the MPL-2.0, as any other change to it.
+
 ## 2. Send commands
 
 Send `{reactio: 1, id, op, args}` to the iframe; the answer comes back as `{reactio: 1, id, ok, result}`,
