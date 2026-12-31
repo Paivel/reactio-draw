@@ -35440,10 +35440,10 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       setLabel(a, 'Me');
       return a;
     }
-    /* C over a carbon drawn as a plain line end or corner writes it out (CH3, CH2, CH); C again hides it */
+    /* C over a carbon drawn as a plain line end or corner writes it out (CH3, CH2, CH); C again takes its H off one by one,
+       then hides it (above, with the other elements' own keys) */
     if (!sh && ATOM_EL[c] === 'C' && a.el === 'C' && !a.label && !a.chg && bondsOf(a).length) {
-      if (a.showC) delete a.showC;
-      else a.showC = 1;
+      a.showC = 1;
       return a;
     }
     if (!sh && ATOM_EL[c]) {
@@ -38460,13 +38460,19 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         );
         return;
       }
-      /* the key of the atom's own element takes one hydrogen off (N over NH2 gives NH, then N, then back to the automatic count) */
+      /* the key of the atom's own element takes one hydrogen off (N over NH2 gives NH, then N, then back to the automatic
+         count). C the same on a carbon whose symbol shows; on one drawn as a line's end or corner it first writes it out
+         (CH3), and after the last H it is a line again */
       {
         const tel = e.shiftKey ? ATOM_SHIFT[c] : ATOM_EL[c];
-        if (tel && tel === a.el && !a.label && tel in AW && tel !== 'C' && tel !== 'H') {
+        if (tel && tel === a.el && !a.label && tel in AW && tel !== 'H' && (tel !== 'C' || labeled(a))) {
           e.preventDefault();
           const h = implicitH(a);
           snap();
+          if (tel === 'C') {
+            if (h > 0) a.showC = 1;
+            else delete a.showC;
+          }
           if (h > 0) {
             a.hExp = h - 1;
             a.hUsed = usedVal(a);
@@ -50979,6 +50985,7 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const saved = mol,
       out0 = CDX_OUT;
     CDX_OUT = drawnSty();
+    CDX_MARKS = cdxMarks();
     const m = expandedCopy(),
       mc = mol.atoms.some(a => a.label && a.grp && /[+-]\d*\]/.test(resolveLabel(a.label) || ''))
         ? expandedCopy(true)
@@ -51886,6 +51893,99 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     if (!v || v.some(x => x < 1 - al - 0.01)) return c;
     return hexOf(v.map(x => (x - (1 - al)) / al));
   };
+  /* any CSS colour as #rrggbb; null when it is none (a theme variable) */
+  const anyHex = c => {
+    if (!c) return null;
+    let v = rgb01(c);
+    if (!v) {
+      _mctx.fillStyle = '#000001';
+      _mctx.fillStyle = c;
+      if (_mctx.fillStyle !== '#000001') v = (rgbOf(_mctx.fillStyle) || []).map(x => x / 255);
+    }
+    return v && v.length === 3 ? hexOf(v) : null;
+  };
+  /* a shape's fill as a CDXML colour, as it looks on white; null: the shape has none */
+  const cdxShpFill = r => {
+    const op = r.op != null ? Math.max(0, Math.min(1, +r.op)) : 1,
+      c = r.kind === 'shp' && ['rect', 'rrect', 'circle', 'ellipse'].includes(r.sh) && op > 0 ? anyHex(r.fill) : null;
+    return c && onWhite(c, op);
+  };
+  /* the marks on the atoms (balls and dots) for a CDXML file, taken from the sheet before its labels are written out as
+     structures: place, radius, colours on white, and the mark's own fields as text (for reading it back) */
+  let CDX_MARKS = [];
+  const CDX_MARK = 'ReactioMark';
+  const CDX_INK = { '--panel': '#ffffff', '--el-n': '#2a55d8', '--el-o': '#d22f2f', '--el-s': '#b8860b', '--el-hal': '#1f8a4c', '--el-p': '#c26a10', '--el-other': '#7a3fb5' };
+  function cdxMarks() {
+    const L = mol.atoms.filter(a => a.mark);
+    if (!L.length) return [];
+    const at = new Map(DECPOS.filter(d => d.k === 'mark').map(d => [d.id, d])),
+      symK = (S.doc && S.doc.symK) || 1,
+      hex = c => {
+        const v = /^var\((--[a-z-]+)\)$/.exec(c || '');
+        return (v ? CDX_INK[v[1]] : anyHex(c)) || '#000000';
+      };
+    /* a mark beside its label that is not on the sheet yet: placed as the sheet would */
+    const place = a => {
+      const n = DECPOS.length,
+        c = CHGPOS.get(a.id);
+      atomDecor(a, true);
+      const d = DECPOS.slice(n).find(q => q.k === 'mark');
+      DECPOS.length = n;
+      if (c) CHGPOS.set(a.id, c);
+      else CHGPOS.delete(a.id);
+      return d || a;
+    };
+    return L.map(a => {
+      const lab = labeled(a),
+        ball = a.markSt === 'ball',
+        under = lab && ball && a.mPos === 'c',
+        side = lab && !under,
+        z = side && a.dsz && a.dsz.mark != null ? a.dsz.mark : a.ss || symK,
+        q = side ? at.get(a.id) || place(a) : a,
+        c = a.col || (lab ? elColor(a.el) : 'var(--ink)'),
+        f = (ball && a.mFill) || c,
+        dp = side && a.dpos && a.dpos.mark,
+        t = [`mark=${a.mark}`];
+      if (z !== 1) t.push(`z=${z}`);
+      if (dp) t.push(dp.dx !== undefined ? `dx=${dp.dx};dy=${dp.dy}` : `ang=${dp.ang}`);
+      for (const n of MARKK) if (n !== 'mark' && a[n] != null && /^[\w#(),.% -]+$/.test(a[n])) t.push(`${n}=${a[n]}`);
+      const m = { id: a.id, x: q.x, y: q.y, r: markR(a, side) * z, under, side, t: t.join(';') };
+      if (!ball) return { ...m, fill: hex(c) };
+      const op = a.mOp != null ? Math.max(0, Math.min(1, +a.mOp)) : a.mShade || a.mFill ? 1 : 0.38;
+      return {
+        ...m,
+        fill: onWhite(hex(f), op),
+        shade: !!a.mShade,
+        ol: a.mDash === 'none' ? null : hex(a.mOl || (under ? f : c)),
+        dash: !a.mShade && (a.mDash === 'dashed' || a.mDash === 'dotted')
+      };
+    });
+  }
+  /* a mark's fields from its text in a file: only known names, each value checked; null when it is none */
+  function cdxMarkRead(txt) {
+    const F = Object.fromEntries(String(txt || '').split(';').map(q => [q.slice(0, q.indexOf('=')), q.slice(q.indexOf('=') + 1)])),
+      num = (v, lo, hi) => (v != null && v !== '' && isFinite(+v) && +v >= lo && +v <= hi ? +v : null),
+      col = v => (/^var\(--(panel|ink)\)$/.test(v || '') ? v : anyHex(v)),
+      mark = num(F.mark, 1, 5);
+    if (!mark) return null;
+    const out = {
+      mark: Math.round(mark),
+      markSt: F.markSt === 'ball' ? 'ball' : null,
+      mFill: col(F.mFill),
+      mOp: num(F.mOp, 0, 1),
+      mOl: col(F.mOl),
+      mW: num(F.mW, 0.01, 200),
+      mDash: ['dashed', 'dotted', 'none'].includes(F.mDash) ? F.mDash : null,
+      mR: num(F.mR, 0.01, 2000),
+      mPos: F.mPos === 'c' ? 'c' : null,
+      mShade: F.mShade === 'true' ? true : null
+    };
+    for (const n in out) if (out[n] == null) delete out[n];
+    const dx = num(F.dx, -1e4, 1e4),
+      dy = num(F.dy, -1e4, 1e4),
+      ang = num(F.ang, -100, 100);
+    return { a: F.a, f: out, z: num(F.z, 0.01, 100) || 1, at: dx != null && dy != null ? { dx, dy } : ang != null ? { ang } : null };
+  }
   /* where an atom's charge sits: where the sheet drew it, or (an atom made only for export) the freest side, upper right first */
   function cdxChgSpot(m, a, fb) {
     const o = mol.atoms.find(q => q.id === a.id),
@@ -52322,6 +52422,22 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       out.push(s + '</fragment>');
     }
+    /* mark balls and dots: ovals over the structures, those under a letter before them. An object tag on each says which
+       atom's mark it is (the format's own container for a program's data; it has no text, so nothing of it is shown) */
+    if (CDX_MARKS.length) {
+      const back = [];
+      for (const q of CDX_MARKS) {
+        const n = nid.get(q.id);
+        if (n == null) continue;
+        const oval = (col, flags, tag) =>
+          (q.under ? back : out).push(
+            `<graphic id="${id++}" BoundingBox="${P(q.x - q.r, q.y - q.r)} ${P(q.x + q.r, q.y + q.r)}"${colAt(col, 'color')} GraphicType="Oval" Center3D="${P(q.x, q.y)} 0" MajorAxisEnd3D="${P(q.x + q.r, q.y)} 0" MinorAxisEnd3D="${P(q.x, q.y + q.r)} 0" OvalType="Circle${flags}"><objecttag TagType="String" Name="${CDX_MARK}" Persistent="yes" Value="${xmlEsc(tag)}"/></graphic>`
+          );
+        oval(q.fill, q.shade ? ' Shaded' : ' Filled', `a=${n};${q.t}`);
+        if (q.ol && (q.shade || q.ol !== q.fill)) oval(q.ol, q.dash ? ' Dashed' : '', 'outline');
+      }
+      out.unshift(...back);
+    }
     for (const a of m.atoms)
       if (a.pd) {
         const t = freeAngles(a, 1)[0],
@@ -52358,7 +52474,16 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     const arIds = [],
       arG = new Map(),
       tblQueue = [];
-    for (const r of m.arrows) {
+    /* a filled shape behind the drawing is written before the structures, or it would cover them; what lies under it goes
+       with it. Without such a shape the order is that of the drawing */
+    const isUnder = r => (r.kind === 'shp' || r.kind === 'orb' || r.kind === 'img') && !r.top,
+      lastU = m.arrows.reduce((n, r, j) => (isUnder(r) && cdxShpFill(r) ? j : n), -1),
+      under = m.arrows.filter((r, j) => j <= lastU && isUnder(r)),
+      at0 = out.length;
+    let nDone = 0,
+      atU = at0;
+    for (const r of under.length ? [...under, ...m.arrows.filter(r => !under.includes(r))] : m.arrows) {
+      if (nDone++ === under.length) atU = out.length;
       const i = id++;
       if (r.kind === 'brk' && r.b === '⌉') {
         const R = brkRect(r);
@@ -52518,28 +52643,30 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       /* rectangles and ovals go out as the CDXML graphic objects: Rectangle (RoundEdge for a rounded one) and Oval, with their style flags */
       if (r.kind === 'shp' && ['rect', 'rrect', 'circle', 'ellipse'].includes(r.sh)) {
         const R = shpRect(r),
+          rc = r.sh === 'rect' || r.sh === 'rrect',
+          cx = (R.x0 + R.x1) / 2,
+          cy = (R.y0 + R.y1) / 2,
+          gr = (gid, col, flags, z) => {
+            const fl = [...(r.sh === 'rrect' ? ['RoundEdge'] : r.sh === 'circle' ? ['Circle'] : []), ...flags],
+              head = `<graphic id="${gid}" BoundingBox="${P(R.x0, R.y0)} ${P(R.x1, R.y1)}"${z ? ` Z="${Math.min(32000, gid)}"` : ''}${colAt(col, 'color')}`;
+            out.push(
+              rc
+                ? `${head} GraphicType="Rectangle" RectangleType="${fl.join(' ') || 'Plain'}"/>`
+                : `${head} GraphicType="Oval" Center3D="${P(cx, cy)} 0" MajorAxisEnd3D="${P(R.x1, cy)} 0" MinorAxisEnd3D="${P(cx, R.y1)} 0"${fl.length ? ` OvalType="${fl.join(' ')}"` : ''}/>`
+            );
+          },
+          shadow = rc ? 'Shadow' : 'Shadowed',
           st = r.st || 'plain',
-          fl = [];
-        if (r.sh === 'rect' || r.sh === 'rrect') {
-          if (r.sh === 'rrect') fl.push('RoundEdge');
-          if (st === 'shadow') fl.push('Shadow');
-          if (st === 'shaded') fl.push('Shaded');
-          if (st === 'filled') fl.push('Filled');
-          if (st === 'dashed') fl.push('Dashed');
-          out.push(
-            `<graphic id="${i}" BoundingBox="${P(R.x0, R.y0)} ${P(R.x1, R.y1)}"${colAt(r.col, 'color')} GraphicType="Rectangle" RectangleType="${fl.join(' ') || 'Plain'}"/>`
-          );
-        } else {
-          const cx = (R.x0 + R.x1) / 2,
-            cy = (R.y0 + R.y1) / 2;
-          if (r.sh === 'circle') fl.push('Circle');
-          if (st === 'shadow') fl.push('Shadowed');
-          if (st === 'shaded') fl.push('Shaded');
-          if (st === 'filled') fl.push('Filled');
-          if (st === 'dashed') fl.push('Dashed');
-          out.push(
-            `<graphic id="${i}" BoundingBox="${P(R.x0, R.y0)} ${P(R.x1, R.y1)}"${colAt(r.col, 'color')} GraphicType="Oval" Center3D="${P(cx, cy)} 0" MajorAxisEnd3D="${P(R.x1, cy)} 0" MinorAxisEnd3D="${P(cx, R.y1)} 0"${fl.length ? ` OvalType="${fl.join(' ')}"` : ''}/>`
-          );
+          fill = cdxShpFill(r);
+        if (!fill) gr(i, r.col, { shadow: [shadow], shaded: ['Shaded'], filled: ['Filled'], dashed: ['Dashed'] }[st] || []);
+        else if (st === 'shaded') gr(i, fill, ['Shaded'], r.top);
+        else {
+          /* a filled graphic has one colour: an outline of another colour is a second graphic just over it; Z only on a
+             shape in front of the drawing */
+          gr(i, fill, st === 'shadow' ? [shadow, 'Filled'] : ['Filled'], r.top);
+          const ol = anyHex(r.col) || '#000000',
+            dash = r.dash || (st === 'dashed' ? 'dashed' : '');
+          if (dash !== 'none' && ol !== fill) gr(id++, ol, dash === 'dashed' || dash === 'dotted' ? ['Dashed'] : [], r.top);
         }
         continue;
       }
@@ -52701,6 +52828,10 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         );
         cdxDots(r, t3, h3);
       }
+    }
+    if (under.length) {
+      if (nDone === under.length) atU = out.length;
+      out.unshift(...out.splice(at0, atU - at0));
     }
     /* one scheme per reaction arrow, the arrow referenced by its line graphic */
     let scheme = '';
@@ -56224,6 +56355,7 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         case 'graphic':
           obj(0x8007, el, () => {
             if (has('BoundingBox')) pRect(0x0204, a('BoundingBox'));
+            if (has('Z')) pI16(0x000a, +a('Z'));
             pI16(0x0a00, GTYPE[a('GraphicType')] || 1);
             if (has('ArrowType')) pI16(0x0a02, ATYPE[a('ArrowType')] || 0);
             if (has('LineType')) pI16(0x0a01, LTYPE[a('LineType')] || 0);
@@ -56268,6 +56400,7 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
                 );
             }
             color(el);
+            for (const t of el.children) if (t.tagName === 'objecttag') walk(t);
           });
           break;
         case 'scheme':
@@ -65741,6 +65874,8 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
     /* a file of our own has its own scale, whatever the sheet's: a bond of the style it was drawn in is a bond here */
     const ownSty = cdxOwn(doc.documentElement),
       ours = !foreign || madeBy === 'Reactio Draw',
+      /* surely our own: when it names no program its page is numbered after 1000, and its structures carry no Z */
+      ownFile = ours && (!!madeBy || +(doc.querySelector('page') || doc.documentElement).getAttribute('id') > 1000) && !doc.querySelector('fragment[Z],t[Z]'),
       fileB = parseFloat(doc.documentElement.getAttribute('BondLength')),
       k = 40 / (ours ? (fileB >= 2 && fileB <= 200 ? fileB : 14.4) : S.doc && S.doc.cdx ? S.doc.cdx.bond : 14.4),
       /* the label size, line width the file gives for the whole drawing */
@@ -65828,6 +65963,7 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         const sz = rs.length ? parseFloat(rs[0].getAttribute('size')) : NaN;
         if (ownLook && foreign && sz > 0 && docLab > 0 && Math.abs(sz / docLab - 1) > 0.02) a.fs = +((labPx({}) * sz) / docLab).toFixed(3);
         else if (ownSty && sz > 0 && docLab > 0 && Math.abs(sz / docLab - 1) > 0.02) a.fs = +(sz * k).toFixed(3);
+        else if (ownFile && sz > 0 && docLab > 0 && Math.abs(sz / docLab - 1) > 0.02) a.fs = +((labPx({}) * sz) / docLab).toFixed(2);
       }
       /* an atom number shown in the file (ShowAtomNumber): the atom's number here */
       {
@@ -66703,9 +66839,38 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       };
       /* drawn in the file's own order (Z: a coloured ball over the black one that rims it), not the order they are written in */
       const shps = [];
+      /* in a file of our own a filled graphic is a shape with a fill, and an unfilled one of the same box right after it is
+         that shape's outline */
+      let fillOf = null;
+      const lone = new Map();
+      /* an oval tagged as an atom's mark goes back onto the atom, its outline with it */
+      let marked = null;
+      const markOn = g => {
+        const t = ownFile && g.querySelector(':scope > objecttag[Name="' + CDX_MARK + '"]'),
+          v = t && t.getAttribute('Value');
+        if (!v) return false;
+        if (v === 'outline') return !!marked && marked === g.previousElementSibling;
+        const q = cdxMarkRead(v),
+          a = q && nodeMap.get(q.a);
+        if (!a || a.mark || !mol.atoms.includes(a)) return false;
+        Object.assign(a, q.f);
+        if (q.at) a.dpos = { ...a.dpos, mark: q.at };
+        /* drawn at another symbol size than the atom has here: the size kept in the mark itself */
+        const z0 = a.ss || (S.doc && S.doc.symK) || 1,
+          side = labeled(a) && !(a.markSt === 'ball' && a.mPos === 'c');
+        if (Math.abs(q.z - z0) > 1e-6) {
+          if (side) a.dsz = { ...a.dsz, mark: q.z };
+          else if (a.markSt === 'ball') {
+            a.mR = (markR(a, false) * q.z) / z0;
+            a.mW = ((a.mW || 1.3) * q.z) / z0;
+          } else a.ss = q.z;
+        }
+        marked = g;
+        return true;
+      };
       for (const g of doc.querySelectorAll('graphic[GraphicType="Rectangle"],graphic[GraphicType="Oval"]')) {
         const v = (g.getAttribute('BoundingBox') || '').split(/\s+/).map(Number);
-        if (v.length !== 4 || !v.every(isFinite)) continue;
+        if (v.length !== 4 || !v.every(isFinite) || markOn(g)) continue;
         const ov = g.getAttribute('GraphicType') === 'Oval',
           f = ov
             ? fl(g.getAttribute('OvalType'), {
@@ -66760,6 +66925,20 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         };
         const c = colOf && colOf(g.getAttribute('color'));
         if (c) r.col = c;
+        const F = fillOf;
+        fillOf = null;
+        if (ownFile && F && F.g.nextElementSibling === g && F.r.sh === r.sh && (st === 'plain' || st === 'dashed') && ['x1', 'y1', 'x2', 'y2'].every(q => Math.abs(F.r[q] - r[q]) < 0.1)) {
+          F.r.fill = F.fill;
+          F.r.st = F.st;
+          if (c) F.r.col = c;
+          else delete F.r.col;
+          if (st === 'dashed') F.r.dash = 'dashed';
+          continue;
+        }
+        if (ownFile && g.hasAttribute('Z')) r.top = true;
+        if (ownFile && st === 'filled' && g.hasAttribute('color'))
+          fillOf = { g, r, fill: c || '#000000', st: f.includes('Shadow') || f.includes('Shadowed') ? 'shadow' : 'plain' };
+        if (fillOf) lone.set(r, fillOf);
         shps.push([parseFloat(g.getAttribute('Z')) || 0, shps.length, r]);
       }
       shps.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -66822,7 +67001,16 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
         }
         return false;
       };
-      for (const [, , r] of shps) if (!dotOn(r) && !hlOn(r)) mol.arrows.push(r);
+      for (const [, , r] of shps) {
+        if (!r.top && (dotOn(r) || hlOn(r))) continue;
+        /* no outline came with it: a fill alone, so the Fill tool changes all of it */
+        const F = !r.fill && lone.get(r);
+        if (F) {
+          delete r.col;
+          Object.assign(r, { st: F.st, fill: F.fill, dash: 'none' });
+        }
+        mol.arrows.push(r);
+      }
     }
     /* orbitals: the box runs from the lobe's end to the centre */
     for (const g of doc.querySelectorAll('graphic[GraphicType="Orbital"]')) {
@@ -70303,10 +70491,13 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
   }
   /* decorations: charges (circled or plain), radicals, lone pairs, H-dot/dash, attachment marks */
   /* mark dot (solid) or mark ball (light fill with an outline): visual only */
+  const markR = (a, side) =>
+    (a.markSt === 'ball'
+      ? a.mR || (side ? [0, 4.5, 6, 7.5, 9.5, 12] : [0, 5.5, 7.5, 9.5, 12, 15])[a.mark || 1]
+      : (side ? [0, 3.8, 5, 6.5, 8.5, 11] : [0, 4, 5.5, 7.5, 10, 13])[a.mark || 1]);
   function markSVG(a, x, y, Z, c, side) {
-    const k = a.mark || 1;
     if (a.markSt === 'ball') {
-      const r = (a.mR ? a.mR : (side ? [0, 4.5, 6, 7.5, 9.5, 12] : [0, 5.5, 7.5, 9.5, 12, 15])[k]) * Z;
+      const r = markR(a, side) * Z;
       const sw = (a.mW || 1.3) * Z,
         dash = a.mDash;
       const ol = dash === 'none' ? 'none' : a.mOl || c;
@@ -70317,7 +70508,7 @@ svg#mol,.ovl{--accent:${L};--accent-soft:${accMix(L, '#ffffff', 0.86)}}`;
       }
       return `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--panel)"/><circle cx="${x}" cy="${y}" r="${r}" style="fill:${a.mFill || c};stroke:${ol}" fill-opacity="${a.mOp != null ? a.mOp : a.mFill ? 1 : 0.38}" stroke-width="${sw}"${dash === 'dashed' ? ` stroke-dasharray="${2.2 * sw} ${1.6 * sw}"` : dash === 'dotted' ? ` stroke-dasharray="0.01 ${2.2 * sw}" stroke-linecap="round"` : ''}/>`;
     }
-    return `<circle cx="${x}" cy="${y}" r="${(side ? [0, 3.8, 5, 6.5, 8.5, 11] : [0, 4, 5.5, 7.5, 10, 13])[k] * Z}" style="fill:${c}"/>`;
+    return `<circle cx="${x}" cy="${y}" r="${markR(a, side) * Z}" style="fill:${c}"/>`;
   }
   function atomDecor(a, lab) {
     let s = '';

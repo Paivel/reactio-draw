@@ -4,6 +4,7 @@
 
 - **A dashed bond is no longer counted as a single bond** where it is not one. A hydrogen bond (O···H, to an H that has its own bond) never takes a valence. A bond you draw dashed between other atoms is a partial bond, as in a transition state: it takes no valence and is left out of SMILES, InChI and names, so a Diels–Alder transition state is C6H10, not benzene. To have it counted, right-click it → Count as a bond. Dashed bonds of drawings made before, and those to a metal, count as they did.
 - **The left tools in one column** (a window up to 1060 px wide) take less room: select and lasso, the three cuts, and brackets, shapes, charts, table, TLC plate and frame are one button each, showing the one used last. Its corner, a second click or a right click opens the others. The Pen is in the arrows' menu there.
+- **C over a carbon** takes its hydrogens off, as N does on a nitrogen: the first press writes it out (CH3), each next one takes an H off (CH2, CH, C), the last makes it a plain line again with its usual hydrogens. For the carbon of an SN2 transition state, between two partial bonds, press it twice: CH4, then CH3.
 - A menu taller than the window (the arrows on a small screen) moves up and scrolls inside itself; it used to run off the bottom.
 - The field a text or a label is typed in has the colours of the sheet, not of the interface: white on a white sheet in the dark theme.
 - The NMR tables name their licence (the nmrshiftdb2 Database License) in the data itself. README and EMBEDDING.md say what it means for a closed program.
@@ -12,6 +13,8 @@
 
 - **H typed on an atom with several bonds** did nothing and did not say why; on an O or N of a ring it even turned the atom into carbon. It is now put there, ringed in red as over its valence, as any other element is.
 - **Several spiro rings round one ring** (four cyclopentanes on a cyclopentane) were turned out of each other's way unevenly by Clean Up. A symmetric molecule is now drawn symmetric.
+- **Filled shapes in CDXML**: a circle, an oval or a rectangle with a fill colour was saved as an empty outline. It keeps its fill now, with an outline of the same or another colour, in front of the drawing or behind it. (CDXML has no opacity: a see-through fill is saved as the colour it looks on white.)
+- **Mark balls and mark dots in CDXML**: they were left out of the file. They are saved as circles, and Reactio Draw reads them back as marks on their atoms, with colour, outline and size. A letter's own size is read back too.
 - **The accent colour** chosen in Settings was ignored on a computer in dark mode: the buttons stayed blue.
 - The ONLYOFFICE test file has the chapter on `[[#subs …]]` lists too.
 
